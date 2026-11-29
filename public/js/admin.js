@@ -4032,7 +4032,7 @@ ${list.map(receiptHtml).join("")}
       </div>
       <div class="card" style="border-color:#f3c0c9"><div class="card-head"><h2>নমুনা তথ্য মুছুন</h2></div>
         <p style="margin-top:0;color:var(--muted)">আসল কাজ শুরু করার আগে সব নমুনা শিক্ষার্থী, মডিউলে ভর্তি, পেমেন্ট, হাজিরা, পরীক্ষা, আবেদন আর ভর্তির খোঁজ মুছে ফেলুন। মডিউল, সেশন, ব্যাচ, নোটিশ, শিক্ষক আর সেটিংস থাকবে। (মোছার আগে নিজে থেকে ব্যাকআপ হবে।)</p>
-        <button class="btn red" id="clearSample">সব শিক্ষার্থী ও হিসাব মুছে নতুন করে শুরু করুন</button></div>`;
+        <p>তথ্য মুছতে ইমেইল এবং মোবাইলের কোড—দুটো যাচাই করতে হবে।</p><button class="btn line" id="enableOwnerSecurity">ইমেইল ও SMS যাচাই করে লগইনের নিরাপত্তা চালু করুন</button><button class="btn red" id="clearSample">সব শিক্ষার্থী ও হিসাব মুছে নতুন করে শুরু করুন</button></div>`;
     $("#paySet2").onclick = () => paySettingsForm().catch((e) => toast(e.message, true));
     // SMS: অবস্থা দেখানো, সেটিংস, ব্যালেন্স, পরীক্ষার SMS
     const smsState = () => api("/api/admin/sms-config").then((g) => { const el = $("#smsState"); if (el) el.textContent = g.live ? `চালু · Sender ID: ${g.senderId}` : g.hasKey ? "বন্ধ (API key দেওয়া আছে)" : "বন্ধ — API key দেওয়া হয়নি"; return g; });
@@ -4134,9 +4134,12 @@ ${list.map(receiptHtml).join("")}
       catch (err) { toast(err instanceof SyntaxError ? "ফাইলটি পড়া যায়নি" : err.message, true); }
       e.target.value = "";
     };
+    $("#enableOwnerSecurity").onclick = async () => {
+      try { await U.adminVerify(await api("/api/admin/security/start",{body:{purpose:"activate"}})); toast("পরবর্তী লগইন থেকে ইমেইল ও SMS যাচাই লাগবে"); } catch(e) { toast(e.message,true); }
+    };
     $("#clearSample").onclick = async () => {
       if (prompt('নিশ্চিত হলে বড় হাতের অক্ষরে "DELETE" লিখুন') !== "DELETE") return;
-      try { await api("/api/admin/clear-sample", { body: {} }); await load(); toast("নমুনা তথ্য মুছে ফেলা হয়েছে"); location.hash = "dashboard"; route(); } catch (err) { toast(err.message, true); }
+      try { const challenge=await U.adminVerify(await api("/api/admin/security/start",{body:{purpose:"delete"}})); await api("/api/admin/clear-sample", { body: {challenge} }); await load(); toast("নমুনা তথ্য মুছে ফেলা হয়েছে"); location.hash = "dashboard"; route(); } catch (err) { toast(err.message, true); }
     };
   }
 
@@ -4199,7 +4202,7 @@ ${list.map(receiptHtml).join("")}
           return stepTo(2);
         } else {
           if (!email || !pw) throw new Error("Please enter both email and password");
-          try { await api("/api/admin/login", { body: { ticket, email, password: pw } }); }
+          try { const result=await api("/api/admin/login", { body: { ticket, email, password: pw } }); if(result.challenge) await U.adminVerify(result); }
           catch (err) { if (/re-enter PIN/i.test(err.message)) stepTo(1); throw err; }
         }
         await load();

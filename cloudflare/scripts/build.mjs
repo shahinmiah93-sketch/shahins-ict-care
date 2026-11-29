@@ -21,6 +21,7 @@ source = source.slice(start, staticStart) + source.slice(jobsStart, listenStart)
 replace('const ADMIN_LOCK = process.env.ADMIN_LOCK !== "0";', 'const ADMIN_LOCK = true;');
 replace('const PORT = Number(process.env.PORT) || 8090;', 'const PORT = 8090;');
 replace('const SMS_BASE = process.env.SMS_BASE || "https://bulksmsbd.net/api";', 'const SMS_BASE = env.SMS_BASE || "https://bulksmsbd.net/api";');
+replace('const SECURITY_ENV = process.env;', 'const SECURITY_ENV = env;');
 for (const name of ["birthdayTick", "absentTick", "monthlyTick", "feeTick"]) replace(`${name}(); setInterval(${name},`, `setInterval(${name},`);
 replace('syncPauses(); setInterval(syncPauses,', 'setInterval(syncPauses,');
 replace('async function sendSms(phone, message, logText, filter = "OTP", canSend = () => true) {', 'async function doSendSms(phone, message, logText, filter = "OTP", canSend = () => true) {');

@@ -262,6 +262,60 @@ function checkPin(pin) {
   const b = Buffer.from(auth.pinHash, "hex");
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
+
+// Owner-only, purpose-bound two-channel verification. No codes in DB backups or API responses.
+const OWNER_EMAIL = "shahin.miah93@gmail.com", OWNER_PHONE = "01749105902";
+const SECURITY_ENV = process.env;
+const SECURITY_FILE = path.join(DATA, "owner-security.json");
+const ownerSecurity = readJson(SECURITY_FILE, { enabled: false, challenges: {}, sent: [] });
+const saveOwnerSecurity = () => writeJsonAtomic(SECURITY_FILE, ownerSecurity);
+function ownerError(message, status=400) { const e=new Error(message); e.status=status; return e; }
+const ownerBound = (req,purpose) => purpose === "login" ? clientIp(req) : getLogin(req,"admin")?.key;
+async function ownerStart(req,purpose) {
+  if (!SECURITY_ENV.RESEND_API_KEY || !SECURITY_ENV.SECURITY_EMAIL_FROM) throw ownerError("ইমেইল পাঠানোর সংযোগ এখনো চালু হয়নি। তথ্য মোছা বন্ধ আছে।",503);
+  if (!smsOn()) throw ownerError("SMS সার্ভিস চালু নেই। যাচাই শুরু করা যায়নি।",503);
+  const now=Date.now(), bound=ownerBound(req,purpose);
+  if (!bound) throw ownerError("আবার লগইন করুন",401);
+  ownerSecurity.sent=(ownerSecurity.sent||[]).filter(t=>now-t<3600000);
+  if(ownerSecurity.sent.length>=5 || ownerSecurity.sent.some(t=>now-t<60000)) throw ownerError("কিছুক্ষণ পরে চেষ্টা করুন। এক মিনিটে একবার, ঘণ্টায় সর্বোচ্চ ৫ বার কোড নেওয়া যাবে।",429);
+  for(const [id,c] of Object.entries(ownerSecurity.challenges)) if(c.exp<=now || (c.bound===bound && c.purpose===purpose)) delete ownerSecurity.challenges[id];
+  const ticket=crypto.randomBytes(32).toString("hex"), code=String(crypto.randomInt(100000,1000000)), salt=crypto.randomBytes(16).toString("hex");
+  ownerSecurity.sent.push(now); saveOwnerSecurity();
+  const label=purpose==="delete"?"DELETE ALL STUDENT DATA":purpose==="activate"?"ENABLE ADMIN LOGIN SECURITY":"ADMIN LOGIN";
+  let r;
+  try { r=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+SECURITY_ENV.RESEND_API_KEY,"Content-Type":"application/json","Idempotency-Key":ticket},body:JSON.stringify({from:SECURITY_ENV.SECURITY_EMAIL_FROM,to:[OWNER_EMAIL],subject:"Shahin ICT Care: "+label+" verification",text:label+" verification code: "+code+". Valid for 5 minutes. Do not share. If you did not request this, ignore this message."}),signal:AbortSignal.timeout(15000)}); } catch { throw ownerError("ইমেইল পাঠানো নিশ্চিত হয়নি। একটু পরে নতুন করে চেষ্টা করুন।",502); }
+  if(!r.ok) throw ownerError("ইমেইল পাঠানো যায়নি। ইমেইল সার্ভিসের সংযোগ পরীক্ষা করুন।",502);
+  ownerSecurity.challenges[tokenKey(ticket)]={purpose,bound,stage:"email",salt,hash:tokenKey(salt+code),tries:0,exp:now+300000}; saveOwnerSecurity();
+  return {challenge:ticket,stage:"email",destination:"sh***@gmail.com"};
+}
+async function ownerVerify(req,body) {
+  const id=tokenKey(str(body.challenge,100)), c=ownerSecurity.challenges[id];
+  if(!c || c.exp<=Date.now() || c.bound!==ownerBound(req,c.purpose) || !["email","sms"].includes(c.stage)) throw ownerError("যাচাইয়ের সময় শেষ বা অনুরোধটি সঠিক নয়। নতুন করে শুরু করুন।",401);
+  c.tries++; saveOwnerSecurity();
+  const code=enDigits(str(body.code,10));
+  if(!/^\d{6}$/.test(code) || !sameHash(tokenKey(c.salt+code),c.hash)) {
+    if(c.tries>=5) delete ownerSecurity.challenges[id]; saveOwnerSecurity();
+    throw ownerError(c.tries>=5?"৫ বার ভুল হয়েছে। নতুন করে শুরু করুন।":"কোড মেলেনি। আবার লিখুন।",400);
+  }
+  if(c.stage==="email") {
+    c.stage="sending"; saveOwnerSecurity();
+    const next=String(crypto.randomInt(100000,1000000));
+    try { await sendSms(OWNER_PHONE,"Shahin ICT Care "+(c.purpose==="delete"?"DELETE DATA":c.purpose==="activate"?"ENABLE LOGIN SECURITY":"ADMIN LOGIN")+" OTP: "+next+". Valid 5 minutes. Do not share.","Owner security OTP [hidden]","SECURITY"); }
+    catch { delete ownerSecurity.challenges[id]; saveOwnerSecurity(); saveDb(); throw ownerError("SMS পাঠানো যায়নি। নতুন করে যাচাই শুরু করুন।",502); }
+    saveDb(); c.stage="sms"; c.hash=tokenKey(c.salt+next); c.tries=0; c.exp=Date.now()+300000; saveOwnerSecurity();
+    return {stage:"sms",destination:"017****5902"};
+  }
+  if(c.purpose==="delete") { c.stage="verified"; c.exp=Date.now()+60000; delete c.hash; saveOwnerSecurity(); return {stage:"done"}; }
+  delete ownerSecurity.challenges[id];
+  if(c.purpose==="activate") ownerSecurity.enabled=true;
+  saveOwnerSecurity(); return {stage:"done",login:c.purpose==="login"};
+}
+function consumeDeleteVerification(req,ticket) {
+  const id=tokenKey(str(ticket,100)), c=ownerSecurity.challenges[id];
+  if(!c || c.purpose!=="delete" || c.stage!=="verified" || c.exp<=Date.now() || c.bound!==ownerBound(req,"delete")) throw ownerError("তথ্য মুছতে আগে ইমেইল ও মোবাইলের কোড যাচাই করুন।",403);
+  delete ownerSecurity.challenges[id]; saveOwnerSecurity();
+}
+
 const normEmail = (e) => str(e, 120).toLowerCase();
 const validEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 const validPin = (p) => /^\d{6}$/.test(p);
@@ -2804,8 +2858,13 @@ async function api(req, res, url) {
     if (!okEmail || !checkPassword(str(b.password, 200))) { noteFail(ip); return send(res, 401, { error: "Wrong email or password" }); }
     pinTickets.delete(str(b.ticket, 100));
     loginFails.delete(ip);
+    if (ownerSecurity.enabled) { try { return send(res,200,await ownerStart(req,"login")); } catch(e) { return send(res,e.status||503,{error:e.message}); } }
     newLogin(res, "admin");
     return send(res, 200, { ok: true });
+  }
+  if (p === "/api/admin/security/verify" && m === "POST") {
+    try { const result=await ownerVerify(req,await readBody(req,2000)); if(result.login) newLogin(res,"admin"); return send(res,200,result); }
+    catch(e) { return send(res,e.status||503,{error:e.message}); }
   }
   if (p === "/api/admin/logout" && m === "POST") { clearLogin(req, res, "admin"); return send(res, 200, { ok: true }); }
 
@@ -3490,7 +3549,12 @@ async function api(req, res, url) {
     saveDb();
     return send(res, 200, { ok: true });
   }
+  if (p === "/api/admin/security/start" && m === "POST") {
+    const b=await readBody(req,2000); if(!["delete","activate"].includes(b.purpose)) return send(res,400,{error:"সঠিক কাজ বেছে নিন"});
+    try { return send(res,200,await ownerStart(req,b.purpose)); } catch(e) { return send(res,e.status||503,{error:e.message}); }
+  }
   if (p === "/api/admin/clear-sample" && m === "POST") {
+    try { const b=await readBody(req,2000); consumeDeleteVerification(req,b.challenge); } catch(e) { return send(res,e.status||403,{error:e.message}); }
     fs.copyFileSync(DB_FILE, path.join(BACKUPS, `before-clear-${Date.now()}.json`));
     db.students.forEach((s) => ["s", "p", "o", "po"].forEach((k) => removePhoto(k, s.id)));
     db.applications.forEach((a) => removePhoto("a", a.id));

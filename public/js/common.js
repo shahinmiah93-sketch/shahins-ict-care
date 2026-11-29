@@ -813,7 +813,7 @@ window.U = {
           step(2);
         } else {
           if (!f.email.value.trim() || !f.password.value) throw new Error("Please enter both email and password");
-          try { await post("/api/admin/login", { ticket, email: f.email.value.trim(), password: f.password.value }); }
+          try { const result=await post("/api/admin/login", { ticket, email: f.email.value.trim(), password: f.password.value }); if(result.challenge) await U.adminVerify(result); }
           catch (er) { if (/re-enter PIN/i.test(er.message)) step(1); throw er; }
           location.href = "/admin"; return;
         }
@@ -950,3 +950,22 @@ window.U = {
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
   addEventListener("resize", place); addEventListener("scroll", place, { passive: true });
 })();
+
+// Shared email -> SMS verification for both admin login entry points and data reset.
+U.adminVerify = function(initial) {
+ return new Promise((resolve,reject)=>{
+  let state=initial, finished=false;
+  const dlg=document.createElement('dialog');
+  dlg.style.cssText='width:min(440px,92vw);border:1px solid #c7ded8;border-radius:20px;padding:24px;color:#123e40;background:white;box-shadow:0 20px 70px #0003';
+  dlg.innerHTML='<form><h2 style="margin:0 0 12px">নিরাপত্তা যাচাই</h2><p data-hint></p><label>৬ সংখ্যার কোড<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required style="display:block;width:100%;padding:14px;margin:10px 0;border:1px solid #91bab2;border-radius:10px;font-size:24px;letter-spacing:6px"></label><p data-error role="alert" style="color:#af1837"></p><div style="display:flex;justify-content:flex-end;gap:10px"><button type="button" data-cancel class="btn line">বাতিল</button><button class="btn" type="submit">কোড যাচাই করুন</button></div></form>';
+  const form=dlg.querySelector('form'),hint=dlg.querySelector('[data-hint]'),error=dlg.querySelector('[data-error]'),button=form.querySelector('[type=submit]');
+  function draw(){hint.textContent=state.stage==='email'?'ধাপ ১/২ — '+state.destination+' ইমেইলে পাঠানো কোড দিন।':'ধাপ ২/২ — '+state.destination+' নম্বরে পাঠানো SMS OTP দিন।';form.code.value='';form.code.focus();}
+  dlg.querySelector('[data-cancel]').onclick=()=>dlg.close();
+  dlg.addEventListener('close',()=>{dlg.remove();if(!finished)reject(new Error('যাচাই বাতিল হয়েছে'));});
+  form.onsubmit=async e=>{e.preventDefault();button.disabled=true;error.textContent='';try{
+   state=await U.api('/api/admin/security/verify',{body:{challenge:initial.challenge,code:form.code.value}});
+   if(state.stage==='done'){finished=true;dlg.close();resolve(initial.challenge);}else draw();
+  }catch(e){error.textContent=e.message;}finally{button.disabled=false;}};
+  document.body.append(dlg);dlg.showModal();draw();
+ });
+};
