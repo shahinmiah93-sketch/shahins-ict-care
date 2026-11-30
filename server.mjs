@@ -534,7 +534,7 @@ async function sslConfirm(f) {
 // শিক্ষার্থী প্যানেলে নোটিশ, পরীক্ষা, ফলাফল আর মডিউলের রেকর্ড ক্লাস দেখে; ক্লাস ব্যাচ নেই (batchId ফাঁকা), সেশন = এইচএসসি ব্যাচ
 function admitOnline(a) {
   if (a.studentId && db.students.some((s) => s.id === a.studentId)) return db.students.find((s) => s.id === a.studentId);
-  const v = validateEnrollment({ courseId: a.courseId, chapters: a.chapters }); // অধ্যায়ভিত্তিক হলে আবেদনের অধ্যায়গুলোই
+  const v = validateEnrollment({ courseId: a.courseId, chapters: a.chapters }, a.hscBatch); // অধ্যায়ভিত্তিক হলে আবেদনের অধ্যায়গুলোই
   if (v.error) return null;
   const s = { id: nextStudentId(a.hscBatch), serial: nextSerial(), status: "active", note: "", mode: "online", name: a.nameEn, nameEn: a.nameEn, gender: "",
     phone: a.phone, guardianPhone: a.guardianPhone, college: a.college, group: a.group, session: a.hscBatch, batchId: "", admissionDate: today(),
@@ -627,10 +627,10 @@ const mentorUrl = () => (db.settings.mentorPhoto ? `/api/mentor-photo?v=${db.set
 
 // ---------- ফি ----------
 // মডিউলের ফি: মাসিক → মাসের ফি; এককালীন → পুরো ফি; অধ্যায়ভিত্তিক → বাছাই করা অধ্যায়গুলোর যোগফল
-function moduleFee(course, chapters) {
+function moduleFee(course, chapters, session = "") {
   if (!course) return 0;
   if (course.feeType === "chapter") return (course.chapters || []).filter((c) => chapters.includes(c.id)).reduce((t, c) => t + num(c.fee), 0);
-  return num(course.fee);
+  return num(course.feeType === "once" ? (course.sessionFees?.[session] ?? course.fee) : course.fee);
 }
 const monthsBetween = (from, to) => {
   const a = new Date((from || today()) + "T00:00:00"), b = new Date((to || today()) + "T00:00:00");
@@ -1721,13 +1721,13 @@ const CLEAN = {
 const SETTINGS_KEYS = ["name", "shortName", "tagline", "taglineAccent", "intro", "location", "phone", "phone2", "whatsapp", "email", "address", "facebook", "mapUrl", "hours", "motto", "bannerSeconds", "achieverSeconds", "aplus", "experience", "studentsTotal", "mentorName", "mentorRole", "payBkash", "payNagad", "payRocket", "payBank", "payNote", "cardNote"];
 
 // ভর্তি: শিক্ষার্থী + মডিউলে ভর্তি + (থাকলে) প্রথম জমা — অ্যাডমিন ফর্ম ও অনলাইন আবেদন দুটোই এটা ব্যবহার করে
-function validateEnrollment(e) {
+function validateEnrollment(e, session = "") {
   const course = db.courses.find((c) => c.id === str(e.courseId, 60));
   if (!course) return { error: "একটি মডিউল বেছে নিন" };
   const valid = (course.chapters || []).map((c) => c.id);
   const chapters = course.feeType === "chapter" ? [...new Set((Array.isArray(e.chapters) ? e.chapters : []).map((x) => str(x, 10)))].filter((x) => valid.includes(x)) : [];
   if (course.feeType === "chapter" && !chapters.length) return { error: "অন্তত একটি অধ্যায় বেছে নিন" };
-  const fee = moduleFee(course, chapters);
+  const fee = moduleFee(course, chapters, session);
   // শতাংশ দিলে সেটা প্রতি মাসের আসল ফি-র শতাংশ (মাসভিত্তিক তালিকা ধরে); টাকা দিলে ঠিক সেই টাকা
   const pct = Math.min(100, Math.max(0, num(e.discountPct)));
   const discount = pct > 0 ? Math.round(fee * pct / 100) : Math.min(Math.max(0, num(e.discount)), fee);
@@ -1841,7 +1841,7 @@ function admissionImportPlan(input) {
       if (!course || course.active === false) throw new Error("একটি সক্রিয় মডিউল দিন বা উপরে বেছে নিন");
       const chapters = String(raw.chapters || defaults.chapters || "").split(/[,;|]/).map(v => enDigits(v.trim())).filter(Boolean);
       const discount = amount(String(raw.discount ?? "").trim() ? raw.discount : defaults.discount, "Discount");
-      const v = validateEnrollment({ courseId: course.id, chapters, discount });
+      const v = validateEnrollment({ courseId: course.id, chapters, discount }, batch.session);
       if (v.error) throw new Error(v.error);
       if (chapters.some(id => !(course.chapters || []).some(ch => ch.id === id))) throw new Error("Chapters-এ অধ্যায়ের আইডি মেলেনি");
       if (discount > v.fee) throw new Error("Discount মডিউলের ফি-এর বেশি হতে পারে না");
@@ -1941,15 +1941,16 @@ async function sessionCourseFeeAction(req, res) {
   const list = db.enrollments.filter(e => ids.has(e.studentId) && e.courseId === courseId);
   const rows = list.map(e => ({ id: e.id, studentId: e.studentId, before: enrollmentDue(e).due, after: fee }));
   const changed = list.filter(e => num(e.fee) !== fee || num(e.discount) !== 0 || num(e.discountPct) !== 0);
-  const result = { session, course: course.name, fee, students: new Set(list.map(e => e.studentId)).size, changed: changed.length, before: rows.reduce((t,r)=>t+r.before,0), after: rows.reduce((t,r)=>t+r.after,0) };
-  const token = crypto.createHash("sha256").update(JSON.stringify({ session, courseId, fee, list })).digest("hex");
+  const result = { ruleChanged: course.sessionFees?.[session] !== fee, session, course: course.name, fee, students: new Set(list.map(e => e.studentId)).size, changed: changed.length, before: rows.reduce((t,r)=>t+r.before,0), after: rows.reduce((t,r)=>t+r.after,0) };
+  const token = crypto.createHash("sha256").update(JSON.stringify({ session, courseId, fee, list, sessionFees: course.sessionFees })).digest("hex");
   if (input.commit !== true) return send(res, 200, { ...result, token });
   if (input.token !== token) return send(res, 409, { error: "তথ্য বদলেছে। আবার হিসাব দেখুন" });
-  if (!changed.length) return send(res, 200, { ok: true, ...result });
+  if (!changed.length && course.sessionFees?.[session] === fee) return send(res, 200, { ok: true, ...result });
   const original = JSON.stringify(db);
   fs.copyFileSync(DB_FILE, path.join(BACKUPS, `before-session-fee-${Date.now()}.json`));
   try {
     const at = new Date().toISOString();
+    course.sessionFees = { ...(course.sessionFees || {}), [session]: fee };
     for (const e of changed) {
       e.discountHistory = [...(e.discountHistory || []), { from: num(e.discount), to: 0, pct: 0, feeFrom: num(e.fee), feeTo: fee, at, reason: "Session course fee adjustment", session }].slice(-50);
       if (!e.feeLocked) e.feeBefore = num(e.fee);
@@ -2727,7 +2728,7 @@ async function api(req, res, url) {
   if (p === "/api/apply" && m === "POST") {
     const b = await readBody(req, 1024 * 1024);
     if (b.website) return send(res, 200, { ok: true, appNo: "AP000000" }); // বট ফাঁদ
-    const v = validateEnrollment(b);
+    const v = validateEnrollment(b, b.session);
     if (v.error) return send(res, 400, { error: v.error });
     const session = activeSessions().includes(str(b.session, 20)) ? str(b.session, 20) : "";
     const batch = db.batches.find((x) => x.id === str(b.batchId, 60) && x.session === session && x.active !== false);
@@ -3628,7 +3629,7 @@ async function api(req, res, url) {
     if (!batch) return send(res, 400, { error: "ক্লাস ব্যাচ বেছে নিন" });
     if (batch.active === false) return send(res, 400, { error: `${batch.name} ব্যাচ নিষ্ক্রিয় — অন্য ব্যাচ বেছে নিন` });
     st.session = batch.session;
-    const v = validateEnrollment(b.enrollment || {});
+    const v = validateEnrollment(b.enrollment || {}, st.session);
     if (v.error) return send(res, 400, { error: v.error });
     const s = { id: nextStudentId(st.session), serial: nextSerial(), status: "active", note: "", ...st, pin: newPin(), photo: false, createdAt: new Date().toISOString() };
     if (a) {

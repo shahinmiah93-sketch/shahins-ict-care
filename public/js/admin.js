@@ -1230,7 +1230,7 @@ ${list.map(receiptHtml).join("")}
     const calc = () => {
       if (!showModule) return { fee: 0 };
       const m = courseById(pick.courseId);
-      const fee = !m ? 0 : m.feeType === "chapter" ? (m.chapters || []).filter((x) => pick.chapters.includes(x.id)).reduce((t, x) => t + x.fee, 0) : m.fee;
+      const fee = !m ? 0 : m.feeType === "chapter" ? (m.chapters || []).filter((x) => pick.chapters.includes(x.id)).reduce((t, x) => t + x.fee, 0) : m.feeType === "once" ? (m.sessionFees?.[q("session")?.value || s?.session || curBatch()?.session] ?? m.fee) : m.fee;
       // % ঘরে সংখ্যা থাকলে ছাড় = প্রতি মাসের আসল ফি-র সেই শতাংশ (মাসভিত্তিক তালিকা ধরে)
       const pct = q("discountPct") ? Math.min(100, Math.max(0, Number(q("discountPct").value) || 0)) : 0;
       const discount = pct > 0 ? Math.round(fee * pct / 100) : Math.min(Math.max(0, Number(q("discount").value || 0)), fee);
@@ -1277,7 +1277,7 @@ ${list.map(receiptHtml).join("")}
     const sessionSel = q("session");
     if (sessionSel) sessionSel.addEventListener("change", () => {
       $("#batchWrap").innerHTML = batchSelectHtml("batchId", "", "ব্যাচ বেছে নিন", sessionSel.value, true);
-      q("batchId").addEventListener("change", info); info();
+      q("batchId").addEventListener("change", info); info(); drawFee();
     });
     if (q("batchId")) q("batchId").addEventListener("change", info);
     $$("[data-disc-edit]", form).forEach((b) => { b.onclick = () => editEnrollmentDiscount(s, b.dataset.discEdit, () => route()); }); // সম্পাদনার পাতা থেকে ছাড় বদলালে এই পাতাতেই থাকে
@@ -2944,7 +2944,7 @@ ${list.map(receiptHtml).join("")}
   function sessionCourseFeeForm() {
     let preview = null;
     const payload = () => ({ session: $("#scfSession").value, courseId: $("#scfCourse").value, fee: $("#scfFee").value });
-    openModal({ title: "সেশনভিত্তিক কোর্স ফি", body: `<div class="fgrid"><label>সেশন<select id="scfSession">${opt([...new Set(DB.students.map(s => s.session))].filter(Boolean).sort().map(s => [s,s]), "HSC-27")}</select></label><label>এককালীন কোর্স<select id="scfCourse">${opt(DB.courses.filter(c=>c.feeType === "once").map(c=>[c.id,c.name]), "")}</select></label><label>সবার নির্ধারিত মোট ফি (৳)<input id="scfFee" type="number" min="0" step="1"></label></div><p>এই সেশন ও কোর্সে বর্তমানে ভর্তি সক্রিয় ও নিষ্ক্রিয় সবার মোট ফি হবে এই টাকা। আগের কোর্স-ছাড় এর মধ্যে অন্তর্ভুক্ত; জমার রসিদ বদলাবে না।</p><button type="button" class="btn line" id="scfPreview">হিসাব দেখুন</button><div id="scfResult" aria-live="polite"></div>`,
+    openModal({ title: "সেশনভিত্তিক কোর্স ফি", body: `<div class="fgrid"><label>সেশন<select id="scfSession">${opt([...new Set(DB.students.map(s => s.session))].filter(Boolean).sort().map(s => [s,s]), "HSC-27")}</select></label><label>এককালীন কোর্স<select id="scfCourse">${opt(DB.courses.filter(c=>c.feeType === "once").map(c=>[c.id,c.name]), "")}</select></label><label>সবার নির্ধারিত মোট ফি (৳)<input id="scfFee" type="number" min="0" step="1"></label></div><p>এই সেশন ও কোর্সে বর্তমানে ভর্তি সক্রিয় ও নিষ্ক্রিয় এবং ভবিষ্যতে নতুন ভর্তি সবার মোট ফি হবে এই টাকা। আগের কোর্স-ছাড় এর মধ্যে অন্তর্ভুক্ত; জমার রসিদ বদলাবে না।</p><button type="button" class="btn line" id="scfPreview">হিসাব দেখুন</button><div id="scfResult" aria-live="polite"></div>`,
       saveText: "সবার ফি সংরক্ষণ", onSave: async () => {
         if (!preview) throw new Error("আগে হিসাব দেখুন");
         const r = await api("/api/admin/session-course-fee", { body: { ...payload(), commit: true, token: preview.token } });
@@ -2958,7 +2958,7 @@ ${list.map(receiptHtml).join("")}
       reset();
       try { preview = await api("/api/admin/session-course-fee", { body: payload() });
         $("#scfResult").textContent = `${preview.session} · ${preview.course} · ${bn(preview.students)} জন। জনপ্রতি ${money(preview.fee)}। মোট ফি: ${money(preview.before)} → ${money(preview.after)}। পরিবর্তন হবে ${bn(preview.changed)}টি রেকর্ডে।`;
-        $("#modalSave").disabled = !preview.changed;
+        $("#modalSave").disabled = !preview.changed && !preview.ruleChanged;
       } catch(e) { $("#modalErr").textContent = e.message; }
     };
   }
