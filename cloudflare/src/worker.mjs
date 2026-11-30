@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import crypto from "node:crypto";
+import { sitemap, seoResponse } from "./seo.mjs";
 import { SQLiteFS, MAX_UPLOAD, MAX_EBOOK_UPLOAD } from "./sqlite-fs.mjs";
 import { createApplication } from "./application.mjs";
 import { nodeRequest, nodeResponse } from "./node-bridge.mjs";
@@ -28,11 +29,15 @@ export default {
         if (!expected || !crypto.timingSafeEqual(digest(expected), digest(received))) return secure(json({ error: "Not found" }, 404));
         headers.set("x-sic-migration-authorized", "1");
       }
-      return secure(await env.SCHOOL.get(env.SCHOOL.idFromName("school-v1")).fetch(new Request(request, { headers })));
+      const response=secure(await env.SCHOOL.get(env.SCHOOL.idFromName("school-v1")).fetch(new Request(request, { headers })));
+      response.headers.set("X-Robots-Tag","noindex, nofollow"); return response;
     }
     if (request.method !== "GET" && request.method !== "HEAD") return secure(json({ error: "Method not allowed" }, 405));
+    if (url.pathname === "/sitemap.xml") {
+      try { const r=await env.SCHOOL.get(env.SCHOOL.idFromName("school-v1")).fetch(new Request("https://shahinictcare.com/api/public")); if(!r.ok) throw new Error("Public data unavailable"); return secure(new Response(sitemap(await r.json()),{headers:{"Content-Type":"application/xml; charset=utf-8","Cache-Control":"public, max-age=300"}})); } catch { return secure(new Response("Sitemap temporarily unavailable",{status:503})); }
+    }
     url.pathname = ROUTES[url.pathname] || url.pathname;
-    return secure(await env.ASSETS.fetch(new Request(url, request)));
+    return secure(await seoResponse(request,env,await env.ASSETS.fetch(new Request(url, request))));
   }
 };
 

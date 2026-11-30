@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /__migration/
+
+Sitemap: https://shahinictcare.com/sitemap.xml

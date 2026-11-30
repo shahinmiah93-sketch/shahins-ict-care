@@ -41,7 +41,9 @@
       "/online-apply",
       "/admission",
       "/daily",
-      "/books"
+      "/books",
+      "/sitemap.xml",
+      "/*.html"
     ],
     "html_handling": "none",
     "not_found_handling": "none"
