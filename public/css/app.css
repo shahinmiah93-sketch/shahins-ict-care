@@ -1425,3 +1425,6 @@ html .cal .d.closed{background:#e9ddff!important;border:1px solid #bd9bf0!import
 .at-stopped-group[open]>summary{border-bottom:1px solid #c8dfd9}
 .at-stopped-rows .at-person:last-child{border-bottom:0}
 @media(max-width:600px){.at-stopped-group{margin:12px 6px}.at-stopped-group>summary{padding:12px;font-size:14px}}
+
+/* Keep stopped students collapsed on mobile WebViews as well as desktop. */
+.at-stopped-group:not([open])>.at-stopped-rows,.at-stopped-rows[hidden]{display:none!important}

@@ -2359,7 +2359,12 @@ ${list.map(receiptHtml).join("")}
           ${[["hw", "বাড়ির কাজ"], ["lesson", "পড়া পারা"]].map(([k, t]) => `<label class="at-tk${on && ticks[s.id][k] ? " on" : ""}${on ? "" : " off"}" title="${t} — শুধু উপস্থিত হলে দেওয়া যায়"><input type="checkbox" class="att-tk" data-tk="${k}"${on ? "" : " disabled"}${on && ticks[s.id][k] ? " checked" : ""}><span>${t}</span></label>`).join("")}
           <b class="at-pts" data-pts>${marks[s.id] ? bn(pts(s.id)) : "—"}</b>
           <div class="at-st">${stToggle(s)}</div></div>`;
-      }).join("") + (offList.length ? `<details class="at-stopped-group"><summary>পড়া বন্ধ শিক্ষার্থী দেখুন / পরিবর্তন করুন <span>(${bn(offList.length)} জন)</span></summary><div class="at-stopped-rows">${offRows}</div></details>` : "")) || `<div class="at-empty">এই ব্যাচে কোনো শিক্ষার্থী নেই</div>`;
+      }).join("") + (offList.length ? `<details class="at-stopped-group"><summary>পড়া বন্ধ শিক্ষার্থী দেখুন / পরিবর্তন করুন <span>(${bn(offList.length)} জন)</span></summary><div class="at-stopped-rows" hidden>${offRows}</div></details>` : "")) || `<div class="at-empty">এই ব্যাচে কোনো শিক্ষার্থী নেই</div>`;
+      const stoppedGroup = $(".at-stopped-group", $("#arows"));
+      if (stoppedGroup) {
+        const stoppedRows = $(".at-stopped-rows", stoppedGroup);
+        stoppedGroup.addEventListener("toggle", () => { stoppedRows.hidden = !stoppedGroup.open; });
+      }
       $("#attQ").value = "";
       paintLock();
       summary();
