@@ -4030,9 +4030,11 @@ ${list.map(receiptHtml).join("")}
           <div class="toolbar"><a class="btn line" href="#students">শিক্ষার্থী Excel →</a><a class="btn line" href="#fees">পেমেন্ট Excel →</a></div>
         </div>
       </div>
-      <div class="card" style="border-color:#f3c0c9"><div class="card-head"><h2>নমুনা তথ্য মুছুন</h2></div>
-        <p style="margin-top:0;color:var(--muted)">আসল কাজ শুরু করার আগে সব নমুনা শিক্ষার্থী, মডিউলে ভর্তি, পেমেন্ট, হাজিরা, পরীক্ষা, আবেদন আর ভর্তির খোঁজ মুছে ফেলুন। মডিউল, সেশন, ব্যাচ, নোটিশ, শিক্ষক আর সেটিংস থাকবে। (মোছার আগে নিজে থেকে ব্যাকআপ হবে।)</p>
-        <p>তথ্য মুছতে ইমেইল এবং মোবাইলের কোড—দুটো যাচাই করতে হবে।</p><button class="btn line" id="enableOwnerSecurity">ইমেইল ও SMS যাচাই করে লগইনের নিরাপত্তা চালু করুন</button><button class="btn red" id="clearSample">সব শিক্ষার্থী ও হিসাব মুছে নতুন করে শুরু করুন</button></div>`;
+      <div class="card owner-actions"><div class="card-head"><h2>নিরাপত্তা ও তথ্য ব্যবস্থাপনা</h2></div>
+        <div class="owner-action-grid">
+          <section class="owner-action owner-action-security"><span class="owner-action-tag">লগইন সুরক্ষা</span><h3>দুই ধাপে পরিচয় যাচাই</h3><p>অ্যাডমিন লগইনে ইমেইলের কোড ও মোবাইলের SMS OTP দিয়ে পরিচয় নিশ্চিত করুন।</p><button type="button" class="btn owner-security-btn" id="enableOwnerSecurity">লগইন নিরাপত্তা চালু করুন <span aria-hidden="true">→</span></button></section>
+          <section class="owner-action owner-action-delete"><span class="owner-action-tag">তথ্য মুছুন</span><h3>নতুন করে শুরু করুন</h3><p>সব শিক্ষার্থী, ভর্তি, পেমেন্ট, হাজিরা ও পরীক্ষাসহ সংশ্লিষ্ট তথ্য মুছে যাবে। মডিউল, সেশন, ব্যাচ, নোটিশ, শিক্ষক ও সেটিংস থাকবে।</p><span class="owner-action-note">আগে ব্যাকআপ হবে। ইমেইল ও SMS—দুটি কোড যাচাই করতে হবে।</span><button type="button" class="btn owner-delete-btn" id="clearSample">সব শিক্ষার্থী ও হিসাব মুছুন</button></section>
+        </div></div>`;
     $("#paySet2").onclick = () => paySettingsForm().catch((e) => toast(e.message, true));
     // SMS: অবস্থা দেখানো, সেটিংস, ব্যালেন্স, পরীক্ষার SMS
     const smsState = () => api("/api/admin/sms-config").then((g) => { const el = $("#smsState"); if (el) el.textContent = g.live ? `চালু · Sender ID: ${g.senderId}` : g.hasKey ? "বন্ধ (API key দেওয়া আছে)" : "বন্ধ — API key দেওয়া হয়নি"; return g; });

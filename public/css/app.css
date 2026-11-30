@@ -1398,3 +1398,21 @@ html .cal .d.closed{background:#e9ddff!important;border:1px solid #bd9bf0!import
 .ab-contact-history-details span{display:block;margin-bottom:4px;color:#637779;font-size:11px;font-weight:600}
 .ab-contact-history-details p{margin:0;color:#243f44;font-size:14px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:600px){.ab-contact-history-head{align-items:flex-start;padding:12px}.ab-contact-history-head>div{display:grid;gap:3px}.ab-contact-history-details{flex-direction:column;gap:12px;padding:12px}.ab-contact-history-status{font-size:11px;padding:4px 9px}}
+
+/* Clearly separate login protection from the destructive reset action. */
+.owner-action-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.owner-action{display:flex;flex-direction:column;align-items:flex-start;padding:24px;border:1px solid;border-radius:16px}
+.owner-action-security{background:#f0f9f6;border-color:#c6e5db}
+.owner-action-delete{background:#fff7f8;border-color:#f1d3da}
+.owner-action-tag{font-size:11px;font-weight:700;letter-spacing:.2px;padding:4px 10px;border-radius:6px;background:#dcefe7;color:#17664f}
+.owner-action-delete .owner-action-tag{background:#fbe3e9;color:#a32445}
+.owner-action h3{margin:13px 0 8px;font-size:19px;color:#173f43}
+.owner-action p{margin:0 0 15px;line-height:1.8;font-size:14px;color:#546975}
+.owner-action-note{display:block;font-size:12px;line-height:1.7;color:#8a4255;margin:0 0 18px}
+.owner-action .btn{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:18px;min-height:46px;padding:12px 20px;border-radius:10px;font-size:14px;font-weight:700;line-height:1.5;transition:background .15s,box-shadow .15s}
+.owner-action .owner-security-btn{background:#0d6b58;color:#fff;border:1px solid #0d6b58;box-shadow:0 3px 8px #0d6b581a}
+.owner-action .owner-security-btn:hover{background:#095543}
+.owner-action .owner-delete-btn{background:#fff;color:#b42346;border:1px solid #db9cad;box-shadow:none}
+.owner-action .owner-delete-btn:hover{background:#fbe6ec;border-color:#b42346}
+.owner-action .btn:focus-visible{outline:3px solid #e8b74d;outline-offset:3px}
+@media(max-width:700px){.owner-action-grid{grid-template-columns:1fr;gap:14px}.owner-action{padding:18px}.owner-action .btn{width:100%}}
