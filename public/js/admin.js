@@ -7,7 +7,7 @@
 
   // ================= সাধারণ =================
   const batchById = (id) => DB.batches.find((b) => b.id === id);
-  const courseById = (id) => DB.courses.find((c) => c.id === id);
+  const courseById = (id) => id === "__previous_due" ? { id, name: "পূর্বের বকেয়া", feeType: "once", mode: "offline" } : DB.courses.find((c) => c.id === id);
   const studentById = (id) => DB.students.find((s) => s.id === id);
   const batchName = (id) => { const b = batchById(id); return b ? U.batchLabel(b) : "—"; };
   const batchFull = (b) => U.batchLabel(b);
@@ -18,7 +18,7 @@
   const liveSessions = () => DB.sessions.filter((s) => s.active !== false);
   const thisMonth = () => U.today().slice(0, 7);
   const enrollmentsOf = (sid) => DB.enrollments.filter((e) => e.studentId === sid);
-  const modulesOf = (sid) => enrollmentsOf(sid).filter((e) => e.status === "active").map((e) => (courseById(e.courseId) || {}).name).filter(Boolean);
+  const modulesOf = (sid) => enrollmentsOf(sid).filter((e) => e.status === "active" && e.kind !== "previous_due").map((e) => (courseById(e.courseId) || {}).name).filter(Boolean);
   const opt = (list, val) => list.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(val ?? "") ? " selected" : ""}>${esc(l)}</option>`).join("");
   const sessionOptions = (all) => [...(all ? [["", all]] : []), ...DB.sessions.map((s) => [s.name, `${s.name}${s.active === false ? " — বন্ধ" : ""}`])];
   // ব্যাচের তালিকা সেশন অনুযায়ী ভাগ করে (optgroup)
@@ -294,6 +294,7 @@ ${filt ? `<p style="margin:0 0 10px;font-weight:600;color:#33433f">${esc(filt)}<
       if (e.data.sicAct === "edit") { editBack = "student/" + encodeURIComponent(e.data.id); return studentForm(studentById(e.data.id)); }
       if (e.data.sicAct === "sms") { const s = studentById(e.data.id); if (confirm(`${s.name}-কে আইডি আর PIN SMS-এ পাঠাবেন?\n\n${loginSmsNote(s)}`)) resendLogin(s); return; }
       if (e.data.sicAct === "pay" && e.source === $(".stu-embed iframe")?.contentWindow) return paymentForm(e.data.id);
+      if (e.data.sicAct === "previousDue" && e.source === $(".stu-embed iframe")?.contentWindow) return previousDueForm(e.data.id);
       if (e.data.sicAct === "report") return printStudentReport(e.data.id);
       if (e.data.sicAct === "pause") return togglePause(studentById(e.data.id));
       if (e.data.sicAct === "eval") return evalReport(e.data.id);
@@ -1114,7 +1115,7 @@ ${list.map(receiptHtml).join("")}
     const a = mode === "app" ? DB.applications.find((x) => x.id === arg.slice(4) && x.status !== "approved") : null;
     if ((mode === "edit" || mode === "enroll") && !s) { c.innerHTML = '<div class="card"><p class="empty">শিক্ষার্থী পাওয়া যায়নি। <a href="#students">তালিকায় ফিরুন</a></p></div>'; return; }
     const replaceId = mode === "enroll" ? arg.split("/")[2] : "";
-    const currentModules = s ? enrollmentsOf(s.id).filter(e => e.status === "active") : [];
+    const currentModules = s ? enrollmentsOf(s.id).filter(e => e.status === "active" && e.kind !== "previous_due") : [];
     const replacing = replaceId && currentModules.find(e => e.id === replaceId);
     if (replaceId && !replacing) {
       c.innerHTML = `<div class="card"><p>সক্রিয় মডিউল পাওয়া যায়নি। <a href="#admission/edit/${esc(s.id)}">শিক্ষার্থীর Edit ফর্মে ফিরুন</a></p></div>`;
@@ -1860,7 +1861,7 @@ ${list.map(receiptHtml).join("")}
   function studentList(c, arg, mode = "offline") {
     const scopeIds = SICStudentDirectory.ids(DB, mode);
     const scopedCourses = DB.courses.filter(m => modeOf(m) === mode);
-    const listModules = sid => enrollmentsOf(sid).filter(e => e.status === "active" && modeOf(courseById(e.courseId)) === mode).map(e => courseById(e.courseId)?.name).filter(Boolean);
+    const listModules = sid => enrollmentsOf(sid).filter(e => e.status === "active" && e.kind !== "previous_due" && modeOf(courseById(e.courseId)) === mode).map(e => courseById(e.courseId)?.name).filter(Boolean);
     const scopedFees = s => { const items = (s.fees?.items || []).filter(i => modeOf(courseById(i.courseId)) === mode), enrollmentIds = new Set(items.map(i => i.enrollmentId)); const totalDue=items.reduce((n,i)=>n+i.due,0), mine=DB.payments.filter(p=>p.studentId===s.id&&(enrollmentIds.has(p.enrollmentId)||(!p.enrollmentId&&mode==="offline"))), paid=mine.reduce((n,p)=>n+Number(p.amount||0),0), discounts=mine.reduce((n,p)=>n+Number(p.discount||0),0); return {items,totalDue,paid,discounts,balance:totalDue-paid-discounts}; };
     const linkedBatch = arg.startsWith("batch/") ? batchById(arg.slice(6)) : null;
     const filterKey = linkedBatch ? `${mode}/${linkedBatch.id}` : mode;
@@ -2462,6 +2463,18 @@ ${list.map(receiptHtml).join("")}
       return {...it,adjust:rows,breakdown,due:it.due+added};
     });
     return {...s,fees:{...s.fees,items,totalDue:s.fees.totalDue+extra,balance:s.fees.balance+extra}};
+  }
+  function previousDueForm(studentId) {
+    const s = studentById(studentId), requestId = crypto.randomUUID();
+    if (!s) return;
+    openForm({ title: "পূর্বের বকেয়া যোগ করুন", saveText: "বকেয়া সংরক্ষণ করুন", fields: [
+      { type: "html", html: `<p><b>${esc(s.name)}</b> · ${esc(s.id)}</p><p>এই টাকা একবার আলাদাভাবে যোগ হবে। কোর্সের ফি ও আগের জমা বদলাবে না।</p>` },
+      { name: "amount", label: "পূর্বের বকেয়া (৳)", type: "number", min: 1, required: true },
+      { name: "note", label: "কারণ / নোট", required: true, wide: true, placeholder: "কোন সময়ের বা কীসের বকেয়া" }
+    ], onSave: async d => {
+      await api("/api/admin/previous-due", { body: { studentId, amount: Number(d.amount), note: d.note, requestId } });
+      await load(); route(); toast("পূর্বের বকেয়া সংরক্ষণ হয়েছে");
+    } });
   }
   function paymentForm(studentId, onSaved) {
     const studs = DB.students.map((s) => [s.id, `${s.id} — ${s.name}${s.status === "inactive" ? " · নিষ্ক্রিয়" : ""}`]);

@@ -57,6 +57,7 @@
     dialog.showModal();
   }
   function moduleFeeCard(i) {
+    if (i.kind === "previous_due") return `<article class="sf-module"><header><div><h3>পূর্বের বকেয়া</h3><p>যোগ করা হয়েছে: ${U.date(i.startDate)}</p></div><span class="sf-status">এককালীন</span></header><div class="sf-once"><span>${esc(i.note || "পূর্বের বকেয়া")}</span><b>${money(i.due)}</b></div></article>`;
     const rows = (i.breakdown || []).map(a => {
       const month = new Date(a.month + "-01T00:00:00").toLocaleDateString("bn-BD", { month: "long", year: "numeric" });
       const stopNotes = { free: `পড়া বন্ধ · উপস্থিত ${bn(a.got)} দিন (৩ দিন বা কম) — ফি নেই`, half: "২০ তারিখ বা পরে পড়া বন্ধ ও ১৩ তারিখ বা পরে উপস্থিতি — অর্ধেক ফি", full: "২৫ তারিখের পরে পড়া বন্ধ ও ২২ তারিখের পরে উপস্থিতি — পুরো ফি", attendance: `পড়া বন্ধ · উপস্থিত ${bn(a.got)} / ${bn(a.total)} ক্লাসের অনুপাতে ফি` };
@@ -463,7 +464,7 @@ ${inner}
         </tbody></table></div></div>
 <div class="student-fee-actions no-print">
 <button type="button" class="btn fee-action-print" data-pcard="fee">▤ ফি-র রিপোর্ট প্রিন্ট</button>
-${AS && EMBED ? '<button type="button" class="btn fee-action-pay" data-as-pay>৳ পেমেন্ট নিন</button>' : ""}
+${AS && EMBED ? '<button type="button" class="btn fee-action-print" data-as-previous-due>＋ পূর্বের বকেয়া যোগ করুন</button><button type="button" class="btn fee-action-pay" data-as-pay>৳ পেমেন্ট নিন</button>' : ""}
 </div>`;
     },
     // অনলাইন কুইজ: চলমান (শুরু করো), সামনে, আগে দেওয়া (নম্বর ও উত্তর)
@@ -730,7 +731,7 @@ ${AS && EMBED ? '<button type="button" class="btn fee-action-pay" data-as-pay>�
       if (EMBED) {
         document.documentElement.classList.add("embed");
         if (!$("#tabs [data-t=\"eval\"]")) $("#tabs [data-t=\"home\"]").insertAdjacentHTML("afterend", '<button data-t="eval" class="tab-eval">📊 মূল্যায়ন প্রতিবেদন</button>');
-        document.addEventListener("click", (ev) => { if (ev.target.closest("[data-as-pay]")) parent.postMessage({ sicAct: "pay", id: AS }, location.origin); if (ev.target.closest("[data-as-eval]")) parent.postMessage({ sicAct: "eval", id: AS }, location.origin); });
+        document.addEventListener("click", (ev) => { if (ev.target.closest("[data-as-previous-due]")) parent.postMessage({ sicAct: "previousDue", id: AS }, location.origin); if (ev.target.closest("[data-as-pay]")) parent.postMessage({ sicAct: "pay", id: AS }, location.origin); if (ev.target.closest("[data-as-eval]")) parent.postMessage({ sicAct: "eval", id: AS }, location.origin); });
         // অ্যাডমিন প্যানেলের বোতাম: নাম / তথ্য সম্পাদনা আর কোর্স (মডিউল) বদল — কাজটা অ্যাডমিন পাতা করে
         if (!$(".as-acts")) { $("#logout").insertAdjacentHTML("beforebegin", `<span class="as-acts no-print"><button type="button" class="btn sm gold" data-as="eval">📊 মূল্যায়ন প্রতিবেদন</button><button type="button" class="btn sm line" data-as="report">📋 স্টুডেন্ট রিপোর্ট</button><button type="button" class="btn sm gold" data-as="edit">✎ Edit</button><button type="button" class="btn sm line" data-as="course">📚 কোর্স / মডিউল</button><button type="button" class="btn sm line" data-as="sms">📩 আইডি ও PIN SMS</button><button type="button" class="btn sm line" data-as="pause">${D.profile.status === "inactive" ? "▶ পড়া আবার চালু" : "⏸ পড়া বন্ধ রাখুন"}</button></span>`);
           $$(".as-acts [data-as]").forEach((b) => (b.onclick = () => parent.postMessage({ sicAct: b.dataset.as, id: AS }, location.origin))); }

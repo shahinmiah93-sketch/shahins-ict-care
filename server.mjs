@@ -811,7 +811,7 @@ function enrollmentDue(e, context = {}) {
 function feeSummary(s) {
   const items = db.enrollments.filter((e) => e.studentId === s.id).map((e) => {
     const c = db.courses.find((x) => x.id === e.courseId) || {};
-    return { enrollmentId: e.id, courseId: e.courseId, course: c.name || "", status: e.status, chapters: e.chapters || [], fee: e.fee, feeLocked: !!e.feeLocked, discount: e.discount, discountPct: num(e.discountPct) || 0, startDate: e.startDate, ...enrollmentDue(e) };
+    return { enrollmentId: e.id, courseId: e.courseId, course: e.kind === "previous_due" ? "পূর্বের বকেয়া" : c.name || "", kind: e.kind, note: e.note || "", status: e.status, chapters: e.chapters || [], fee: e.fee, feeLocked: !!e.feeLocked, discount: e.discount, discountPct: num(e.discountPct) || 0, startDate: e.startDate, ...enrollmentDue(e) };
   });
   const totalDue = items.reduce((t, i) => t + i.due, 0);
   const mine = db.payments.filter((p) => p.studentId === s.id); // ছাড় (discount) নগদ জমা নয়, কিন্তু বকেয়া কমায়
@@ -1100,7 +1100,7 @@ function receiptCoverage(cv) {
 function receiptHtml(p) {
   const s = receiptStudent(p.studentId) || { name: p.studentId };
   const enr = db.enrollments.find((e) => e.id === p.enrollmentId);
-  const c = enr && db.courses.find((course) => course.id === enr.courseId);
+  const c = enr && (enr.kind === "previous_due" ? { name: "পূর্বের বকেয়া", feeType: "once" } : db.courses.find((course) => course.id === enr.courseId));
   const st = db.settings, org = st.nameBn || "শাহিন'স আইসিটি কেয়ার", logo = "/images/logo-receipt.png";
   const cov = feeCoverage(p, s);
   const kind = !c ? (cov ? "মাসিক ফি" : "সাধারণ ফি") : c.feeType === "monthly" ? (cov ? "মাসিক ফি" : `মাসিক ফি${p.month ? " — " + receiptMonth(p.month) : ""}`) : c.feeType === "chapter" ? "অধ্যায়ভিত্তিক ফি" : "কোর্স ফি";
@@ -1933,6 +1933,21 @@ async function enrollmentStartAction(req, res) {
 
 // ভর্তি হওয়া মডিউলের ছাড় বদলানো — টাকা বা শতাংশে। আগে প্রিভিউ (আগের / নতুন হিসাব), তারপর সংরক্ষণ; ফি-র বেশি ছাড় হয় না।
 // মাসিক মডিউলে ছাড় প্রতি মাসের ফি থেকে কমে, আর আগের মাসগুলোও নতুন হারে ধরা হয়; আগের পেমেন্ট যেমন ছিল তেমনই থাকে।
+async function previousDueAction(req, res) {
+  const b = await readBody(req), studentId = str(b.studentId, 40), amount = Number(b.amount), requestId = str(b.requestId, 80), note = str(b.note, 300);
+  if (!db.students.some(s => s.id === studentId)) return send(res, 404, { error: "শিক্ষার্থী পাওয়া যায়নি" });
+  if (!Number.isSafeInteger(amount) || amount <= 0 || amount > 10000000 || !requestId || !note) return send(res, 400, { error: "সঠিক টাকার পরিমাণ এবং কারণ / নোট দিন" });
+  const existing = db.enrollments.find(e => e.kind === "previous_due" && e.requestId === requestId);
+  if (existing) return send(res, existing.studentId === studentId && existing.fee === amount && existing.note === note ? 200 : 409, existing.studentId === studentId && existing.fee === amount && existing.note === note ? { ok: true, item: existing } : { error: "অনুরোধটি বদলেছে। ফর্ম আবার খুলুন।" });
+  const original = JSON.stringify(db);
+  fs.copyFileSync(DB_FILE, path.join(BACKUPS, `before-previous-due-${Date.now()}.json`));
+  try {
+    const item = { id: uid("enr"), studentId, courseId: "__previous_due", kind: "previous_due", requestId, note, fee: amount, feeLocked: true, discount: 0, chapters: [], startDate: today(), status: "active", createdAt: new Date().toISOString() };
+    db.enrollments.push(item);
+    saveDb();
+    return send(res, 200, { ok: true, item });
+  } catch (error) { db = JSON.parse(original); writeJsonAtomic(DB_FILE, db); throw error; }
+}
 async function sessionCourseFeeAction(req, res) {
   const input = await readBody(req), session = str(input.session, 40), courseId = str(input.courseId, 60), fee = Number(input.fee);
   const course = db.courses.find(c => c.id === courseId);
@@ -3092,7 +3107,7 @@ async function api(req, res, url) {
     const { pin, note, profileChangeHistory, ...profile } = s;
     const fees = feeSummary(s);
     return send(res, 200, {
-      profile, profileCompletion: studentProfileCompletion(s), batch, courses: fees.items.filter((i) => i.status === "active").map((i) => i.course),
+      profile, profileCompletion: studentProfileCompletion(s), batch, courses: fees.items.filter((i) => i.status === "active" && i.kind !== "previous_due").map((i) => i.course),
       attendance: attendanceFor(s.id), results: resultsFor(s), schedule: scheduleFor(s),
       classMoments: liveGallery(true).sort((a, b) => (b.date || "").localeCompare(a.date || "")),
       examRoutines: db.examRoutines.filter((r) => routineForStudent(r, s)).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).map(({ id, title, type, pdf, createdAt }) => ({ id, title, type, pdf, createdAt })),
@@ -3613,6 +3628,7 @@ async function api(req, res, url) {
   if (p === "/api/admin/gallery-delete" && m === "POST") return galleryDeleteAction(req, res);
   if (p === "/api/admin/enrollment-start" && m === "POST") return enrollmentStartAction(req, res);
   if (p === "/api/admin/session-course-fee" && m === "POST") return sessionCourseFeeAction(req, res);
+  if (p === "/api/admin/previous-due" && m === "POST") return previousDueAction(req, res);
   if (p === "/api/admin/enrollment-discount" && m === "POST") return enrollmentDiscountAction(req, res);
   if (p === "/api/admin/payment-edit" && m === "POST") return paymentEditAction(req, res);
 
