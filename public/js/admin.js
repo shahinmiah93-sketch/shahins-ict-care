@@ -2941,6 +2941,28 @@ ${list.map(receiptHtml).join("")}
     return out;
   }
 
+  function sessionCourseFeeForm() {
+    let preview = null;
+    const payload = () => ({ session: $("#scfSession").value, courseId: $("#scfCourse").value, fee: $("#scfFee").value });
+    openModal({ title: "সেশনভিত্তিক কোর্স ফি", body: `<div class="fgrid"><label>সেশন<select id="scfSession">${opt([...new Set(DB.students.map(s => s.session))].filter(Boolean).sort().map(s => [s,s]), "HSC-27")}</select></label><label>এককালীন কোর্স<select id="scfCourse">${opt(DB.courses.filter(c=>c.feeType === "once").map(c=>[c.id,c.name]), "")}</select></label><label>সবার নির্ধারিত মোট ফি (৳)<input id="scfFee" type="number" min="0" step="1"></label></div><p>এই সেশন ও কোর্সে বর্তমানে ভর্তি সক্রিয় ও নিষ্ক্রিয় সবার মোট ফি হবে এই টাকা। আগের কোর্স-ছাড় এর মধ্যে অন্তর্ভুক্ত; জমার রসিদ বদলাবে না।</p><button type="button" class="btn line" id="scfPreview">হিসাব দেখুন</button><div id="scfResult" aria-live="polite"></div>`,
+      saveText: "সবার ফি সংরক্ষণ", onSave: async () => {
+        if (!preview) throw new Error("আগে হিসাব দেখুন");
+        const r = await api("/api/admin/session-course-fee", { body: { ...payload(), commit: true, token: preview.token } });
+        await load(); route(); toast(`${bn(r.students)} জনের কোর্স ফি সংরক্ষণ হয়েছে`); return true;
+      }
+    });
+    const reset = () => { preview = null; $("#modalSave").disabled = true; $("#scfResult").textContent = ""; };
+    reset();
+    for (const id of ["#scfSession", "#scfCourse", "#scfFee"]) $(id).oninput = reset;
+    $("#scfPreview").onclick = async () => {
+      reset();
+      try { preview = await api("/api/admin/session-course-fee", { body: payload() });
+        $("#scfResult").textContent = `${preview.session} · ${preview.course} · ${bn(preview.students)} জন। জনপ্রতি ${money(preview.fee)}। মোট ফি: ${money(preview.before)} → ${money(preview.after)}। পরিবর্তন হবে ${bn(preview.changed)}টি রেকর্ডে।`;
+        $("#modalSave").disabled = !preview.changed;
+      } catch(e) { $("#modalErr").textContent = e.message; }
+    };
+  }
+
   function fees(c, tab) {
     const act = activeStudents();
     const dues = DB.students.filter((s) => s.fees.balance > 0).sort((a, b) => Number(a.status === "inactive") - Number(b.status === "inactive") || b.fees.balance - a.fees.balance); const dueCalls = window.SICDues({ get DB() { return DB; }, batchName, load, paymentForm, openForm }), dcPending = dueCalls.pending();
@@ -2953,7 +2975,7 @@ ${list.map(receiptHtml).join("")}
       </div>
       <div class="card">
         <div class="toolbar fee-top">
-          <button class="btn gold" id="newPay">+ একজনের পেমেন্ট</button>
+          <button class="btn gold" id="newPay">+ একজনের পেমেন্ট</button><button class="btn line" id="sessionCourseFee">সেশনভিত্তিক কোর্স ফি</button>
           <a class="btn ${tab === "batch" ? "" : "gold"}" href="#fees/batch">+ ব্যাচ ভিত্তিক পেমেন্ট</a>
         </div>
         <div class="toolbar fee-top">
@@ -2966,6 +2988,7 @@ ${list.map(receiptHtml).join("")}
         <div id="feeBody"></div>
       </div>`;
     $("#newPay").onclick = () => paymentForm();
+    $("#sessionCourseFee").onclick = sessionCourseFeeForm;
     const body = $("#feeBody");
     if (tab === "batch") return batchPay(body);
     if (tab === "calls") return dueCalls(body);

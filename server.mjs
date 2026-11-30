@@ -1933,6 +1933,33 @@ async function enrollmentStartAction(req, res) {
 
 // ভর্তি হওয়া মডিউলের ছাড় বদলানো — টাকা বা শতাংশে। আগে প্রিভিউ (আগের / নতুন হিসাব), তারপর সংরক্ষণ; ফি-র বেশি ছাড় হয় না।
 // মাসিক মডিউলে ছাড় প্রতি মাসের ফি থেকে কমে, আর আগের মাসগুলোও নতুন হারে ধরা হয়; আগের পেমেন্ট যেমন ছিল তেমনই থাকে।
+async function sessionCourseFeeAction(req, res) {
+  const input = await readBody(req), session = str(input.session, 40), courseId = str(input.courseId, 60), fee = Number(input.fee);
+  const course = db.courses.find(c => c.id === courseId);
+  if (!session || !course || course.feeType !== "once" || input.fee === "" || input.fee == null || !Number.isInteger(fee) || fee < 0 || fee > 1e7) return send(res, 400, { error: "সেশন, এককালীন কোর্স ও সঠিক ফি দিন" });
+  const ids = new Set(db.students.filter(s => s.session === session).map(s => s.id));
+  const list = db.enrollments.filter(e => ids.has(e.studentId) && e.courseId === courseId);
+  const rows = list.map(e => ({ id: e.id, studentId: e.studentId, before: enrollmentDue(e).due, after: fee }));
+  const changed = list.filter(e => num(e.fee) !== fee || num(e.discount) !== 0 || num(e.discountPct) !== 0);
+  const result = { session, course: course.name, fee, students: new Set(list.map(e => e.studentId)).size, changed: changed.length, before: rows.reduce((t,r)=>t+r.before,0), after: rows.reduce((t,r)=>t+r.after,0) };
+  const token = crypto.createHash("sha256").update(JSON.stringify({ session, courseId, fee, list })).digest("hex");
+  if (input.commit !== true) return send(res, 200, { ...result, token });
+  if (input.token !== token) return send(res, 409, { error: "তথ্য বদলেছে। আবার হিসাব দেখুন" });
+  if (!changed.length) return send(res, 200, { ok: true, ...result });
+  const original = JSON.stringify(db);
+  fs.copyFileSync(DB_FILE, path.join(BACKUPS, `before-session-fee-${Date.now()}.json`));
+  try {
+    const at = new Date().toISOString();
+    for (const e of changed) {
+      e.discountHistory = [...(e.discountHistory || []), { from: num(e.discount), to: 0, pct: 0, feeFrom: num(e.fee), feeTo: fee, at, reason: "Session course fee adjustment", session }].slice(-50);
+      if (!e.feeLocked) e.feeBefore = num(e.fee);
+      e.fee = fee; e.feeLocked = true; e.discount = 0; delete e.discountPct; e.updatedAt = at;
+    }
+    saveDb();
+    return send(res, 200, { ok: true, ...result });
+  } catch (error) { db = JSON.parse(original); writeJsonAtomic(DB_FILE, db); throw error; }
+}
+
 async function enrollmentDiscountAction(req, res) {
   const input = await readBody(req);
   const e = db.enrollments.find(x => x.id === str(input?.id, 60));
@@ -3584,6 +3611,7 @@ async function api(req, res, url) {
   if (p === "/api/admin/admission-import" && m === "POST") return admissionImportAction(req, res);
   if (p === "/api/admin/gallery-delete" && m === "POST") return galleryDeleteAction(req, res);
   if (p === "/api/admin/enrollment-start" && m === "POST") return enrollmentStartAction(req, res);
+  if (p === "/api/admin/session-course-fee" && m === "POST") return sessionCourseFeeAction(req, res);
   if (p === "/api/admin/enrollment-discount" && m === "POST") return enrollmentDiscountAction(req, res);
   if (p === "/api/admin/payment-edit" && m === "POST") return paymentEditAction(req, res);
 
