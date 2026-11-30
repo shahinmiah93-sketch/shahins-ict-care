@@ -609,7 +609,7 @@ ${list.map(receiptHtml).join("")}
   };
 
   // মেনুর ৭টা ভাগ: প্রতিটার ভেতরের পাতাগুলো পাতার উপরে বোতাম হিসেবে — [পাতা, নাম, সংখ্যার badge-এর id]
-  const SEC_NAME = { admission: "ভর্তি", students: "শিক্ষার্থী", exams: "পরীক্ষা ও ফলাফল", website: "ওয়েবসাইট", teachers: "সেটআপ" };
+  const SEC_NAME = { admission: "ভর্তি", students: "শিক্ষার্থী", exams: "পরীক্ষা ও মূল্যায়ন", website: "ওয়েবসাইট", teachers: "সেটআপ" };
   const SECTIONS = [
     ["admission", [["admission", "ভর্তি ফর্ম"], ["applications", "অনলাইন আবেদন", "appBadge"], ["onlineApps", "অনলাইন কোর্সে ভর্তি", "oaBadge"], ["leads", "সম্ভাব্য শিক্ষার্থী", "enqBadge"]]],
     ["exams", [["exams", "পরীক্ষা"], ["results", "পরীক্ষার ফলাফল"], ["evaluation", "শিক্ষার্থীর মূল্যায়ন"]]],
