@@ -22,14 +22,18 @@ test('Institute name is Hind Siliguri; address, fee-rule box are black; info lab
 });
 import vm from 'node:vm';
 test('Paid cards show paid notice and signature; outstanding cards retain reminder', () => {
-  const logic = card.slice(card.indexOf('        const paymentCredit'), card.indexOf('        const stat'));
-  const run = (monthly, due, amount, discount = 0) => vm.runInNewContext(logic + ';({isPaid,message})', {
+  const logic = card.slice(card.indexOf('        const payments'), card.indexOf('        const stat'));
+  const run = (monthly, due, amount, discount = 0) => vm.runInNewContext(logic + ';({isPaid,message,paidAmount,paymentDiscount,cardBalance,paymentSummary})', {
     monthly, T: {due}, it: {enrollmentId:'e1',due:4200}, s: {id:'test',fees:{items:[{}],balance:0}},
-    DB: {payments:[{studentId:'test',enrollmentId:'e1',amount,discount}]}, cardNote:'reminder'
+    DB: {payments:[{studentId:'test',enrollmentId:'e1',amount,discount}]}, cardNote:'reminder', money: v => String(v)
   });
   assert.equal(run(false,0,4200).isPaid,true);
   assert.match(run(false,0,4200).message,/Paid/);
   assert.equal(run(false,0,4000).message,'reminder');
+  assert.equal(run(false,0,4000).paidAmount,4000);
+  assert.equal(run(false,0,4000).cardBalance,200);
+  assert.match(run(false,0,4000).paymentSummary,/মোট জমা/);
+  assert.match(run(false,0,4000).paymentSummary,/বকেয়া/);
   assert.equal(run(false,0,4000,200).isPaid,true);
   assert.equal(run(true,0,0).isPaid,true);
   assert.equal(run(true,50,0).isPaid,false);

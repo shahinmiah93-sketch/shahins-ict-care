@@ -2811,8 +2811,13 @@ ${list.map(receiptHtml).join("")}
         const sum = (list, f) => list.reduce((t, mk) => t + f(mk), 0);
         const col = (list) => ({ fee: sum(list, feeOf), paid: sum(list, (mk) => feeOf(mk) - dues[mk]), due: sum(list, (mk) => dues[mk]) });
         const P = col(prev), T = col(keys);
-        const paymentCredit = it ? DB.payments.filter(p => p.studentId === s.id && (p.enrollmentId === it.enrollmentId || (s.fees.items.length === 1 && !p.enrollmentId))).reduce((total, p) => total + Number(p.amount || 0) + Number(p.discount || 0), 0) : 0;
+        const payments = DB.payments.filter(p => p.studentId === s.id && (!it || p.enrollmentId === it.enrollmentId || (s.fees.items.length === 1 && !p.enrollmentId)));
+        const paidAmount = payments.reduce((total, p) => total + Number(p.amount || 0), 0);
+        const paymentDiscount = payments.reduce((total, p) => total + Number(p.discount || 0), 0);
+        const paymentCredit = paidAmount + paymentDiscount;
         const cardBalance = monthly ? T.due : it ? Number(it.due || 0) - paymentCredit : Number(s.fees.balance || 0);
+        const totalFee = monthly ? T.fee : it ? Number(it.due || 0) : Number(s.fees.totalDue || 0);
+        const paymentSummary = `<div class="card-totals"><div><i>মোট ফি</i><b>${money(totalFee)}</b></div><div><i>মোট জমা</i><b>${money(paidAmount)}</b></div>${paymentDiscount > 0 ? `<div><i>পেমেন্টে ছাড়</i><b>${money(paymentDiscount)}</b></div>` : ""}<div><i>বকেয়া</i><b>${money(Math.max(0, cardBalance))}</b></div>${cardBalance < 0 ? `<div><i>অগ্রিম</i><b>${money(-cardBalance)}</b></div>` : ""}</div>`;
         const isPaid = cardBalance <= 0;
         const message = isPaid ? "পরিশোধিত (Paid) — কোনো বকেয়া নেই।" : cardNote;
         const stat = (d, has) => (!has ? "—" : d > 0 ? "বাকি " + money(d) : "পরিশোধ");
@@ -2825,7 +2830,7 @@ ${list.map(receiptHtml).join("")}
             <div class="tt"><b>বেতন কার্ড</b><small>${esc(new Date(mo + "-01T00:00:00").toLocaleString("en-US", { month: "long" }) + "-" + mo.slice(2, 4))}</small></div></div>
           <div class="info"><span><i>নাম</i><b class="nm">${esc(s.name)}</b></span><span><i>আইডি</i><b>${esc(s.id)}</b></span><span><i>ভর্তির তারিখ</i><b>${s.admissionDate ? U.date(s.admissionDate) : "—"}</b></span><span><i>সেশন</i><b>${esc(s.session || "—")}</b></span><span><i>ব্যাচ</i><b>${(() => { const bt = DB.batches.find((x) => x.id === s.batchId); return esc(bt ? [bt.days, bt.time ? bt.time.replace(/s*টা$/, "") + " টা" : ""].filter(Boolean).join(": ") || bt.name : "—"); })()}</b></span>
             <span><i>মডিউল</i><b class="cl">${esc(it ? it.course : "সাধারণ")}</b></span><span><i>${monthly ? "মাসিক ফি" : "কোর্স ফি"}</i><b>${it ? (monthly ? feeCell(it) : money(it.net)) : "—"}</b></span></div>
-          <div class="body">${grid}${mo > thisMonth() ? '<p style="font-size:10px;margin:4px 0">আগের মাসের উপস্থিতি সমন্বয় ও নির্বাচিত মাসের পুরো ফি।</p>' : ""}<div class="nt"><div class="nt-m"><i>শিক্ষকের বার্তা</i><b>${esc(message)}</b></div><div class="nt-p"><i>ফি দেওয়ার নিয়ম</i>${payWays}</div></div></div>
+          <div class="body">${paymentSummary}${grid}${mo > thisMonth() ? '<p style="font-size:10px;margin:4px 0">আগের মাসের উপস্থিতি সমন্বয় ও নির্বাচিত মাসের পুরো ফি।</p>' : ""}<div class="nt"><div class="nt-m"><i>শিক্ষকের বার্তা</i><b>${esc(message)}</b></div><div class="nt-p"><i>ফি দেওয়ার নিয়ম</i>${payWays}</div></div></div>
           <div class="ft"><div class="sg">${isPaid ? `<img class="card-signature" src="${location.origin}/images/signature.png" alt="শাহিন স্যারের স্বাক্ষর">` : ""}গ্রহণকারীর স্বাক্ষর</div></div>
         </section>`;
       };
@@ -2844,6 +2849,7 @@ ${list.map(receiptHtml).join("")}
         .hd{display:flex;align-items:flex-start;gap:2.5mm;padding-bottom:1.6mm;border-bottom:1.4px solid #0b3b36}
         .hd img{flex:none;width:auto;height:10.5mm;max-width:26mm;object-fit:contain;margin-top:-2.7mm}.org{display:block;min-width:0}.org b{display:block;font:700 15px/1.2 'Hind Siliguri','Nirmala UI',sans-serif;color:#0b3b36}.org small{display:block;color:#000;font-size:10px;line-height:1.3}
         .tt{margin-left:auto;text-align:center}.tt b{display:block;font:700 15px/1.1 'Hind Siliguri',sans-serif;color:#fff;background:#0b3b36;padding:1mm 3mm;border-radius:1.2mm}.tt small{display:block;margin-top:1mm;color:#0f766e;font:700 12px/1.1 'Hind Siliguri',sans-serif;letter-spacing:.3px} /* মাস-বছর (যেমন November-26) বেতন কার্ডের নিচে, মাঝ বরাবর, গাঢ় সবুজ */
+        .card-totals{display:flex;border:1px solid #bccbc7;border-radius:1.2mm;margin:2mm 0;overflow:hidden}.card-totals>div{flex:1;padding:1.5mm 2mm;border-right:1px solid #bccbc7}.card-totals>div:last-child{border-right:0}.card-totals i{display:block;font-style:normal;font-size:10px}.card-totals b{display:block;font-size:15px;color:#000}
         .mg .pv{background:#f3f5f4}.mg .tt2{background:#eef2f0;font-weight:700}.mg .tt2.one{font-size:15px;color:#b4233c;text-align:center;vertical-align:middle}.mg .tt2.one.paid{color:#15803d}
         .info{display:grid;grid-template-columns:50mm repeat(6,auto);gap:0;border:1px solid #cfd8d4;border-radius:1.2mm;overflow:hidden} /* নামের ঘর ৫০ মিমি (এর বেশি লম্বা নাম ছোট হয়ে এক লাইনে), বাকি জায়গা ডানের ঘরগুলোয় ভাগ হয় */
         .info span{padding:1mm 1.5mm;border-right:1px solid #e3e9e6;white-space:nowrap;min-width:0}.info .nm,.info .cl{display:block;overflow:hidden;text-overflow:ellipsis}.info .cl{max-width:34mm}.info span:last-child{border-right:0}.info i{display:block;font-style:normal;color:#000;font-weight:700;font-size:8.5px}.info b{font-size:11px}
@@ -2857,7 +2863,7 @@ ${list.map(receiptHtml).join("")}
         .pl th,.pl td{text-align:left}.pl .n{text-align:right}.pl .c{text-align:center;color:#6a7a76}.pl .more{text-align:center;color:#6a7a76;font-size:9px}
         .due{color:#b4233c;font-weight:700}.ok{color:#0b6b45;font-weight:700}
         .ft{display:flex;align-items:flex-end;justify-content:flex-end}
-        .sg{position:relative;width:38mm;text-align:center;font-size:9.5px;font-weight:600}.card-signature{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:29mm;height:7mm;object-fit:contain}.sg::before{content:"";display:block;width:32mm;margin:0 auto .8mm;border-top:.6px solid #1d2b28}
+        .sg{position:relative;width:38mm;text-align:center;font-size:9.5px;font-weight:600}.card-signature{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:20mm;height:5mm;object-fit:contain}.sg::before{content:"";display:block;width:32mm;margin:0 auto .8mm;border-top:.6px solid #1d2b28}
         .receipt-signature{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:29mm;height:7mm;object-fit:contain}
       .pb{position:sticky;top:0;background:#0b3b36;color:#fff;text-align:center;padding:8px;z-index:2}.pb button{font:inherit;font-weight:700;padding:6px 18px;border:0;border-radius:999px;background:#f3c55d;cursor:pointer}
         @media print{body{background:#fff}.pb{display:none}.pg{margin:0 auto;box-shadow:none;break-after:page}.pg:last-child{break-after:auto}}</style></head><body>
