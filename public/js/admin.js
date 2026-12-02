@@ -3034,7 +3034,7 @@ ${list.map(receiptHtml).join("")}
       </div>
       <div class="card">
         <div class="toolbar fee-top">
-          <button class="btn gold" id="newPay">+ একজনের পেমেন্ট</button><button class="btn line" id="sessionCourseFee">সেশনভিত্তিক কোর্স ফি</button>
+          <button class="btn gold" id="newPay">+ একজনের পেমেন্ট</button>
           <a class="btn ${tab === "batch" ? "" : "gold"}" href="#fees/batch">+ ব্যাচ ভিত্তিক পেমেন্ট</a>
           <button type="button" class="btn gold" id="newPreviousDue">＋ পূর্বের বকেয়া যোগ করুন</button>
         </div>
@@ -3049,7 +3049,6 @@ ${list.map(receiptHtml).join("")}
       </div>`;
     $("#newPay").onclick = () => paymentForm();
     $("#newPreviousDue").onclick = () => previousDueForm();
-    $("#sessionCourseFee").onclick = sessionCourseFeeForm;
     const body = $("#feeBody");
     if (tab === "batch") return batchPay(body);
     if (tab === "calls") return dueCalls(body);
@@ -3582,6 +3581,7 @@ ${list.map(receiptHtml).join("")}
   function courses(c) {
     const act = activeStudents();
     c.innerHTML = `
+      <div class="card"><div class="card-head"><div><h3>সেশনভিত্তিক কোর্স ফি</h3><p>সেশন অনুযায়ী এককালীন কোর্সের ফি নির্ধারণ করুন।</p></div><button type="button" class="btn gold" id="sessionCourseFee">সেশনভিত্তিক কোর্স ফি</button></div></div>
       ${[["offline", "", "কোচিংয়ে সরাসরি ক্লাস"], ["online", "", "অনলাইনে ক্লাস"]].map(([md, ic, sub]) => `<div class="card cm-panel ${md === "online" ? "t-on" : "t-off"}"><div class="card-head">${panelHead(ic, (md === "online" ? "অনলাইন" : "অফলাইন") + " কোর্স মডিউল", `${sub} · ${bn(DB.courses.filter((m) => modeOf(m) === md).length)}টি মডিউল`)}<button class="btn gold" data-addc="${md}">+ নতুন মডিউল</button></div>
         <div class="tbl-wrap"><table><thead><tr><th>মডিউল</th><th>ফি</th><th class="num">ভর্তি আছে</th><th>ওয়েবসাইটে</th><th></th></tr></thead><tbody>
         ${DB.courses.filter((m) => modeOf(m) === md).map((m) => `<tr><td>${m.image ? `<img class="cm-thumb" src="/api/cimage/${m.id}/image?v=${m.image.v}" alt="">` : ""}<b>${esc(m.code)} — ${esc(m.name)}</b>${m.routine ? ' <span class="chip">রুটিন</span>' : ""} ${m.popular ? '<span class="chip gold">জনপ্রিয়</span>' : ""}<small>${esc(m.short)}</small>${m.feeType === "chapter" ? `<small>${(m.chapters || []).map((x) => `${esc(x.id)}: ${money(x.fee)}`).join(" · ")}</small>` : ""}</td>
@@ -3604,6 +3604,7 @@ ${list.map(receiptHtml).join("")}
             </tbody></table></div></div>`;
         }).join("") || '<p class="empty">কোনো সেশন নেই — "নতুন সেশন খুলুন" চাপুন</p>'}
       </div>`;
+    $("#sessionCourseFee").onclick = sessionCourseFeeForm;
     $("#addS").onclick = () => sessionForm();
     $("#addCl").onclick = () => closureForm();
     c.onclick = async (e) => {
