@@ -2466,13 +2466,13 @@ ${list.map(receiptHtml).join("")}
   }
   function previousDueForm(studentId) {
     const s = studentById(studentId), requestId = crypto.randomUUID();
-    if (!s) return;
     openForm({ title: "পূর্বের বকেয়া যোগ করুন", saveText: "বকেয়া সংরক্ষণ করুন", fields: [
-      { type: "html", html: `<p><b>${esc(s.name)}</b> · ${esc(s.id)}</p><p>এই টাকা একবার আলাদাভাবে যোগ হবে। কোর্সের ফি ও আগের জমা বদলাবে না।</p>` },
+      ...(s ? [{ type: "html", html: `<p><b>${esc(s.name)}</b> · ${esc(s.id)}</p>` }] : [{ name: "studentId", label: "শিক্ষার্থী — আইডি ও নাম", type: "select", required: true, wide: true, options: [["", "শিক্ষার্থী বেছে নিন"], ...DB.students.map(x => [x.id, `${x.id} — ${x.name}`])] }]),
+      { type: "html", html: `<p>এই টাকা একবার আলাদাভাবে যোগ হবে। কোর্সের ফি ও আগের জমা বদলাবে না।</p>` },
       { name: "amount", label: "পূর্বের বকেয়া (৳)", type: "number", min: 1, required: true },
       { name: "note", label: "কারণ / নোট", required: true, wide: true, placeholder: "কোন সময়ের বা কীসের বকেয়া" }
     ], onSave: async d => {
-      await api("/api/admin/previous-due", { body: { studentId, amount: Number(d.amount), note: d.note, requestId } });
+      await api("/api/admin/previous-due", { body: { studentId: s?.id || d.studentId, amount: Number(d.amount), note: d.note, requestId } });
       await load(); route(); toast("পূর্বের বকেয়া সংরক্ষণ হয়েছে");
     } });
   }
@@ -3001,6 +3001,8 @@ ${list.map(receiptHtml).join("")}
         <div id="feeBody"></div>
       </div>`;
     $("#newPay").onclick = () => paymentForm();
+    $("#newPay").insertAdjacentHTML("afterend", '<button type="button" class="btn gold" id="newPreviousDue">＋ পূর্বের বকেয়া যোগ করুন</button>');
+    $("#newPreviousDue").onclick = () => previousDueForm();
     $("#sessionCourseFee").onclick = sessionCourseFeeForm;
     const body = $("#feeBody");
     if (tab === "batch") return batchPay(body);
