@@ -780,7 +780,7 @@ function enrollmentDue(e, context = {}) {
       if (i === 0) { firstNet = row.fee; firstClasses = row.got; firstTotal = row.total; }
       continue;
     }
-    if (month >= "2026-11" && s && (s.status !== "inactive" || pauseDates.some(date => date.slice(0, 7) > month)) && b && wd.length) {
+    if (i > 0 && month >= "2026-11" && s && (s.status !== "inactive" || pauseDates.some(date => date.slice(0, 7) > month)) && b && wd.length) {
       const monthEnd = ymd(new Date(Y, M + 1, 0));
       const cutoff = [monthEnd, end, today()].sort()[0];
       const dates = Object.entries(db.attendance || {}).filter(([key, marks]) => key.slice(0, 7) === month && key.slice(0, 10) >= e.startDate && key.slice(0, 10) <= cutoff && marks[s.id] === "P").map(([key]) => key.slice(0, 10));
@@ -793,7 +793,7 @@ function enrollmentDue(e, context = {}) {
       continue;
     }
     // ভর্তির মাস: ১–৬ তারিখে শুরু হলে পুরো মাস ধরা হয়, পরে হলে শুরুর দিন থেকে (পুরনো ভর্তিতে পুরো মাস)
-    const fromDay = i === 0 && e.firstTotal && !e.firstGrace ? start.getDate() : 1;
+    const fromDay = i === 0 && start.getDate() > FULL_FEE_UNTIL_DAY ? start.getDate() : 1;
     const monthNet = monthlyFeeFor(c, e, `${Y}-${pad2(M + 1)}`);
     const r = wd.length ? monthFee(monthNet, wd, Y, M, fromDay, fc.dates, pause ? Number(pause.slice(8)) : Infinity) : { fee: monthNet };
     due += r.fee;

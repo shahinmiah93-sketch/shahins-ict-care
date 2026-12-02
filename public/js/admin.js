@@ -78,7 +78,7 @@
     if (!b || !enr.startDate) return net;
     const st = new Date(enr.startDate + "T00:00:00");
     net = U.monthlyFeeFor(courseById(enr.courseId) || {}, enr, enr.startDate.slice(0, 7));
-    const fromDay = enr.firstTotal && !enr.firstGrace ? st.getDate() : 1;
+    const fromDay = st.getDate() > U.FULL_FEE_UNTIL_DAY ? st.getDate() : 1;
     return U.monthFee(net, b.days, st.getFullYear(), st.getMonth(), fromDay, U.feeClosedDates(DB.closures, b.id)).fee;
   }
   // ভর্তি ফর্ম প্রিন্ট — d: শিক্ষার্থী বা আবেদন; enr: মডিউলে ভর্তি (থাকলে)

@@ -153,3 +153,24 @@ test('Downloadable demo has every admission column, phone text formats and no de
  const p=await a.call(input);const r=await a.call({...input,commit:true,previewToken:p.data.token});assert.equal(r.status,200);
  assert.equal(a.ctx.db.students[0].name,'Earlier');assert.equal(a.ctx.db.students[0].id,'270001');assert.equal(a.ctx.db.students[1].name,'Later');
  });
+
+test('November 9 admission prorates without cached flags or with stale grace flags', () => {
+  const {ctx} = app();
+  ctx.today = () => '2026-12-03';
+  ctx.db.courses[0].monthlyFees = [{from:'2026-08',to:'2026-11',fee:800},{from:'2026-12',to:'',fee:1000}];
+  const student = {id:'280193',batchId:'b1',admissionDate:'2026-11-09'};
+  ctx.db.students.push(student);
+  const enrollment = {id:'e1',studentId:student.id,courseId:'c1',startDate:'2026-11-09',fee:1000,discount:0,status:'active'};
+  ctx.db.enrollments.push(enrollment);
+  ctx.db.payments.push({studentId:student.id,amount:600});
+  for (const flags of [{},{firstTotal:13,firstGrace:true}]) {
+    Object.assign(enrollment,flags);
+    const fees=ctx.feeSummary(student);
+    assert.equal(fees.items[0].firstNet,600);
+    assert.equal(fees.totalDue,1600);
+    assert.equal(fees.balance,1000);
+    assert.equal(fees.items[0].breakdown[0].late,true);
+  }
+  enrollment.startDate='2026-11-06';
+  assert.equal(ctx.enrollmentDue(enrollment).firstNet,800);
+});
