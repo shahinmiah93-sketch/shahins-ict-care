@@ -1934,18 +1934,27 @@ async function enrollmentStartAction(req, res) {
 // ভর্তি হওয়া মডিউলের ছাড় বদলানো — টাকা বা শতাংশে। আগে প্রিভিউ (আগের / নতুন হিসাব), তারপর সংরক্ষণ; ফি-র বেশি ছাড় হয় না।
 // মাসিক মডিউলে ছাড় প্রতি মাসের ফি থেকে কমে, আর আগের মাসগুলোও নতুন হারে ধরা হয়; আগের পেমেন্ট যেমন ছিল তেমনই থাকে।
 async function previousDueAction(req, res) {
-  const b = await readBody(req), studentId = str(b.studentId, 40), amount = Number(b.amount), requestId = str(b.requestId, 80), note = str(b.note, 300);
-  if (!db.students.some(s => s.id === studentId)) return send(res, 404, { error: "শিক্ষার্থী পাওয়া যায়নি" });
-  if (!Number.isSafeInteger(amount) || amount <= 0 || amount > 10000000 || !requestId || !note) return send(res, 400, { error: "সঠিক টাকার পরিমাণ এবং কারণ / নোট দিন" });
-  const existing = db.enrollments.find(e => e.kind === "previous_due" && e.requestId === requestId);
-  if (existing) return send(res, existing.studentId === studentId && existing.fee === amount && existing.note === note ? 200 : 409, existing.studentId === studentId && existing.fee === amount && existing.note === note ? { ok: true, item: existing } : { error: "অনুরোধটি বদলেছে। ফর্ম আবার খুলুন।" });
+  const b = await readBody(req), requestId = str(b.requestId, 80);
+  const rows = (Array.isArray(b.entries) ? b.entries : [b]).map(r => ({ studentId: str(r.studentId, 40), amount: Number(r.amount), note: str(r.note || b.note, 300) })).sort((a,b)=>a.studentId.localeCompare(b.studentId));
+  if (!rows.length || rows.length > 1000 || new Set(rows.map(r=>r.studentId)).size !== rows.length) return send(res, 400, { error: "শিক্ষার্থী নির্বাচন ঠিক করুন" });
+  for (const r of rows) {
+    const s = db.students.find(s => s.id === r.studentId);
+    if (!s) return send(res, 404, { error: "শিক্ষার্থী পাওয়া যায়নি" });
+    if (Array.isArray(b.entries) && (!b.batchId || s.batchId !== b.batchId)) return send(res, 409, { error: "শিক্ষার্থীর ব্যাচ বদলেছে। তালিকা আবার খুলুন।" });
+    if (!Number.isSafeInteger(r.amount) || r.amount <= 0 || r.amount > 10000000 || !requestId || !r.note) return send(res, 400, { error: "সঠিক টাকার পরিমাণ এবং কারণ / নোট দিন" });
+  }
+  const existing = db.enrollments.filter(e => e.kind === "previous_due" && e.requestId === requestId).sort((a,b)=>a.studentId.localeCompare(b.studentId));
+  if (existing.length) {
+    const same = existing.length === rows.length && rows.every((r,i)=>existing[i].studentId === r.studentId && existing[i].fee === r.amount && existing[i].note === r.note);
+    return send(res, same ? 200 : 409, same ? { ok: true, item: existing[0], count: existing.length } : { error: "অনুরোধটি বদলেছে। ফর্ম আবার খুলুন।" });
+  }
   const original = JSON.stringify(db);
   fs.copyFileSync(DB_FILE, path.join(BACKUPS, `before-previous-due-${Date.now()}.json`));
   try {
-    const item = { id: uid("enr"), studentId, courseId: "__previous_due", kind: "previous_due", requestId, note, fee: amount, feeLocked: true, discount: 0, chapters: [], startDate: today(), status: "active", createdAt: new Date().toISOString() };
-    db.enrollments.push(item);
+    const items = rows.map(r => ({ id: uid("enr"), studentId: r.studentId, courseId: "__previous_due", kind: "previous_due", requestId, note: r.note, fee: r.amount, feeLocked: true, discount: 0, chapters: [], startDate: today(), status: "active", createdAt: new Date().toISOString() }));
+    db.enrollments.push(...items);
     saveDb();
-    return send(res, 200, { ok: true, item });
+    return send(res, 200, { ok: true, item: items[0], count: items.length });
   } catch (error) { db = JSON.parse(original); writeJsonAtomic(DB_FILE, db); throw error; }
 }
 async function sessionCourseFeeAction(req, res) {

@@ -2467,6 +2467,8 @@ ${list.map(receiptHtml).join("")}
   function previousDueForm(studentId) {
     const s = studentById(studentId), requestId = crypto.randomUUID();
     openForm({ title: "পূর্বের বকেয়া যোগ করুন", saveText: "বকেয়া সংরক্ষণ করুন", fields: [
+      { type: "html", html: '<div class="toolbar"><b>একজনের বকেয়া</b><button type="button" class="btn line" id="dueBatchMode">ব্যাচভিত্তিক বকেয়া যোগ করুন</button></div>' },
+      ...(!s ? [{ name: "studentQuery", label: "শিক্ষার্থী খুঁজুন", placeholder: "আইডি, বাংলা / ইংরেজি নাম বা যোগাযোগ নম্বর", wide: true }] : []),
       ...(s ? [{ type: "html", html: `<p><b>${esc(s.name)}</b> · ${esc(s.id)}</p>` }] : [{ name: "studentId", label: "শিক্ষার্থী — আইডি ও নাম", type: "select", required: true, wide: true, options: [["", "শিক্ষার্থী বেছে নিন"], ...DB.students.map(x => [x.id, `${x.id} — ${x.name}`])] }]),
       { type: "html", html: `<p>এই টাকা একবার আলাদাভাবে যোগ হবে। কোর্সের ফি ও আগের জমা বদলাবে না।</p>` },
       { name: "amount", label: "পূর্বের বকেয়া (৳)", type: "number", min: 1, required: true },
@@ -2475,6 +2477,50 @@ ${list.map(receiptHtml).join("")}
       await api("/api/admin/previous-due", { body: { studentId: s?.id || d.studentId, amount: Number(d.amount), note: d.note, requestId } });
       await load(); route(); toast("পূর্বের বকেয়া সংরক্ষণ হয়েছে");
     } });
+    $("#dueBatchMode").onclick = () => previousDueBatchForm();
+    if (!s) {
+      const query = $('#modalBody [name="studentQuery"]'), select = $('#modalBody [name="studentId"]');
+      query.oninput = () => {
+        const matches = DB.students.filter(x => window.SICStudentSearch.match(x, query.value));
+        const previous = select.value;
+        select.innerHTML = opt([["", matches.length ? "শিক্ষার্থী বেছে নিন" : "কেউ মেলেনি"], ...matches.map(x => [x.id, `${x.id} — ${x.name}${x.nameEn ? " · " + x.nameEn : ""}`])], matches.length === 1 ? matches[0].id : matches.some(x=>x.id===previous) ? previous : "");
+      };
+    }
+  }
+  function previousDueBatchForm() {
+    const requestId = crypto.randomUUID(), amounts = new Map();
+    openModal({ title: "ব্যাচভিত্তিক পূর্বের বকেয়া", wide: true, saveText: "নির্বাচিত বকেয়া সংরক্ষণ করুন", body: `
+      <div class="toolbar"><button type="button" class="btn line" id="dueSingleMode">একজনের বকেয়া</button><b>ব্যাচভিত্তিক বকেয়া</b></div>
+      <div class="fgrid"><label>সেশন<select id="pdSession">${opt([["", "সেশন বেছে নিন"], ...[...new Set(DB.batches.map(b=>b.session))].filter(Boolean).sort().map(s=>[s,s])], "")}</select></label><label>ব্যাচ<select id="pdBatch"><option value="">আগে সেশন বাছুন</option></select></label></div>
+      <p>যাদের পূর্বের বকেয়া যোগ করবেন শুধু তাদের টাকার ঘর পূরণ করুন। সক্রিয় ও নিষ্ক্রিয় সবাই থাকবে।</p>
+      <input id="pdSearch" type="search" aria-label="ব্যাচের শিক্ষার্থী খুঁজুন" placeholder="আইডি, বাংলা / ইংরেজি নাম বা যোগাযোগ নম্বর" style="width:100%">
+      <div class="tbl-wrap" style="max-height:360px;overflow:auto;margin:12px 0"><table><thead><tr><th>শিক্ষার্থী</th><th>বর্তমান বকেয়া</th><th>যোগ করার টাকা (৳)</th></tr></thead><tbody id="pdRows"></tbody></table></div>
+      <label>কারণ / নোট (নির্বাচিত সবার জন্য)<input id="pdNote" required placeholder="কোন সময়ের বা কীসের বকেয়া" style="width:100%"></label>
+      <p id="pdTotal" role="status"></p>`, onSave: async () => {
+        const entries = [...amounts].filter(([,value])=>value !== "").map(([studentId,value])=>({ studentId, amount: Number(window.SICStudentSearch.text(value)) }));
+        if (!entries.length) throw Error("অন্তত একজনের টাকার ঘর পূরণ করুন");
+        if (entries.some(r=>!Number.isSafeInteger(r.amount)||r.amount<=0)) throw Error("সঠিক টাকার পরিমাণ দিন");
+        const note = $("#pdNote").value.trim(); if (!note) throw Error("কারণ / নোট দিন");
+        const total = entries.reduce((n,r)=>n+r.amount,0);
+        if (!confirm(`${bn(entries.length)} জনের পূর্বের বকেয়ায় মোট ${money(total)} যোগ করবেন?`)) return true;
+        await api("/api/admin/previous-due", { body: { requestId, batchId: $("#pdBatch").value, note, entries } });
+        await load(); route(); toast(`${bn(entries.length)} জনের পূর্বের বকেয়া সংরক্ষণ হয়েছে`);
+      } });
+    const summary = () => { const values = [...amounts.values()].filter(v=>v!==""); $("#pdTotal").textContent = `${bn(values.length)} জন নির্বাচিত · মোট ${money(values.reduce((n,v)=>n+(Number(window.SICStudentSearch.text(v))||0),0))} (সার্চে আড়ালে থাকা নির্বাচনসহ)`; $("#modalSave").disabled = !values.length; };
+    const draw = () => {
+      const rows = DB.students.filter(s => s.batchId === $("#pdBatch").value && window.SICStudentSearch.match(s, $("#pdSearch").value)).sort((a,b)=>(a.status==="inactive")-(b.status==="inactive") || a.id.localeCompare(b.id));
+      $("#pdRows").innerHTML = rows.map(s=>`<tr><td><b>${esc(s.name)}</b><small>${esc(s.id)}${s.nameEn ? " · " + esc(s.nameEn) : ""}${s.status==="inactive" ? " · নিষ্ক্রিয়" : ""}</small></td><td>${money(Math.max(0,s.fees?.balance||0))}</td><td><input data-pd-id="${esc(s.id)}" aria-label="${esc(s.id)} যোগ করার টাকা" inputmode="numeric" value="${esc(amounts.get(s.id)||"")}" placeholder="৳" style="width:120px"></td></tr>`).join("") || '<tr><td colspan="3">ব্যাচ বেছে নিন অথবা সার্চ বদলান</td></tr>';
+      $$("#pdRows [data-pd-id]").forEach(input=>input.oninput=()=>{amounts.set(input.dataset.pdId,input.value.trim());summary();}); summary();
+    };
+    $("#dueSingleMode").onclick = () => { if (!amounts.size || confirm("লেখা টাকাগুলো বাদ দিয়ে একজনের ফর্ম খুলবেন?")) previousDueForm(); };
+    let oldSession = "", oldBatch = "";
+    $("#pdSession").onchange = () => {
+      if (amounts.size && !confirm("ব্যাচ বদলালে লেখা টাকাগুলো বাদ যাবে। বদলাবেন?")) { $("#pdSession").value=oldSession; return; }
+      oldSession=$("#pdSession").value; oldBatch=""; amounts.clear();
+      $("#pdBatch").innerHTML=opt([["","ব্যাচ বেছে নিন"],...DB.batches.filter(b=>b.session===oldSession).map(b=>[b.id,U.batchLabel(b)])],""); draw();
+    };
+    $("#pdBatch").onchange = () => { if(amounts.size && !confirm("ব্যাচ বদলালে লেখা টাকাগুলো বাদ যাবে। বদলাবেন?")){ $("#pdBatch").value=oldBatch;return;} oldBatch=$("#pdBatch").value;amounts.clear();draw(); };
+    $("#pdSearch").oninput=draw; draw();
   }
   function paymentForm(studentId, onSaved) {
     const studs = DB.students.map((s) => [s.id, `${s.id} — ${s.name}${s.status === "inactive" ? " · নিষ্ক্রিয়" : ""}`]);
@@ -2990,6 +3036,7 @@ ${list.map(receiptHtml).join("")}
         <div class="toolbar fee-top">
           <button class="btn gold" id="newPay">+ একজনের পেমেন্ট</button><button class="btn line" id="sessionCourseFee">সেশনভিত্তিক কোর্স ফি</button>
           <a class="btn ${tab === "batch" ? "" : "gold"}" href="#fees/batch">+ ব্যাচ ভিত্তিক পেমেন্ট</a>
+          <button type="button" class="btn gold" id="newPreviousDue">＋ পূর্বের বকেয়া যোগ করুন</button>
         </div>
         <div class="toolbar fee-top">
           <a class="btn ${!tab ? "" : "line"}" href="#fees">পেমেন্টের তালিকা</a>
@@ -3001,7 +3048,6 @@ ${list.map(receiptHtml).join("")}
         <div id="feeBody"></div>
       </div>`;
     $("#newPay").onclick = () => paymentForm();
-    $("#newPay").insertAdjacentHTML("afterend", '<button type="button" class="btn gold" id="newPreviousDue">＋ পূর্বের বকেয়া যোগ করুন</button>');
     $("#newPreviousDue").onclick = () => previousDueForm();
     $("#sessionCourseFee").onclick = sessionCourseFeeForm;
     const body = $("#feeBody");

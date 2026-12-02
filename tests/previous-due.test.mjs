@@ -36,3 +36,24 @@ test('failed save rolls back the extra charge',async()=>{
   await assert.rejects(c.previousDueAction(input,{}));
   assert.equal(c.db.enrollments.length,1);
 });
+test('bulk commits only selected batch students atomically and retries are idempotent',async()=>{
+  const c=fixture(); c.db.students[0].batchId='batch';
+  c.db.students.push({id:'270004',batchId:'batch',status:'inactive'});
+  let id=0; c.uid=()=>`new-${++id}`;
+  const b={requestId:'bulk',batchId:'batch',note:'Old dues',entries:[{studentId:'270003',amount:1200},{studentId:'270004',amount:300}]};
+  assert.equal((await c.previousDueAction(b,{})).data.count,2);
+  assert.equal(c.feeSummary(c.db.students[0]).balance,1200);
+  assert.equal(c.feeSummary(c.db.students[1]).balance,300);
+  await c.previousDueAction({...b,entries:[...b.entries].reverse()},{});
+  assert.equal(c.db.enrollments.length,3);
+  assert.equal(new Set(c.db.enrollments.map(e=>e.id)).size,3);
+});
+test('bulk rejects invalid, duplicate, or wrong-batch rows without any partial charge',async()=>{
+  const c=fixture(); c.db.students[0].batchId='batch'; c.db.students.push({id:'270004',batchId:'other'});
+  const b={requestId:'bulk',batchId:'batch',note:'Old dues',entries:[{studentId:'270003',amount:1200},{studentId:'270004',amount:300}]};
+  assert.equal((await c.previousDueAction(b,{})).status,409);
+  c.db.students[1].batchId='batch'; b.entries[1].amount=-1;
+  assert.equal((await c.previousDueAction(b,{})).status,400);
+  b.entries[1]=b.entries[0]; assert.equal((await c.previousDueAction(b,{})).status,400);
+  assert.equal(c.db.enrollments.length,1);
+});
