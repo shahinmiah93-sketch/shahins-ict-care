@@ -2811,6 +2811,10 @@ ${list.map(receiptHtml).join("")}
         const sum = (list, f) => list.reduce((t, mk) => t + f(mk), 0);
         const col = (list) => ({ fee: sum(list, feeOf), paid: sum(list, (mk) => feeOf(mk) - dues[mk]), due: sum(list, (mk) => dues[mk]) });
         const P = col(prev), T = col(keys);
+        const paymentCredit = it ? DB.payments.filter(p => p.studentId === s.id && (p.enrollmentId === it.enrollmentId || (s.fees.items.length === 1 && !p.enrollmentId))).reduce((total, p) => total + Number(p.amount || 0) + Number(p.discount || 0), 0) : 0;
+        const cardBalance = monthly ? T.due : it ? Number(it.due || 0) - paymentCredit : Number(s.fees.balance || 0);
+        const isPaid = cardBalance <= 0;
+        const message = isPaid ? "পরিশোধিত (Paid) — কোনো বকেয়া নেই।" : cardNote;
         const stat = (d, has) => (!has ? "—" : d > 0 ? "বাকি " + money(d) : "পরিশোধ");
         const grid = monthly ? `<table class="mg"><tr><th></th><th class="pv">পূর্বের পাওনা</th>${months.map((mk) => `<th>${short(mk)}</th>`).join("")}<th class="tt2">মোট পাওনা</th></tr>
           <tr><td>ফি</td><td class="pv">${prev.length ? money(P.fee) : "—"}</td>${months.map((mk) => `<td>${mk in dues ? money(feeOf(mk)) : "—"}</td>`).join("")}<td class="tt2 one${T.due > 0 ? "" : " paid"}" rowspan="3">${money(T.due)}</td></tr>
@@ -2821,8 +2825,8 @@ ${list.map(receiptHtml).join("")}
             <div class="tt"><b>বেতন কার্ড</b><small>${esc(new Date(mo + "-01T00:00:00").toLocaleString("en-US", { month: "long" }) + "-" + mo.slice(2, 4))}</small></div></div>
           <div class="info"><span><i>নাম</i><b class="nm">${esc(s.name)}</b></span><span><i>আইডি</i><b>${esc(s.id)}</b></span><span><i>ভর্তির তারিখ</i><b>${s.admissionDate ? U.date(s.admissionDate) : "—"}</b></span><span><i>সেশন</i><b>${esc(s.session || "—")}</b></span><span><i>ব্যাচ</i><b>${(() => { const bt = DB.batches.find((x) => x.id === s.batchId); return esc(bt ? [bt.days, bt.time ? bt.time.replace(/s*টা$/, "") + " টা" : ""].filter(Boolean).join(": ") || bt.name : "—"); })()}</b></span>
             <span><i>মডিউল</i><b class="cl">${esc(it ? it.course : "সাধারণ")}</b></span><span><i>${monthly ? "মাসিক ফি" : "কোর্স ফি"}</i><b>${it ? (monthly ? feeCell(it) : money(it.net)) : "—"}</b></span></div>
-          <div class="body">${grid}${mo > thisMonth() ? '<p style="font-size:10px;margin:4px 0">আগের মাসের উপস্থিতি সমন্বয় ও নির্বাচিত মাসের পুরো ফি।</p>' : ""}<div class="nt"><div class="nt-m"><i>শিক্ষকের বার্তা</i><b>${esc(cardNote)}</b></div><div class="nt-p"><i>ফি দেওয়ার নিয়ম</i>${payWays}</div></div></div>
-          <div class="ft"><div class="sg">গ্রহণকারীর স্বাক্ষর</div></div>
+          <div class="body">${grid}${mo > thisMonth() ? '<p style="font-size:10px;margin:4px 0">আগের মাসের উপস্থিতি সমন্বয় ও নির্বাচিত মাসের পুরো ফি।</p>' : ""}<div class="nt"><div class="nt-m"><i>শিক্ষকের বার্তা</i><b>${esc(message)}</b></div><div class="nt-p"><i>ফি দেওয়ার নিয়ম</i>${payWays}</div></div></div>
+          <div class="ft"><div class="sg">${isPaid ? `<img class="card-signature" src="${location.origin}/images/signature.png" alt="শাহিন স্যারের স্বাক্ষর">` : ""}গ্রহণকারীর স্বাক্ষর</div></div>
         </section>`;
       };
       const cards = trs.map(card), pages = [];
@@ -2853,7 +2857,7 @@ ${list.map(receiptHtml).join("")}
         .pl th,.pl td{text-align:left}.pl .n{text-align:right}.pl .c{text-align:center;color:#6a7a76}.pl .more{text-align:center;color:#6a7a76;font-size:9px}
         .due{color:#b4233c;font-weight:700}.ok{color:#0b6b45;font-weight:700}
         .ft{display:flex;align-items:flex-end;justify-content:flex-end}
-        .sg{width:38mm;text-align:center;font-size:9.5px;font-weight:600}.sg::before{content:"";display:block;width:32mm;margin:0 auto .8mm;border-top:.6px solid #1d2b28}
+        .sg{position:relative;width:38mm;text-align:center;font-size:9.5px;font-weight:600}.card-signature{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:29mm;height:7mm;object-fit:contain}.sg::before{content:"";display:block;width:32mm;margin:0 auto .8mm;border-top:.6px solid #1d2b28}
         .receipt-signature{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:29mm;height:7mm;object-fit:contain}
       .pb{position:sticky;top:0;background:#0b3b36;color:#fff;text-align:center;padding:8px;z-index:2}.pb button{font:inherit;font-weight:700;padding:6px 18px;border:0;border-radius:999px;background:#f3c55d;cursor:pointer}
         @media print{body{background:#fff}.pb{display:none}.pg{margin:0 auto;box-shadow:none;break-after:page}.pg:last-child{break-after:auto}}</style></head><body>

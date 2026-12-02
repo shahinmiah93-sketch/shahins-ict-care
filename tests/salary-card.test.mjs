@@ -20,3 +20,18 @@ test('Institute name is Hind Siliguri; address, fee-rule box are black; info lab
   assert.match(card, /\.nt-p,\.nt-p \*\{color:#000!important\}/);
   assert.match(card, /\.info i\{[^}]*color:#000;font-weight:700/);
 });
+import vm from 'node:vm';
+test('Paid cards show paid notice and signature; outstanding cards retain reminder', () => {
+  const logic = card.slice(card.indexOf('        const paymentCredit'), card.indexOf('        const stat'));
+  const run = (monthly, due, amount, discount = 0) => vm.runInNewContext(logic + ';({isPaid,message})', {
+    monthly, T: {due}, it: {enrollmentId:'e1',due:4200}, s: {id:'test',fees:{items:[{}],balance:0}},
+    DB: {payments:[{studentId:'test',enrollmentId:'e1',amount,discount}]}, cardNote:'reminder'
+  });
+  assert.equal(run(false,0,4200).isPaid,true);
+  assert.match(run(false,0,4200).message,/Paid/);
+  assert.equal(run(false,0,4000).message,'reminder');
+  assert.equal(run(false,0,4000,200).isPaid,true);
+  assert.equal(run(true,0,0).isPaid,true);
+  assert.equal(run(true,50,0).isPaid,false);
+  assert.match(card, /\$\{isPaid \? `<img class="card-signature"/);
+});
