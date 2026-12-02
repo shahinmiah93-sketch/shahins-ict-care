@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const source = fs.readFileSync(new URL('../server.mjs', import.meta.url), 'utf8');
+test('Admission deposits use joining date and month while later deposits default to today', () => {
+  const ctx = { db: { payments: [] }, today: () => '2026-12-03', num: Number, str: value => String(value || ''), uid: () => 'payment', nextReceiptNo: () => 1 };
+  vm.createContext(ctx);
+  const start = source.indexOf('function createPayment(');
+  vm.runInContext(source.slice(start, source.indexOf('\n}',start) + 2), ctx);
+  const admission = ctx.createPayment('student','enrollment',{amount:600},undefined,'2026-11-09');
+  assert.equal(admission.date,'2026-11-09');
+  assert.equal(admission.month,'2026-11');
+  const later = ctx.createPayment('student','enrollment',{amount:100});
+  assert.equal(later.date,'2026-12-03');
+  assert.equal(later.month,'2026-12');
+  assert.equal(ctx.createPayment('student','enrollment',{amount:0},undefined,'2026-11-09'),null);
+  assert.equal(ctx.db.payments.length,2);
+  assert(source.includes('createPayment(s.id, enr.id, b.payment, undefined, s.admissionDate)'));
+});

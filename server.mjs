@@ -1782,10 +1782,10 @@ function setFirstMonth(enr) {
   const b = s && db.batches.find((x) => x.id === s.batchId);
   Object.assign(enr, firstMonthClasses(b && b.days, enr.startDate) || {});
 }
-function createPayment(studentId, enrollmentId, pay, note) {
+function createPayment(studentId, enrollmentId, pay, note, paymentDate = today()) {
   const amount = num(pay && pay.amount);
   if (amount <= 0) return null;
-  const p = { id: uid("pay"), studentId, enrollmentId, amount, month: today().slice(0, 7), method: str(pay.method, 30) || "নগদ", note: note || "ভর্তির সময় জমা", date: today(), receiptNo: nextReceiptNo(), createdAt: new Date().toISOString() };
+  const p = { id: uid("pay"), studentId, enrollmentId, amount, month: paymentDate.slice(0, 7), method: str(pay.method, 30) || "নগদ", note: note || "ভর্তির সময় জমা", date: paymentDate, receiptNo: nextReceiptNo(), createdAt: new Date().toISOString() };
   db.payments.push(p);
   return p;
 }
@@ -3664,7 +3664,7 @@ async function api(req, res, url) {
     db.students.push(s);
     rememberLists(s);
     const enr = createAdmissionEnrollment(s, v, b.enrollment.planEnd);
-    const pay = createPayment(s.id, enr.id, b.payment);
+    const pay = createPayment(s.id, enr.id, b.payment, undefined, s.admissionDate);
     if (a) Object.assign(a, { status: "approved", studentId: s.id, batchId: s.batchId, updatedAt: new Date().toISOString() });
     if (b.enquiryId) { const en = db.enquiries.find((x) => x.id === str(b.enquiryId, 60)); if (en) en.status = "admitted"; }
     // সম্ভাব্য শিক্ষার্থী: যে লিড থেকে ভর্তি (বা একই মোবাইলের লিড) — অবস্থা "ভর্তি হয়েছে"

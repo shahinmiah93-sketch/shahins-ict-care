@@ -1186,7 +1186,7 @@ ${list.map(receiptHtml).join("")}
             <label>কোর্স শেষ হওয়ার তারিখ <small style="color:var(--muted);font-weight:400">(ঐচ্ছিক)</small><input type="date" name="planEnd"></label>
             <label>ডিসকাউন্ট (৳)<input type="number" name="discount" min="0" value="0"></label>
             <label>অথবা ডিসকাউন্ট (%) <small style="color:var(--muted);font-weight:400">— দিলে টাকার ঘর নিজে ভরে</small><input type="number" name="discountPct" min="0" max="100" step="any" placeholder="যেমন: 50"></label>
-            <label>এখন জমা (৳)<input type="number" name="paid" min="0" value="0"></label>
+            <label>ভর্তির সময় জমা (৳)<input type="number" name="paid" min="0" value="0"><small>জমা ভর্তির তারিখে সেভ হবে।</small></label>
             <label>পেমেন্ট পদ্ধতি<select name="method">${opt(METHODS, "নগদ")}</select></label>
           </div>
           <div class="fee-sum" id="feeSum"></div>
