@@ -2843,15 +2843,15 @@ ${list.map(receiptHtml).join("")}
         <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@700;900&display=swap" rel="stylesheet">
         <style>${U.TIRO_CSS}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4 portrait;margin:6mm}
         body{margin:0;background:#e9eeec;font-family:'Hind Siliguri','Nirmala UI',sans-serif;color:#1d2b28;font-size:11px}
-        .pg{width:198mm;height:285mm;margin:8mm auto;background:#fff;display:grid;grid-template-rows:repeat(3,1fr);box-shadow:0 6px 24px rgba(0,0,0,.08)}
-        .cd{position:relative;padding:4.8mm 5mm 2mm;display:flex;flex-direction:column;gap:1.8mm;border:1.2px solid #0b3b36;border-radius:2mm;margin:3mm 2.5mm;min-height:0}
+        .pg{width:198mm;height:282mm;margin:8mm auto;background:#fff;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));box-shadow:0 6px 24px rgba(0,0,0,.08)}
+        .cd{position:relative;padding:3mm 4mm 2mm;display:flex;flex-direction:column;gap:1mm;border:1.2px solid #0b3b36;border-radius:2mm;margin:3mm 2.5mm;min-height:0;box-sizing:border-box;break-inside:avoid;line-height:1.2}
         .cd+.cd::before{content:"✂";position:absolute;left:-2.5mm;right:-2.5mm;top:-3.6mm;height:0;border-top:1.2px dashed #8a9a95;color:#5f6f6a;font-size:12px;line-height:0;text-indent:-1mm}
-        .hd{display:flex;align-items:flex-start;gap:2.5mm;padding-bottom:1.6mm;border-bottom:1.4px solid #0b3b36}
+        .hd{flex:none;display:flex;align-items:flex-start;gap:2.5mm;padding-bottom:1.6mm;border-bottom:1.4px solid #0b3b36}
         .hd img{flex:none;width:auto;height:10.5mm;max-width:26mm;object-fit:contain;margin-top:-2.7mm}.org{display:block;min-width:0}.org b{display:block;font:700 15px/1.2 'Hind Siliguri','Nirmala UI',sans-serif;color:#0b3b36}.org small{display:block;color:#000;font-size:10px;line-height:1.3}
         .tt{margin-left:auto;text-align:center}.tt b{display:block;font:700 15px/1.1 'Hind Siliguri',sans-serif;color:#fff;background:#0b3b36;padding:1mm 3mm;border-radius:1.2mm}.tt small{display:block;margin-top:1mm;color:#0f766e;font:700 12px/1.1 'Hind Siliguri',sans-serif;letter-spacing:.3px} /* মাস-বছর (যেমন November-26) বেতন কার্ডের নিচে, মাঝ বরাবর, গাঢ় সবুজ */
-        .card-totals{display:flex;flex:none;border:1px solid #bccbc7;border-radius:1.2mm;margin:0;overflow:hidden}.card-totals>div{flex:1;padding:.5mm 2mm;border-right:1px solid #bccbc7}.card-totals>div:last-child{border-right:0}.card-totals i{display:block;font-style:normal;font-size:10px}.card-totals b{display:block;font-size:12px;color:#000}
+        .card-totals{display:flex;flex:none;border:1px solid #bccbc7;border-radius:1.2mm;margin:0;overflow:hidden}.card-totals>div{flex:1;padding:.5mm 2mm;border-right:1px solid #bccbc7}.card-totals>div:last-child{border-right:0}.card-totals i{display:block;font-style:normal;font-size:10px}.card-totals b{display:block;font-size:11px;color:#000}
         .mg .pv{background:#f3f5f4}.mg .tt2{background:#eef2f0;font-weight:700}.mg .tt2.one{font-size:15px;color:#b4233c;text-align:center;vertical-align:middle}.mg .tt2.one.paid{color:#15803d}
-        .info{display:grid;grid-template-columns:50mm repeat(6,auto);gap:0;border:1px solid #cfd8d4;border-radius:1.2mm;overflow:hidden} /* নামের ঘর ৫০ মিমি (এর বেশি লম্বা নাম ছোট হয়ে এক লাইনে), বাকি জায়গা ডানের ঘরগুলোয় ভাগ হয় */
+        .info{flex:none;display:grid;grid-template-columns:50mm repeat(6,auto);gap:0;border:1px solid #cfd8d4;border-radius:1.2mm;overflow:hidden} /* নামের ঘর ৫০ মিমি (এর বেশি লম্বা নাম ছোট হয়ে এক লাইনে), বাকি জায়গা ডানের ঘরগুলোয় ভাগ হয় */
         .info span{padding:1mm 1.5mm;border-right:1px solid #e3e9e6;white-space:nowrap;min-width:0}.info .nm,.info .cl{display:block;overflow:hidden;text-overflow:ellipsis}.info .cl{max-width:34mm}.info span:last-child{border-right:0}.info i{display:block;font-style:normal;color:#000;font-weight:700;font-size:8.5px}.info b{font-size:11px}
         .body{display:flex;flex-direction:column;gap:1mm;flex:0 0 auto;min-height:0}
         .nt{display:grid;grid-template-columns:.85fr 1.35fr;flex:none;border:1px solid #cfd8d4;border-radius:1.2mm;overflow:hidden}
@@ -2862,7 +2862,7 @@ ${list.map(receiptHtml).join("")}
         th{background:#f1f5f3;font-weight:700}.mg td:first-child{font-weight:700;background:#f8faf9;text-align:left;width:14mm}
         .pl th,.pl td{text-align:left}.pl .n{text-align:right}.pl .c{text-align:center;color:#6a7a76}.pl .more{text-align:center;color:#6a7a76;font-size:9px}
         .due{color:#b4233c;font-weight:700}.ok{color:#0b6b45;font-weight:700}
-        .ft{display:flex;align-items:flex-end;justify-content:flex-end;flex:0 0 10mm;min-height:10mm;margin-top:auto;padding-top:6mm}
+        .ft{display:flex;align-items:flex-end;justify-content:flex-end;flex:0 0 8mm;min-height:8mm;margin-top:auto;padding-top:5mm}
         .sg{position:relative;width:38mm;text-align:center;font-size:9.5px;font-weight:600}.card-signature{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:20mm;height:5mm;object-fit:contain}.sg::before{content:"";display:block;width:32mm;margin:0 auto .8mm;border-top:.6px solid #1d2b28}
         .receipt-signature{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:29mm;height:7mm;object-fit:contain}
       .pb{position:sticky;top:0;background:#0b3b36;color:#fff;text-align:center;padding:8px;z-index:2}.pb button{font:inherit;font-weight:700;padding:6px 18px;border:0;border-radius:999px;background:#f3c55d;cursor:pointer}
