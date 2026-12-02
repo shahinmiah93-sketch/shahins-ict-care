@@ -2862,7 +2862,7 @@ ${list.map(receiptHtml).join("")}
         th{background:#f1f5f3;font-weight:700}.mg td:first-child{font-weight:700;background:#f8faf9;text-align:left;width:14mm}
         .pl th,.pl td{text-align:left}.pl .n{text-align:right}.pl .c{text-align:center;color:#6a7a76}.pl .more{text-align:center;color:#6a7a76;font-size:9px}
         .due{color:#b4233c;font-weight:700}.ok{color:#0b6b45;font-weight:700}
-        .ft{display:flex;align-items:flex-end;justify-content:flex-end;flex:0 0 6mm;min-height:6mm;margin-top:auto;padding-top:3mm}
+        .ft{display:flex;align-items:flex-end;justify-content:flex-end;flex:0 0 7.5mm;min-height:7.5mm;margin-top:auto;padding-top:4.5mm}
         .sg{position:relative;width:38mm;text-align:center;font-size:9.5px;font-weight:600}.card-signature{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:20mm;height:5mm;object-fit:contain}.sg::before{content:"";display:block;width:32mm;margin:0 auto .8mm;border-top:.6px solid #1d2b28}
         .receipt-signature{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:29mm;height:7mm;object-fit:contain}
       .pb{position:sticky;top:0;background:#0b3b36;color:#fff;text-align:center;padding:8px;z-index:2}.pb button{font:inherit;font-weight:700;padding:6px 18px;border:0;border-radius:999px;background:#f3c55d;cursor:pointer}
