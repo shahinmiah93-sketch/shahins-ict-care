@@ -630,7 +630,7 @@ const mentorUrl = () => (db.settings.mentorPhoto ? `/api/mentor-photo?v=${db.set
 function moduleFee(course, chapters, session = "") {
   if (!course) return 0;
   if (course.feeType === "chapter") return (course.chapters || []).filter((c) => chapters.includes(c.id)).reduce((t, c) => t + num(c.fee), 0);
-  return num(course.feeType === "once" ? (course.sessionFees?.[session] ?? course.fee) : course.fee);
+  return num(["once", "monthly"].includes(course.feeType) ? (course.sessionFees?.[session] ?? course.fee) : course.fee);
 }
 const monthsBetween = (from, to) => {
   const a = new Date((from || today()) + "T00:00:00"), b = new Date((to || today()) + "T00:00:00");
@@ -724,7 +724,8 @@ function cleanMonthlyFees(rows) {
   return out;
 }
 function monthlyFeeFor(course, enrollment, month) {
-  const rule = enrollment.feeLocked ? null : (course.monthlyFees || []).find(r => r.from <= month && (!r.to || r.to >= month)); // feeLocked = এই শিক্ষার্থীর নির্ধারিত ফি: ভর্তির তারিখ থেকে সব মাসে এটাই
+  const sessionFee = course.sessionFees?.[db.students.find(s => s.id === enrollment.studentId)?.session];
+  const rule = enrollment.feeLocked ? null : sessionFee != null ? { fee: sessionFee } : (course.monthlyFees || []).find(r => r.from <= month && (!r.to || r.to >= month)); // feeLocked = এই শিক্ষার্থীর নির্ধারিত ফি: ভর্তির তারিখ থেকে সব মাসে এটাই
   const base = num(rule ? rule.fee : enrollment.fee), pct = Math.min(100, Math.max(0, num(enrollment.discountPct)));
   return Math.max(0, base - (pct > 0 ? Math.round(base * pct / 100) : num(enrollment.discount)));
 }
@@ -1960,12 +1961,12 @@ async function previousDueAction(req, res) {
 async function sessionCourseFeeAction(req, res) {
   const input = await readBody(req), session = str(input.session, 40), courseId = str(input.courseId, 60), fee = Number(input.fee);
   const course = db.courses.find(c => c.id === courseId);
-  if (!session || !course || course.feeType !== "once" || input.fee === "" || input.fee == null || !Number.isInteger(fee) || fee < 0 || fee > 1e7) return send(res, 400, { error: "সেশন, এককালীন কোর্স ও সঠিক ফি দিন" });
+  if (!session || !course || !["once", "monthly"].includes(course.feeType) || input.fee === "" || input.fee == null || !Number.isInteger(fee) || fee < 0 || fee > 1e7) return send(res, 400, { error: "সেশন, কোর্স ও সঠিক ফি দিন" });
   const ids = new Set(db.students.filter(s => s.session === session).map(s => s.id));
   const list = db.enrollments.filter(e => ids.has(e.studentId) && e.courseId === courseId);
-  const rows = list.map(e => ({ id: e.id, studentId: e.studentId, before: enrollmentDue(e).due, after: fee }));
+  const rows = list.map(e => ({ id: e.id, studentId: e.studentId, before: enrollmentDue(e).due, after: enrollmentDue({ ...e, fee, feeLocked: true, discount: 0, discountPct: 0 }).due }));
   const changed = list.filter(e => num(e.fee) !== fee || num(e.discount) !== 0 || num(e.discountPct) !== 0);
-  const result = { ruleChanged: course.sessionFees?.[session] !== fee, session, course: course.name, fee, students: new Set(list.map(e => e.studentId)).size, changed: changed.length, before: rows.reduce((t,r)=>t+r.before,0), after: rows.reduce((t,r)=>t+r.after,0) };
+  const result = { monthly: course.feeType === "monthly", ruleChanged: course.sessionFees?.[session] !== fee, session, course: course.name, fee, students: new Set(list.map(e => e.studentId)).size, changed: changed.length, before: rows.reduce((t,r)=>t+r.before,0), after: rows.reduce((t,r)=>t+r.after,0) };
   const token = crypto.createHash("sha256").update(JSON.stringify({ session, courseId, fee, list, sessionFees: course.sessionFees })).digest("hex");
   if (input.commit !== true) return send(res, 200, { ...result, token });
   if (input.token !== token) return send(res, 409, { error: "তথ্য বদলেছে। আবার হিসাব দেখুন" });

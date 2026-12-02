@@ -1231,7 +1231,7 @@ ${list.map(receiptHtml).join("")}
     const calc = () => {
       if (!showModule) return { fee: 0 };
       const m = courseById(pick.courseId);
-      const fee = !m ? 0 : m.feeType === "chapter" ? (m.chapters || []).filter((x) => pick.chapters.includes(x.id)).reduce((t, x) => t + x.fee, 0) : m.feeType === "once" ? (m.sessionFees?.[q("session")?.value || s?.session || curBatch()?.session] ?? m.fee) : m.fee;
+      const fee = !m ? 0 : m.feeType === "chapter" ? (m.chapters || []).filter((x) => pick.chapters.includes(x.id)).reduce((t, x) => t + x.fee, 0) : ["once", "monthly"].includes(m.feeType) ? (m.sessionFees?.[q("session")?.value || s?.session || curBatch()?.session] ?? m.fee) : m.fee;
       // % ঘরে সংখ্যা থাকলে ছাড় = প্রতি মাসের আসল ফি-র সেই শতাংশ (মাসভিত্তিক তালিকা ধরে)
       const pct = q("discountPct") ? Math.min(100, Math.max(0, Number(q("discountPct").value) || 0)) : 0;
       const discount = pct > 0 ? Math.round(fee * pct / 100) : Math.min(Math.max(0, Number(q("discount").value || 0)), fee);
@@ -3013,7 +3013,7 @@ ${list.map(receiptHtml).join("")}
   function sessionCourseFeeForm() {
     let preview = null;
     const payload = () => ({ session: $("#scfSession").value, courseId: $("#scfCourse").value, fee: $("#scfFee").value });
-    openModal({ title: "সেশনভিত্তিক কোর্স ফি", body: `<div class="fgrid"><label>সেশন<select id="scfSession">${opt([...new Set(DB.students.map(s => s.session))].filter(Boolean).sort().map(s => [s,s]), "HSC-27")}</select></label><label>এককালীন কোর্স<select id="scfCourse">${opt(DB.courses.filter(c=>c.feeType === "once").map(c=>[c.id,c.name]), "")}</select></label><label>সবার নির্ধারিত মোট ফি (৳)<input id="scfFee" type="number" min="0" step="1"></label></div><p>এই সেশন ও কোর্সে বর্তমানে ভর্তি সক্রিয় ও নিষ্ক্রিয় এবং ভবিষ্যতে নতুন ভর্তি সবার মোট ফি হবে এই টাকা। আগের কোর্স-ছাড় এর মধ্যে অন্তর্ভুক্ত; জমার রসিদ বদলাবে না।</p><button type="button" class="btn line" id="scfPreview">হিসাব দেখুন</button><div id="scfResult" aria-live="polite"></div>`,
+    openModal({ title: "সেশনভিত্তিক কোর্স ফি", body: `<div class="fgrid"><label>সেশন<select id="scfSession">${opt([...new Set(DB.students.map(s => s.session))].filter(Boolean).sort().map(s => [s,s]), "HSC-27")}</select></label><label>কোর্স / ব্যাচ<select id="scfCourse">${["offline", "online"].map(mode => `<optgroup label="${mode === "offline" ? "অফলাইন কোর্স / ব্যাচ" : "অনলাইন কোর্স / ব্যাচ"}">${opt(DB.courses.filter(c => modeOf(c) === mode && ["once", "monthly"].includes(c.feeType)).map(c => [c.id, c.name + (c.feeType === "monthly" ? " — মাসিক" : " — এককালীন")]), "")}</optgroup>`).join("")}</select></label><label><span id="scfFeeLabel">নির্ধারিত ফি (৳)</span><input id="scfFee" type="number" min="0" step="1"></label></div><p>নির্বাচিত সেশনে বর্তমান ও ভবিষ্যতের শিক্ষার্থীদের জন্য এই ফি প্রযোজ্য হবে। মাসিক ব্যাচে এটি প্রতি মাসের ফি; এককালীন কোর্সে মোট ফি। আগের কোর্স-ছাড় এতে অন্তর্ভুক্ত; জমার রসিদ বদলাবে না।</p><button type="button" class="btn line" id="scfPreview">হিসাব দেখুন</button><div id="scfResult" aria-live="polite"></div>`,
       saveText: "সবার ফি সংরক্ষণ", onSave: async () => {
         if (!preview) throw new Error("আগে হিসাব দেখুন");
         const r = await api("/api/admin/session-course-fee", { body: { ...payload(), commit: true, token: preview.token } });
@@ -3022,11 +3022,13 @@ ${list.map(receiptHtml).join("")}
     });
     const reset = () => { preview = null; $("#modalSave").disabled = true; $("#scfResult").textContent = ""; };
     reset();
-    for (const id of ["#scfSession", "#scfCourse", "#scfFee"]) $(id).oninput = reset;
+    const updateFeeLabel = () => { $("#scfFeeLabel").textContent = DB.courses.find(c => c.id === $("#scfCourse").value)?.feeType === "monthly" ? "সবার নির্ধারিত মাসিক ফি (৳)" : "সবার নির্ধারিত মোট ফি (৳)"; reset(); };
+    for (const id of ["#scfSession", "#scfCourse", "#scfFee"]) $(id).oninput = updateFeeLabel;
+    updateFeeLabel();
     $("#scfPreview").onclick = async () => {
       reset();
       try { preview = await api("/api/admin/session-course-fee", { body: payload() });
-        $("#scfResult").textContent = `${preview.session} · ${preview.course} · ${bn(preview.students)} জন। জনপ্রতি ${money(preview.fee)}। মোট ফি: ${money(preview.before)} → ${money(preview.after)}। পরিবর্তন হবে ${bn(preview.changed)}টি রেকর্ডে।`;
+        $("#scfResult").textContent = `${preview.session} · ${preview.course} · ${bn(preview.students)} জন। জনপ্রতি ${money(preview.fee)}${preview.monthly ? "/মাস" : ""}। আজ পর্যন্ত মোট ফি: ${money(preview.before)} → ${money(preview.after)}। পরিবর্তন হবে ${bn(preview.changed)}টি রেকর্ডে।`;
         $("#modalSave").disabled = !preview.changed && !preview.ruleChanged;
       } catch(e) { $("#modalErr").textContent = e.message; }
     };
@@ -3591,7 +3593,7 @@ ${list.map(receiptHtml).join("")}
   function courses(c) {
     const act = activeStudents();
     c.innerHTML = `
-      <div class="card"><div class="card-head"><div><h3>সেশনভিত্তিক কোর্স ফি</h3><p>সেশন অনুযায়ী এককালীন কোর্সের ফি নির্ধারণ করুন।</p></div><button type="button" class="btn gold" id="sessionCourseFee">সেশনভিত্তিক কোর্স ফি</button></div></div>
+      <div class="card"><div class="card-head"><div><h3>সেশনভিত্তিক কোর্স ফি</h3><p>সেশন অনুযায়ী মাসিক ব্যাচ ও এককালীন কোর্সের ফি নির্ধারণ করুন।</p></div><button type="button" class="btn gold" id="sessionCourseFee">সেশনভিত্তিক কোর্স ফি</button></div></div>
       ${[["offline", "", "কোচিংয়ে সরাসরি ক্লাস"], ["online", "", "অনলাইনে ক্লাস"]].map(([md, ic, sub]) => `<div class="card cm-panel ${md === "online" ? "t-on" : "t-off"}"><div class="card-head">${panelHead(ic, (md === "online" ? "অনলাইন" : "অফলাইন") + " কোর্স মডিউল", `${sub} · ${bn(DB.courses.filter((m) => modeOf(m) === md).length)}টি মডিউল`)}<button class="btn gold" data-addc="${md}">+ নতুন মডিউল</button></div>
         <div class="tbl-wrap"><table><thead><tr><th>মডিউল</th><th>ফি</th><th class="num">ভর্তি আছে</th><th>ওয়েবসাইটে</th><th></th></tr></thead><tbody>
         ${DB.courses.filter((m) => modeOf(m) === md).map((m) => `<tr><td>${m.image ? `<img class="cm-thumb" src="/api/cimage/${m.id}/image?v=${m.image.v}" alt="">` : ""}<b>${esc(m.code)} — ${esc(m.name)}</b>${m.routine ? ' <span class="chip">রুটিন</span>' : ""} ${m.popular ? '<span class="chip gold">জনপ্রিয়</span>' : ""}<small>${esc(m.short)}</small>${m.feeType === "chapter" ? `<small>${(m.chapters || []).map((x) => `${esc(x.id)}: ${money(x.fee)}`).join(" · ")}</small>` : ""}</td>
