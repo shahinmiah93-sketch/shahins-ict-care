@@ -2687,7 +2687,7 @@ ${list.map(receiptHtml).join("")}
       <div class="tbl-wrap"><table class="bp-tbl"><thead id="bpHead"></thead><tbody id="bpRows"></tbody></table></div>
       <div class="bp-foot"><span id="bpSum"></span><button type="button" class="btn gold" id="bpSave">সেভ করুন</button></div>`;
     const selectedStudent = (id) => paymentMonthStudent(studentById(id), $("#bpM").value);
-    const studs = () => DB.students.map(s => paymentMonthStudent(s, $("#bpM").value)).filter((s) => (bpBatch === "*" ? sessBatches().some((b) => b.id === s.batchId) : s.batchId === bpBatch)).sort((a, b) => Number(a.status === "inactive") - Number(b.status === "inactive") || a.id.localeCompare(b.id));
+    const studs = () => DB.students.map(s => paymentMonthStudent(s, $("#bpM").value)).filter((s) => (bpBatch === "*" ? sessBatches().some((b) => b.id === s.batchId) : s.batchId === bpBatch)).sort((a, b) => Number(b.fees.balance > 0) - Number(a.fees.balance > 0) || Number(a.status === "inactive") - Number(b.status === "inactive") || a.id.localeCompare(b.id));
     const overdue = (students) => students.filter(s => s.fees.balance > 0);
     const dueTotal = (students) => students.reduce((total, s) => total + s.fees.balance, 0);
     $("#bpDues").onclick = () => {
