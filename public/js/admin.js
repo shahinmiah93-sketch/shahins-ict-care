@@ -2089,7 +2089,7 @@ ${list.map(receiptHtml).join("")}
         <div class="at-reg-head"><div><h3>শিক্ষার্থীর হাজিরা</h3><small id="attMeta"></small></div>
           <div class="at-tools"><label class="at-search">⌕ <input id="attQ" placeholder="নাম, আইডি বা মোবাইল নম্বর" aria-label="নাম, আইডি বা মোবাইল নম্বর দিয়ে শিক্ষার্থী খুঁজুন"></label>
             <button type="button" class="at-all p" data-all="P">✓ উপস্থিত</button><button type="button" class="at-all a" data-all="A">× অনুপস্থিত</button><button type="button" class="at-all l" data-all="L">○ ছুটি</button></div></div>
-        <div class="at-cols"><span>শিক্ষার্থী</span><span class="at-nbh">নতুন ব্যাচ <button type="button" class="at-lock" id="attLock"></button></span><span>হাজিরা</span><span>বাড়ির কাজ</span><span>পড়া পারা</span><span>পয়েন্ট</span><span>অবস্থা</span></div>
+        <div class="at-cols"><span>শিক্ষার্থী</span><span class="at-nbh">নতুন ব্যাচ</span><span>হাজিরা</span><span>বাড়ির কাজ</span><span>পড়া পারা</span><span>পয়েন্ট</span><span>অবস্থা</span></div>
         <div id="arows"></div>
         <p class="at-note">পয়েন্ট: উপস্থিত ১ + বাড়ির কাজ ১ + পড়া পারা ১ = দিনে সর্বোচ্চ ৩ · ছুটি উপস্থিতির হিসাবে ধরা হয় না · একই বোতামে আবার চাপলে চিহ্ন উঠে যায়</p>
         <div class="at-save-foot"><button type="button" class="btn gold" id="saveAtt">✓ হাজিরা সংরক্ষণ</button></div>
@@ -2266,8 +2266,7 @@ ${list.map(receiptHtml).join("")}
     const attendanceSnapshot = () => JSON.stringify(rows().map(row => { const id = row.dataset.sid; return [id, marks[id] || "", !!ticks[id]?.hw, !!ticks[id]?.lesson]; }));
     const batchDirty = () => attendanceSnapshot() !== baseline;
     attendanceUnsaved = () => batchDirty() || !!(draft && original && (draft.status !== original.status || taskFields.some(([key]) => draft[key] !== original[key])));
-    let marks = {}, ticks = {}, moveLock = true; // নতুন ব্যাচের ঘর শুরুতে সবসময় লক; ব্যাচ / তারিখ বদলালে আবার লক
-    const paintLock = () => { const b = $("#attLock"); b.textContent = moveLock ? "🔒 লক" : "🔓 খোলা"; b.classList.toggle("open", !moveLock); b.title = moveLock ? "চাপ দিয়ে খুলুন — তারপর ব্যাচ বদলানো যাবে" : "চাপ দিয়ে আবার লক করুন"; $$("#arows select[data-move]").forEach((x) => (x.disabled = moveLock)); };
+    let marks = {}, ticks = {};
     // ওই দিনে ওই ব্যাচের বাড়ির কাজ / পড়ার রেকর্ড (সার্ভারও একই নিয়মে খোঁজে)
     const hwRec = (kind, date, b) => { const bt = DB.batches.find((x) => x.id === b); return bt && (DB.homework || []).find((h) => h.kind === kind && h.session === bt.session && h.dueDate === date && (!(h.batchIds || []).length || h.batchIds.includes(b))); };
     const pts = (sid) => (marks[sid] === "P" ? 1 + (ticks[sid]?.hw ? 1 : 0) + (ticks[sid]?.lesson ? 1 : 0) : 0);
@@ -2299,7 +2298,7 @@ ${list.map(receiptHtml).join("")}
         $("#ad").value = selected.date; $("#ase").value = selected.session; bsel(); $("#abSel").value = selected.batch;
         return;
       }
-      moveLock = true; draw();
+      draw();
     };
     // ব্যাচ বদলানো / পড়া বন্ধ-চালুর পর: তালিকা নতুন করে, কিন্তু এখনো সেভ না করা চিহ্নগুলো থাকে
     const keepDraw = () => {
@@ -2367,12 +2366,10 @@ ${list.map(receiptHtml).join("")}
         stoppedGroup.addEventListener("toggle", () => { stoppedRows.hidden = !stoppedGroup.open; });
       }
       $("#attQ").value = "";
-      paintLock();
       summary();
       baseline = attendanceSnapshot();
     };
     bsel(); draw();
-    $("#attLock").onclick = () => { moveLock = !moveLock; paintLock(); };
     $("#ad").onchange = fresh; $("#ase").onchange = () => { bsel(); fresh(); };
     $("#arows").onchange = async (e) => {
       const sid = e.target.dataset.move; if (!sid || !e.target.value) return;
