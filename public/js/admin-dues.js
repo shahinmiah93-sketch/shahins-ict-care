@@ -168,15 +168,27 @@ window.SICDues = function (X) {
           const key = `${date}|${sid}`;
           const previous = DB().absenceCalls?.[key];
           const result = await api("/api/admin/absence-call", {
-            body: { studentId: sid, date, status: "talked", reason, note: note || previous?.note || "" },
+            body: { studentId: sid, date, status: "talked", reason, note: note || previous?.note || "", stopStudying: reason === "আর পড়বে না", correctStopStudying: true },
           });
           (DB().absenceCalls ||= {})[key] = result.item;
-          toast("অনুপস্থিতি কল তালিকায় কথা হয়েছে হিসেবে সেভ হয়েছে");
+          if (result.studentStatus) { student.status = result.studentStatus; student.pauses = result.pauses || []; }
+          await X.load();
+          render(host);
+          toast(result.studentStatus === "inactive" ? "শিক্ষার্থীকে নিষ্ক্রিয় করা হয়েছে" : "অনুপস্থিতি কল তালিকায় কথা হয়েছে হিসেবে সেভ হয়েছে");
         },
       });
       const dateInput = $('#modalBody [name="date"]');
       const reasonInput = $('#modalBody [name="reason"]');
-      dateInput.onchange = () => { reasonInput.value = saved[`${dateInput.value}|${sid}`]?.reason || ""; };
+      const updateStopHint = () => {
+        const stop = reasonInput.value === "আর পড়বে না";
+        $("#modalSave").textContent = stop ? "নিষ্ক্রিয় করে সেভ করুন" : "কথা হয়েছে হিসেবে সেভ করুন";
+        let hint = $("#dueAbsenceStopHint");
+        if (!hint) { reasonInput.insertAdjacentHTML("afterend", '<small id="dueAbsenceStopHint" style="display:block;color:#a12638;margin-top:8px"></small>'); hint = $("#dueAbsenceStopHint"); }
+        hint.textContent = stop ? "সেভ করলে আজ থেকে শিক্ষার্থীর পড়া বন্ধ হবে এবং তাকে নিষ্ক্রিয় করা হবে। আগের জমা ও বকেয়ার হিসাব থাকবে।" : "";
+      };
+      reasonInput.onchange = updateStopHint;
+      dateInput.onchange = () => { reasonInput.value = saved[`${dateInput.value}|${sid}`]?.reason || ""; updateStopHint(); };
+      updateStopHint();
     };
     host.onclick = (e) => {
       const absence = e.target.closest("[data-dc-absence]");
