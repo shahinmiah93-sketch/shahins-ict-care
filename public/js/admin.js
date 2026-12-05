@@ -2270,7 +2270,7 @@ ${list.map(receiptHtml).join("")}
     attendanceUnsaved = () => batchDirty() || !!(draft && original && (draft.status !== original.status || taskFields.some(([key]) => draft[key] !== original[key])));
     let marks = {}, ticks = {}, workEnabled = { hw:false, lesson:false };
     // ওই দিনে ওই ব্যাচের বাড়ির কাজ / পড়ার রেকর্ড (সার্ভারও একই নিয়মে খোঁজে)
-    const hwRec = (kind, date, b) => { const bt = DB.batches.find((x) => x.id === b); return bt && (DB.homework || []).find((h) => h.kind === kind && h.session === bt.session && h.dueDate === date && (!(h.batchIds || []).length || h.batchIds.includes(b))); };
+    const hwRec = (kind, date, b) => { const bt = DB.batches.find((x) => x.id === b); return bt && (DB.homework || []).find((h) => h.kind === kind && h.session === bt.session && h.dueDate === date && !(h.disabledBatches || []).includes(b) && (!(h.batchIds || []).length || h.batchIds.includes(b))); };
     const pts = (sid) => (marks[sid] === "P" ? 1 + (ticks[sid]?.hw ? 1 : 0) + (ticks[sid]?.lesson ? 1 : 0) : 0);
     const rows = () => $$("#arows .at-person:not(.at-off)"); // পড়া বন্ধ যাদের, তারা হাজিরার হিসাবে নেই
     const paintRow = (sid) => {
@@ -2330,9 +2330,9 @@ ${list.map(receiptHtml).join("")}
       const rh = hwRec("homework", date, b), rl = hwRec("lesson", date, b);
       ticks = {};
       workEnabled = { hw: !!rh, lesson: !!rl };
-      const paintWorkLocks = () => { $("#attWorkLocks").innerHTML = [["hw","বাড়ির কাজ"],["lesson","পড়া"]].map(([key,title]) => `<button type="button" class="btn sm ${workEnabled[key] ? "gold" : "line"}" data-work-unlock="${key}"${workEnabled[key] ? " disabled" : ""}>${workEnabled[key] ? "✓ " + title + " নেওয়া চালু" : "🔒 " + title + " দেওয়া নেই · লক খুলুন"}</button>`).join(""); };
+      const paintWorkLocks = () => { $("#attWorkLocks").innerHTML = [["hw","বাড়ির কাজ"],["lesson","পড়া"]].map(([key,title]) => `<button type="button" class="btn sm ${workEnabled[key] ? "gold" : "line"}" data-work-unlock="${key}" style="cursor:pointer">${workEnabled[key] ? "✓ " + title + " নেওয়া চালু · বন্ধ করুন" : "🔒 " + title + " বন্ধ · চালু করুন"}</button>`).join(""); };
       paintWorkLocks();
-      $("#attWorkLocks").onclick = e => { const button = e.target.closest("[data-work-unlock]"); if (!button) return; workEnabled[button.dataset.workUnlock] = true; paintWorkLocks(); rows().forEach(r => paintRow(r.dataset.sid)); summary(); };
+      $("#attWorkLocks").onclick = e => { const button = e.target.closest("[data-work-unlock]"); if (!button) return; const key = button.dataset.workUnlock; workEnabled[key] = !workEnabled[key]; if (!workEnabled[key]) Object.values(ticks).forEach(t => t[key] = false); paintWorkLocks(); rows().forEach(r => paintRow(r.dataset.sid)); summary(); };
       // এই দিনে ব্যাচ বন্ধ থাকলে জানিয়ে দেয়
       const cl = U.closureOn(DB.closures, b, date);
       $("#attClosed").hidden = !cl;

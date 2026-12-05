@@ -12,3 +12,8 @@ test('unassigned locked work creates no failed assessments',async()=>{assert.equ
 test('manual unlock persists assessment even without any successful student',async()=>{const d=await run({hw:true,lesson:false});assert.equal(d.homework.length,1);assert.equal(d.homework[0].kind,'homework');assert.equal(d.homework[0].checks.a,'not');assert.equal(d.homework[0].checks.b,'not');assert.equal(d.homework[0].checks.c,'absent')});
 test('unlock marks one done and other present students not',async()=>{const d=await run({hw:false,lesson:true},[],{a:{lesson:true}});assert.equal(d.homework[0].checks.a,'done');assert.equal(d.homework[0].checks.b,'not')});
 test('assigned work remains assessable and separate kinds stay independent',async()=>{const d=await run({hw:true,lesson:false},[{id:'given',kind:'homework',session:'HSC-27',batchIds:['b'],dueDate:'2026-12-05',checks:{}}],{a:{hw:true}});assert.equal(d.homework.length,1);assert.equal(d.homework[0].checks.a,'done');assert.equal(d.homework[0].checks.b,'not')});
+test('turning off removes assessment checks and can be enabled again',async()=>{
+ const rec={id:'given',kind:'homework',session:'HSC-27',batchIds:['b','other'],dueDate:'2026-12-05',checks:{a:'done',b:'not',other:'done'}};
+ const off=await run({hw:false,lesson:false},[rec]);assert.equal(off.homework[0].disabledBatches.includes('b'),true);assert.equal(off.homework[0].checks.a,undefined);assert.equal(off.homework[0].checks.other,'done');
+ const on=await run({hw:true,lesson:false},off.homework,{a:{hw:true}});assert.equal(on.homework[0].disabledBatches.includes('b'),false);assert.equal(on.homework[0].checks.a,'done');assert.equal(on.homework[0].checks.b,'not');
+});

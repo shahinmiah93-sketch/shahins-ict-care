@@ -3125,7 +3125,7 @@ async function api(req, res, url) {
       fees, books: studentBookAccount(s.id), notices: activeNotices(false).filter((n) => n.studentIds ? n.studentIds.includes(s.id) : (!(n.batchIds || []).length && !(n.sessions || []).length) || (n.batchIds || []).includes(s.batchId) || (n.sessions || []).includes(s.session)),
       quizzes: quizzesFor(s),
       // নিজের ব্যাচের বাড়ির কাজ / পড়া (পুরো সেশনের জন্য দেওয়া হলেও) আর নিজের অবস্থা
-      homework: db.homework.filter((h) => h.session === s.session && (!(h.batchIds || []).length || h.batchIds.includes(s.batchId)))
+      homework: db.homework.filter((h) => !(h.disabledBatches || []).includes(s.batchId) && h.session === s.session && (!(h.batchIds || []).length || h.batchIds.includes(s.batchId)))
         .map(({ id, kind, title, details, subject, chapter, givenDate, dueDate, checks }) => ({ id, kind, title, details, subject, chapter, givenDate, dueDate, status: (checks || {})[s.id] || "" }))
         .sort((a, b) => (b.dueDate || b.givenDate).localeCompare(a.dueDate || a.givenDate)).slice(0, 60),
       attendanceClosures: db.closures.filter((c) => (c.batchIds || []).includes(s.batchId) && (!c.noticeFrom || c.noticeFrom <= today())).map(({ from, to, reason }) => ({ from, to, reason })),
@@ -3469,6 +3469,12 @@ async function api(req, res, url) {
         const any = studs.some((s) => marks[s.id] === "P" && tick(s.id, k));
         let rec = db.homework.find((h) => h.kind === kind && h.session === bt.session && h.dueDate === date && (!(h.batchIds || []).length || h.batchIds.includes(batchId)));
         const enabled = b.workEnabled && typeof b.workEnabled === "object" ? b.workEnabled[k] === true : any;
+        if (rec && b.workEnabled?.[k] === false) {
+          rec.disabledBatches = [...new Set([...(rec.disabledBatches || []), batchId])];
+          for (const student of studs) if (rec.checks) delete rec.checks[student.id];
+          continue;
+        }
+        if (rec && enabled) rec.disabledBatches = (rec.disabledBatches || []).filter(id => id !== batchId);
         if (!rec && !enabled) continue;
         if (rec && rec.auto && !any && !enabled) { db.homework = db.homework.filter((h) => h !== rec); continue; } // সব টিক তুলে দিলে নিজে তৈরি রেকর্ডটা মুছে যায়
         if (!rec) {
