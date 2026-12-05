@@ -2209,7 +2209,9 @@ ${list.map(receiptHtml).join("")}
             if (saved.status) marks[student.id] = saved.status;
             else delete marks[student.id];
             ticks[student.id] = selectedTicks;
-            baseline = JSON.stringify(JSON.parse(baseline).map(row => row[0] === student.id ? [student.id, saved.status || "", !!hw, !!lesson] : row));
+            const savedSnapshot = JSON.parse(baseline);
+            savedSnapshot[1] = savedSnapshot[1].map(row => row[0] === student.id ? [student.id, saved.status || "", !!hw, !!lesson] : row);
+            baseline = JSON.stringify(savedSnapshot);
             paintRow(student.id);
             summary();
           }
@@ -2264,7 +2266,7 @@ ${list.map(receiptHtml).join("")}
     };
     let baseline = "[]", selected = null;
     const attendanceSnapshot = () => JSON.stringify([workEnabled, rows().map(row => { const id = row.dataset.sid; return [id, marks[id] || "", !!ticks[id]?.hw, !!ticks[id]?.lesson]; })]);
-    const batchDirty = () => attendanceSnapshot() !== baseline;
+    const batchDirty = () => !!selected?.batch && attendanceSnapshot() !== baseline;
     attendanceUnsaved = () => batchDirty() || !!(draft && original && (draft.status !== original.status || taskFields.some(([key]) => draft[key] !== original[key])));
     let marks = {}, ticks = {}, workEnabled = { hw:false, lesson:false };
     // ওই দিনে ওই ব্যাচের বাড়ির কাজ / পড়ার রেকর্ড (সার্ভারও একই নিয়মে খোঁজে)
@@ -2318,7 +2320,8 @@ ${list.map(receiptHtml).join("")}
         marks = {};
         ticks = {};
         $("#arows").innerHTML = "";
-        baseline = "[]";
+        workEnabled = { hw:false, lesson:false };
+        baseline = attendanceSnapshot();
         $("#attClosed").hidden = true;
         $("#attOffDay").hidden = true;
         return;
