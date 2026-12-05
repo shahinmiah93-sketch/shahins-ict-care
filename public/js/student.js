@@ -484,7 +484,11 @@ ${AS && EMBED ? '<button type="button" class="btn fee-action-print" data-as-prev
     // বাড়ির কাজ / পড়া: সামনের কাজ আর আগের কাজে নিজের অবস্থা
     hw() {
       const today = U.today();
-      const list = (D.homework || []).slice().sort((a, b) => (b.dueDate || b.givenDate || "").localeCompare(a.dueDate || a.givenDate || ""));
+      const workList = (D.homework || []).slice();
+      for (const date of new Set((D.attendance || []).map(a => a.date))) {
+        for (const kind of ["homework", "lesson"]) if (!workList.some(h => h.kind === kind && (h.dueDate || h.givenDate) === date)) workList.push({ kind, dueDate:date, status:"unassigned", title:kind === "homework" ? "এই দিনে বাড়ির কাজ দেওয়া ছিল না" : "এই দিনে পড়া দেওয়া ছিল না" });
+      }
+      const list = workList.sort((a, b) => (b.dueDate || b.givenDate || "").localeCompare(a.dueDate || a.givenDate || ""));
       const kinds = {
         homework: { title: "বাড়ির কাজ", hint: "লিখে বা সমাধান করে আনবে", yes: "করেছ", no: "করোনি" },
         lesson: { title: "ক্লাসের পড়া", hint: "শিখে বা প্রস্তুতি নিয়ে আসবে", yes: "পেরেছ", no: "পারোনি" },
@@ -498,7 +502,7 @@ ${AS && EMBED ? '<button type="button" class="btn fee-action-print" data-as-prev
       // অবস্থা: বড় রঙিন বার — সবুজ ✓ করেছ/পেরেছ, লাল ✗ করোনি/পারোনি, ধূসর অনুপস্থিত, হলুদ যাচাই হয়নি
       const status = (h, kind) => {
         const lesson = kind === kinds.lesson, what = lesson ? "পড়া" : "বাড়ির কাজ";
-        const S = h.status === "done" ? ["done", "✓", kind.yes, lesson ? "পড়াটা ঠিকমতো পেরেছ — চালিয়ে যাও!" : "বাড়ির কাজটা করে এনেছ — চালিয়ে যাও!"]
+        const S = h.status === "unassigned" ? ["absent", "—", what + " দেওয়া ছিল না", "এই দিন এটি মূল্যায়নের হিসাবে ধরা হয়নি"] : h.status === "done" ? ["done", "✓", kind.yes, lesson ? "পড়াটা ঠিকমতো পেরেছ — চালিয়ে যাও!" : "বাড়ির কাজটা করে এনেছ — চালিয়ে যাও!"]
           : h.status === "not" ? ["not", "✗", kind.no, lesson ? "পড়াটা পারোনি — আবার শিখে নাও" : "বাড়ির কাজটা করা হয়নি — সময়মতো করে নিও"]
           : h.status === "absent" ? ["absent", "—", "অনুপস্থিত ছিলে", "ওই দিন ক্লাসে ছিলে না, তাই এটা হিসাবে ধরা হয়নি"]
           : ["pending", "…", "যাচাই হয়নি", "শিক্ষক এখনো " + what + " দেখেননি"];

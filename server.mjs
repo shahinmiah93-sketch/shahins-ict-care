@@ -3468,8 +3468,9 @@ async function api(req, res, url) {
       for (const [kind, k, title] of [["homework", "hw", "দৈনিক বাড়ির কাজ"], ["lesson", "lesson", "দৈনিক পড়া"]]) {
         const any = studs.some((s) => marks[s.id] === "P" && tick(s.id, k));
         let rec = db.homework.find((h) => h.kind === kind && h.session === bt.session && h.dueDate === date && (!(h.batchIds || []).length || h.batchIds.includes(batchId)));
-        if (!rec && !any) continue;
-        if (rec && rec.auto && !any) { db.homework = db.homework.filter((h) => h !== rec); continue; } // সব টিক তুলে দিলে নিজে তৈরি রেকর্ডটা মুছে যায়
+        const enabled = b.workEnabled && typeof b.workEnabled === "object" ? b.workEnabled[k] === true : any;
+        if (!rec && !enabled) continue;
+        if (rec && rec.auto && !any && !enabled) { db.homework = db.homework.filter((h) => h !== rec); continue; } // সব টিক তুলে দিলে নিজে তৈরি রেকর্ডটা মুছে যায়
         if (!rec) {
           rec = { id: uid("hom"), kind, title, details: "", subject: "", chapter: "", session: bt.session, batchIds: [batchId], givenDate: date, dueDate: date, auto: true, checks: {}, createdAt: new Date().toISOString() };
           db.homework.push(rec);

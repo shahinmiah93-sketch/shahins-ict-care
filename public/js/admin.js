@@ -2089,7 +2089,7 @@ ${list.map(receiptHtml).join("")}
         <div class="at-reg-head"><div><h3>শিক্ষার্থীর হাজিরা</h3><small id="attMeta"></small></div>
           <div class="at-tools"><label class="at-search">⌕ <input id="attQ" placeholder="নাম, আইডি বা মোবাইল নম্বর" aria-label="নাম, আইডি বা মোবাইল নম্বর দিয়ে শিক্ষার্থী খুঁজুন"></label>
             <button type="button" class="at-all p" data-all="P">✓ উপস্থিত</button><button type="button" class="at-all a" data-all="A">× অনুপস্থিত</button><button type="button" class="at-all l" data-all="L">○ ছুটি</button></div></div>
-        <div class="at-cols"><span>শিক্ষার্থী</span><span class="at-nbh">নতুন ব্যাচ</span><span>হাজিরা</span><span>বাড়ির কাজ</span><span>পড়া পারা</span><span>পয়েন্ট</span><span>অবস্থা</span></div>
+        <div id="attWorkLocks" style="display:flex;flex-wrap:wrap;gap:10px;padding:12px 16px;background:#f3f7f6"></div><div class="at-cols"><span>শিক্ষার্থী</span><span class="at-nbh">নতুন ব্যাচ</span><span>হাজিরা</span><span>বাড়ির কাজ</span><span>পড়া পারা</span><span>পয়েন্ট</span><span>অবস্থা</span></div>
         <div id="arows"></div>
         <p class="at-note">পয়েন্ট: উপস্থিত ১ + বাড়ির কাজ ১ + পড়া পারা ১ = দিনে সর্বোচ্চ ৩ · ছুটি উপস্থিতির হিসাবে ধরা হয় না · একই বোতামে আবার চাপলে চিহ্ন উঠে যায়</p>
         <div class="at-save-foot"><button type="button" class="btn gold" id="saveAtt">✓ হাজিরা সংরক্ষণ</button></div>
@@ -2263,10 +2263,10 @@ ${list.map(receiptHtml).join("")}
       else callBadge();
     };
     let baseline = "[]", selected = null;
-    const attendanceSnapshot = () => JSON.stringify(rows().map(row => { const id = row.dataset.sid; return [id, marks[id] || "", !!ticks[id]?.hw, !!ticks[id]?.lesson]; }));
+    const attendanceSnapshot = () => JSON.stringify([workEnabled, rows().map(row => { const id = row.dataset.sid; return [id, marks[id] || "", !!ticks[id]?.hw, !!ticks[id]?.lesson]; })]);
     const batchDirty = () => attendanceSnapshot() !== baseline;
     attendanceUnsaved = () => batchDirty() || !!(draft && original && (draft.status !== original.status || taskFields.some(([key]) => draft[key] !== original[key])));
-    let marks = {}, ticks = {};
+    let marks = {}, ticks = {}, workEnabled = { hw:false, lesson:false };
     // ওই দিনে ওই ব্যাচের বাড়ির কাজ / পড়ার রেকর্ড (সার্ভারও একই নিয়মে খোঁজে)
     const hwRec = (kind, date, b) => { const bt = DB.batches.find((x) => x.id === b); return bt && (DB.homework || []).find((h) => h.kind === kind && h.session === bt.session && h.dueDate === date && (!(h.batchIds || []).length || h.batchIds.includes(b))); };
     const pts = (sid) => (marks[sid] === "P" ? 1 + (ticks[sid]?.hw ? 1 : 0) + (ticks[sid]?.lesson ? 1 : 0) : 0);
@@ -2274,7 +2274,7 @@ ${list.map(receiptHtml).join("")}
     const paintRow = (sid) => {
       const r = $(`#arows .at-person[data-sid="${sid}"]`); if (!r) return;
       $$(".att-row button", r).forEach((b) => b.classList.toggle("on", b.dataset.v === marks[sid]));
-      $$("input[data-tk]", r).forEach((i) => { i.disabled = marks[sid] !== "P"; i.checked = marks[sid] === "P" && !!ticks[sid]?.[i.dataset.tk]; i.closest(".at-tk").classList.toggle("on", i.checked); i.closest(".at-tk").classList.toggle("off", i.disabled); });
+      $$("input[data-tk]", r).forEach((i) => { i.disabled = marks[sid] !== "P" || !workEnabled[i.dataset.tk]; i.checked = marks[sid] === "P" && !!ticks[sid]?.[i.dataset.tk]; i.closest(".at-tk").classList.toggle("on", i.checked); i.closest(".at-tk").classList.toggle("off", i.disabled); });
       $("[data-pts]", r).textContent = marks[sid] ? bn(pts(sid)) : "—";
     };
     const summary = () => {
@@ -2326,6 +2326,10 @@ ${list.map(receiptHtml).join("")}
       marks = { ...(DB.attendance[`${date}|${b}`] || {}) };
       const rh = hwRec("homework", date, b), rl = hwRec("lesson", date, b);
       ticks = {};
+      workEnabled = { hw: !!rh, lesson: !!rl };
+      const paintWorkLocks = () => { $("#attWorkLocks").innerHTML = [["hw","বাড়ির কাজ"],["lesson","পড়া"]].map(([key,title]) => `<button type="button" class="btn sm ${workEnabled[key] ? "gold" : "line"}" data-work-unlock="${key}"${workEnabled[key] ? " disabled" : ""}>${workEnabled[key] ? "✓ " + title + " নেওয়া চালু" : "🔒 " + title + " দেওয়া নেই · লক খুলুন"}</button>`).join(""); };
+      paintWorkLocks();
+      $("#attWorkLocks").onclick = e => { const button = e.target.closest("[data-work-unlock]"); if (!button) return; workEnabled[button.dataset.workUnlock] = true; paintWorkLocks(); rows().forEach(r => paintRow(r.dataset.sid)); summary(); };
       // এই দিনে ব্যাচ বন্ধ থাকলে জানিয়ে দেয়
       const cl = U.closureOn(DB.closures, b, date);
       $("#attClosed").hidden = !cl;
@@ -2356,7 +2360,7 @@ ${list.map(receiptHtml).join("")}
           <div class="at-stu"><span class="at-av">${ini}</span><div><b>${esc(s.name)}</b><small>${esc(s.id)}${chip}</small></div></div>
           ${moveCell(s)}
           <div class="att-row" data-sid="${s.id}">${[["P", "✓ উপস্থিত"], ["A", "× অনুপস্থিত"], ["L", "○ ছুটি"]].map(([v, t]) => `<button type="button" data-v="${v}" class="${marks[s.id] === v ? "on" : ""}">${t}</button>`).join("")}</div>
-          ${[["hw", "বাড়ির কাজ"], ["lesson", "পড়া পারা"]].map(([k, t]) => `<label class="at-tk${on && ticks[s.id][k] ? " on" : ""}${on ? "" : " off"}" title="${t} — শুধু উপস্থিত হলে দেওয়া যায়"><input type="checkbox" class="att-tk" data-tk="${k}"${on ? "" : " disabled"}${on && ticks[s.id][k] ? " checked" : ""}><span>${t}</span></label>`).join("")}
+          ${[["hw", "বাড়ির কাজ"], ["lesson", "পড়া পারা"]].map(([k, t]) => `<label class="at-tk${on && ticks[s.id][k] ? " on" : ""}${on ? "" : " off"}" title="${t} — শুধু উপস্থিত হলে দেওয়া যায়"><input type="checkbox" class="att-tk" data-tk="${k}"${on && workEnabled[k] ? "" : " disabled"}${on && ticks[s.id][k] ? " checked" : ""}><span>${t}</span></label>`).join("")}
           <b class="at-pts" data-pts>${marks[s.id] ? bn(pts(s.id)) : "—"}</b>
           <div class="at-st">${stToggle(s)}</div></div>`;
       }).join("") + (offList.length ? `<details class="at-stopped-group"><summary>পড়া বন্ধ শিক্ষার্থী দেখুন / পরিবর্তন করুন <span>(${bn(offList.length)} জন)</span></summary><div class="at-stopped-rows" hidden>${offRows}</div></details>` : "")) || `<div class="at-empty">এই ব্যাচে কোনো শিক্ষার্থী নেই</div>`;
@@ -2407,7 +2411,7 @@ ${list.map(receiptHtml).join("")}
       const tks = Object.fromEntries(Object.entries(ticks).filter(([sid]) => clean[sid] === "P"));
       const batchSelect = $("#abSel"), saveButton = $("#saveAtt");
       const fields = [batchSelect, saveButton, $("#ad"), $("#ase")];
-      const body = { date: $("#ad").value, batchId: batchSelect.value, marks: clean, ticks: tks };
+      const body = { date: $("#ad").value, batchId: batchSelect.value, marks: clean, ticks: tks, workEnabled };
       fields.forEach((field) => { field.disabled = true; });
       try {
         await api("/api/admin/attendance", { body });
