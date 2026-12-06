@@ -1440,3 +1440,10 @@ html.embed #tabBody[data-tab="home"] .kv{align-items:center}
 @media(max-width:600px){.student-list-actions .btn{flex:1 1 140px;text-align:center;justify-content:center}.student-list-counts{gap:8px}.student-count{padding:10px 12px;min-width:120px}.student-count b{font-size:20px}}
 
 .student-list-actions{justify-content:center}
+
+/* Separate label and value panels in student counters. */
+.student-count{padding:0;gap:0;overflow:hidden;box-shadow:0 3px 9px #17345a08;--count-label:#e3edfd;--count-value:#f5f8ff}
+.student-count small{align-self:stretch;display:flex;align-items:center;flex:1;padding:16px 18px;background:var(--count-label);font-size:14px;line-height:1.4}
+.student-count b{align-self:stretch;display:flex;align-items:center;justify-content:center;gap:7px;min-width:115px;padding:14px 18px;background:var(--count-value);border-left:1px solid #0000000c;font-size:29px;line-height:1.2}
+.student-count em{font-size:12px;font-weight:600;opacity:.75}.student-count.active{--count-label:#d9f2e5;--count-value:#f0fbf5}.student-count.inactive{--count-label:#fbe1de;--count-value:#fff6f4}
+@media(max-width:600px){.student-count{padding:0;min-width:140px}.student-count small{padding:12px;font-size:12px}.student-count b{min-width:80px;padding:12px;font-size:24px}}
