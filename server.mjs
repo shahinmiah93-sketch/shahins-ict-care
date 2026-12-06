@@ -3451,6 +3451,34 @@ async function api(req, res, url) {
     saveDb();
     return send(res, 200, { ok: true, item, studentStatus: student.status, pauses: student.pauses });
   }
+  if (p === "/api/admin/attendance-batch-move" && m === "POST") {
+    const b = await readBody(req);
+    const student = db.students.find(s => s.id === str(b.studentId, 40));
+    const target = db.batches.find(x => x.id === str(b.batchId, 60));
+    const date = str(b.date, 10);
+    if (!student || !target || target.active === false || target.session !== student.session || !importValidDate(date)) return send(res, 400, { error:"শিক্ষার্থী, তারিখ ও একই সেশনের সক্রিয় ব্যাচ বেছে নিন" });
+    if (student.batchId !== b.fromBatchId) return send(res, 409, { error:"ব্যাচ ইতিমধ্যে বদলেছে। তালিকা আবার খুলুন" });
+    const original = JSON.stringify(db);
+    try {
+      const oldBatch = student.batchId, oldKey = `${date}|${oldBatch}`, newKey = `${date}|${target.id}`;
+      const status = ["P","A","L"].includes(b.status) ? b.status : db.attendance[oldKey]?.[student.id];
+      if (status) {
+        for (const [key, marks] of Object.entries(db.attendance)) if (key.startsWith(date + "|")) delete marks[student.id];
+        (db.attendance[newKey] ||= {})[student.id] = status;
+      }
+      for (const [kind, field] of [["homework","hw"],["lesson","lesson"]]) {
+        const old = db.homework.find(h => h.kind === kind && h.dueDate === date && h.session === student.session && (!h.batchIds?.length || h.batchIds.includes(oldBatch)) && !(h.disabledBatches || []).includes(oldBatch));
+        const enabled = b.workEnabled?.[field] ?? !!old;
+        if (!enabled || !status) continue;
+        const check = status === "P" ? (b.ticks?.[field] ?? (old?.checks?.[student.id] === "done")) ? "done" : "not" : "absent";
+        let rec = db.homework.find(h => h.kind === kind && h.dueDate === date && h.session === student.session && (!h.batchIds?.length || h.batchIds.includes(target.id)));
+        if (!rec) { rec = {id:uid("hom"),kind,title:old?.title || (kind === "homework" ? "দৈনিক বাড়ির কাজ" : "দৈনিক পড়া"),details:old?.details || "",session:student.session,batchIds:[target.id],dueDate:date,givenDate:old?.givenDate || date,auto:true,checks:{},createdAt:new Date().toISOString()}; db.homework.push(rec); }
+        (rec.checks ||= {})[student.id] = check;
+      }
+      student.batchId = target.id; student.updatedAt = new Date().toISOString();
+      saveDb(); return send(res, 200, {ok:true});
+    } catch(error) { db = JSON.parse(original); writeJsonAtomic(DB_FILE,db); throw error; }
+  }
   if (p === "/api/admin/attendance" && m === "POST") {
     const b = await readBody(req);
     const date = str(b.date, 10), batchId = str(b.batchId, 60);

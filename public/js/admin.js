@@ -2339,6 +2339,10 @@ ${list.map(receiptHtml).join("")}
       const off = offDayInfo(); $("#attOffDay").hidden = !off; if (off) $("#attOffDayTx").textContent = off + " এই দিনে হাজিরা দিলে মাসের উপস্থিতি, ক্লাস গোনা আর ফি / SMS-এর হিসাবে ঢুকে যাবে।";
       if (cl) $("#attClosedTx").textContent = `${U.date(cl.from)} – ${U.date(cl.to)}${cl.reason ? " · " + cl.reason : ""} — সাধারণত এই দিনে হাজিরা লাগবে না।`;
       const list = activeStudents().filter((s) => s.batchId === b);
+      for (const student of list) if (!marks[student.id]) {
+        const previous = Object.entries(DB.attendance).find(([key, values]) => key.startsWith(date + "|") && values[student.id]);
+        if (previous) marks[student.id] = previous[1][student.id];
+      }
       const month = date.slice(0, 7);
       $("#attMeta").textContent = `${bn(list.length)} জন শিক্ষার্থী · ${batchName(b)} · ${U.date(date)}`;
       const moveCell = (s) => { const others = DB.batches.filter((x) => x.session === s.session && x.id !== s.batchId && x.active !== false); return `<div class="at-nb">${others.length ? `<select data-move="${s.id}" aria-label="নতুন ব্যাচ">${opt([["", "— বাছুন —"], ...others.map((x) => [x.id, U.batchLabel(x)])], "")}</select>` : "—"}</div>`; };
@@ -2382,7 +2386,7 @@ ${list.map(receiptHtml).join("")}
       const sid = e.target.dataset.move; if (!sid || !e.target.value) return;
       const s = studentById(sid), to = e.target.value;
       if (!confirm(`"${s.name}"-কে ${batchName(s.batchId)} থেকে ${batchName(to)} ব্যাচে নেবেন?`)) { e.target.value = ""; return; }
-      try { await save("students", { ...s, batchId: to }, sid); await load(); toast(`${s.name} এখন ${batchName(to)} ব্যাচে`); keepDraw(); }
+      try { await api("/api/admin/attendance-batch-move", { body: { studentId:sid, fromBatchId:s.batchId, batchId:to, date:$("#ad").value, status:marks[sid], ticks:ticks[sid], workEnabled } }); await load(); toast(`${s.name} এখন ${batchName(to)} ব্যাচে — হাজিরা রাখা হয়েছে`); keepDraw(); }
       catch (er) { e.target.value = ""; toast(er.message, true); }
     };
     $("#arows").onclick = (e) => {
