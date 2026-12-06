@@ -822,24 +822,6 @@ ${list.map(receiptHtml).join("")}
       <div class="card"><div class="card-head"><h2>নোটিশ বোর্ড</h2><a href="#notices">পরিচালনা →</a></div>
         ${notices.length ? `<ul class="list">${notices.map((n) => `<li><b>${n.important ? "" : ""}${esc(n.title)}</b><p>${U.richText(n.body)}</p></li>`).join("")}</ul>` : '<p class="empty">কোনো নোটিশ নেই</p>'}
       </div>`;
-    const sessionFinance = (kind) => {
-      const isDue = kind === "dues", month = thisMonth();
-      const payments = DB.payments.filter(p => (p.date || "").startsWith(month));
-      const sessionOf = id => DB.students.find(s => s.id === id)?.session || "সেশন নেই";
-      const names = [...new Set([...DB.sessions.map(s => s.name), ...DB.students.map(s => s.session || "সেশন নেই"), ...payments.map(p => sessionOf(p.studentId))])].sort();
-      const groups = names.map(name => {
-        const members = dues.filter(s => (s.session || "সেশন নেই") === name), receipts = payments.filter(p => sessionOf(p.studentId) === name);
-        return {name,members,receipts,amount:isDue ? members.reduce((n,s)=>n+s.fees.balance,0) : receipts.reduce((n,p)=>n+Number(p.amount || 0),0)};
-      });
-      openModal({title:isDue ? "সেশনভিত্তিক বকেয়া" : "সেশনভিত্তিক আদায় · " + U.month(month),body:`<div class="session-finance-total"><small>${isDue ? "সব সেশনের মোট বকেয়া" : "এই মাসে মোট আদায়"}</small><b>${money(groups.reduce((n,g)=>n+g.amount,0))}</b><span>${isDue ? "বর্তমান বকেয়া · সক্রিয় ও নিষ্ক্রিয় সবাই" : "জমার তারিখ অনুযায়ী · শুধু আদায়কৃত টাকা"}</span></div><div class="session-finance-grid">${groups.map((g,i)=>`<button type="button" class="session-finance-card ${isDue ? "due" : "paid"}" data-session-finance="${i}"><span>${esc(g.name)}</span><b>${money(g.amount)}</b><small>${isDue ? bn(g.members.length) + " জনের বকেয়া" : bn(g.receipts.length) + "টি পেমেন্ট"} <em>বিস্তারিত →</em></small></button>`).join("")}</div>`});
-      $$("#modalBody [data-session-finance]").forEach(button => button.onclick = () => {
-        const g = groups[Number(button.dataset.sessionFinance)];
-        openModal({title:g.name + " · " + (isDue ? "বকেয়া" : "আদায়"),body:`<p><b>মোট ${money(g.amount)}</b></p><div class="tbl-wrap"><table><thead><tr><th>শিক্ষার্থী</th><th>${isDue ? "ব্যাচ" : "রসিদ / তারিখ"}</th><th class="num">${isDue ? "বকেয়া" : "জমা"}</th></tr></thead><tbody>${(isDue ? g.members : g.receipts).map(row => { const student = isDue ? row : DB.students.find(s=>s.id===row.studentId); return `<tr><td>${esc(student?.name || "—")}<small>${esc(isDue ? row.id : row.studentId)}</small></td><td>${isDue ? esc(batchName(row.batchId)) : "#" + bn(row.receiptNo) + " · " + U.date(row.date)}</td><td class="num">${money(isDue ? row.fees.balance : row.amount)}</td></tr>`; }).join("") || '<tr><td colspan="3" class="empty">কোনো হিসাব নেই</td></tr>'}</tbody></table></div><button type="button" class="btn line" id="financeBack">← সব সেশন</button>`});
-        $("#financeBack").onclick = () => sessionFinance(kind);
-      });
-    };
-    $("#dashCollected").onclick = e => { e.preventDefault(); sessionFinance("paid"); };
-    $("#dashDues").onclick = e => { e.preventDefault(); sessionFinance("dues"); };
     dvTips(c);
   }
 
@@ -3088,6 +3070,22 @@ ${list.map(receiptHtml).join("")}
     $("#newPay").onclick = () => paymentForm();
     $("#newPreviousDue").onclick = () => previousDueForm();
     const body = $("#feeBody");
+    let financeSession = "";
+    const financeSessionOf = id => DB.students.find(s => s.id === id)?.session || "সেশন নেই";
+    const drawSessionCards = (isDue, month, redraw) => {
+      let panel = $("#feeSessionCards");
+      if (!panel) { body.insertAdjacentHTML("beforebegin", '<div id="feeSessionCards" class="session-finance-grid" style="margin:0 0 20px"></div>'); panel = $("#feeSessionCards"); }
+      const source = isDue ? dues : DB.payments.filter(p => !month || (p.date || "").startsWith(month));
+      const names = [...new Set([...DB.sessions.map(s=>s.name), ...source.map(row=>isDue ? row.session || "সেশন নেই" : financeSessionOf(row.studentId))])].sort();
+      const groups = ["", ...names];
+      panel.innerHTML = groups.map((name,i) => {
+        const entries = source.filter(row => !name || (isDue ? row.session || "সেশন নেই" : financeSessionOf(row.studentId)) === name);
+        const amount = entries.reduce((n,row)=>n + (isDue ? Math.max(0,row.fees.balance) : Number(row.amount || 0)),0);
+        return `<button type="button" class="session-finance-card ${isDue ? "due" : "paid"}" data-fee-session="${i}" aria-pressed="${financeSession === name}" style="${financeSession === name ? "outline:2px solid currentColor;outline-offset:2px" : ""}"><span>${esc(name || "সব সেশন")}</span><b>${money(amount)}</b><small>${isDue ? "মোট বকেয়া" : month ? esc(U.month(month)) + " · আদায়" : "সব মাসের আদায়"}<em>${financeSession === name ? "✓ নির্বাচিত" : "তালিকা দেখুন →"}</em></small></button>`;
+      }).join("");
+      $$("[data-fee-session]",panel).forEach(button=>button.onclick=()=>{ financeSession=groups[Number(button.dataset.feeSession)]; redraw(); });
+    };
+
     if (tab === "batch") return batchPay(body);
     if (tab === "calls") return dueCalls(body);
     if (tab === "sms") return window.SICDueSms({ get DB() { return DB; }, batchName, load })(body);
@@ -3097,9 +3095,10 @@ ${list.map(receiptHtml).join("")}
       const normalize = (value) => String(value || "").trim().toLowerCase().replace(/[০-৯]/g, (digit) => "০১২৩৪৫৬৭৮৯".indexOf(digit));
       const digits = (value) => normalize(value).replace(/\D/g, "").replace(/^88(?=01)/, "");
       const drawDues = () => {
+        drawSessionCards(true, monthField.value, drawDues);
         const query = normalize(search.value);
         const phone = /^[+\d\s().-]+$/.test(query) ? digits(query) : "";
-        const filtered = dues.filter(student => window.SICStudentSearch.match(student, query));
+        const filtered = dues.filter(student => (!financeSession || (student.session || "সেশন নেই") === financeSession) && window.SICStudentSearch.match(student, query));
         const month = monthField.value;
         $("#duePaidHeading", body).textContent = month ? "জমা ও ছাড়" : "পরিশোধ";
         const entries = filtered.map((student) => {
@@ -3167,12 +3166,13 @@ ${list.map(receiptHtml).join("")}
           if (window.SICStudentSearch.match(student, query)) matches.add(student.id);
         }
       }
-      return DB.payments.filter((payment) => (!month || (payment.date || "").startsWith(month)) &&
+      return DB.payments.filter((payment) => (!financeSession || financeSessionOf(payment.studentId) === financeSession) && (!month || (payment.date || "").startsWith(month)) &&
         (!query || normalize(payment.studentId).includes(query) || matches.has(payment.studentId) || normalize(String(payment.receiptNo)).includes(query.replace(/^#\s*/, "")) || normalize(receiptCode(payment)).includes(query.replace(/^#\s*/, ""))))
         .sort((a, b) => (b.date + String(b.receiptNo)).localeCompare(a.date + String(a.receiptNo)));
     };
     const draw = () => {
       const month = $("#pm").value;
+      drawSessionCards(false, month, draw);
       const monthlyTotal = DB.payments.filter((payment) => !month || (payment.date || "").startsWith(month))
         .reduce((total, payment) => total + Number(payment.amount || 0), 0);
       $("#paymentMonthLabel").textContent = month ? U.month(month) + " — মোট জমা" : "সব মাসের মোট জমা";
