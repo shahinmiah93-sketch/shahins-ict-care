@@ -2386,7 +2386,7 @@ ${list.map(receiptHtml).join("")}
       const sid = e.target.dataset.move; if (!sid || !e.target.value) return;
       const s = studentById(sid), to = e.target.value;
       if (!confirm(`"${s.name}"-কে ${batchName(s.batchId)} থেকে ${batchName(to)} ব্যাচে নেবেন?`)) { e.target.value = ""; return; }
-      try { await api("/api/admin/attendance-batch-move", { body: { studentId:sid, fromBatchId:s.batchId, batchId:to, date:$("#ad").value, status:marks[sid], ticks:ticks[sid], workEnabled } }); await load(); toast(`${s.name} এখন ${batchName(to)} ব্যাচে — হাজিরা রাখা হয়েছে`); keepDraw(); }
+      try { await api("/api/admin/attendance-batch-move", { body: { studentId:sid, fromBatchId:s.batchId, batchId:to, date:$("#ad").value, status:marks[sid], ticks:ticks[sid], workEnabled } }); await load(); toast(`${s.name} এখন ${batchName(to)} ব্যাচে — হাজিরা রাখা হয়েছে`); delete marks[sid]; delete ticks[sid]; keepDraw(); }
       catch (er) { e.target.value = ""; toast(er.message, true); }
     };
     $("#arows").onclick = (e) => {
