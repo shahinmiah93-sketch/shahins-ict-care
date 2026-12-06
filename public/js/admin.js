@@ -796,8 +796,8 @@ ${list.map(receiptHtml).join("")}
       <div class="tiles kpi">
         <a class="tile k1" href="#students"><i></i><small>সক্রিয় শিক্ষার্থী</small><b>${bn(act.length)}</b><em>সব চালু সেশন মিলিয়ে</em></a>
         <a class="tile k2" href="#attendance"><i>✓</i><small>আজকের হাজিরা</small><b>${marks.length ? bn(present) + " / " + bn(marks.length) : "—"}</b><em>${marks.length ? "উপস্থিত / মোট" : "আজ এখনো নেওয়া হয়নি"}</em></a>
-        <a class="tile k3" href="#fees"><i>৳</i><small>এই মাসের আদায়</small><b>${money(collected)}</b><em>${esc(U.month(thisMonth()))}</em></a>
-        <a class="tile k4" href="#fees/dues"><i></i><small>মোট বকেয়া</small><b>${money(totalDue)}</b><em>${bn(dues.length)} জনের কাছে</em></a>
+        <a class="tile k3" href="#fees" id="dashCollected"><i>৳</i><small>এই মাসের আদায়</small><b>${money(collected)}</b><em>${esc(U.month(thisMonth()))}</em></a>
+        <a class="tile k4" href="#fees/dues" id="dashDues"><i></i><small>মোট বকেয়া</small><b>${money(totalDue)}</b><em>${bn(dues.length)} জনের কাছে</em></a>
         <a class="tile k5" href="#applications"><i></i><small>নতুন অনলাইন আবেদন</small><b>${bn(newApps.length)}</b><em>দেখার অপেক্ষায়</em></a>
         <a class="tile k6" href="#leads/follow"><i></i><small>আজ যাদের ফোন করতে হবে</small><b>${bn((DB.leads || []).filter((l) => l.followUp && l.followUp <= U.today() && !["admitted", "notinterested", "wrong", "dnc"].includes(l.status)).length)}</b><em>লিডের ফলো-আপ</em></a>
       </div>
@@ -822,6 +822,24 @@ ${list.map(receiptHtml).join("")}
       <div class="card"><div class="card-head"><h2>নোটিশ বোর্ড</h2><a href="#notices">পরিচালনা →</a></div>
         ${notices.length ? `<ul class="list">${notices.map((n) => `<li><b>${n.important ? "" : ""}${esc(n.title)}</b><p>${U.richText(n.body)}</p></li>`).join("")}</ul>` : '<p class="empty">কোনো নোটিশ নেই</p>'}
       </div>`;
+    const sessionFinance = (kind) => {
+      const isDue = kind === "dues", month = thisMonth();
+      const payments = DB.payments.filter(p => (p.date || "").startsWith(month));
+      const sessionOf = id => DB.students.find(s => s.id === id)?.session || "সেশন নেই";
+      const names = [...new Set([...DB.sessions.map(s => s.name), ...DB.students.map(s => s.session || "সেশন নেই"), ...payments.map(p => sessionOf(p.studentId))])].sort();
+      const groups = names.map(name => {
+        const members = dues.filter(s => (s.session || "সেশন নেই") === name), receipts = payments.filter(p => sessionOf(p.studentId) === name);
+        return {name,members,receipts,amount:isDue ? members.reduce((n,s)=>n+s.fees.balance,0) : receipts.reduce((n,p)=>n+Number(p.amount || 0),0)};
+      });
+      openModal({title:isDue ? "সেশনভিত্তিক বকেয়া" : "সেশনভিত্তিক আদায় · " + U.month(month),body:`<div class="session-finance-total"><small>${isDue ? "সব সেশনের মোট বকেয়া" : "এই মাসে মোট আদায়"}</small><b>${money(groups.reduce((n,g)=>n+g.amount,0))}</b><span>${isDue ? "বর্তমান বকেয়া · সক্রিয় ও নিষ্ক্রিয় সবাই" : "জমার তারিখ অনুযায়ী · শুধু আদায়কৃত টাকা"}</span></div><div class="session-finance-grid">${groups.map((g,i)=>`<button type="button" class="session-finance-card ${isDue ? "due" : "paid"}" data-session-finance="${i}"><span>${esc(g.name)}</span><b>${money(g.amount)}</b><small>${isDue ? bn(g.members.length) + " জনের বকেয়া" : bn(g.receipts.length) + "টি পেমেন্ট"} <em>বিস্তারিত →</em></small></button>`).join("")}</div>`});
+      $$("#modalBody [data-session-finance]").forEach(button => button.onclick = () => {
+        const g = groups[Number(button.dataset.sessionFinance)];
+        openModal({title:g.name + " · " + (isDue ? "বকেয়া" : "আদায়"),body:`<p><b>মোট ${money(g.amount)}</b></p><div class="tbl-wrap"><table><thead><tr><th>শিক্ষার্থী</th><th>${isDue ? "ব্যাচ" : "রসিদ / তারিখ"}</th><th class="num">${isDue ? "বকেয়া" : "জমা"}</th></tr></thead><tbody>${(isDue ? g.members : g.receipts).map(row => { const student = isDue ? row : DB.students.find(s=>s.id===row.studentId); return `<tr><td>${esc(student?.name || "—")}<small>${esc(isDue ? row.id : row.studentId)}</small></td><td>${isDue ? esc(batchName(row.batchId)) : "#" + bn(row.receiptNo) + " · " + U.date(row.date)}</td><td class="num">${money(isDue ? row.fees.balance : row.amount)}</td></tr>`; }).join("") || '<tr><td colspan="3" class="empty">কোনো হিসাব নেই</td></tr>'}</tbody></table></div><button type="button" class="btn line" id="financeBack">← সব সেশন</button>`});
+        $("#financeBack").onclick = () => sessionFinance(kind);
+      });
+    };
+    $("#dashCollected").onclick = e => { e.preventDefault(); sessionFinance("paid"); };
+    $("#dashDues").onclick = e => { e.preventDefault(); sessionFinance("dues"); };
     dvTips(c);
   }
 
