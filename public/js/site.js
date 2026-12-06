@@ -42,7 +42,7 @@
   watch();
 
   let data;
-  try { data = await U.api("/api/public"); }
+  try { data = await U.api("/api/public?v=batch-tag-45-days-20261206"); }
   catch { $("#programList").innerHTML = '<p class="empty">তথ্য আনা যায়নি — সার্ভার চালু আছে কিনা দেখুন।</p>'; return; }
   const S = data.settings;
   if (data.hasBooks && $("#navBooks")) $("#navBooks").hidden = false; // অনলাইনে অর্ডারের মতো বই থাকলে মেনুতে "বই ও শিট"
