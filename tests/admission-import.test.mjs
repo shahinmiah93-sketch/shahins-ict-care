@@ -174,3 +174,13 @@ test('November 9 admission prorates without cached flags or with stale grace fla
   enrollment.startDate='2026-11-06';
   assert.equal(ctx.enrollmentDue(enrollment).firstNet,800);
 });
+
+test('Reactivated in the stopping month pays current month fee instead of stopping-month zero', () => {
+  const {ctx}=app();ctx.today=()=> '2026-12-06';
+  const student={id:'resume',status:'active',batchId:'b1',pauses:[{from:'2026-12-02',to:'2026-12-06'}]};
+  ctx.db.students.push(student);ctx.db.attendance={'2026-12-06|b1':{resume:'P'}};
+  const fee=ctx.enrollmentDue({studentId:'resume',courseId:'c1',fee:1000,startDate:'2026-11-01'});
+  const december=fee.breakdown.find(r=>r.month==='2026-12');assert.equal(december.fee,1000);assert.equal(december.currentMonth,true);
+  student.status='inactive';student.pauses[0].to='';
+  assert.equal(ctx.enrollmentDue({studentId:'resume',courseId:'c1',fee:1000,startDate:'2026-11-01'}).breakdown.find(r=>r.month==='2026-12').fee,0);
+});

@@ -763,7 +763,7 @@ function enrollmentDue(e, context = {}) {
   let due = 0, firstNet = net, firstClasses, firstTotal;
   const adjust = [], breakdown = []; // প্রতিটি মাসের স্পষ্ট হিসাব, এবং কমানো ফি
   const pz = pausedMonths(s);
-  const pauseDates = (s?.pauses || []).filter(p => p.from && !p.startPending).map(p => p.from).sort();
+  const pauseDates = (s?.pauses || []).filter(p => p.from && !p.startPending && !(p.to && !p.endPending && p.to <= today() && p.to.slice(0, 7) === p.from.slice(0, 7))).map(p => p.from).sort();
   for (let i = 0; i < months; i++) {
     const md = new Date(start.getFullYear(), start.getMonth() + i, 1), Y = md.getFullYear(), M = md.getMonth();
     const month = `${Y}-${pad2(M + 1)}`;
