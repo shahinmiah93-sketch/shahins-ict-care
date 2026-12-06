@@ -3131,7 +3131,7 @@ ${list.map(receiptHtml).join("")}
           ${modOff.length ? `<details class="fr-empty"><summary>ভর্তি নেই এমন মডিউল: ${bn(modOff.length)}টি</summary><p>${modOff.map((x) => `<span>${esc(x.m.name)}</span>`).join("")}</p></details>` : ""}</section>`;
       return;
     }
-    body.innerHTML = `<div class="toolbar"><input type="month" id="pm" value="" data-dp-empty="সব মাস"><input class="grow" id="pq" type="search" placeholder="নাম, আইডি বা মোবাইল নম্বর" aria-label="পেমেন্ট খুঁজুন — নাম, আইডি বা মোবাইল নম্বর"><button class="btn line" id="pcsv">↓ Excel</button><div role="status" style="display:flex;flex-direction:column;justify-content:center;gap:2px;padding:5px 12px;border:1px solid #cce1d8;border-radius:10px;background:#eef7f2;color:#103f35;min-width:150px"><small id="paymentMonthLabel"></small><strong id="paymentMonthTotal" style="font-size:19px;line-height:1.2"></strong></div></div>
+    body.innerHTML = `<div class="toolbar"><input type="month" id="pm" value="" data-dp-empty="সব মাস"><input class="grow" id="pq" type="search" placeholder="রসিদ নম্বর, নাম, আইডি বা মোবাইল নম্বর" aria-label="পেমেন্ট খুঁজুন — রসিদ নম্বর, নাম, আইডি বা মোবাইল নম্বর"><button class="btn line" id="pcsv">↓ Excel</button><div role="status" style="display:flex;flex-direction:column;justify-content:center;gap:2px;padding:5px 12px;border:1px solid #cce1d8;border-radius:10px;background:#eef7f2;color:#103f35;min-width:150px"><small id="paymentMonthLabel"></small><strong id="paymentMonthTotal" style="font-size:19px;line-height:1.2"></strong></div></div>
       <div class="tbl-wrap"><table><thead><tr><th>রসিদ</th><th>তারিখ</th><th>শিক্ষার্থী</th><th>মডিউল</th><th>মাস</th><th>মাধ্যম</th><th class="num">টাকা</th><th></th></tr></thead><tbody id="prows"></tbody></table></div>`;
     const modOf = (p) => { const e = DB.enrollments.find((x) => x.id === p.enrollmentId); return e ? (courseById(e.courseId) || {}).name || "" : "সাধারণ"; };
     const list = () => {
@@ -3146,7 +3146,7 @@ ${list.map(receiptHtml).join("")}
         }
       }
       return DB.payments.filter((payment) => (!month || (payment.date || "").startsWith(month)) &&
-        (!query || normalize(payment.studentId).includes(query) || matches.has(payment.studentId)))
+        (!query || normalize(payment.studentId).includes(query) || matches.has(payment.studentId) || normalize(String(payment.receiptNo)).includes(query.replace(/^#\s*/, "")) || normalize(receiptCode(payment)).includes(query.replace(/^#\s*/, ""))))
         .sort((a, b) => (b.date + String(b.receiptNo)).localeCompare(a.date + String(a.receiptNo)));
     };
     const draw = () => {
