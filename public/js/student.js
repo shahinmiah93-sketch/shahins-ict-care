@@ -456,6 +456,7 @@ ${inner}
       return `<div class="tiles">
           <div class="tile"><small>মোট ফি (এখন পর্যন্ত)</small><b>${money(f.totalDue)}</b></div>
           <div class="tile"><small>পরিশোধ করেছেন</small><b>${money(f.paid)}</b></div>
+          <div class="tile" style="background:#fff7e6;border-color:#e9c578;color:#754800"><small>ছাড়</small><b>${money(f.discounts || 0)}</b></div>
           <div class="tile dark"><small>${f.balance >= 0 ? "বকেয়া" : "অগ্রিম"}</small><b>${money(Math.abs(f.balance))}</b></div>
         </div>
         <section class="student-module-fees"><h2>মডিউল অনুযায়ী বেতনের হিসাব</h2><p class="sf-intro">কোন মাসে কত ফি ধরা হয়েছে, নিচে আলাদা করে দেখুন।</p>${f.items.map(moduleFeeCard).join('') || '<p class="empty">কোনো মডিউল নেই</p>'}</section>
