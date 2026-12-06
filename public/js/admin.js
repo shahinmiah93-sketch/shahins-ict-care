@@ -1876,7 +1876,7 @@ ${list.map(receiptHtml).join("")}
         <select id="fm">${opt([["", "সব মডিউল"], ...scopedCourses.map((m) => [m.id, `${m.code} — ${m.name}`]), ...(mode === "online" ? (DB.onlineCourses || []).map(m => ["legacy:"+m.id, m.title]) : [])])}</select>
         <select id="fs">${opt([["", "সবাই"], ["active", "শুধু সক্রিয় (পড়ছে)"], ["inactive", "শুধু পড়া বন্ধ"]], "")}</select>
       </div>
-      <div class="toolbar">
+      <div class="toolbar student-list-actions">
         <a class="btn gold" id="sdNewAdmission" href="${mode === "online" ? "#onlineApps" : "#admission"}">＋ ${mode === "online" ? "অনলাইন " : "নতুন "}ভর্তি</a>
         <button type="button" class="btn line" id="reviewStudentPhotos"${DB.students.some(s => scopeIds.has(s.id) && s.pendingPhoto) ? "" : " hidden"}>ছবি অনুমোদন (${bn(DB.students.filter(s => scopeIds.has(s.id) && s.pendingPhoto).length)})</button>
         <button type="button" class="btn line" id="reviewStudentProfiles">তথ্য সংশোধন (${bn(DB.students.filter(s => scopeIds.has(s.id) && s.pendingProfile).length)})</button>
@@ -1884,7 +1884,7 @@ ${list.map(receiptHtml).join("")}
         <button class="btn line" id="cards">এই তালিকার আইডি কার্ড</button>
         <button class="btn line" id="loginSlips" title="A4 পাতায় ১০টি করে নাম, রোল ও PIN-এর স্লিপ">↓ লগইন স্লিপ PDF</button>
         <button class="btn line" id="smsAll">📩 এই তালিকার সবাইকে আইডি ও PIN</button>
-        <span class="grow"></span><span class="muted" id="cnt"></span>
+        </div><div class="student-list-counts" id="cnt" aria-live="polite">
       </div>
       <div class="tbl-wrap"><table class="students-table"><thead><tr><th>আইডি</th><th>নাম</th><th>সেশন / ব্যাচ</th><th>মডিউল</th><th>মোবাইল</th><th>ফি</th><th>অবস্থা</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
     </div>${mode === "online" ? '<div id="sdLegacyOnline"></div>' : ""}`;
@@ -1905,7 +1905,7 @@ ${list.map(receiptHtml).join("")}
     const draw = () => {
       const l = list();
       const legacyCount = mode === "online" ? SICStudentDirectory.legacyTable($("#sdLegacyOnline"), DB, { q:$("#q").value.trim().toLowerCase(), session:$("#fse").value, module:$("#fm").value, status:$("#fs").value }) || 0 : 0;
-      $("#cnt").textContent = `${bn(l.length + legacyCount)} জন`;
+      $("#cnt").innerHTML = `<span class="student-count total"><small>মোট শিক্ষার্থী</small><b>${bn(l.length + legacyCount)} <em>জন</em></b></span><span class="student-count active"><small>সক্রিয় · পড়ছে</small><b>${bn(l.filter(s => s.status !== "inactive").length)} <em>জন</em></b></span><span class="student-count inactive"><small>নিষ্ক্রিয় · পড়া বন্ধ</small><b>${bn(l.filter(s => s.status === "inactive").length)} <em>জন</em></b></span>${legacyCount ? `<span class="student-count"><small>পুরোনো অনলাইন ভর্তি</small><b>${bn(legacyCount)} <em>জন</em></b></span>` : ""}`;
       $("#rows").closest(".tbl-wrap").hidden = mode === "online" && !l.length && legacyCount > 0;
       $("#rows").innerHTML = l.map((s) => `<tr>
         <td><b>${esc(s.id)}</b></td><td class="student-name-cell"><div class="student-name-line">${avatar(s.photo, "s", s.id, s.name, 32, s.gender)}<a href="${panelUrl(s.id)}" data-view="${s.id}"><b>${esc(s.name)}</b></a></div><small>${esc(s.college)}</small></td>

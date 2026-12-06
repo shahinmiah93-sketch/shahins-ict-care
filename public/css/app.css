@@ -1431,3 +1431,10 @@ html .cal .d.closed{background:#e9ddff!important;border:1px solid #bd9bf0!import
 
 /* Keep class information labels vertically aligned with their value boxes. */
 html.embed #tabBody[data-tab="home"] .kv{align-items:center}
+
+.student-list-actions{gap:9px;padding:12px 0;border-top:1px solid #edf1f5;margin-top:5px;align-items:center}
+.student-list-actions .btn{border-radius:10px;min-height:42px;padding:9px 14px;font-weight:700;box-shadow:0 2px 4px #102b4810;transition:background .15s,box-shadow .15s}
+.student-list-actions .btn.line{background:#f7f9fc;border-color:#d7e0ec;color:#213d60}.student-list-actions .btn.line:hover{background:#eaf1fb;box-shadow:0 3px 8px #15345a18}
+.student-list-actions #smsAll{background:#eaf6f3;color:#12604f;border-color:#bfdfd5}.student-list-actions #sdNewAdmission{background:#f5c75e;color:#352606;border-color:#edbc4a}
+.student-list-counts{display:flex;flex-wrap:wrap;gap:12px;margin:3px 0 18px}.student-count{flex:1;min-width:140px;padding:12px 16px;border:1px solid #d7e4f6;border-radius:12px;background:#f0f5fd;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#234b80}.student-count small{font-size:13px;font-weight:700}.student-count b{font-size:23px;white-space:nowrap}.student-count em{font-size:12px;font-style:normal;font-weight:500}.student-count.active{background:#edf9f3;border-color:#c3e7d5;color:#146847}.student-count.inactive{background:#fff2f1;border-color:#f0d0cd;color:#a23c36}
+@media(max-width:600px){.student-list-actions .btn{flex:1 1 140px;text-align:center;justify-content:center}.student-list-counts{gap:8px}.student-count{padding:10px 12px;min-width:120px}.student-count b{font-size:20px}}
