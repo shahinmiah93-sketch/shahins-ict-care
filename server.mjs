@@ -3688,7 +3688,7 @@ async function api(req, res, url) {
     const b = await readBody(req);
     const s = db.students.find((x) => x.id === str(b.studentId, 40));
     if (!s) return send(res, 404, { error: "শিক্ষার্থী পাওয়া যায়নি" });
-    const v = validateEnrollment(b.enrollment || {});
+    const v = validateEnrollment(b.enrollment || {}, s.session);
     if (v.error) return send(res, 400, { error: v.error });
     const old = b.replaceId && db.enrollments.find(e => e.id === b.replaceId && e.studentId === s.id && e.status === "active");
     if (b.replaceId && (!old || old.startDate > today())) return send(res, 409, { error: "বদলানোর জন্য চালু মডিউল পাওয়া যায়নি" });
@@ -4337,6 +4337,30 @@ async function api(req, res, url) {
   }
   return send(res, 404, { error: "পাওয়া যায়নি" });
 }
+
+function repairHsc27FullCourseFee() {
+  const key = "hsc27-full-course-session-fee-20261206";
+  if (db.meta?.repairs?.[key]) return false;
+  const courses = db.courses.filter(c => c.feeType === "once" && c.mode !== "online" && String(c.name || "").replace(/\s/g, "") === "আইসিটিফুলকোর্স");
+  if (!courses.length) return false;
+  const original = JSON.stringify(db);
+  fs.copyFileSync(DB_FILE, path.join(BACKUPS, `before-hsc27-full-fee-${Date.now()}.json`));
+  try {
+    let count = 0;
+    for (const course of courses) {
+      course.sessionFees = { ...(course.sessionFees || {}), "HSC-27":4200 };
+      for (const e of db.enrollments.filter(e => e.courseId === course.id && num(e.fee) === 5000 && db.students.some(s => s.id === e.studentId && s.session === "HSC-27"))) {
+        const oldNet = Math.max(0, num(e.fee) - num(e.discount));
+        e.feeCorrectionHistory = [...(e.feeCorrectionHistory || []), { fee:e.fee, discount:e.discount, at:new Date().toISOString(), reason:key }];
+        e.fee = 4200; e.discount = Math.max(0, 4200 - oldNet); delete e.discountPct;
+        e.updatedAt = new Date().toISOString(); count++;
+      }
+    }
+    db.meta ||= {}; db.meta.repairs ||= {}; db.meta.repairs[key] = { count, at:new Date().toISOString() };
+    saveDb(); return true;
+  } catch(error) { db = JSON.parse(original); writeJsonAtomic(DB_FILE, db); throw error; }
+}
+repairHsc27FullCourseFee();
 
 function installRegularMonthlyFees() {
   const key = "regular-monthly-fees-202608-202611";
