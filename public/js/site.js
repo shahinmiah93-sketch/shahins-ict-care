@@ -387,7 +387,7 @@
   // প্রতিটা সেশনের কার্ড আলাদা রঙের (c0 লাল-কমলা, c1 নীল, c2 সবুজ, c3 বেগুনি)
   $("#batchList").innerHTML = sessionsOf().map((s, i) => `
     <div class="sess reveal c${i % 4}"><h3 class="sess-h"><span class="sess-pill"><em>সেশন</em>${esc(s.name)}</span><i class="sess-line"></i><small>${bn(data.batches.filter((b) => b.session === s.name).length)}টি ব্যাচ</small></h3>
-      <div class="batches">${data.batches.filter((b) => b.session === s.name).map((b) => `<div class="bt-col"><article class="bt${b.tag || (b.seatsLeft > 0 && b.seatsLeft <= 3) ? " hot" : ""}"><div class="bt-tile"><b>${esc(b.name)}</b><small>${esc(s.name)}</small></div><h3>${esc(b.days || "শীঘ্রই জানানো হবে")}</h3><p>${esc(b.time || "—")}</p>${seat(b)}</article>${b.tag ? `<span class="bt-tagbox"><span class="bt-tag">${esc(b.tag)}</span></span>` : ""}</div>`).join("")}</div></div>`).join("")
+      <div class="batches">${data.batches.filter((b) => b.session === s.name).map((b) => `<div class="bt-col"><article class="bt${b.tag || (b.seatsLeft > 0 && b.seatsLeft <= 3) ? " hot" : ""}"><div class="bt-tile">${b.tag ? `<span class="bt-top-badge">${/নতুন/.test(b.tag) ? "নতুন ব্যাচ" : esc(b.tag)}</span>` : ""}<b>${esc(b.name)}</b><small>${esc(s.name)}</small></div><h3>${esc(b.days || "শীঘ্রই জানানো হবে")}</h3><p>${esc(b.time || "—")}</p>${seat(b)}</article></div>`).join("")}</div></div>`).join("")
     || '<p class="empty">শীঘ্রই নতুন ব্যাচ</p>';
 
   // মেনুর ড্রপডাউন ও ফোন

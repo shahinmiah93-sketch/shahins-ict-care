@@ -1168,3 +1168,5 @@ body.home{--muted:#a1a1aa;--line:rgba(255,255,255,.1);background:#070707;color:#
 @media(max-width:640px){.person-dialog[open]{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);max-height:88vh}.pd-ph{min-height:0;height:230px}.pd-body{padding:20px 20px 24px;max-height:none}.pd-body h3{font-size:22px}}
 .stats .stat-go{cursor:pointer}.stats .stat-go:focus-visible{outline:2px solid var(--gold);outline-offset:3px}#reviews{scroll-margin-top:84px}
 #achievers{scroll-margin-top:84px}
+
+#batches .bt-tile{position:relative}#batches .bt-top-badge{position:absolute;top:9px;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding:4px 12px;border-radius:999px;background:linear-gradient(135deg,#fff3bf,#ffd66b);border:1px solid #ffe7a3;color:#513106;font:700 11px/1.2 var(--sans);box-shadow:0 3px 10px #11264c30}#batches .bt-tile:has(.bt-top-badge)>b{transform:translateY(7px)}#batches .bt-tile:has(.bt-top-badge)>small{transform:translateY(7px)}
