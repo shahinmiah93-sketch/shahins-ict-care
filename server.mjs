@@ -821,6 +821,12 @@ function feeSummary(s) {
 }
 
 // ব্যাচ বদলালেও আগের হাজিরা ও পরীক্ষা থাকে — শিক্ষার্থীর আইডি ধরে খোঁজা হয়
+function batchPublicTag(batch, date = today()) {
+  const opened = String(batch.createdAt || "").slice(0, 10);
+  const days = opened ? Math.floor((Date.parse(date + "T00:00:00Z") - Date.parse(opened + "T00:00:00Z")) / 86400000) : NaN;
+  if (days >= 0 && days < 45) return "নতুন ব্যাচ";
+  return /নতুন/.test(batch.tag || "") ? "" : batch.tag || "";
+}
 function attendanceFor(sid) {
   const list = [];
   for (const [key, marks] of Object.entries(db.attendance)) if (marks[sid]) list.push({ date: key.split("|")[0], status: marks[sid] });
@@ -2406,7 +2412,7 @@ async function api(req, res, url) {
     const settings = Object.fromEntries(SETTINGS_KEYS.map((k) => [k, db.settings[k] || ""]));
     const live = activeSessions();
     const batches = [...db.batches].sort(compareBatchSchedule).filter((b) => live.includes(b.session) && b.active !== false).map((b) => ({
-      ...b, seatsLeft: Math.max(0, b.capacity - db.students.filter((s) => s.batchId === b.id && s.status !== "inactive").length),
+      ...b, tag: batchPublicTag(b), seatsLeft: Math.max(0, b.capacity - db.students.filter((s) => s.batchId === b.id && s.status !== "inactive").length),
     }));
     return send(res, 200, {
       settings, courses: db.courses.filter((c) => c.active !== false).map(({ lessons, ...c }) => ({ ...c, lessonCount: (lessons || []).length, lessonList: (lessons || []).map((l) => ({ title: l.title, chapter: l.chapter || "" })) })), batches, teachers: db.teachers, lists: db.lists,
@@ -3591,6 +3597,7 @@ async function api(req, res, url) {
     const count = Math.min(Math.max(0, num(b.batches) || 7), 15);
     const made = makeBatches(name).slice(0, Math.min(count, 7));
     for (let i = 7; i < count; i++) made.push({ id: uid("bat"), session: name, name: `${name.slice(-2)}-${String.fromCharCode(65 + i)}`, days: "", time: "", capacity: 15 });
+    for (const bt of made) bt.createdAt = new Date().toISOString();
     for (const bt of made) if (!db.batches.some((x) => x.id === bt.id)) db.batches.push(bt); else db.batches.push({ ...bt, id: uid("bat") });
     saveDb();
     return send(res, 200, { ok: true });
