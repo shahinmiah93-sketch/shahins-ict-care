@@ -1428,3 +1428,6 @@ html .cal .d.closed{background:#e9ddff!important;border:1px solid #bd9bf0!import
 
 /* Keep stopped students collapsed on mobile WebViews as well as desktop. */
 .at-stopped-group:not([open])>.at-stopped-rows,.at-stopped-rows[hidden]{display:none!important}
+
+/* Keep class information labels vertically aligned with their value boxes. */
+html.embed #tabBody[data-tab="home"] .kv{align-items:center}
