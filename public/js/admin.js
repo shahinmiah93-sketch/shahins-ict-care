@@ -2359,7 +2359,7 @@ ${list.map(receiptHtml).join("")}
           .map(([, marks]) => marks[s.id]);
         const presentDays = ms.filter((value) => value === "P").length;
         const pct = ms.length ? Math.round((presentDays / ms.length) * 100) : 0; // ছুটি বাদ
-        const chip = ` · <span class="chip ${!ms.length ? "" : pct >= 80 ? "ok" : pct >= 60 ? "warn" : "bad"}" title="বর্তমান ব্যাচে এই মাসে উপস্থিত দিনের সংখ্যা ও উপস্থিতির হার">এই মাসে ${bn(presentDays)} দিন (${bn(pct)}%)</span>`;
+        const chip = ` · <span class="chip ${!ms.length ? "" : pct >= 80 ? "ok" : pct >= 60 ? "warn" : "bad"}" title="বর্তমান ব্যাচে এই মাসে উপস্থিত দিনের সংখ্যা ও উপস্থিতির হার">এই মাসে ${bn(presentDays)} দিন (${bn(pct)}%)</span> <span class="chip ${s.fees?.balance > 0 ? "bad" : "ok"}">${s.fees?.balance > 0 ? "বকেয়া " + money(s.fees.balance) : "পরিশোধিত"}</span>`;
         ticks[s.id] = { hw: (rh?.checks || {})[s.id] === "done", lesson: (rl?.checks || {})[s.id] === "done" };
         const on = marks[s.id] === "P";
         const ini = esc(String(s.name || "?").trim().split(/\s+/).map((x) => x[0]).slice(0, 2).join(""));
