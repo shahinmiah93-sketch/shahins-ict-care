@@ -2564,13 +2564,13 @@ ${list.map(receiptHtml).join("")}
         { name: "studentId", label: "শিক্ষার্থী", type: "select", options: [["", "বেছে নিন"], ...studs], required: true },
         { type: "html", html: '<div id="paySug" class="wide pay-sug"></div>' },
         { type: "html", html: '<div id="payInfo" class="wide" style="color:var(--muted)"></div>' },
-        { name: "enrollmentId", label: "কোন মডিউলের ফি", type: "select", options: [["", "সাধারণ"]], wide: true },
+        { name: "enrollmentId", label: "কোন মডিউলের ফি", type: "select", options: [["", "সাধারণ"]] },
+        { name: "date", label: "তারিখ", type: "date", value: U.today() },
         { name: "amount", label: "টাকার পরিমাণ (নগদ জমা)", type: "number", min: 0, required: true },
         { name: "discount", label: "ছাড় (টাকা) — ঐচ্ছিক", type: "number", min: 0, placeholder: "ছাড় দিলে লিখুন" },
         { type: "html", html: '<div id="payAfter" class="wide" style="margin-top:-6px;font-weight:600"></div>' },
         { name: "month", label: "কোন মাসের ফি", type: "month", value: thisMonth() },
         { name: "method", label: "মাধ্যম", type: "select", options: METHODS },
-        { name: "date", label: "তারিখ", type: "date", value: U.today() },
         { name: "note", label: "নোট", wide: true, placeholder: "যেমন: অক্টোবর মাসের ফি" },
         { name: "deactivate", label: "পেমেন্টের পর শিক্ষার্থীকে নিষ্ক্রিয় করুন", type: "check", wide: true },
         { type: "html", html: '<div id="payOff" class="wide pay-off" hidden></div>' },
@@ -2595,6 +2595,7 @@ ${list.map(receiptHtml).join("")}
         printReceipt(DB.payments.find((p) => p.id === r.item.id));
       },
     });
+    $("#modalBody .fgrid").classList.add("pay-form");
     const sel = $('#modalBody [name="studentId"]'), idQ = $('#modalBody [name="idQ"]'), amt = $('#modalBody [name="amount"]'), es = $('#modalBody [name="enrollmentId"]'), dsc = $('#modalBody [name="discount"]');
     const monthInput = $('#modalBody [name="month"]');
     const selectedStudent = () => paymentMonthStudent(studentById(sel.value), monthInput.value);

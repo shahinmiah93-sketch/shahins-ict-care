@@ -60,3 +60,8 @@
 
 /* পেমেন্ট ফর্ম: নিষ্ক্রিয় করলে হিসাব কী হবে */
 .pay-off{margin-top:-4px;padding:10px 12px;border-radius:10px;background:#fff6dc;border:1px solid #f3dd9b;color:#6b4a00;font-size:13.5px;font-weight:600;line-height:1.55}
+
+/* পেমেন্ট ফর্ম: সব ঘর একই উচ্চতা ও কোণ, পাশাপাশি ঘর এক রেখায় */
+.pay-form{align-items:start}
+.pay-form input:not([type=checkbox]),.pay-form select,.pay-form .sdp-trigger{box-sizing:border-box;width:100%;height:46px;min-height:46px;border-radius:10px!important}
+.pay-form .sdp-field{display:block;width:100%;min-width:0}
