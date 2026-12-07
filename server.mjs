@@ -440,6 +440,16 @@ function dropAdmissionFiles(studentId) {
   return mine.length;
 }
 
+// শিক্ষার্থীকে আজ থেকে বন্ধ ধরে সাময়িক হিসাব; সাথে সাথে আসল রেকর্ড ফিরিয়ে রাখা হয়
+function pausePreview(i) {
+  const real = db.students[i], before = feeSummary(real).balance;
+  if (real.status === "inactive") return { before, after: before };
+  const trial = { ...real, status: "inactive", pauses: [...(real.pauses || []).filter((p) => !p.startPending), { from: today(), to: "" }] };
+  db.students[i] = trial;
+  try { return { before, after: feeSummary(trial).balance }; }
+  finally { db.students[i] = real; }
+}
+
 function readRaw(req, limit) {
   return new Promise((resolve, reject) => {
     let size = 0; const chunks = [];
@@ -4066,6 +4076,13 @@ async function api(req, res, url) {
   }
   // ট্যালেন্ট হান্ট: অফলাইন ব্যাচের শিক্ষার্থীদের এক ক্লিকে রেজিস্ট্রেশন (আগে থেকে থাকলে বাদ)
   // শিক্ষার্থীর পড়া বন্ধ রাখা / আবার চালু — কবে থেকে, কেন (ইতিহাস থাকে), বন্ধের মাসগুলোতে মাসিক ফি ধরা হয় না
+  // আজ নিষ্ক্রিয় করলে মোট বকেয়া কত থেকে কত হবে (পেমেন্ট ফর্মে সেভের আগে দেখানোর জন্য; ডেটা বদলায় না)
+  const spp = p.match(/^\/api\/admin\/students\/([\w-]+)\/pause-preview$/);
+  if (spp && m === "GET") {
+    const i = db.students.findIndex((x) => x.id === spp[1]);
+    if (i < 0) return send(res, 404, { error: "শিক্ষার্থী পাওয়া যায়নি" });
+    return send(res, 200, pausePreview(i));
+  }
   const spm = p.match(/^\/api\/admin\/students\/([\w-]+)\/(pause|resume)$/);
   if (spm && m === "POST") {
     const s = db.students.find((x) => x.id === spm[1]);

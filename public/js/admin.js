@@ -2572,24 +2572,33 @@ ${list.map(receiptHtml).join("")}
         { name: "method", label: "মাধ্যম", type: "select", options: METHODS },
         { name: "date", label: "তারিখ", type: "date", value: U.today() },
         { name: "note", label: "নোট", wide: true, placeholder: "যেমন: অক্টোবর মাসের ফি" },
+        { name: "deactivate", label: "পেমেন্টের পর শিক্ষার্থীকে নিষ্ক্রিয় করুন", type: "check", wide: true },
+        { type: "html", html: '<div id="payOff" class="wide pay-off" hidden></div>' },
       ],
       values: { studentId, idQ: studentId },
       onSave: async (d) => {
         delete d.idQ;
+        const deactivate = !!d.deactivate; delete d.deactivate;
         if (!(d.amount > 0 || d.discount > 0)) throw new Error("টাকার পরিমাণ বা ছাড় দিন");
         const st0 = paymentMonthStudent(studentById(d.studentId), d.month), owe = st0 ? Math.max(0, st0.fees.balance) : 0;
         if (d.discount > owe) throw new Error("ছাড় নির্বাচিত মাস পর্যন্ত পাওনার চেয়ে বেশি হতে পারে না (পাওনা " + money(owe) + ")");
         const r = await save("payments", d);
+        // পেমেন্ট সেভ হয়ে গেছে — বন্ধ করতে না পারলেও ফর্ম খোলা রাখা যাবে না, নইলে আবার সেভ চেপে দুইবার পেমেন্ট হতে পারে
+        let offError = "";
+        if (deactivate) { try { await api(`/api/admin/students/${encodeURIComponent(d.studentId)}/pause`, { body: { date: U.today(), reason: "পেমেন্টের পর নিষ্ক্রিয়" } }); } catch (error) { offError = error.message; } }
         await load();
         if (location.hash.startsWith("#fees")) route();
         else onSaved?.();
-        toast("পেমেন্ট সেভ হয়েছে");
+        if (offError) toast("পেমেন্ট সেভ হয়েছে, কিন্তু নিষ্ক্রিয় করা যায়নি: " + offError, true);
+        else if (deactivate) { const bal = Number(studentById(d.studentId)?.fees?.balance) || 0; toast("পেমেন্ট সেভ ও শিক্ষার্থী নিষ্ক্রিয় হয়েছে · " + (bal > 0 ? "বকেয়া " + money(bal) : bal < 0 ? "অগ্রিম " + money(-bal) : "বকেয়া নেই")); }
+        else toast("পেমেন্ট সেভ হয়েছে");
         printReceipt(DB.payments.find((p) => p.id === r.item.id));
       },
     });
     const sel = $('#modalBody [name="studentId"]'), idQ = $('#modalBody [name="idQ"]'), amt = $('#modalBody [name="amount"]'), es = $('#modalBody [name="enrollmentId"]'), dsc = $('#modalBody [name="discount"]');
     const monthInput = $('#modalBody [name="month"]');
     const selectedStudent = () => paymentMonthStudent(studentById(sel.value), monthInput.value);
+    let offBalance = null; // নিষ্ক্রিয় করলে মোট পাওনা (টিক না থাকলে null)
     let base = 0, touched = false, matches = []; // base = নিজে থেকে বসা টাকা; touched = নিজে বদলালে আর ছাড় দিয়ে নিজে থেকে কমে না
     const digitsOf = (v) => String(v || "").replace(/\D/g, "");
     const normQ = (v) => String(v || "").trim().replace(/[০-৯]/g, (x) => "০১২৩৪৫৬৭৮৯".indexOf(x)).toLowerCase();
@@ -2606,7 +2615,9 @@ ${list.map(receiptHtml).join("")}
     const pick = (id) => { sel.value = id; idQ.value = id; matches = []; amt.value = ""; info(); drawSug(); };
     const after = () => {
       const s = selectedStudent(), el = $("#payAfter"); if (!el) return; if (!s) { el.textContent = ""; return; }
-      const left = s.fees.balance - (Number(amt.value) || 0) - (Number(dsc.value) || 0);
+      // নিষ্ক্রিয় করার টিক থাকলে বন্ধ-করার-পরের পাওনা ধরে, যাতে ওপরে-নিচে দুই রকম অঙ্ক না দেখায়
+      const due = offBalance === null ? s.fees.balance : offBalance;
+      const left = due - (Number(amt.value) || 0) - (Number(dsc.value) || 0);
       el.innerHTML = left > 0 ? `এই পেমেন্টের পর বকেয়া থাকবে <b style="color:var(--bad)">${money(left)}</b>` : left < 0 ? `<span style="color:var(--bad)">বকেয়ার চেয়ে ${money(-left)} বেশি — অগ্রিম ধরা হবে</span>` : '<b style="color:#187460">এই পেমেন্টে সব বকেয়া শোধ হবে</b>';
     };
     const info = (keepEnrollment = false) => {
@@ -2618,9 +2629,34 @@ ${list.map(receiptHtml).join("")}
       const it = s && s.fees.items.find((i) => i.enrollmentId === es.value);
       const monthFee = it?.monthly ? (it.breakdown || []).find(r => r.month === monthInput.value)?.fee ?? it.net : s?.fees.balance;
       if (s && !amt.value) { base = Math.max(0, Math.min(s.fees.balance, monthFee)); touched = false; amt.value = base ? String(Math.max(0, base - (Number(dsc.value) || 0))) : ""; }
+      offState();
       if (s && monthInput.value > thisMonth()) $("#payInfo").insertAdjacentHTML("beforeend", `<small>আগের মাসের উপস্থিতি সমন্বয় ও নির্বাচিত মাসের পুরো ফিসহ হিসাব।</small>`);
       after();
     };
+    // নিষ্ক্রিয় করার বোতাম: চালু করলে সেভের আগেই দেখায় বকেয়া কত থেকে কত হবে
+    const off = $('#modalBody [name="deactivate"]'), offNote = $("#payOff");
+    let offFor = null;
+    const offState = async () => {
+      const s = studentById(sel.value);
+      if ((s?.id || "") !== offFor) { off.checked = false; offFor = s?.id || ""; } // অন্য শিক্ষার্থী বাছলে আগের টিক থাকে না
+      off.disabled = !s || s.status === "inactive";
+      offNote.hidden = !s || (!off.checked && s.status !== "inactive");
+      if (offBalance !== null && (!off.checked || !s)) { offBalance = null; after(); }
+      if (!s) return;
+      if (s.status === "inactive") { offNote.textContent = "এই শিক্ষার্থী আগে থেকেই নিষ্ক্রিয়।"; return; }
+      if (!off.checked) return;
+      offNote.textContent = "হিসাব করা হচ্ছে…";
+      try {
+        const r = await api(`/api/admin/students/${encodeURIComponent(s.id)}/pause-preview`);
+        if (studentById(sel.value)?.id !== s.id || !off.checked) return;
+        const word = (v) => (v > 0 ? "বকেয়া " + money(v) : v < 0 ? "অগ্রিম " + money(-v) : "বকেয়া নেই");
+        offBalance = r.after; after();
+        offNote.textContent = r.before === r.after
+          ? `আজ থেকে পড়া বন্ধ ধরা হবে। হিসাব বদলাবে না (${word(r.after)})।`
+          : `আজ থেকে পড়া বন্ধ ধরলে এই মাসের ফি নতুন করে হিসাব হবে: এখন ${word(r.before)} → বন্ধ করলে ${word(r.after)} (এই পেমেন্টের আগে)।`;
+      } catch (error) { offNote.textContent = "হিসাব দেখানো গেল না: " + error.message; }
+    };
+    off.addEventListener("change", offState);
     sel.addEventListener("change", () => { idQ.value = sel.value; amt.value = ""; info(); });
     // আইডি লিখলে (বাংলা অঙ্কেও) তালিকা নিজে থেকে সেই শিক্ষার্থীতে যায়
     idQ.addEventListener("input", () => { matches = findStudents(idQ.value); sel.value = matches.length === 1 ? matches[0].id : ""; amt.value = ""; info(); drawSug(); });
