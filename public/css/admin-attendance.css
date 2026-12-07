@@ -111,3 +111,20 @@
   #abList .ab-who>*,#dcList .ab-who>*{flex:1 1 28%;min-width:0}
   #abList .ab-who>:first-child:nth-last-child(4),#abList .ab-who>:first-child:nth-last-child(4)~*,#dcList .ab-who>:first-child:nth-last-child(4),#dcList .ab-who>:first-child:nth-last-child(4)~*{flex:1 1 45%}
 }
+
+/* ফি ও পেমেন্ট: ওপরের বোতামগুলো সমান ঘরে; "বকেয়া কল তালিকা" আলাদা রঙে */
+.toolbar.fee-add,.toolbar.fee-views{display:grid;gap:10px;margin:0 0 12px;align-items:stretch}
+.toolbar.fee-add{grid-template-columns:repeat(3,minmax(0,1fr))}
+.toolbar.fee-views{grid-template-columns:repeat(5,minmax(0,1fr))}
+.toolbar.fee-add>.btn,.toolbar.fee-views>.btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-width:0;min-height:48px;margin:0;padding:8px 10px;border-radius:12px;text-align:center;line-height:1.35;white-space:normal;transition:transform .1s,box-shadow .15s}
+.toolbar.fee-add>.btn:active,.toolbar.fee-views>.btn:active{transform:scale(.97)}
+.toolbar.fee-views>.btn.fee-call{background:linear-gradient(135deg,#e5484d,#b3246b);border:0;color:#fff;box-shadow:0 6px 16px rgba(197,45,95,.32)}
+.toolbar.fee-views>.btn.fee-call.on{box-shadow:0 0 0 3px #fff,0 0 0 6px #b3246b}
+.toolbar.fee-views>.fee-call .at-tabn{background:#fff;color:#b3246b;border-radius:999px;padding:1px 9px;font-weight:700}
+@media (max-width:900px){
+  .toolbar.fee-add,.toolbar.fee-views{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .toolbar.fee-add>:nth-child(3){grid-column:1/-1}
+  .toolbar.fee-views>.fee-call{grid-column:1/-1;order:-1;min-height:56px;font-size:16px}
+  .toolbar.fee-add>.btn,.toolbar.fee-views>.btn{font-size:14px}
+  .toolbar.fee-views>.btn.fee-call{font-size:16px}
+}
