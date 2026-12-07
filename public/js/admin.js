@@ -2584,7 +2584,7 @@ ${list.map(receiptHtml).join("")}
         { name: "enrollmentId", label: "কোন মডিউলের ফি", type: "select", options: [["", "সাধারণ"]] },
         { name: "amount", label: "টাকার পরিমাণ (নগদ জমা)", type: "number", min: 0, required: true },
         { name: "discount", label: "ছাড় (টাকা) — ঐচ্ছিক", type: "number", min: 0, placeholder: "ছাড় দিলে লিখুন" },
-        { type: "html", html: '<div id="payAfter" class="wide" style="margin-top:-6px;font-weight:600"></div>' },
+        { type: "html", html: '<div class="pay-after-field"><span>পেমেন্টের পর হিসাব</span><div id="payAfter" class="pay-after-value" role="status" aria-live="polite"></div></div>' },
         { name: "month", label: "কোন মাসের ফি", type: "month", value: thisMonth() },
         { name: "date", label: "তারিখ", type: "date", value: U.today() },
         { name: "method", label: "মাধ্যম", type: "select", options: METHODS, wide: true },
