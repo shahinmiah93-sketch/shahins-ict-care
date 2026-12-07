@@ -1509,3 +1509,5 @@ html.embed .stu-top [data-as="pause"][data-study-state="inactive"]{background:#f
 #modalBody .fgrid:has(#payInfo){grid-auto-flow:row}
 
 .pay-after-field{display:flex;flex-direction:column;gap:6px;min-width:0}.pay-after-field>span{font-size:13px;font-weight:600;color:var(--ink)}.pay-after-value{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;min-height:42px;padding:9px 12px;border:1px solid #b9dbcf;border-radius:9px;background:#edf8f2;color:#17614e;font-size:13px;font-weight:600;line-height:1.5;text-align:center;box-sizing:border-box}
+
+#modalBody .fgrid>.wide:has(>.pay-after-field){grid-column:auto;min-width:0}.pay-after-value{height:42px;min-height:42px;padding:6px 10px;font-size:12px;line-height:1.3}.pay-after-field{gap:6px}
