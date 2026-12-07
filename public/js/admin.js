@@ -1807,6 +1807,7 @@ ${list.map(receiptHtml).join("")}
         <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">${avatar(s.photo, "s", s.id, s.name, 84, s.gender)}
           <div><label class="btn sm line">${s.photo ? "ছবি বদলান" : "ছবি দিন"}<input type="file" accept="image/*" id="stuPhoto" hidden></label>
           ${s.photo ? `<a class="btn sm line" href="/api/admin/photo/o/${encodeURIComponent(s.id)}" target="_blank" rel="noopener">🔍 মূল ছবি</a><a class="btn sm line" href="/api/admin/photo/o/${encodeURIComponent(s.id)}?download=1" download>⬇ সেভ</a>` : ""}${s.photo ? '<button type="button" class="btn sm line" id="stuPhotoDel">সরান</button>' : ""}</div></div>
+        ${window.SICStudentView.copyBar(s)}
         ${s.pendingPhoto ? `<section class="student-photo-review"><h3>নতুন ছবি অনুমোদনের অপেক্ষায়</h3><img src="/api/admin/photo/p/${encodeURIComponent(s.id)}?v=${encodeURIComponent(s.pendingPhoto.version)}" alt="শিক্ষার্থীর পাঠানো ছবি" style="width:120px;height:145px;object-fit:contain;border:1px solid #dae4e2;border-radius:12px;background:#f2f6f8"><p>অনুমোদন দিলে এই ছবি প্রোফাইল ও আইডি কার্ডে ব্যবহার হবে।</p><div class="toolbar"><button type="button" class="btn gold" data-photo-review="approve">✓ অনুমোদন করুন</button><button type="button" class="btn line" data-photo-review="reject">অনুমোদন না দিন</button></div></section>` : ""}
         ${s.pendingProfile ? `<section class="student-photo-review"><h3>তথ্য সংশোধন অনুমোদনের অপেক্ষায়</h3><p>${bn(Object.keys(s.pendingProfile.changes).length)}টি তথ্য বদলানোর অনুরোধ এসেছে।</p><button type="button" class="btn gold" id="viewProfileChanges">আগের ও নতুন তথ্য দেখুন →</button></section>` : ""}
         <dl class="kv">
@@ -1823,14 +1824,15 @@ ${list.map(receiptHtml).join("")}
           ${s.note ? `<dt>নোট</dt><dd>${esc(s.note)}</dd>` : ""}
         </dl>
         <h3 style="font-size:16px;margin:18px 0 8px">মডিউল ও ফি</h3>
-        <div class="tbl-wrap"><table class="student-detail-fees"><thead><tr><th>মডিউল</th><th>শুরু</th><th class="num">ফি</th><th class="num">ছাড়</th><th class="num">মোট দেনা</th><th></th></tr></thead><tbody>
-          ${f.items.map((it) => { const m = courseById(it.courseId) || {}; return `<tr><td data-label="মডিউল"><b>${esc(it.course)}</b> ${it.status === "ended" ? '<span class="chip">শেষ</span>' : ""}${it.chapters.length ? `<small>${esc(chapterNames(m, it.chapters).join(", "))}</small>` : ""}</td><td data-label="শুরু">${U.date(it.startDate)}</td>
-            <td class="num" data-label="ফি">${money(it.fee)}${it.monthly ? "/মাস" : ""}${it.feeLocked ? "<small>এই শিক্ষার্থীর নির্ধারিত</small>" : ""}</td><td class="num" data-label="ছাড়">${it.discountPct ? `${bn(it.discountPct)}%<small>প্রতি মাসে</small>` : it.discount ? money(it.discount) : "—"}</td><td class="num" data-label="মোট দেনা">${money(it.due)}${it.monthly ? `<small>${bn(it.months)} মাস</small>${feeAdjustHtml(it)}` : ""}</td>
-            <td class="num student-detail-fee-actions"><button type="button" class="btn sm line" data-disc="${it.enrollmentId}">ছাড় বদলান</button> ${it.monthly ? `<button type="button" class="btn sm line" data-start="${it.enrollmentId}">শুরুর তারিখ সংশোধন</button> ` : ""}${it.monthly && it.status === "active" ? `<button type="button" class="btn sm line" data-end="${it.enrollmentId}">শেষ করুন</button>` : ""}</td></tr>`; }).join("") || '<tr><td colspan="6" class="empty">কোনো মডিউলে ভর্তি নেই</td></tr>'}
-          <tr class="student-detail-total"><td colspan="4"><b>মোট</b> · পরিশোধ ${money(f.paid)}</td><td class="num" colspan="2">${balanceChip(f)}</td></tr>
-        </tbody></table></div>
-        <div class="pin-box">লগইন PIN: <b id="pinVal">${esc(s.pin)}</b><button type="button" class="btn sm line" id="pinReset">নতুন PIN</button><button type="button" class="btn sm line" id="pinSms">SMS পাঠান</button><small id="pinSmsNote">${esc(loginSmsNote(s))}</small></div>
-        <div class="toolbar" style="margin-top:16px">
+        ${window.SICStudentView.modules(f.items.map((it) => { const m = courseById(it.courseId) || {}; return {
+          title: it.course, chapters: it.chapters.length ? chapterNames(m, it.chapters).join(", ") : "", status: it.status === "ended" ? '<span class="chip">শেষ</span>' : "", start: U.date(it.startDate),
+          fee: `${money(it.fee)}${it.monthly ? "/মাস" : ""}${it.feeLocked ? "<small>এই শিক্ষার্থীর নির্ধারিত</small>" : ""}`,
+          discount: it.discountPct ? `${bn(it.discountPct)}%<small>প্রতি মাসে</small>` : it.discount ? money(it.discount) : "—",
+          due: money(it.due), months: it.monthly ? `${bn(it.months)} মাস` : "", history: it.monthly ? feeAdjustHtml(it) : "",
+          actions: `<button type="button" class="btn sm line" data-disc="${it.enrollmentId}">ছাড় বদলান</button>${it.monthly ? `<button type="button" class="btn sm line" data-start="${it.enrollmentId}">শুরুর তারিখ সংশোধন</button>` : ""}${it.monthly && it.status === "active" ? `<button type="button" class="btn sm line" data-end="${it.enrollmentId}">শেষ করুন</button>` : ""}`,
+        }; }), `<span><b>মোট</b> · পরিশোধ ${money(f.paid)}</span>${balanceChip(f)}`)}
+        <div class="pin-box sv-pin"><span class="sv-pin-l">লগইন PIN:</span><b id="pinVal">${esc(s.pin)}</b><button type="button" class="btn sm line" id="pinReset">নতুন PIN</button><button type="button" class="btn sm line" id="pinSms">SMS পাঠান</button><small id="pinSmsNote">${esc(loginSmsNote(s))}</small></div>
+        <div class="sv-actions">
           <button type="button" class="btn sm gold" id="vsPay">৳ পেমেন্ট নিন</button>
           <button type="button" class="btn sm" id="vsEnroll">＋ নতুন মডিউলে ভর্তি</button>
           <button type="button" class="btn sm line" id="vsCard">আইডি কার্ড</button>
@@ -1839,6 +1841,7 @@ ${list.map(receiptHtml).join("")}
           ${s.guardianPhone ? `<a class="btn sm wa" target="_blank" rel="noopener" href="${waLink(s.guardianPhone, `আসসালামু আলাইকুম। ${DB.settings.name} থেকে বলছি — ${s.name} সম্পর্কে।`)}">WhatsApp</a>` : ""}
         </div>`,
     });
+    window.SICStudentView.bind($("#modalBody"), s, photoUrl("s", s.id), toast);
     $("#pinSms").onclick = () => { if (confirm(`${s.name}-কে আইডি আর PIN SMS-এ পাঠাবেন?`)) resendLogin(s, $("#pinSmsNote")); };
     if ($("#viewProfileChanges")) $("#viewProfileChanges").onclick=()=>reviewProfileChanges(s.id);
     $$("#modalBody [data-start]").forEach(button => { button.onclick = () => correctEnrollmentStart(s, button.dataset.start); });
