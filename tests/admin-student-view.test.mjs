@@ -13,21 +13,12 @@ function view(extra = {}) {
   return c.window.SICStudentView;
 }
 
-test('Copy bar offers ID, name and both; photo buttons only when there is a photo', () => {
+test('Only photo copy buttons remain; no copy row at all without a photo', () => {
   const V = view();
-  const without = V.copyBar({ id: '270001', name: 'A' }), withPhoto = V.copyBar({ id: '270001', name: 'A', photo: true });
-  for (const k of ['id', 'name', 'both']) assert.ok(without.includes(`data-copy="${k}"`), k);
-  assert.ok(!without.includes('data-copy="photo"') && !without.includes('data-copy="card"'));
-  assert.ok(withPhoto.includes('data-copy="photo"') && withPhoto.includes('data-copy="card"'));
-});
-test('Clicking a text copy button writes exactly that text', async () => {
-  const written = [], toasts = [];
-  const V = view({ navigator: { clipboard: { writeText: async (t) => written.push(t) } } });
-  const buttons = ['id', 'name', 'both'].map((copy) => ({ dataset: { copy } }));
-  V.bind({ querySelectorAll: () => buttons }, { id: '270001', name: 'রিফা' }, '', (m) => toasts.push(m));
-  for (const b of buttons) await b.onclick();
-  assert.deepEqual(written, ['270001', 'রিফা', 'রিফা\nআইডি: 270001']);
-  assert.equal(toasts.length, 3);
+  assert.equal(V.copyBar({ id: '270001', name: 'A' }), '');
+  const bar = V.copyBar({ id: '270001', name: 'A', photo: true });
+  assert.ok(bar.includes('data-copy="photo"') && bar.includes('data-copy="card"'));
+  for (const k of ['id', 'name', 'both']) assert.ok(!bar.includes(`data-copy="${k}"`), k);
 });
 test('Module cards keep every action button and fold the long month history away', () => {
   const V = view();

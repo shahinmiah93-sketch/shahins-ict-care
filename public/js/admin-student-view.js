@@ -3,16 +3,11 @@
   const SICStudentView = {};
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-  // মাথার নিচে কপি-বোতামের সারি
-  SICStudentView.copyBar = (s) => `<div class="sv-copy" role="group" aria-label="কপি করুন">
+  // ছবির নিচে কপি-বোতাম — শুধু ছবি থাকলে (ছবি, অথবা ছবি + নাম + আইডি একসাথে)
+  SICStudentView.copyBar = (s) => (s.photo ? `<div class="sv-copy" role="group" aria-label="কপি করুন">
     <span class="sv-copy-t">কপি:</span>
-    <button type="button" data-copy="id">আইডি</button>
-    <button type="button" data-copy="name">নাম</button>
-    <button type="button" data-copy="both">আইডি + নাম</button>
-    ${s.photo ? '<button type="button" data-copy="photo">ছবি</button><button type="button" data-copy="card">ছবিসহ কার্ড</button>' : ""}
-  </div>`;
-
-  SICStudentView.text = (s, what) => what === "id" ? String(s.id) : what === "name" ? String(s.name) : `${s.name}\nআইডি: ${s.id}`;
+    <button type="button" data-copy="photo">ছবি</button><button type="button" data-copy="card">ছবিসহ কার্ড</button>
+  </div>` : "");
 
   // মডিউল প্রতি একটা কার্ড; cards = [{ title, status, chapters, start, fee, discount, due, months, history, actions }] — মানগুলো আগেই তৈরি HTML
   SICStudentView.modules = (cards, totalHtml) => `<div class="sv-mods">${cards.map((m) => `<article class="sv-mod">
@@ -71,9 +66,6 @@
               setTimeout(() => URL.revokeObjectURL(a.href), 4000);
               toast("এই ব্রাউজারে ছবি কপি হয় না — ছবিটা ডাউনলোড করে দিলাম");
             }
-          } else {
-            await navigator.clipboard.writeText(SICStudentView.text(s, what));
-            toast("কপি হয়েছে");
           }
         } catch (error) { toast("কপি করা গেল না: " + error.message, true); }
       };
