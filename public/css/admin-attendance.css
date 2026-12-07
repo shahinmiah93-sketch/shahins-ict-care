@@ -91,3 +91,23 @@
 .at-all.p.on{background:#17a673;border-color:#17a673;color:#fff}
 .at-all.a.on{background:#e5484d;border-color:#e5484d;color:#fff}
 .at-all.l.on{background:#e9a23b;border-color:#e9a23b;color:#fff}
+
+/* "নতুন সংস্করণ এসেছে" বার্তা (সব অ্যাডমিন পাতায়) */
+.sic-update{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 20px);padding:8px 8px 8px 16px;border-radius:999px;background:#0b3b36;color:#fff;font-weight:700;font-size:14px;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.sic-update button{font-family:inherit;font-weight:700;border:0;border-radius:999px;cursor:pointer;white-space:nowrap}
+.sic-update [data-go]{padding:8px 14px;background:#f3c55d;color:#3d2c00;font-size:13.5px}
+.sic-update [data-later]{width:30px;height:30px;background:rgba(255,255,255,.14);color:#fff}
+/* অনুপস্থিতি ও বকেয়া কল তালিকা: হাজিরার মতো প্রতি শিক্ষার্থী আলাদা রঙে */
+#abList .ab-row,#dcList .ab-row{--tint:#e9f8f1;--edge:#bfe5d3;--acc:#0f7d5f;background:var(--tint);border:1px solid var(--edge);border-top:6px solid var(--acc)}
+#abList .ab-row:nth-of-type(4n+2),#dcList .ab-row:nth-of-type(4n+2){--tint:#e9f1ff;--edge:#c3d8fb;--acc:#2c63c4}
+#abList .ab-row:nth-of-type(4n+3),#dcList .ab-row:nth-of-type(4n+3){--tint:#fff3e2;--edge:#f4d9ac;--acc:#b86e0b}
+#abList .ab-row:nth-of-type(4n),#dcList .ab-row:nth-of-type(4n){--tint:#f3edff;--edge:#dbcbf6;--acc:#6b43b5}
+#abList .ab-row .ab-stu>b,#abList .ab-row .ab-stu>b a,#dcList .ab-row .ab-stu>b,#dcList .ab-row .ab-stu>b a{color:var(--acc);font-size:18px}
+#abList .ab-row.fu,#dcList .ab-row.fu{box-shadow:0 0 0 2px #f3c55d}
+/* ফোনে: চিহ্নগুলো পাশে না কেটে নিচের লাইনে নামে; চারটা নম্বর হলে দুই-দুই করে */
+@media (max-width:700px){
+  #dcList .ab-row .ab-dues-summary,#abList .ab-row .ab-fact-chips{display:flex;flex-wrap:wrap;overflow:visible;gap:6px}
+  #abList .ab-row .ab-who,#dcList .ab-row .ab-who{flex-wrap:wrap}
+  #abList .ab-who>*,#dcList .ab-who>*{flex:1 1 28%;min-width:0}
+  #abList .ab-who>:first-child:nth-last-child(4),#abList .ab-who>:first-child:nth-last-child(4)~*,#dcList .ab-who>:first-child:nth-last-child(4),#dcList .ab-who>:first-child:nth-last-child(4)~*{flex:1 1 45%}
+}
