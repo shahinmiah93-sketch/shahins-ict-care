@@ -36,6 +36,7 @@ export default {
     if (url.pathname === "/sitemap.xml") {
       try { const r=await env.SCHOOL.get(env.SCHOOL.idFromName("school-v1")).fetch(new Request("https://shahinictcare.com/api/public")); if(!r.ok) throw new Error("Public data unavailable"); return secure(new Response(sitemap(await r.json()),{headers:{"Content-Type":"application/xml; charset=utf-8","Cache-Control":"public, max-age=300"}})); } catch { return secure(new Response("Sitemap temporarily unavailable",{status:503})); }
     }
+    if (url.pathname === "/learn" || url.pathname === "/learn/") { url.pathname = "/free-classes"; return secure(Response.redirect(url.toString(),302)); }
     url.pathname = ROUTES[url.pathname] || url.pathname;
     return secure(await seoResponse(request,env,await env.ASSETS.fetch(new Request(url, request))));
   }

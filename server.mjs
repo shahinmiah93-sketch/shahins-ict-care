@@ -4496,6 +4496,7 @@ const TYPES = {
 const ROUTES = { "/": "/index.html", "/admin": "/admin.html", "/student": "/student.html", "/login": "/student.html", "/apply": "/apply.html", "/quiz": "/quiz.html", "/talent-hunt": "/talent.html", "/courses": "/learn.html", "/course": "/learn.html", "/free-classes": "/learn.html", "/module": "/module.html", "/online-apply": "/online-apply.html", "/admission": "/admission.html", "/daily": "/daily.html", "/books": "/books.html" };
 
 function serveStatic(req, res, url) {
+  if (url.pathname === "/learn" || url.pathname === "/learn/") { res.writeHead(302, { Location: "/free-classes" + url.search }); return res.end(); }
   const rel = ROUTES[url.pathname] || decodeURIComponent(url.pathname);
   const file = path.normalize(path.join(PUBLIC, rel));
   if (!file.startsWith(PUBLIC + path.sep)) { res.writeHead(403); return res.end(); }
