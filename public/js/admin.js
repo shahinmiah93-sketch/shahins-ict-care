@@ -291,6 +291,12 @@ ${filt ? `<p style="margin:0 0 10px;font-weight:600;color:#33433f">${esc(filt)}<
   addEventListener("message", (e) => {
     if (e.origin !== location.origin || !e.data) return;
     if (e.data.sicAct && studentById(e.data.id)) {
+      if (e.data.sicAct === "delete" && e.source === $(".stu-embed iframe")?.contentWindow) {
+        const student = studentById(e.data.id);
+        if (!confirm(`${student.name} · রোল ${student.id}\n\nএই শিক্ষার্থী ও তার সংশ্লিষ্ট রেকর্ড স্থায়ীভাবে মুছে ফেলবেন? এটি আর ফেরানো যাবে না।`)) return;
+        (async () => { try { await api(`/api/admin/c/students/${encodeURIComponent(student.id)}`, {method:"DELETE"}); await load(); location.hash = "#students"; toast("শিক্ষার্থী মুছে ফেলা হয়েছে"); } catch(error) { toast(error.message,true); } })();
+        return;
+      }
       if (e.data.sicAct === "edit") { editBack = "student/" + encodeURIComponent(e.data.id); return studentForm(studentById(e.data.id)); }
       if (e.data.sicAct === "sms") { const s = studentById(e.data.id); if (confirm(`${s.name}-কে আইডি আর PIN SMS-এ পাঠাবেন?\n\n${loginSmsNote(s)}`)) resendLogin(s); return; }
       if (e.data.sicAct === "pay" && e.source === $(".stu-embed iframe")?.contentWindow) return paymentForm(e.data.id);
