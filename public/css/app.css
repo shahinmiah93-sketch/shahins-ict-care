@@ -1484,6 +1484,6 @@ html.embed .stu-top .bar>span:has(.as-acts) [data-as="delete"]{box-shadow:none;b
 @media(max-width:600px){.content .toolbar .grow{min-width:0;flex:1 1 180px}.content .fgrid{grid-template-columns:minmax(0,1fr)}.content .fgrid>*,.content form{min-width:0;max-width:100%}.content input,.content select,.content textarea{max-width:100%}.content .sec-tabs{min-width:0;max-width:100%;overflow-x:auto}.content .card{padding:14px}}
 
 /* Keep the admin student actions, including delete, on one desktop row. */
-@media(min-width:651px){html.embed .stu-top .bar>.stu-admin-actions:has(.as-acts){flex-wrap:nowrap;justify-content:flex-start;gap:6px!important;padding:10px;overflow-x:auto}html.embed .stu-top .bar>.stu-admin-actions:has(.as-acts) .btn{flex:0 0 auto;padding:7px 9px;font-size:11px}html.embed .stu-top .bar>.stu-admin-actions [data-as="delete"]{margin-left:auto!important}}
+@media(min-width:651px){html.embed .stu-top .bar>.stu-admin-actions:has(.as-acts){flex-wrap:nowrap;justify-content:flex-start;gap:6px!important;padding:10px;overflow-x:auto}html.embed .stu-top .bar>.stu-admin-actions:has(.as-acts) .btn{flex:0 0 auto;padding:7px 9px;font-size:11px}html.embed .stu-top .bar>.stu-admin-actions [data-as="delete"]{margin-left:0!important}}
 
 html.embed .stu-top [data-as="pause"][data-study-state="inactive"]{background:#fff0f2!important;border-color:#f0a4b0!important;color:#a82035!important}html.embed .stu-top [data-as="pause"][data-study-state="active"]{background:#e4f8ed!important;border-color:#78cba3!important;color:#116540!important}
