@@ -9,6 +9,28 @@
     <button type="button" data-copy="photo">ছবি</button><button type="button" data-copy="card">ছবিসহ কার্ড</button>
   </div>` : "");
 
+  // মাসভিত্তিক হিসাব কলামে: মাস · উপস্থিতি/ক্লাস · মাসিক হার · বিবরণ · ধার্য ফি। rows = সার্ভারের it.adjust
+  const PAUSE = { free: "৩ দিন বা কম উপস্থিত — ফি নেই", half: "২০ তারিখ বা পরে বন্ধ, ১৩ তারিখ বা পরে উপস্থিত — অর্ধেক ফি", full: "২৫ তারিখের পরে বন্ধ, ২২ তারিখের পরে উপস্থিত — পুরো ফি" };
+  const ATTEND = { free: "ফি নেই", classes: "ক্লাস অনুযায়ী ফি", half: "অর্ধেক মাসের ফি" };
+  SICStudentView.historyRow = (a, { bn }) => {
+    let classes = "—", notes = [];
+    if (a.currentMonth) notes.push("চলতি মাস — পুরো মাসের ফি");
+    else if (a.attendanceRule) { classes = `${bn(a.got)} দিন উপস্থিত`; notes.push(ATTEND[a.attendanceRule] || "পুরো মাসের ফি"); }
+    else if (a.pauseRule) { classes = a.total ? `${bn(a.got)}/${bn(a.total)}` : "—"; notes.push("পড়া বন্ধ", PAUSE[a.pauseRule] || "ক্লাসে উপস্থিতির অনুপাতে"); }
+    else if (a.paused) notes.push("পড়া বন্ধ");
+    else {
+      if (a.total != null) classes = `${bn(a.got)}/${bn(a.total)}`;
+      if (a.late) notes.push("দেরিতে ভর্তি");
+      if (a.shut) notes.push(`${bn(a.shut)}টি বন্ধ${a.reasons && a.reasons.length ? ` (${a.reasons.join(", ")})` : ""}`);
+    }
+    if (a.manualFee) notes.push("হাতে ঠিক করা" + (a.manualReason ? `: ${a.manualReason}` : ""));
+    return { classes, rate: a.monthlyRate ?? null, note: notes.join(" · ") };
+  };
+  SICStudentView.history = (rows, h) => (rows && rows.length ? `<div class="sv-months" role="table">
+    <div class="sv-m sv-mh" role="row"><span>মাস</span><span>ক্লাস</span><span>মাসিক হার</span><span>বিবরণ</span><span>ধার্য ফি</span></div>
+    ${rows.map((a) => { const r = SICStudentView.historyRow(a, h); return `<div class="sv-m${a.fee ? "" : " sv-m-zero"}" role="row"><b>${esc(h.monthName(a.month))}</b><span class="sv-mc">${esc(r.classes)}</span><span class="sv-mr">${r.rate == null ? "—" : h.money(r.rate)}</span><span class="sv-mn">${esc(r.note) || "—"}</span><strong>${h.money(a.fee)}</strong></div>`; }).join("")}
+  </div>` : "");
+
   // মডিউল প্রতি একটা কার্ড; cards = [{ title, status, chapters, start, fee, discount, due, months, history, actions }] — মানগুলো আগেই তৈরি HTML
   SICStudentView.modules = (cards, totalHtml) => `<div class="sv-mods">${cards.map((m) => `<article class="sv-mod">
       <header><div><b>${esc(m.title)}</b>${m.chapters ? `<small>${esc(m.chapters)}</small>` : ""}<small>শুরু: ${m.start}</small></div>${m.status || ""}</header>

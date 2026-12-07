@@ -1828,7 +1828,7 @@ ${list.map(receiptHtml).join("")}
           title: it.course, chapters: it.chapters.length ? chapterNames(m, it.chapters).join(", ") : "", status: it.status === "ended" ? '<span class="chip">শেষ</span>' : "", start: U.date(it.startDate),
           fee: `${money(it.fee)}${it.monthly ? "/মাস" : ""}${it.feeLocked ? "<small>এই শিক্ষার্থীর নির্ধারিত</small>" : ""}`,
           discount: it.discountPct ? `${bn(it.discountPct)}%<small>প্রতি মাসে</small>` : it.discount ? money(it.discount) : "—",
-          due: money(it.due), months: it.monthly ? `${bn(it.months)} মাস` : "", history: it.monthly ? feeAdjustHtml(it) : "",
+          due: money(it.due), months: it.monthly ? `${bn(it.months)} মাস` : "", history: it.monthly ? window.SICStudentView.history(it.adjust, { monthName, money, bn }) : "",
           actions: `<button type="button" class="btn sm line" data-disc="${it.enrollmentId}">ছাড় বদলান</button>${it.monthly ? `<button type="button" class="btn sm line" data-start="${it.enrollmentId}">শুরুর তারিখ সংশোধন</button>` : ""}${it.monthly && it.status === "active" ? `<button type="button" class="btn sm line" data-end="${it.enrollmentId}">শেষ করুন</button>` : ""}`,
         }; }), `<span><b>মোট</b> · পরিশোধ ${money(f.paid)}</span>${balanceChip(f)}`)}
         <div class="pin-box sv-pin"><span class="sv-pin-l">লগইন PIN:</span><b id="pinVal">${esc(s.pin)}</b><button type="button" class="btn sm line" id="pinReset">নতুন PIN</button><button type="button" class="btn sm line" id="pinSms">SMS পাঠান</button><small id="pinSmsNote">${esc(loginSmsNote(s))}</small></div>

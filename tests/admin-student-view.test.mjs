@@ -37,3 +37,19 @@ test('The admin page loads the new script before admin.js, and its stylesheet', 
   assert.ok(html.indexOf('/js/admin-student-view.js') > 0 && html.indexOf('/js/admin-student-view.js') < html.indexOf('/js/admin.js?'));
   assert.ok(html.includes('/css/admin-student-view.css'));
 });
+
+test('Monthly history is laid out in columns and keeps every rule\'s wording and amount', () => {
+  const V = view();
+  const h = { monthName: (m) => 'M' + m, money: (n) => 'T' + n, bn: (n) => String(n) };
+  const rows = [
+    { month: '2026-02', got: 6, total: 12, monthlyRate: 800, late: true, fee: 400 },
+    { month: '2026-11', attendanceRule: 'free', got: 0, fee: 0 },
+    { month: '2026-12', currentMonth: true, fee: 1000 },
+    { month: '2026-10', got: 11, total: 13, shut: 2, reasons: ['<ছুটি>'], fee: 700, manualFee: true, manualReason: 'বিশেষ' },
+  ];
+  const out = V.history(rows, h);
+  for (const s of ['M2026-02', '6/12', 'T800', 'দেরিতে ভর্তি', 'T400', '0 দিন উপস্থিত', 'ফি নেই', 'চলতি মাস', 'T1000', '2টি বন্ধ', 'হাতে ঠিক করা: বিশেষ', 'sv-mh']) assert.ok(out.includes(s), s);
+  assert.ok(out.includes('&lt;ছুটি&gt;') && !out.includes('<ছুটি>'));
+  assert.equal(V.history([], h), '');
+  assert.ok(admin.includes('window.SICStudentView.history(it.adjust, { monthName, money, bn })'));
+});
