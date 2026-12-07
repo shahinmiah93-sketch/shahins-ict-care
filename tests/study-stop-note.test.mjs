@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const read = (p) => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+const server = read('server.mjs');
+
+function run(pauses, dates = [], status = "active") {
+  const student = { id: 's1', batchId: 'b1', status, pauses };
+  const enrollment = { studentId: 's1', courseId: 'c1', fee: 800, discount: 0, startDate: '2026-10-01' };
+  const db = { students: [student], enrollments: [enrollment], payments: [], courses: [{ id: 'c1', feeType: 'monthly' }], batches: [{ id: 'b1', days: 'শনি, সোম, বুধ' }], closures: [], attendance: Object.fromEntries(dates.map((d) => [d + '|b1', { s1: 'P' }])) };
+  const ctx = { db, Date, num: (v) => Number(v) || 0, today: () => '2026-12-10', saveDb() {} };
+  vm.createContext(ctx);
+  vm.runInContext(server.slice(server.indexOf('function moduleFee('), server.indexOf('// ব্যাচ বদলালেও আগের হাজিরা')), ctx);
+  return ctx.enrollmentDue(enrollment).breakdown.find((r) => r.month === '2026-11');
+}
+
+test('A zero-attendance month with no stop record says study was not stopped', () => {
+  const row = run([]);
+  assert.equal(row.attendanceRule, 'free'); assert.equal(row.fee, 0);
+  assert.equal(row.stopNote, 'পড়া বন্ধ করা ছিল না');
+});
+test('A stop that ended during the month is shown, so 0 days is explained', () => {
+  const row = run([{ from: '2026-10-15', to: '2026-11-20' }]);
+  assert.match(row.stopNote, /পড়া বন্ধ ছিল, .*আবার চালু/);
+});
+test('Stopped and resumed inside one month is shown with both dates', () => {
+  const row = run([{ from: '2026-11-03', to: '2026-11-18' }]);
+  assert.match(row.stopNote, /পড়া বন্ধ, .*আবার চালু/);
+});
+test('A fully stopped month and the stopping month say so; fees are as before', () => {
+  const whole = run([{ from: '2026-10-10', to: '' }], [], 'inactive');
+  assert.equal(whole.fee, 0); assert.equal(whole.stopNote, 'পুরো মাস পড়া বন্ধ');
+  const stopping = run([{ from: '2026-11-19', to: '' }], [], 'inactive');
+  assert.match(stopping.stopNote, /থেকে পড়া বন্ধ/);
+});
+test('A not-yet-started stop adds nothing to a month with attendance', () => {
+  const row = run([{ from: '2026-11-05', to: '', startPending: true }], ['2026-11-02', '2026-11-04', '2026-11-07', '2026-11-09', '2026-11-18']);
+  assert.equal(row.stopNote, undefined);
+});
+test('Every screen that lists months shows the note', () => {
+  assert.match(read('public/js/admin-student-view.js'), /a\.stopNote/);
+  assert.match(read('public/js/student.js'), /esc\(a\.stopNote\) \}? ?— ফি নেই|esc\(a\.stopNote\)\} — ফি নেই/);
+  assert.match(read('public/js/student.js'), /filter\(\(a\) => a\.stopNote\)/);
+  assert.match(read('public/js/admin.js'), /row\.stopNote \? `<br>\$\{esc\(row\.stopNote\)\}`/);
+});

@@ -301,7 +301,7 @@ ${filt ? `<p style="margin:0 0 10px;font-weight:600;color:#33433f">${esc(filt)}<
         const student = studentById(e.data.id), item = student.fees.items.find(item=>item.enrollmentId===e.data.enrollmentId), row = item?.breakdown?.find(row=>row.month===e.data.month);
         if (!row) return;
         return openForm({title:"মাসের ফি সংশোধন · " + U.month(row.month),fields:[
-          {type:"html",html:`<p><b>${esc(student.name)} · ${esc(student.id)}</b><br>${esc(item.course)} · বর্তমান ফি <b>${money(row.fee)}</b></p>`},
+          {type:"html",html:`<p><b>${esc(student.name)} · ${esc(student.id)}</b><br>${esc(item.course)} · বর্তমান ফি <b>${money(row.fee)}</b>${row.stopNote ? `<br>${esc(row.stopNote)}` : ""}</p>`},
           {name:"fee",label:"এই মাসের ফি (৳) — মওকুফ করতে ০ দিন",type:"number",min:0,required:true},
           {name:"reason",label:"সংশোধনের কারণ",required:true,wide:true},
           {name:"reset",label:"ম্যানুয়াল সংশোধন সরিয়ে স্বাভাবিক হিসাব ফিরিয়ে আনুন",type:"check",wide:true}

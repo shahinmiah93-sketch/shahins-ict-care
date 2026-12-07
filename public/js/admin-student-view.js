@@ -23,6 +23,8 @@
       if (a.late) notes.push("দেরিতে ভর্তি");
       if (a.shut) notes.push(`${bn(a.shut)}টি বন্ধ${a.reasons && a.reasons.length ? ` (${a.reasons.join(", ")})` : ""}`);
     }
+    // পড়া বন্ধের তথ্য সবার আগে; "পড়া বন্ধ" সাধারণ লেখার জায়গায় বসে
+    if (a.stopNote) { if (a.paused || a.pauseRule) notes[0] = a.stopNote; else notes.unshift(a.stopNote); }
     if (a.manualFee) notes.push("হাতে ঠিক করা" + (a.manualReason ? `: ${a.manualReason}` : ""));
     return { classes, rate: a.monthlyRate ?? null, note: notes.join(" · ") };
   };

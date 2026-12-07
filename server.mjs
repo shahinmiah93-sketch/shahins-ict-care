@@ -817,6 +817,21 @@ function enrollmentDue(e, context = {}) {
     if (existing >= 0) adjust[existing] = {...row}; else adjust.push({...row});
     if (row.month === breakdown[0]?.month) firstNet = row.fee;
   }
+  // পড়া বন্ধের তথ্য: বন্ধের সময় যে মাসে পড়ে, সেই মাসের সারিতে লেখা থাকে (ফি-র হিসাব বদলায় না)
+  const dayBn = (d) => new Date(d + "T00:00:00").toLocaleDateString("bn-BD", { day: "numeric", month: "long" });
+  const stopNoteOf = (row) => {
+    const [y, m] = row.month.split("-").map(Number), first = row.month + "-01", last = row.month + "-" + String(new Date(y, m, 0).getDate()).padStart(2, "0");
+    const hits = ((s && s.pauses) || []).filter((p) => p.from && !p.startPending && p.from <= last && (!p.to || p.endPending || p.to > first)).sort((a, b) => a.from.localeCompare(b.from));
+    if (!hits.length) return row.attendanceRule === "free" ? "পড়া বন্ধ করা ছিল না" : "";
+    return hits.map((p) => {
+      const startsHere = p.from >= first, resumesHere = !!p.to && !p.endPending && p.to <= last;
+      if (startsHere && resumesHere) return `${dayBn(p.from)} পড়া বন্ধ, ${dayBn(p.to)} আবার চালু`;
+      if (startsHere) return `${dayBn(p.from)} থেকে পড়া বন্ধ`;
+      if (resumesHere) return `পড়া বন্ধ ছিল, ${dayBn(p.to)} আবার চালু`;
+      return "পুরো মাস পড়া বন্ধ";
+    }).join(" · ");
+  };
+  for (const row of [...breakdown, ...adjust]) { const note = stopNoteOf(row); if (note) row.stopNote = note; }
   return { due, months, monthly: true, net, firstNet, firstClasses, firstTotal, adjust, breakdown };
 }
 function feeSummary(s) {
