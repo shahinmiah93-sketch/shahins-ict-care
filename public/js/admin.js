@@ -2294,6 +2294,7 @@ ${list.map(receiptHtml).join("")}
     const batchDirty = () => !!selected?.batch && attendanceSnapshot() !== baseline;
     attendanceUnsaved = () => batchDirty() || !!(draft && original && (draft.status !== original.status || taskFields.some(([key]) => draft[key] !== original[key])));
     let marks = {}, ticks = {}, workEnabled = { hw:false, lesson:false };
+    let bulkUndo = null; // { status, before } — ওপরের "সবাই" বোতাম আবার চাপলে আগের অবস্থায় ফেরাতে
     // ওই দিনে ওই ব্যাচের বাড়ির কাজ / পড়ার রেকর্ড (সার্ভারও একই নিয়মে খোঁজে)
     const hwRec = (kind, date, b) => { const bt = DB.batches.find((x) => x.id === b); return bt && (DB.homework || []).find((h) => h.kind === kind && h.session === bt.session && h.dueDate === date && !(h.disabledBatches || []).includes(b) && (!(h.batchIds || []).length || h.batchIds.includes(b))); };
     const pts = (sid) => (marks[sid] === "P" ? 1 + (ticks[sid]?.hw ? 1 : 0) + (ticks[sid]?.lesson ? 1 : 0) : 0);
@@ -2306,6 +2307,8 @@ ${list.map(receiptHtml).join("")}
     };
     const summary = () => {
       const ids = rows().map((r) => r.dataset.sid), n = (f) => ids.filter(f).length;
+      const shown = rows().filter((r) => !r.hidden).map((r) => r.dataset.sid);
+      $$("[data-all]", c).forEach((btn) => { const on = !!shown.length && shown.every((i) => marks[i] === btn.dataset.all); btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", String(on)); btn.title = on ? "আবার চাপলে উঠে যাবে" : "দেখানো সবাইকে বসান"; });
       const p = n((i) => marks[i] === "P"), a = n((i) => marks[i] === "A"), l = n((i) => marks[i] === "L"), left = ids.length - p - a - l;
       const pct = p + a ? Math.round((p / (p + a)) * 100) : 0;
       const box = (cls, t, v, sub) => `<article><span class="at-dot ${cls}"></span><div><small>${t}</small><b>${v}</b>${sub ? `<i>${sub}</i>` : ""}</div></article>`;
@@ -2352,6 +2355,7 @@ ${list.map(receiptHtml).join("")}
         return;
       }
       marks = { ...(DB.attendance[`${date}|${b}`] || {}) };
+      bulkUndo = null;
       const rh = hwRec("homework", date, b), rl = hwRec("lesson", date, b);
       ticks = {};
       workEnabled = { hw: !!rh, lesson: !!rl };
@@ -2427,7 +2431,20 @@ ${list.map(receiptHtml).join("")}
     };
     // খোঁজা: শুধু দেখা যাওয়া সারিতেই "সবাইকে একসাথে" কাজ করে
     $("#attQ").oninput = e => { $$("#arows .at-person").forEach(row => { row.hidden = !window.SICStudentSearch.match(studentById(row.dataset.sid), e.target.value); }); };
-    $$("[data-all]", c).forEach((b) => (b.onclick = () => { rows().filter((r) => !r.hidden).forEach((r) => { const sid = r.dataset.sid; marks[sid] = b.dataset.all; if (b.dataset.all !== "P") ticks[sid] = { hw: false, lesson: false }; paintRow(sid); }); summary(); }));
+    // এক চাপে দেখানো সবাই; একই বোতাম আবার চাপলে আগের অবস্থায় ফেরে (আগে কিছু না থাকলে চিহ্ন উঠে যায়)
+    $$("[data-all]", c).forEach((b) => (b.onclick = () => {
+      const status = b.dataset.all, shown = rows().filter((r) => !r.hidden).map((r) => r.dataset.sid);
+      if (!shown.length) return;
+      if (shown.every((sid) => marks[sid] === status)) {
+        const before = bulkUndo?.status === status ? bulkUndo.before : {};
+        shown.forEach((sid) => { marks[sid] = before[sid]?.mark; ticks[sid] = before[sid]?.ticks || { hw: false, lesson: false }; paintRow(sid); });
+        bulkUndo = null;
+      } else {
+        bulkUndo = { status, before: Object.fromEntries(shown.map((sid) => [sid, { mark: marks[sid], ticks: ticks[sid] && { ...ticks[sid] } }])) };
+        shown.forEach((sid) => { marks[sid] = status; if (status !== "P") ticks[sid] = { hw: false, lesson: false }; paintRow(sid); });
+      }
+      summary();
+    }));
     $("#attClean").onclick = () => { rows().forEach((r) => { marks[r.dataset.sid] = undefined; ticks[r.dataset.sid] = { hw: false, lesson: false }; paintRow(r.dataset.sid); }); summary(); toast("চিহ্ন মুছে গেছে — সেভ করলে তবেই বদলাবে"); };
     if (callDate) $('[data-at-tab="calls"]', c).click();
     $("#saveAtt").onclick = async () => {

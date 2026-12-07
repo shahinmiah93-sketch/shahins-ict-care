@@ -84,3 +84,10 @@
   .card.at-ctl>.btn{flex:0 0 auto}
   .card.at-ctl>[hidden]{display:none!important}
 }
+
+/* ওপরের "সবাই" বোতাম: চাপা অবস্থায় ভরাট রং — আবার চাপলে উঠে যায় */
+.at-all{transition:background .15s,color .15s,transform .1s}
+.at-all:active{transform:scale(.97)}
+.at-all.p.on{background:#17a673;border-color:#17a673;color:#fff}
+.at-all.a.on{background:#e5484d;border-color:#e5484d;color:#fff}
+.at-all.l.on{background:#e9a23b;border-color:#e9a23b;color:#fff}
