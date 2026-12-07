@@ -14,7 +14,7 @@
   const ATTEND = { free: "ফি নেই", classes: "ক্লাস অনুযায়ী ফি", half: "অর্ধেক মাসের ফি" };
   SICStudentView.historyRow = (a, { bn }) => {
     let classes = "—", notes = [];
-    if (a.currentMonth) notes.push("চলতি মাস — পুরো মাসের ফি");
+    if (a.currentMonth) notes.push(a.attendanceRule === "free" ? "চলতি মাস — ফি নেই" : "চলতি মাস — পুরো মাসের ফি");
     else if (a.attendanceRule) { classes = `${bn(a.got)} দিন উপস্থিত`; notes.push(ATTEND[a.attendanceRule] || "পুরো মাসের ফি"); }
     else if (a.pauseRule) { classes = a.total ? `${bn(a.got)}/${bn(a.total)}` : "—"; notes.push("পড়া বন্ধ", PAUSE[a.pauseRule] || "ক্লাসে উপস্থিতির অনুপাতে"); }
     else if (a.paused) notes.push("পড়া বন্ধ");

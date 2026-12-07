@@ -788,7 +788,9 @@ function enrollmentDue(e, context = {}) {
       const monthlyRate = monthlyFeeFor(c, e, month);
       const settled = activeMonthFee(monthlyRate, dates, monthEnd);
       const currentMonth = month === today().slice(0, 7);
-      const row = { month, ...settled, ...(currentMonth ? { fee: monthlyRate, attendanceRule: "full", currentMonth: true, settlementFee: settled.fee, settlementRule: settled.attendanceRule } : {}) };
+      // পুরো মাস ব্যাচ বন্ধ ("টাকা কমবে") আর একদিনও উপস্থিতি নেই → চলতি মাসেই ফি নেই (মাস শেষ হওয়ার অপেক্ষা নয়)
+      const shutAll = !dates.length && Array.from({ length: Number(monthEnd.slice(8)) }, (_, k) => `${month}-${pad2(k + 1)}`).every((d) => fc.dates.has(d));
+      const row = { month, ...settled, ...(currentMonth ? { ...(shutAll ? {} : { fee: monthlyRate, attendanceRule: "full" }), currentMonth: true, settlementFee: settled.fee, settlementRule: settled.attendanceRule } : {}) };
       due += row.fee; breakdown.push(row); adjust.push(row);
       if (i === 0) { firstNet = row.fee; firstClasses = row.got; firstTotal = row.total; }
       continue;
