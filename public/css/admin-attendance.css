@@ -68,3 +68,19 @@
 }
 /* বড় পর্দা: কলামের শিরোনাম কার্ডের ভেতরের ঘরের সাথে এক রেখায় */
 @media (min-width:1321px){.at-cols{padding-left:29px;padding-right:25px}#arows .at-stu small{line-height:1.6;margin-top:2px}}
+/* ওপরের তিন বোতাম: সমান মাপে, নিচের কার্ডের দুই কিনার বরাবর */
+.at-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.at-tabs button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 10px;border-radius:14px;text-align:center;line-height:1.3;transition:background .15s,border-color .15s,transform .1s}
+.at-tabs button:active{transform:scale(.98)}
+@media (max-width:600px){
+  .at-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .at-tabs button:nth-child(3){grid-column:1/-1}
+}
+/* তারিখ / সেশন / ব্যাচ: লুকানো বোতামের ফাঁকা ঘর থাকে না */
+@media (min-width:601px){
+  .card.at-ctl{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px}
+  .card.at-ctl>*{flex:1 1 200px;min-width:0}
+  .card.at-ctl>*:nth-child(3){flex-grow:1.4}
+  .card.at-ctl>.btn{flex:0 0 auto}
+  .card.at-ctl>[hidden]{display:none!important}
+}
