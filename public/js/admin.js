@@ -1831,7 +1831,7 @@ ${list.map(receiptHtml).join("")}
           due: money(it.due), months: it.monthly ? `${bn(it.months)} মাস` : "", history: it.monthly ? window.SICStudentView.history(it.adjust, { monthName, money, bn }) : "",
           actions: `<button type="button" class="btn sm line" data-disc="${it.enrollmentId}">ছাড় বদলান</button>${it.monthly ? `<button type="button" class="btn sm line" data-start="${it.enrollmentId}">শুরুর তারিখ সংশোধন</button>` : ""}${it.monthly && it.status === "active" ? `<button type="button" class="btn sm line" data-end="${it.enrollmentId}">শেষ করুন</button>` : ""}`,
         }; }), `<span><b>মোট</b> · পরিশোধ ${money(f.paid)}</span>${balanceChip(f)}`)}
-        <div class="pin-box sv-pin"><span class="sv-pin-l">লগইন PIN:</span><b id="pinVal">${esc(s.pin)}</b><button type="button" class="btn sm line" id="pinReset">নতুন PIN</button><button type="button" class="btn sm line" id="pinSms">SMS পাঠান</button><small id="pinSmsNote">${esc(loginSmsNote(s))}</small></div>
+        <div class="pin-box sv-pin"><span class="sv-pin-l">লগইন PIN:</span><b id="pinVal">${esc(s.pin)}</b><div class="sv-pin-btns"><button type="button" class="btn sm line" id="pinReset">নতুন PIN</button><button type="button" class="btn sm line" id="pinSms">SMS পাঠান</button><button type="button" class="btn sm line" id="pinCopy">কপি করো</button></div><small id="pinSmsNote">${esc(loginSmsNote(s))}</small></div>
         <div class="sv-actions">
           <button type="button" class="btn sm gold" id="vsPay">৳ পেমেন্ট নিন</button>
           <button type="button" class="btn sm" id="vsEnroll">＋ নতুন মডিউলে ভর্তি</button>
@@ -1842,6 +1842,7 @@ ${list.map(receiptHtml).join("")}
         </div>`,
     });
     window.SICStudentView.bind($("#modalBody"), s, photoUrl("s", s.id), toast);
+    window.SICStudentView.bindLoginCopy($("#pinCopy"), s, toast);
     $("#pinSms").onclick = () => { if (confirm(`${s.name}-কে আইডি আর PIN SMS-এ পাঠাবেন?`)) resendLogin(s, $("#pinSmsNote")); };
     if ($("#viewProfileChanges")) $("#viewProfileChanges").onclick=()=>reviewProfileChanges(s.id);
     $$("#modalBody [data-start]").forEach(button => { button.onclick = () => correctEnrollmentStart(s, button.dataset.start); });

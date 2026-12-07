@@ -97,5 +97,16 @@
     });
   };
 
+  // লগইনের তথ্য — যেভাবে কাউকে পাঠানো হয়
+  SICStudentView.loginText = (s) => `Name: ${s.name}\nID: ${s.id}\nPIN: ${s.pin}`;
+  SICStudentView.bindLoginCopy = (button, s, toast) => {
+    if (!button) return;
+    button.onclick = async () => {
+      // চাপার মুহূর্তের s থেকে — "নতুন PIN" করার পরে নতুন PIN-ই কপি হয়
+      try { await navigator.clipboard.writeText(SICStudentView.loginText(s)); toast("কপি হয়েছে — এখন পেস্ট করুন"); }
+      catch (error) { toast("কপি করা গেল না: " + error.message, true); }
+    };
+  };
+
   window.SICStudentView = SICStudentView;
 })();

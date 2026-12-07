@@ -53,3 +53,17 @@ test('Monthly history is laid out in columns and keeps every rule\'s wording and
   assert.equal(V.history([], h), '');
   assert.ok(admin.includes('window.SICStudentView.history(it.adjust, { monthName, money, bn })'));
 });
+
+test('The copy button beside SMS copies Name, ID and PIN in that form, using the current PIN', async () => {
+  const written = [], toasts = [];
+  const V = view({ navigator: { clipboard: { writeText: async (t) => written.push(t) } } });
+  const s = { id: '270251', name: 'আরমান', pin: '6132' }, button = {};
+  V.bindLoginCopy(button, s, (m) => toasts.push(m));
+  await button.onclick();
+  s.pin = '9999'; // নতুন PIN করা হলো
+  await button.onclick();
+  assert.deepEqual(written, ['Name: আরমান\nID: 270251\nPIN: 6132', 'Name: আরমান\nID: 270251\nPIN: 9999']);
+  assert.equal(toasts.length, 2);
+  assert.ok(admin.indexOf('id="pinCopy"') > admin.indexOf('id="pinSms"'));
+  assert.ok(admin.includes('window.SICStudentView.bindLoginCopy($("#pinCopy"), s, toast);'));
+});

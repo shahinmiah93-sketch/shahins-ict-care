@@ -22,10 +22,11 @@
 .sv-mod footer{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-top:1px solid #eef2f1}
 .sv-total{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:14px;background:#f5faf8;border:1px solid #e1e8e6}
 
-.pin-box.sv-pin{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:10px 12px}
+.pin-box.sv-pin{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px 12px}
 .pin-box.sv-pin .sv-pin-l{font-size:13.5px;font-weight:700;white-space:nowrap}
 .pin-box.sv-pin b{justify-self:start}
 .pin-box.sv-pin .btn{min-height:38px;justify-content:center;white-space:nowrap}
+.sv-pin-btns{display:flex;gap:8px}
 .pin-box.sv-pin small{grid-column:1/-1;font-size:12.5px;line-height:1.5;color:#6b5b2a}
 
 .sv-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
@@ -44,6 +45,8 @@
 
 @media(max-width:560px){
   .pin-box.sv-pin{grid-template-columns:auto 1fr}
+  .pin-box.sv-pin .sv-pin-btns{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pin-box.sv-pin .sv-pin-btns .btn{width:100%;padding-left:4px;padding-right:4px}
   .sv-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
   .sv-mod dd{font-size:15px}
   .sv-m.sv-mh{display:none}
