@@ -2369,7 +2369,7 @@ ${list.map(receiptHtml).join("")}
       }
       const month = date.slice(0, 7);
       $("#attMeta").textContent = `${bn(list.length)} জন শিক্ষার্থী · ${batchName(b)} · ${U.date(date)}`;
-      const moveCell = (s) => { const others = DB.batches.filter((x) => x.session === s.session && x.id !== s.batchId && x.active !== false); return `<div class="at-nb">${others.length ? `<select data-move="${s.id}" aria-label="নতুন ব্যাচ">${opt([["", "— বাছুন —"], ...others.map((x) => [x.id, U.batchLabel(x)])], "")}</select>` : "—"}</div>`; };
+      const moveCell = (s) => { const others = DB.batches.filter((x) => x.session === s.session && x.id !== s.batchId && x.active !== false); return `<div class="at-nb">${others.length ? `<select data-move="${s.id}" aria-label="নতুন ব্যাচ">${opt([["", "নতুন ব্যাচে সরান…"], ...others.map((x) => [x.id, U.batchLabel(x)])], "")}</select>` : "—"}</div>`; };
       const offList = DB.students.filter((s) => s.batchId === b && s.status === "inactive"); // এদের হাজিরা নেই, শুধু আবার চালু করা বা ব্যাচ বদলানো যায়
       const offRows = offList.map((s) => `<div class="at-person at-off" data-sid="${s.id}" data-q="${esc(attendanceSearchText(s.id + " " + s.name + " " + (s.nameEn || "")))}" data-contact="${esc(attendanceContacts(s))}">
           <div class="at-stu"><span class="at-av">${esc(String(s.name || "?").trim().split(/\s+/).map((x) => x[0]).slice(0, 2).join(""))}</span><div><b>${esc(s.name)}</b><small>${esc(s.id)}</small></div></div>
