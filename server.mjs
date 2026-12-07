@@ -822,7 +822,7 @@ function enrollmentDue(e, context = {}) {
   const stopNoteOf = (row) => {
     const [y, m] = row.month.split("-").map(Number), first = row.month + "-01", last = row.month + "-" + String(new Date(y, m, 0).getDate()).padStart(2, "0");
     const hits = ((s && s.pauses) || []).filter((p) => p.from && !p.startPending && p.from <= last && (!p.to || p.endPending || p.to > first)).sort((a, b) => a.from.localeCompare(b.from));
-    if (!hits.length) return row.attendanceRule === "free" ? "পড়া বন্ধ করা ছিল না" : "";
+    if (!hits.length) return row.attendanceRule === "free" ? "বন্ধের রেকর্ড নেই" : "";
     return hits.map((p) => {
       const startsHere = p.from >= first, resumesHere = !!p.to && !p.endPending && p.to <= last;
       if (startsHere && resumesHere) return `${dayBn(p.from)} পড়া বন্ধ, ${dayBn(p.to)} আবার চালু`;

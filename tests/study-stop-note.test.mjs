@@ -18,7 +18,7 @@ function run(pauses, dates = [], status = "active") {
 test('A zero-attendance month with no stop record says study was not stopped', () => {
   const row = run([]);
   assert.equal(row.attendanceRule, 'free'); assert.equal(row.fee, 0);
-  assert.equal(row.stopNote, 'পড়া বন্ধ করা ছিল না');
+  assert.equal(row.stopNote, 'বন্ধের রেকর্ড নেই');
 });
 test('A stop that ended during the month is shown, so 0 days is explained', () => {
   const row = run([{ from: '2026-10-15', to: '2026-11-20' }]);
