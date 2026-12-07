@@ -26,6 +26,7 @@
     // পড়া বন্ধের তথ্য সবার আগে; "পড়া বন্ধ" সাধারণ লেখার জায়গায় বসে
     if (a.stopNote) { if (a.paused || a.pauseRule) notes[0] = a.stopNote; else notes.unshift(a.stopNote); }
     if (a.manualFee) notes.push("হাতে ঠিক করা" + (a.manualReason ? `: ${a.manualReason}` : ""));
+    if (a.closedAll && !a.got) classes = "পড়া বন্ধ"; // পুরো মাস ব্যাচ বন্ধ: "০ দিন উপস্থিত" নয়
     return { classes, rate: a.monthlyRate ?? null, note: notes.join(" · ") };
   };
   SICStudentView.history = (rows, h) => (rows && rows.length ? `<div class="sv-months" role="table">

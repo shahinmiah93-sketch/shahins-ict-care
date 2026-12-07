@@ -44,3 +44,31 @@ test('Every screen that lists months shows the note', () => {
   assert.match(read('public/js/student.js'), /filter\(\(a\) => a\.stopNote\)/);
   assert.match(read('public/js/admin.js'), /row\.stopNote \? `<br>\$\{esc\(row\.stopNote\)\}`/);
 });
+
+function runClosed(closure, dates = []) {
+  const student = { id: 's1', batchId: 'b1', status: 'active', pauses: [] };
+  const enrollment = { studentId: 's1', courseId: 'c1', fee: 800, discount: 0, startDate: '2026-10-01' };
+  const db = { students: [student], enrollments: [enrollment], payments: [], courses: [{ id: 'c1', feeType: 'monthly' }], batches: [{ id: 'b1', days: 'শনি, সোম, বুধ' }], closures: [closure], attendance: Object.fromEntries(dates.map((d) => [d + '|b1', { s1: 'P' }])) };
+  const ctx = { db, Date, num: (v) => Number(v) || 0, today: () => '2026-12-10', saveDb() {} };
+  vm.createContext(ctx);
+  vm.runInContext(server.slice(server.indexOf('function moduleFee('), server.indexOf('// ব্যাচ বদলালেও আগের হাজিরা')), ctx);
+  return ctx.enrollmentDue(enrollment).breakdown.find((r) => r.month === '2026-11');
+}
+const exam = { batchIds: ['b1'], from: '2026-11-01', to: '2026-11-30', reason: 'পরীক্ষার জন্য বন্ধ', reduceFee: true };
+
+test('A month the batch was closed for says study was off, with the reason', () => {
+  const row = runClosed(exam);
+  assert.equal(row.stopNote, 'পুরো মাস পড়া বন্ধ ছিল (পরীক্ষার জন্য বন্ধ)');
+  assert.equal(row.closedAll, true); assert.equal(row.fee, 0);
+});
+test('A part-month batch closure shows its dates; another batch\'s closure is ignored', () => {
+  assert.match(runClosed({ ...exam, from: '2026-11-05', to: '2026-11-12' }).stopNote, /– .*পড়া বন্ধ ছিল \(পরীক্ষার জন্য বন্ধ\)/);
+  assert.equal(runClosed({ ...exam, batchIds: ['other'] }).stopNote, 'বন্ধের রেকর্ড নেই');
+});
+test('The admin column reads পড়া বন্ধ instead of zero days for a fully closed month', () => {
+  const c = { window: {}, String, Math, Promise };
+  vm.createContext(c);
+  vm.runInContext(read('public/js/admin-student-view.js'), c);
+  const r = c.window.SICStudentView.historyRow({ attendanceRule: 'free', got: 0, fee: 0, closedAll: true, stopNote: 'x' }, { bn: String });
+  assert.equal(r.classes, 'পড়া বন্ধ');
+});

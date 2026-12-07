@@ -821,15 +821,25 @@ function enrollmentDue(e, context = {}) {
   const dayBn = (d) => new Date(d + "T00:00:00").toLocaleDateString("bn-BD", { day: "numeric", month: "long" });
   const stopNoteOf = (row) => {
     const [y, m] = row.month.split("-").map(Number), first = row.month + "-01", last = row.month + "-" + String(new Date(y, m, 0).getDate()).padStart(2, "0");
-    const hits = ((s && s.pauses) || []).filter((p) => p.from && !p.startPending && p.from <= last && (!p.to || p.endPending || p.to > first)).sort((a, b) => a.from.localeCompare(b.from));
-    if (!hits.length) return row.attendanceRule === "free" ? "বন্ধের রেকর্ড নেই" : "";
-    return hits.map((p) => {
+    // ব্যাচ বন্ধ (পরীক্ষা, ছুটি ইত্যাদি)
+    const shut = ((b && db.closures) || []).filter((c) => (c.batchIds || []).includes(b.id) && c.from && c.to && c.from <= last && c.to >= first).sort((x, z) => x.from.localeCompare(z.from));
+    if (shut.some((c) => c.from <= first && c.to >= last)) row.closedAll = true;
+    const batchNotes = shut.map((c) => {
+      const why = c.reason ? ` (${c.reason})` : "";
+      if (c.from <= first && c.to >= last) return `পুরো মাস পড়া বন্ধ ছিল${why}`;
+      const from = c.from > first ? c.from : first, to = c.to < last ? c.to : last;
+      return `${from === to ? dayBn(from) : `${dayBn(from)} – ${dayBn(to)}`} পড়া বন্ধ ছিল${why}`;
+    });
+    // শিক্ষার্থীর নিজের পড়া বন্ধ
+    const own = ((s && s.pauses) || []).filter((p) => p.from && !p.startPending && p.from <= last && (!p.to || p.endPending || p.to > first)).sort((x, z) => x.from.localeCompare(z.from)).map((p) => {
       const startsHere = p.from >= first, resumesHere = !!p.to && !p.endPending && p.to <= last;
       if (startsHere && resumesHere) return `${dayBn(p.from)} পড়া বন্ধ, ${dayBn(p.to)} আবার চালু`;
       if (startsHere) return `${dayBn(p.from)} থেকে পড়া বন্ধ`;
       if (resumesHere) return `পড়া বন্ধ ছিল, ${dayBn(p.to)} আবার চালু`;
       return "পুরো মাস পড়া বন্ধ";
-    }).join(" · ");
+    });
+    const notes = [...batchNotes, ...own];
+    return notes.length ? notes.join(" · ") : row.attendanceRule === "free" ? "বন্ধের রেকর্ড নেই" : "";
   };
   for (const row of [...breakdown, ...adjust]) { const note = stopNoteOf(row); if (note) row.stopNote = note; }
   return { due, months, monthly: true, net, firstNet, firstClasses, firstTotal, adjust, breakdown };
