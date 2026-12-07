@@ -1529,3 +1529,5 @@ html.embed .stu-top [data-as="pause"][data-study-state="inactive"]{background:#f
 .collection-toolbar .sdp-trigger,.collection-toolbar>#pq,.collection-toolbar>#pcsv{height:44px;min-height:44px;box-sizing:border-box}
 
 @media(max-width:600px){.content .collection-toolbar{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:12px 8px;align-items:end;height:auto;min-height:0}.content .collection-toolbar .collection-filter{grid-column:1/-1;flex:none!important;min-height:0;height:auto;align-self:auto}.content .collection-toolbar .sdp-field{display:block;min-width:0;width:100%;height:44px}.content .collection-toolbar>#pq{grid-column:1;flex:none!important;min-width:0;width:100%}.content .collection-toolbar>#pcsv{grid-column:2;flex:none!important}.content .collection-toolbar>label{margin:0;padding:0}}
+
+.content .collection-toolbar .collection-filter>.sdp-field{flex:none!important;height:44px;min-height:44px}
