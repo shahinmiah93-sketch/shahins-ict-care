@@ -1482,3 +1482,6 @@ html.embed .stu-top .bar>span:has(.as-acts) [data-as="delete"]{box-shadow:none;b
 /* Constrain admin grid children so wide tables scroll inside their own panels. */
 .content{grid-template-columns:minmax(0,1fr);min-width:0}.content>*{min-width:0;max-width:100%}.content .ex-sub-page,.content .card,.content .tbl-wrap,.content .grid2>*{min-width:0;max-width:100%}.content .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}.content .toolbar{min-width:0;max-width:100%}.content .toolbar>input,.content .toolbar>select{max-width:100%}
 @media(max-width:600px){.content .toolbar .grow{min-width:0;flex:1 1 180px}.content .fgrid{grid-template-columns:minmax(0,1fr)}.content .fgrid>*,.content form{min-width:0;max-width:100%}.content input,.content select,.content textarea{max-width:100%}.content .sec-tabs{min-width:0;max-width:100%;overflow-x:auto}.content .card{padding:14px}}
+
+/* Keep the admin student actions, including delete, on one desktop row. */
+@media(min-width:651px){html.embed .stu-top .bar>.stu-admin-actions:has(.as-acts){flex-wrap:nowrap;justify-content:flex-start;gap:6px!important;padding:10px;overflow-x:auto}html.embed .stu-top .bar>.stu-admin-actions:has(.as-acts) .btn{flex:0 0 auto;padding:7px 9px;font-size:11px}html.embed .stu-top .bar>.stu-admin-actions [data-as="delete"]{margin-left:auto!important}}
