@@ -297,6 +297,21 @@ ${filt ? `<p style="margin:0 0 10px;font-weight:600;color:#33433f">${esc(filt)}<
         (async () => { try { await api(`/api/admin/c/students/${encodeURIComponent(student.id)}`, {method:"DELETE"}); await load(); location.hash = "#students"; toast("শিক্ষার্থী মুছে ফেলা হয়েছে"); } catch(error) { toast(error.message,true); } })();
         return;
       }
+      if (e.data.sicAct === "monthFee" && e.source === $(".stu-embed iframe")?.contentWindow) {
+        const student = studentById(e.data.id), item = student.fees.items.find(item=>item.enrollmentId===e.data.enrollmentId), row = item?.breakdown?.find(row=>row.month===e.data.month);
+        if (!row) return;
+        return openForm({title:"মাসের ফি সংশোধন · " + U.month(row.month),fields:[
+          {type:"html",html:`<p><b>${esc(student.name)} · ${esc(student.id)}</b><br>${esc(item.course)} · বর্তমান ফি <b>${money(row.fee)}</b></p>`},
+          {name:"fee",label:"এই মাসের ফি (৳) — মওকুফ করতে ০ দিন",type:"number",min:0,required:true},
+          {name:"reason",label:"সংশোধনের কারণ",required:true,wide:true},
+          {name:"reset",label:"ম্যানুয়াল সংশোধন সরিয়ে স্বাভাবিক হিসাব ফিরিয়ে আনুন",type:"check",wide:true}
+        ],values:{fee:row.fee},saveText:"হিসাব দেখে সেভ করুন",onSave:async values=>{
+          const payload={...values,id:item.enrollmentId,month:row.month};
+          const preview=await api("/api/admin/enrollment-month-fee",{body:payload});
+          if (!confirm(`${student.name} · ${U.month(row.month)}\nফি: ${money(preview.before)} → ${money(preview.after)}\n\nশুধু এই মাসের ফি পরিবর্তন সেভ করবেন?`)) return false;
+          await api("/api/admin/enrollment-month-fee",{body:{...payload,commit:true,token:preview.token}});await load();route();toast("এই মাসের ফি সংশোধন হয়েছে");return true;
+        }});
+      }
       if (e.data.sicAct === "edit") { editBack = "student/" + encodeURIComponent(e.data.id); return studentForm(studentById(e.data.id)); }
       if (e.data.sicAct === "sms") { const s = studentById(e.data.id); if (confirm(`${s.name}-কে আইডি আর PIN SMS-এ পাঠাবেন?\n\n${loginSmsNote(s)}`)) resendLogin(s); return; }
       if (e.data.sicAct === "pay" && e.source === $(".stu-embed iframe")?.contentWindow) return paymentForm(e.data.id);

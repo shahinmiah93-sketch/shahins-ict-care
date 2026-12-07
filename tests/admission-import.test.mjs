@@ -184,3 +184,16 @@ test('Reactivated in the stopping month pays current month fee instead of stoppi
   student.status='inactive';student.pauses[0].to='';
   assert.equal(ctx.enrollmentDue({studentId:'resume',courseId:'c1',fee:1000,startDate:'2026-11-01'}).breakdown.find(r=>r.month==='2026-12').fee,0);
 });
+test('Manual month fee supports zero, preview, restore and preserves other months and payments', async () => {
+ const {ctx}=app();ctx.today=()=> '2026-12-07';
+ ctx.db.students=[{id:'a',session:'HSC-27',batchId:'b1',status:'active'}];ctx.db.attendance={};
+ const e={id:'e',studentId:'a',courseId:'c1',startDate:'2026-11-01',fee:1000,discount:0,status:'active'};ctx.db.enrollments=[e];ctx.db.payments=[{studentId:'a',amount:500}];
+ vm.runInContext(section('async function enrollmentMonthFeeAction','async function enrollmentDiscountAction'),ctx);
+ const input={id:'e',month:'2026-12',fee:0,reason:'Approved waiver'};
+ const before=ctx.enrollmentDue(e), preview=await ctx.enrollmentMonthFeeAction({body:input},{});
+ assert.equal(preview.status,200);assert.equal(preview.data.after,0);assert.equal(e.monthFeeOverrides,undefined);
+ await ctx.enrollmentMonthFeeAction({body:{...input,commit:true,token:preview.data.token}},{});
+ const after=ctx.enrollmentDue(e);assert.equal(after.breakdown.find(r=>r.month==='2026-12').fee,0);assert.equal(after.breakdown[0].fee,before.breakdown[0].fee);assert.equal(ctx.db.payments[0].amount,500);
+ const restore={...input,reset:true};const p=await ctx.enrollmentMonthFeeAction({body:restore},{});await ctx.enrollmentMonthFeeAction({body:{...restore,commit:true,token:p.data.token}},{});assert.equal(ctx.enrollmentDue(e).due,before.due);
+ assert.equal((await ctx.enrollmentMonthFeeAction({body:{...input,fee:-1}},{})).status,400);
+});

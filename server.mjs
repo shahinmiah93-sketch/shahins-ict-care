@@ -807,6 +807,16 @@ function enrollmentDue(e, context = {}) {
       adjust.push({ month: mk, fee: r.fee, got: r.got, total: r.total, shut: r.shut, late: fromDay > 1, monthlyRate: monthNet, scheduled: monthNet !== net, reasons: [...new Set(reasons)] });
     }
   }
+  for (const row of breakdown) {
+    const override = e.monthFeeOverrides?.[row.month];
+    if (!override || !Number.isSafeInteger(override.fee) || override.fee < 0) continue;
+    const originalFee = row.fee;
+    due += override.fee - originalFee;
+    Object.assign(row, { fee:override.fee, originalFee, manualFee:true, manualReason:override.reason });
+    const existing = adjust.findIndex(a => a.month === row.month);
+    if (existing >= 0) adjust[existing] = {...row}; else adjust.push({...row});
+    if (row.month === breakdown[0]?.month) firstNet = row.fee;
+  }
   return { due, months, monthly: true, net, firstNet, firstClasses, firstTotal, adjust, breakdown };
 }
 function feeSummary(s) {
@@ -1990,6 +2000,28 @@ async function sessionCourseFeeAction(req, res) {
     saveDb();
     return send(res, 200, { ok: true, ...result });
   } catch (error) { db = JSON.parse(original); writeJsonAtomic(DB_FILE, db); throw error; }
+}
+
+async function enrollmentMonthFeeAction(req, res) {
+  const input = await readBody(req), e = db.enrollments.find(e => e.id === str(input.id,60));
+  const month = str(input.month,7), reason = str(input.reason,300), reset = input.reset === true, fee = Number(input.fee);
+  if (!e || db.courses.find(c=>c.id===e.courseId)?.feeType !== "monthly") return send(res,404,{error:"মাসিক মডিউল পাওয়া যায়নি"});
+  const before = enrollmentDue(e), row = before.breakdown.find(r=>r.month===month);
+  if (!row || !reason || (!reset && (input.fee === "" || input.fee == null || !Number.isSafeInteger(fee) || fee < 0 || fee > 1e7))) return send(res,400,{error:"সঠিক মাস, ফি ও সংশোধনের কারণ দিন"});
+  const proposed = {...e, monthFeeOverrides:{...(e.monthFeeOverrides || {})}};
+  if (reset) delete proposed.monthFeeOverrides[month]; else proposed.monthFeeOverrides[month]={fee,reason};
+  const after = enrollmentDue(proposed), next = after.breakdown.find(r=>r.month===month);
+  const result = {month,before:row.fee,after:next.fee,totalBefore:before.due,totalAfter:after.due};
+  const token = crypto.createHash("sha256").update(JSON.stringify({e,month,reason,reset,fee:reset?null:fee,result})).digest("hex");
+  if (input.commit !== true) return send(res,200,{...result,token});
+  if (input.token !== token) return send(res,409,{error:"হিসাব বদলেছে। আবার প্রিভিউ দেখে সেভ করুন"});
+  const original = JSON.stringify(db);
+  fs.copyFileSync(DB_FILE,path.join(BACKUPS,`before-month-fee-${Date.now()}.json`));
+  try {
+    e.monthFeeHistory = [...(e.monthFeeHistory || []),{month,from:row.fee,to:next.fee,reason,reset,at:new Date().toISOString()}];
+    e.monthFeeOverrides = proposed.monthFeeOverrides; e.updatedAt = new Date().toISOString(); saveDb();
+    return send(res,200,{ok:true,...result});
+  } catch(error) {db=JSON.parse(original);writeJsonAtomic(DB_FILE,db);throw error;}
 }
 
 async function enrollmentDiscountAction(req, res) {
@@ -3679,6 +3711,7 @@ async function api(req, res, url) {
   if (p === "/api/admin/admission-import" && m === "POST") return admissionImportAction(req, res);
   if (p === "/api/admin/gallery-delete" && m === "POST") return galleryDeleteAction(req, res);
   if (p === "/api/admin/enrollment-start" && m === "POST") return enrollmentStartAction(req, res);
+  if (p === "/api/admin/enrollment-month-fee" && m === "POST") return enrollmentMonthFeeAction(req,res);
   if (p === "/api/admin/session-course-fee" && m === "POST") return sessionCourseFeeAction(req, res);
   if (p === "/api/admin/previous-due" && m === "POST") return previousDueAction(req, res);
   if (p === "/api/admin/enrollment-discount" && m === "POST") return enrollmentDiscountAction(req, res);
