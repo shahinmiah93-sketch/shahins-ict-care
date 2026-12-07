@@ -740,6 +740,12 @@ ${AS && EMBED ? '<button type="button" class="btn fee-action-print" data-as-prev
         // অ্যাডমিন প্যানেলের বোতাম: নাম / তথ্য সম্পাদনা আর কোর্স (মডিউল) বদল — কাজটা অ্যাডমিন পাতা করে
         if (!$(".as-acts")) { $("#logout").insertAdjacentHTML("beforebegin", `<span class="as-acts no-print"><button type="button" class="btn sm gold" data-as="eval">📊 মূল্যায়ন প্রতিবেদন</button><button type="button" class="btn sm line" data-as="report">📋 স্টুডেন্ট রিপোর্ট</button><button type="button" class="btn sm gold" data-as="edit">✎ Edit</button><button type="button" class="btn sm gold" data-as="previousDue">＋ পূর্বের বকেয়া যোগ করুন</button><button type="button" class="btn sm line" data-as="course">📚 কোর্স / মডিউল</button><button type="button" class="btn sm line" data-as="sms">📩 আইডি ও PIN SMS</button><button type="button" class="btn sm line" data-as="pause">${D.profile.status === "inactive" ? "▶ পড়া আবার চালু" : "⏸ পড়া বন্ধ রাখুন"}</button><button type="button" class="btn sm line" data-as="delete" style="color:#a82035;border-color:#e9a6b1;background:#fff0f2">✕ শিক্ষার্থী মুছুন</button></span>`);
           $$(".as-acts [data-as]").forEach((b) => (b.onclick = () => parent.postMessage({ sicAct: b.dataset.as, id: AS }, location.origin))); }
+        const actions = $(".as-acts")?.parentElement;
+        if (actions && !$("#adminActionsToggle")) {
+          actions.classList.add("stu-admin-actions");
+          $(".stu-top .brand").insertAdjacentHTML("afterend", '<button type="button" class="btn sm line admin-actions-toggle no-print" id="adminActionsToggle" aria-expanded="false">⚙ অ্যাডমিন অপশন <span>⌄</span></button>');
+          $("#adminActionsToggle").onclick = () => { const opened = actions.classList.toggle("actions-open"); $("#adminActionsToggle").setAttribute("aria-expanded",String(opened)); $("#adminActionsToggle span").textContent = opened ? "⌃" : "⌄"; };
+        }
         // অ্যাডমিন পাতাকে নিজের উচ্চতা জানানো, যাতে ফ্রেম পুরো পাতার সমান লম্বা হয়
         const tell = () => parent.postMessage({ sicH: document.body.getBoundingClientRect().height }, location.origin);
         new ResizeObserver(tell).observe(document.body); new MutationObserver(() => setTimeout(tell, 30)).observe(document.body, { childList: true, subtree: true, attributes: true }); tell();

@@ -1463,3 +1463,18 @@ html.embed .stu-top .bar>span:has(.as-acts) [data-as="delete"]{box-shadow:none;b
 
 .sf-month{grid-template-columns:minmax(0,1fr) 140px 145px;gap:18px;padding:18px 22px;transition:background .15s}.sf-month:nth-child(even){background:#fbfdff}.sf-month:hover{background:#f4f9fd}.sf-month>div:first-child>b{font-size:15px;line-height:1.5}.sf-month>div:first-child>small{max-width:420px;line-height:1.5;color:#788a98}.sf-month-rate{padding:8px 12px;border-radius:9px;background:#f0f5f9;font-size:13px}.sf-month-rate small{font-size:10px;margin:0 0 3px;color:#7a8d9d}.sf-month-total{display:flex;flex-direction:column;align-items:flex-end;gap:7px}.sf-month-amount{font-size:21px;line-height:1.2;letter-spacing:.2px}.sf-edit-month{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 10px;border:1px solid #cddfe9;border-radius:8px;background:#edf5fa;color:#235a76;font:600 11px/1.2 var(--sans);cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}.sf-edit-month span{font-size:14px}.sf-edit-month:hover{background:#dceef9;border-color:#89b8d3}.sf-edit-month:focus-visible{outline:2px solid #408ab4;outline-offset:3px}
 @media(max-width:560px){.sf-month{grid-template-columns:minmax(0,1fr) 115px;padding:16px;gap:10px}.sf-month-rate{grid-column:1;grid-row:2;padding:5px 8px;justify-self:start}.sf-month-total{grid-column:2;grid-row:1/3}.sf-month-amount{font-size:20px}.sf-edit-month{min-height:31px}}
+
+.admin-actions-toggle{display:none!important}
+@media(max-width:650px){
+  #content:has(.stu-embed){padding:8px 4px!important}.stu-embed{border-radius:12px;margin:0;max-width:100%;min-width:0}
+  html.embed .stu-top{padding-top:12px;padding-bottom:48px}html.embed .stu-top>.wrap{width:calc(100% - 20px);max-width:none}
+  html.embed .stu-top .bar:has(.as-acts){gap:10px}
+  html.embed .admin-actions-toggle{display:flex!important;align-items:center;justify-content:space-between;width:100%;min-height:37px;padding:8px 12px!important;border-radius:9px!important;font-size:12px}
+  html.embed .stu-top .bar>.stu-admin-actions:has(.as-acts){display:none!important}
+  html.embed .stu-top .bar>.stu-admin-actions.actions-open:has(.as-acts){display:flex!important;padding:8px;border-radius:10px}
+  html.embed .stu-top .bar>.stu-admin-actions .btn{min-height:36px;padding:7px 9px;font-size:11px;flex:1 1 125px}
+  html.embed .stu-hero{padding:14px 12px;gap:12px}html.embed .student-welcome{min-width:0}html.embed #sMeta{gap:8px}
+  html.embed #tabBody[data-tab="fees"]>.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  html.embed #tabBody[data-tab="fees"]>.tiles>.tile{min-width:0;padding:12px;border-radius:12px}html.embed #tabBody[data-tab="fees"]>.tiles>.tile b{font-size:23px}html.embed #tabBody[data-tab="fees"]>.tiles>.tile small{font-size:11px}
+  html.embed .tabs{scrollbar-width:none;gap:4px;padding:5px;max-width:100%;overscroll-behavior-x:contain}html.embed .tabs::-webkit-scrollbar{display:none}html.embed .tabs a,html.embed .tabs button{font-size:12px;min-height:36px;padding:8px 11px}
+}
