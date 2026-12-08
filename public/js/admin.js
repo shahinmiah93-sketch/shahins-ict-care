@@ -2160,6 +2160,7 @@ ${list.map(receiptHtml).join("")}
       const dirty = draft.status !== original.status || taskFields.some(([key]) => draft[key] !== original[key]);
       oneResult.innerHTML = `<div class="at-one-match"><div class="at-stu"><div><b>${esc(student.name)}</b>
         <small>${esc(student.id)} · ${esc(batchName(student.batchId))} · ${esc(U.date(day))}</small></div></div>
+        <div class="at-one-batch"><label>ব্যাচ পরিবর্তন<select id="attOneBatch" aria-label="নতুন ব্যাচ">${opt(DB.batches.filter(b => b.session === student.session && b.active !== false).map(b => [b.id, U.batchLabel(b)]), student.batchId)}</select></label><button type="button" class="btn line" data-one-move>⇄ ব্যাচ বদলান</button></div>
         ${closed ? '<p>বাছা তারিখে এই ব্যাচ বন্ধ।</p>' : `<div class="at-one-options">
           <div class="att-row" role="group" aria-label="হাজিরার অবস্থা">
             ${[["P", "✓ উপস্থিত"], ["A", "× অনুপস্থিত"], ["L", "○ ছুটি"]].map(([status, label]) =>
@@ -2259,6 +2260,18 @@ ${list.map(receiptHtml).join("")}
         return;
       }
       if (!draft || !oneStudent) return;
+      if (event.target.closest("[data-one-move]")) {
+        const target = $("#attOneBatch").value, student = oneStudent;
+        if (target === student.batchId) return toast("নতুন ব্যাচ বেছে নিন", true);
+        if (!confirm(`${student.name}-কে ${batchName(target)} ব্যাচে বদলাবেন? এই দিনের হাজিরা ও পড়ার তথ্যও রাখা হবে।`)) return;
+        oneSaving = true;
+        const button = event.target.closest("[data-one-move]"); button.disabled = true;
+        api("/api/admin/attendance-batch-move", {body:{studentId:student.id,fromBatchId:student.batchId,batchId:target,date:oneDate.value,status:draft.status,ticks:{hw:draft.hw,lesson:draft.lesson}}})
+          .then(async()=>{ await load(); oneStudent = studentById(student.id); readOne(); toast("ব্যাচ পরিবর্তন হয়েছে — হাজিরা রাখা হয়েছে"); })
+          .catch(error=>toast(error.message,true))
+          .finally(()=>{oneSaving=false;button.disabled=false;});
+        return;
+      }
       if (event.target.closest("[data-one-save]")) return saveOne();
       const status = event.target.closest("[data-one-status]")?.dataset.oneStatus;
       const clear = event.target.closest("[data-one-clear]");
