@@ -4463,7 +4463,19 @@ ${list.map(receiptHtml).join("")}
   $("#menuBtn").setAttribute("aria-controls","side");
   $("#menuBtn").setAttribute("aria-expanded","false");
   $("#menuBtn").onclick = () => { const open = $("#side").classList.toggle("open"); $("#menuBtn").setAttribute("aria-expanded",String(open)); };
-  $("#sideClose").onclick = closeSide;
+  let sideGesture = null;
+  const sidebar = $("#side");
+  sidebar.addEventListener("touchstart", e => {
+    if (!sidebar.classList.contains("open") || e.touches.length !== 1 || !matchMedia("(max-width:900px)").matches) { sideGesture = null; return; }
+    const touch = e.touches[0]; sideGesture = {x:touch.clientX,y:touch.clientY};
+  }, {passive:true});
+  sidebar.addEventListener("touchend", e => {
+    if (!sideGesture || !e.changedTouches.length) return;
+    const touch = e.changedTouches[0], dx = touch.clientX - sideGesture.x, dy = touch.clientY - sideGesture.y;
+    sideGesture = null;
+    if (dx < -55 && Math.abs(dx) > Math.abs(dy) * 1.4) closeSide();
+  }, {passive:true});
+  sidebar.addEventListener("touchcancel", () => { sideGesture = null; }, {passive:true});
   $("#sideBackdrop").onclick = closeSide;
   $("#side").addEventListener("click", e => { if (e.target.closest("a")) closeSide(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#side").classList.contains("open")) { closeSide(); $("#menuBtn").focus(); } });
