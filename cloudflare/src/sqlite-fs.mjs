@@ -5,8 +5,8 @@ import { Readable, Writable } from "node:stream";
 export const MAX_UPLOAD = 20 * 1024 * 1024;
 export const MAX_EBOOK_UPLOAD = 80 * 1024 * 1024;
 const CHUNK = 128 * 1024;
-// Reserve space below the Free plan's per-object limit for DB growth and indexes.
-const MAX_STORAGE = 700 * 1024 * 1024;
+// Workers Paid plan: 10 GB per object. Keep a margin for DB growth and indexes.
+const MAX_STORAGE = 8 * 1024 * 1024 * 1024;
 const missing = () => Object.assign(new Error("File not found"), { code: "ENOENT" });
 
 export class SQLiteFS {
