@@ -2208,7 +2208,7 @@ ${list.map(receiptHtml).join("")}
       const matches = students.filter(student => window.SICStudentSearch.match(student, query));
       if (matches.length === 1 && showEmpty) return selectOne(matches[0]);
       oneResult.innerHTML = matches.length ? `<div class="at-one-suggestions">${matches.slice(0, 8).map((student) =>
-        `<button type="button" class="btn line" data-one-pick="${esc(student.id)}"><b>${esc(student.name)}${student.status === "inactive" ? '<em class="at-one-off">নিষ্ক্রিয়</em>' : ""}</b><small>${esc(student.id)} · ${esc(batchById(student.batchId)?.time || batchById(student.batchId)?.name || "—")}</small></button>`).join("")}</div>`
+        `<button type="button" class="btn line aop" data-one-pick="${esc(student.id)}"><span class="aop-name"><b>${esc(student.name)}</b>${student.status === "inactive" ? '<em class="at-one-off">নিষ্ক্রিয়</em>' : ""}</span><span class="aop-id">${esc(student.id)}</span><span class="aop-when">${(() => { const bt = batchById(student.batchId); return bt ? `${bt.days ? `<span class="aop-days">${esc(bt.days)}</span>` : ""}${bt.time ? `<span class="aop-time">${esc(bt.time)}</span>` : ""}${!bt.days && !bt.time ? `<span class="aop-days">${esc(bt.name)}</span>` : ""}` : ""; })()}</span></button>`).join("")}</div>`
         : showEmpty ? "কোনো শিক্ষার্থী পাওয়া যায়নি।" : "";
     };
     oneDate.onchange = () => { if (oneStudent) readOne(); };
