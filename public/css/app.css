@@ -1583,3 +1583,5 @@ html.embed .stu-top [data-as="pause"][data-study-state="inactive"]{background:#f
 
 @media(max-width:600px){.stu-hw-head{display:grid;gap:12px}.stu-hw-head h2{margin:0}.stu-hw-head .btn{width:100%;min-height:42px;justify-content:center;text-align:center;box-sizing:border-box}.stu-hw-filters{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.stu-hw-filters>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}.stu-hw-filters button{display:flex;align-items:center;justify-content:center;min-width:0;min-height:42px;padding:8px 5px;font:600 12px/1.35 var(--sans);text-align:center;white-space:normal;box-sizing:border-box;border-radius:9px}}
 @media print{body:has(#tabBody[data-tab="card"]) .stu-top{display:none!important}body:has(#tabBody[data-tab="card"]) .stu-body{margin:0!important;padding:0!important}#tabBody[data-tab="card"] .idcard{break-inside:avoid;page-break-inside:avoid}}
+
+@media(max-width:650px){html.embed .stu-top .bar>.stu-admin-actions [data-as="batch"]{grid-column:1/-1;width:100%}}
