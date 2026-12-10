@@ -4459,7 +4459,14 @@ ${list.map(receiptHtml).join("")}
       } catch (err) { fail(err.message); }
     };
   }
-  $("#menuBtn").onclick = () => $("#side").classList.toggle("open");
+  const closeSide = () => { $("#side").classList.remove("open"); $("#menuBtn").setAttribute("aria-expanded","false"); };
+  $("#menuBtn").setAttribute("aria-controls","side");
+  $("#menuBtn").setAttribute("aria-expanded","false");
+  $("#menuBtn").onclick = () => { const open = $("#side").classList.toggle("open"); $("#menuBtn").setAttribute("aria-expanded",String(open)); };
+  $("#sideClose").onclick = closeSide;
+  $("#sideBackdrop").onclick = closeSide;
+  $("#side").addEventListener("click", e => { if (e.target.closest("a")) closeSide(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#side").classList.contains("open")) { closeSide(); $("#menuBtn").focus(); } });
   // সংখ্যার ঘরে মাউসের চাকা ঘুরিয়ে ভুল করে টাকা / নম্বর বদলে না যায়
   document.addEventListener("wheel", (e) => { if (e.target.matches?.("input[type=number]") && document.activeElement === e.target) e.target.blur(); }, { passive: true });
   $("#printPageBtn").onclick = () => printPage();
