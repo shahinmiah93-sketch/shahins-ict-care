@@ -87,11 +87,11 @@
     }
     const info = parse(option.textContent);
     return `<button type="button" class="bs-item${selected ? " bs-on" : ""}${info.current ? " bs-cur" : ""}" data-bs-value="${esc(option.value)}"${option.disabled ? " disabled" : ""}>
-      <span class="bs-code">${esc(info.name)}</span>
+      <span class="bs-code"><b>${esc(info.name)}</b>${info.current ? "<small>বর্তমান</small>" : ""}</span>
       <span class="bs-body">
         ${info.days ? `<span class="bs-days">${esc(info.days)}</span>` : ""}
         ${info.time ? `<span class="bs-time">${esc(info.time)}</span>` : ""}
-        ${info.current ? '<em class="bs-now">★ বর্তমান ব্যাচ</em>' : ""}${info.note ? `<em class="bs-note">${esc(info.note)}</em>` : ""}
+        ${info.note ? `<em class="bs-note">${esc(info.note)}</em>` : ""}
       </span>
       <span class="bs-tick">${selected ? "✓" : ""}</span>
     </button>`;
