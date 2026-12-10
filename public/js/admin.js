@@ -580,11 +580,7 @@ ${list.map(receiptHtml).join("")}
     galleryCtx = galleryCtx || window.SICGallery({ get DB() { return DB; }, save, load, remove });
     galleryCtx(c, arg);
   };
-  let classMomentsCtx;
-  const classMomentsPage = (c) => {
-    classMomentsCtx ||= window.SICGallery({ get DB() { return DB; }, save, load, remove }, true);
-    classMomentsCtx(c);
-  };
+  const classMomentsPage = (c) => galleryPage(c);
   let bannersCtx = null;
   const bannersPage = (c, arg) => {
     bannersCtx = bannersCtx || window.SICBanners({ get DB() { return DB; }, save, load, remove });
@@ -647,7 +643,7 @@ ${list.map(receiptHtml).join("")}
   const SECTIONS = [
     ["admission", [["admission", "ভর্তি ফর্ম"], ["applications", "অনলাইন আবেদন", "appBadge"], ["onlineApps", "অনলাইন কোর্সে ভর্তি", "oaBadge"], ["leads", "সম্ভাব্য শিক্ষার্থী", "enqBadge"]]],
     ["exams", [["exams", "পরীক্ষা"], ["results", "পরীক্ষার ফলাফল"], ["evaluation", "শিক্ষার্থীর মূল্যায়ন"]]],
-    ["website", [["banners", "বিজ্ঞাপন"], ["notices", "নোটিশ"], ["ebooks", "ই-বুক"], ["daily", "প্রতিদিন শিখি"], ["qna", "প্রশ্নোত্তর বক্স", "qnaBadge"], ["faqs", "সাধারণ প্রশ্ন (FAQ)"], ["gallery", "আমাদের দিনলিপি"], ["classMoments", "ক্লাসের ক্যানভাস"], ["achievers", "সফল শিক্ষার্থী"], ["ratings", "শিক্ষার্থীদের মতামত"], ["learn", "ফ্রি ক্লাস", "learnBadge"]]],
+    ["website", [["banners", "বিজ্ঞাপন"], ["notices", "নোটিশ"], ["ebooks", "ই-বুক"], ["daily", "প্রতিদিন শিখি"], ["qna", "প্রশ্নোত্তর বক্স", "qnaBadge"], ["faqs", "সাধারণ প্রশ্ন (FAQ)"], ["gallery", "আমাদের দিনলিপি"], ["achievers", "সফল শিক্ষার্থী"], ["ratings", "শিক্ষার্থীদের মতামত"], ["learn", "ফ্রি ক্লাস", "learnBadge"]]],
     ["teachers", [["teachers", "শিক্ষক ও একাডেমিক সহযোগী"], ["settings", "সেটিংস"]]],
   ];
   const SEC_ALIAS = { website: "banners", talent: "exams", quiz: "exams" }; // #website = ব্যানার; ট্যালেন্ট হান্ট ও অনলাইন কুইজ পরীক্ষার ভেতরে

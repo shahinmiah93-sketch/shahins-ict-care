@@ -1601,7 +1601,7 @@ const liveBanners = () => db.banners.filter((b) => b.active && b.image).sort(byO
   .map((b) => ({ id: b.id, title: b.title, link: b.link, img: `/api/banner/${b.id}/image?v=${b.image.v}` }));
 // ---------- সফল শিক্ষার্থী (বিশ্ববিদ্যালয় / পেশা) — মূল পাতায় দুই কলামে পালা করে ----------
 // ---------- ফটো গ্যালারি — পাবলিক সাইটে অ্যালবাম অনুযায়ী ----------
-const liveGallery = (classMomentsOnly = false) => db.gallery.filter((g) => g.active && g.image && (!classMomentsOnly || g.studentOnly)).sort(byOrder)
+const liveGallery = (classMomentsOnly = false) => db.gallery.filter((g) => g.active && g.image && (classMomentsOnly ? ["student", "both"].includes(g.displayTarget || (g.studentOnly ? "both" : "website")) : (g.displayTarget || "website") !== "student")).sort(byOrder)
   .map((g) => ({ id: g.id, title: g.title, description: g.description || "", album: g.album, date: g.date, img: `/api/gphoto/${g.id}/image?v=${g.image.v}` }));
 const liveAchievers = () => db.achievers.filter((a) => a.active && a.image).sort(byOrder)
   .map((a) => ({ id: a.id, group: a.group, name: a.name, detail: a.detail, subject: a.subject || "", careerUniversity: a.careerUniversity || "", careerSubject: a.careerSubject || "", batch: a.batch, img: `/api/achiever/${a.id}/image?v=${a.image.v}` }));
@@ -1775,7 +1775,7 @@ const CLEAN = {
   teachers: (b) => ({ name: str(b.name, 120), subject: str(b.subject, 120), bio: str(b.bio, 600), photo: str(b.photo, 300) }),
   // ব্যানার: ছবি আসে আলাদা আপলোডে; লিংক — /apply, #batches বা http(s)://… (খালি = চাপ দিলে কিছু হয় না)
   // সফল শিক্ষার্থী: group — university (বিশ্ববিদ্যালয়ে পড়ছে) বা career (পেশায় প্রতিষ্ঠিত)
-  gallery: (b) => ({ title: str(b.title, 150), description: str(b.description, 3000), album: str(b.album, 60) || "অন্যান্য", date: /^\d{4}-\d{2}-\d{2}$/.test(b.date || "") ? b.date : "", active: b.active !== false, studentOnly: b.studentOnly === true, order: Math.floor(num(b.order)) || 0 }),
+  gallery: (b) => ({ title: str(b.title, 150), description: str(b.description, 3000), album: str(b.album, 60) || "অন্যান্য", date: /^\d{4}-\d{2}-\d{2}$/.test(b.date || "") ? b.date : "", active: b.active !== false, studentOnly: b.displayTarget ? ["student", "both"].includes(b.displayTarget) : b.studentOnly === true, displayTarget: ["website", "student", "both"].includes(b.displayTarget) ? b.displayTarget : (b.studentOnly ? "both" : "website"), order: Math.floor(num(b.order)) || 0 }),
   achievers: (b) => {
     const phone = phoneOf(b.phone);
     if (str(b.phone, 20) && !/^01\d{9}$/.test(phone)) throw Error("সঠিক মোবাইল নম্বর দিন।");

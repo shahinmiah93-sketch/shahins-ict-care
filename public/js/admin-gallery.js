@@ -2,18 +2,21 @@
 // একসাথে অনেক ছবি তোলা যায় (অ্যালবাম + তারিখ বেছে), প্রতিটা ছবির শিরোনাম / অ্যালবাম বদল, দেখানো / লুকানো, মোছা।
 window.SICGallery = function (X, studentOnly) {
   "use strict";
-  studentOnly = studentOnly === true;
+  studentOnly = false;
   const { $, $$, esc, bn, toast } = U;
   const DB = () => X.DB;
   const SUGGEST = ["ক্লাসরুম", "অনুষ্ঠান", "পুরস্কার বিতরণ", "পরীক্ষা", "শিক্ষা সফর", "অন্যান্য"];
-  let C = null, files = [], album = "", newAlbum = "", date = U.today(), filter = "", edit = null, busy = false;
+  let C = null, files = [], album = "", newAlbum = "", date = U.today(), filter = "", edit = null, busy = false, displayTarget = "both";
   const selected = new Set();
 
   // নতুন ছবি আগে (বড় order আগে)
-  const list = () => (DB().gallery || []).filter((g) => !!g.studentOnly === studentOnly).sort((a, b) => (b.order || 0) - (a.order || 0) || String(b.createdAt).localeCompare(String(a.createdAt)));
+  const list = () => (DB().gallery || []).sort((a, b) => (b.order || 0) - (a.order || 0) || String(b.createdAt).localeCompare(String(a.createdAt)));
   const imgOf = (g) => (g.image ? `/api/gphoto/${g.id}/image?v=${g.image.v}` : "");
   const albums = () => [...new Set([...list().map((g) => g.album).filter(Boolean), ...SUGGEST])];
 
+  const targetOf = g => g.displayTarget || (g.studentOnly ? "both" : "website");
+  const targets = [["website", "শুধু ওয়েবসাইটে দেখান"], ["student", "শুধু শিক্ষার্থী প্যানেলে দেখান"], ["both", "উভয় জায়গায় দেখান"]];
+  const targetOptions = value => targets.map(([id,label])=>`<option value="${id}"${id === value ? " selected" : ""}>${label}</option>`).join("");
   function render() {
     if (!C) return;
     const l = list(), shown = l.filter((g) => g.active && g.image), al = albums(), view = filter ? l.filter((g) => g.album === filter) : l;
@@ -23,7 +26,7 @@ window.SICGallery = function (X, studentOnly) {
     for (const id of selected) if (!view.some(g => g.id === id)) selected.delete(id);
     C.innerHTML = `<div class="ex-page">
       <section class="ln-banner"><div><span class="eyebrow">${studentOnly ? "শিক্ষার্থী প্যানেল" : "পাবলিক ওয়েবসাইট"}</span><h2>${studentOnly ? "ক্লাসের ক্যানভাস" : "আমাদের দিনলিপি"}</h2>
-        <p>${studentOnly ? "প্রতিদিনের ক্লাসের ছবি যোগ করুন। ছবিগুলো শিক্ষার্থী প্যানেলে রেটিংয়ের পাশে এবং পাবলিক ওয়েবসাইটের আমাদের দিনলিপিতে দেখাবে।" : "কোচিংয়ের ক্লাস, অনুষ্ঠান, পুরস্কার বিতরণের ছবি। অ্যালবাম ধরে ওয়েবসাইটের গ্যালারিতে দেখায়, ছবিতে চাপলে বড় হয়।"}</p>
+        <p>${studentOnly ? "প্রতিদিনের ক্লাসের ছবি যোগ করুন। ছবিগুলো শিক্ষার্থী প্যানেলে রেটিংয়ের পাশে এবং পাবলিক ওয়েবসাইটের আমাদের দিনলিপিতে দেখাবে।" : "সব ছবি এখান থেকে পরিচালনা করুন। ওয়েবসাইট, শিক্ষার্থী প্যানেল অথবা উভয় জায়গায় দেখানো বেছে নিন।"}</p>
         <div class="ln-nums"><span><b>${bn(l.length)}</b>মোট ছবি</span><span><b>${bn(shown.length)}</b>দেখাচ্ছে</span><span><b>${bn(used.length)}</b>অ্যালবাম</span></div></div>
         ${studentOnly ? "" : '<span class="rs-btns"><a class="btn line" href="/#gallery" target="_blank">→ ওয়েবসাইটে দেখুন</a></span>'}</section>
 
@@ -35,7 +38,7 @@ window.SICGallery = function (X, studentOnly) {
           <div class="gl-fields">
             <label>অ্যালবাম<select data-gl-album>${al.map((a) => `<option${a === album ? " selected" : ""}>${esc(a)}</option>`).join("")}<option value="__new"${album === "__new" ? " selected" : ""}>＋ নতুন অ্যালবাম…</option></select></label>
             ${album === "__new" ? `<label>নতুন অ্যালবামের নাম<input data-gl-newalbum value="${esc(newAlbum)}" maxlength="60" placeholder="যেমন: বার্ষিক পুরস্কার ২০২৬"></label>` : ""}
-            <label>তারিখ<input type="date" data-gl-date value="${esc(date)}"></label>
+            <label>তারিখ<input type="date" data-gl-date value="${esc(date)}"></label><label>কোথায় দেখাবেন<select data-gl-target>${targetOptions(displayTarget)}</select></label>
             ${studentOnly && files.length ? "" : uploadActions}
             ${studentOnly && !files.length ? "<p>ছবি বেছে নিলে প্রতিটির জন্য আলাদা ক্যাপশন লিখতে পারবেন।</p>" : ""}
           </div></div>
@@ -47,7 +50,7 @@ ${files.length ? `<div class="gl-upload-details">${files.map((f, i) => `<div cla
         ${view.length ? `<div class="gl-bulk"><label class="gl-bulk-all"><input type="checkbox" data-gl-all> ${filter ? "এই অ্যালবামের সব নির্বাচন" : "সব ছবি নির্বাচন"}</label><span data-gl-count role="status" aria-live="polite"></span><button type="button" class="btn line sm" data-gl-unselect>নির্বাচন বাতিল</button><button type="button" class="btn sm gl-delete-selected" data-gl-delete-selected disabled>নির্বাচিত ছবি মুছুন</button></div><div class="gl-grid">${view.map((g) => edit && edit.id === g.id ? editCard(g, al) : `<figure class="gl-item${g.active ? "" : " off"}" data-gl-card="${esc(g.id)}">
           <div class="gl-ph">${g.image ? `<img src="${esc(imgOf(g))}" alt="" loading="lazy">` : "<span>ছবি নেই</span>"}${g.active ? "" : '<em>লুকানো</em>'}<label class="gl-pick"><input type="checkbox" data-gl-select="${esc(g.id)}" aria-label="${esc(g.title || g.album || "ছবি")} নির্বাচন"> নির্বাচন</label></div>
           <figcaption><b>${esc(g.title || "শিরোনাম নেই")}</b><small>${esc(g.album || "—")}${g.date ? " · " + U.date(g.date) : ""}</small>
-          <span class="gl-acts"><button type="button" class="btn line sm" data-gl-toggle="${g.id}">${g.active ? "লুকান" : "দেখান"}</button><button type="button" class="btn gold sm" data-gl-edit="${g.id}">✎</button><button type="button" class="icon-btn" data-gl-del="${g.id}" title="মুছুন">✕</button></span></figcaption></figure>`).join("")}</div>`
+          <small class="gl-target-label">${esc(targets.find(t=>t[0] === targetOf(g))[1])}</small><span class="gl-acts"><button type="button" class="btn line sm" data-gl-toggle="${g.id}">${g.active ? "লুকান" : "দেখান"}</button><button type="button" class="btn gold sm" data-gl-edit="${g.id}">✎</button><button type="button" class="icon-btn" data-gl-del="${g.id}" title="মুছুন">✕</button></span></figcaption></figure>`).join("")}</div>`
           : '<div class="ln-empty">এখনো কোনো ছবি নেই — উপরের "ছবি বেছে নিন" থেকে যোগ করুন। ছবি না থাকলে ওয়েবসাইটে গ্যালারি অংশ দেখায় না।</div>'}</section></div>`;
     updateSelection();
   }
@@ -80,7 +83,7 @@ ${files.length ? `<div class="gl-upload-details">${files.map((f, i) => `<div cla
         <label>ছবির বিস্তারিত বিবরণ<textarea data-ge="description" maxlength="3000" rows="4">${esc(edit.description || "")}</textarea></label>
         <label>অ্যালবাম<input data-ge="album" value="${esc(edit.album || "")}" list="glAlbums" maxlength="60"></label><datalist id="glAlbums">${al.map((a) => `<option value="${esc(a)}">`).join("")}</datalist>
         <label>তারিখ<input type="date" data-ge="date" value="${esc(edit.date || "")}"></label>
-        <label class="gl-rep">ছবি বদলান<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-ge-file></label>
+        <label>কোথায় দেখাবেন<select data-ge="displayTarget">${targetOptions(edit.displayTarget)}</select></label><label class="gl-rep">ছবি বদলান<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-ge-file></label>
         <span class="gl-acts"><button type="button" class="btn gold sm" data-ge-save>✓ সংরক্ষণ</button><button type="button" class="btn line sm" data-ge-cancel>বাতিল</button></span></div></figure>`;
   }
   const extOf = (f) => "." + (f.type.split("/")[1] || "jpg").replace("jpeg", "jpg");
@@ -100,7 +103,7 @@ ${files.length ? `<div class="gl-upload-details">${files.map((f, i) => `<div cla
       for (const [i, f] of files.entries()) {
         prog.textContent = `↑ তোলা হচ্ছে… ${bn(i + 1)} / ${bn(files.length)}`;
         top += 10;
-        const r = await X.save("gallery", { title: (f.title || "").trim(), description: (f.description || "").trim(), album: al, date, active: true, studentOnly, order: top });
+        const r = await X.save("gallery", { title: (f.title || "").trim(), description: (f.description || "").trim(), album: al, date, active: true, displayTarget, studentOnly: displayTarget !== "website", order: top });
         await sendImg(r.item.id, f.file); ok++;
       }
       files.forEach((f) => URL.revokeObjectURL(f.url)); files = []; album = al; newAlbum = ""; filter = "";
@@ -113,7 +116,7 @@ ${files.length ? `<div class="gl-upload-details">${files.map((f, i) => `<div cla
     busy = true;
     try {
       const g = DB().gallery.find((x) => x.id === edit.id);
-      await X.save("gallery", { ...g, title: edit.title.trim(), description: (edit.description || "").trim(), album: edit.album.trim() || "অন্যান্য", date: edit.date }, g.id);
+      await X.save("gallery", { ...g, title: edit.title.trim(), description: (edit.description || "").trim(), album: edit.album.trim() || "অন্যান্য", date: edit.date, displayTarget: edit.displayTarget, studentOnly: edit.displayTarget !== "website" }, g.id);
       if (edit.file) await sendImg(g.id, edit.file);
       edit = null; await X.load(); render(); toast("ছবির তথ্য সংরক্ষণ হয়েছে");
     } catch (e) { toast(e.message, true); } finally { busy = false; }
@@ -126,7 +129,7 @@ ${files.length ? `<div class="gl-upload-details">${files.map((f, i) => `<div cla
     if (t("[data-gl-upload]")) return uploadAll();
     if (t("[data-gl-clear]")) { files.forEach((f) => URL.revokeObjectURL(f.url)); files = []; return render(); }
     if ((el = t("[data-gl-filter]"))) { filter = el.dataset.glFilter; edit = null; selected.clear(); return render(); }
-    if ((el = t("[data-gl-edit]"))) { const g = DB().gallery.find((x) => x.id === el.dataset.glEdit); edit = { id: g.id, title: g.title || "", description: g.description || "", album: g.album, date: g.date }; return render(); }
+    if ((el = t("[data-gl-edit]"))) { const g = DB().gallery.find((x) => x.id === el.dataset.glEdit); edit = { id: g.id, title: g.title || "", description: g.description || "", album: g.album, date: g.date, displayTarget: targetOf(g) }; return render(); }
     if (t("[data-ge-cancel]")) { edit = null; return render(); }
     if (t("[data-ge-save]")) return saveEdit();
     if ((el = t("[data-gl-toggle]"))) { const g = DB().gallery.find((x) => x.id === el.dataset.glToggle); return X.save("gallery", { ...g, active: !g.active }, g.id).then(() => X.load()).then(() => { render(); toast(g.active ? "ছবি লুকানো হয়েছে" : "ছবি ওয়েবসাইটে দেখাচ্ছে"); }).catch((er) => toast(er.message, true)); }
@@ -153,6 +156,7 @@ ${files.length ? `<div class="gl-upload-details">${files.map((f, i) => `<div cla
     if (el.matches("[data-gl-album]")) { album = el.value; return render(); }
     if (el.matches("[data-gl-newalbum]")) newAlbum = el.value;
     if (el.matches("[data-gl-date]")) date = el.value;
+    if (el.matches("[data-gl-target]")) displayTarget = el.value;
     if (el.matches("[data-ge-file]")) { $$("[data-ge]", C).forEach((x) => (edit[x.dataset.ge] = x.value)); edit.file = el.files[0] || null; }
   }
   function onInput(e) { if (e.target.matches("[data-gf]")) files[Number(e.target.dataset.fi)][e.target.dataset.gf] = e.target.value; if (e.target.matches("[data-gl-newalbum]")) newAlbum = e.target.value; }
