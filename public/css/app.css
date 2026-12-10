@@ -1547,9 +1547,16 @@ html.embed .stu-top [data-as="pause"][data-study-state="inactive"]{background:#f
 #attOne .at-one-who span{flex:none;padding:2px 8px;border-radius:999px;background:#eef6f3;color:#2f5c50;font-size:13px;font-weight:700}
 #attOne .at-one-batch .at-one-now{color:#47675e;font-weight:600}
 #attOne .at-one-batch .at-one-now b{color:#123d34}
-#attOne .at-one-suggestions button{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0;white-space:nowrap;text-align:left}
-#attOne .at-one-suggestions button b{min-width:0;overflow:hidden;text-overflow:ellipsis}
-#attOne .at-one-suggestions button small{display:inline;flex:none}
+#attOne .at-one-suggestions{gap:8px}
+#attOne .at-one-suggestions .aop{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px;width:100%;margin:0;padding:10px 14px;border:1.5px solid #dbe6e2;border-radius:12px;background:#fff;text-align:left;white-space:nowrap}
+#attOne .at-one-suggestions .aop:active{background:#f0f7f4}
+#attOne .aop-name{display:flex;align-items:center;gap:6px;min-width:0}
+#attOne .aop-name b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:16px;color:#123d34}
+#attOne .aop-name .at-one-off{margin-left:0}
+#attOne .aop-id{justify-self:end;padding:2px 9px;border-radius:999px;background:#eef6f3;color:#2f5c50;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+#attOne .aop-when{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+#attOne .aop-days{min-width:0;overflow:hidden;text-overflow:ellipsis;color:#557268;font-size:13.5px;font-weight:600}
+#attOne .aop-time{flex:none;padding:2px 9px;border-radius:999px;background:#fff6e0;color:#7a5600;font-size:12.5px;font-weight:700}
 #attOne .at-one-batch{display:grid;gap:6px;margin:0;padding:12px;background:#f2f8f6;border:1px solid #cfe2db;border-radius:10px}
 #attOne .at-one-batch.moving{background:#fff8e6;border-color:#e8c977}
 #attOne .at-one-batch label{display:grid;gap:6px;min-width:0;font-size:13px;font-weight:700;color:#284c43}
