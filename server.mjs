@@ -711,6 +711,22 @@ function syncPauses() {
   }
   if (changed) saveDb();
 }
+// একক হাজিরায় নিষ্ক্রিয় শিক্ষার্থীকে "উপস্থিত" দিলে হাজিরার দিন থেকে আবার সক্রিয় (খোলা বন্ধটা ঐ দিনে শেষ হয়)
+function resumeForAttendance(s, date) {
+  if (!s || s.status !== "inactive") return false;
+  s.pauses ||= [];
+  const open = s.pauses.find((x) => !x.to) || s.pauses.find((x) => x.endPending);
+  let d = date > today() ? today() : date;
+  if (open) {
+    if (d < open.from) d = open.from;
+    open.to = d;
+    delete open.endPending;
+    delete open.startPending;
+  }
+  s.status = "active";
+  s.updatedAt = new Date().toISOString();
+  return true;
+}
 function pausedMonths(s) {
   const out = new Set(), mk = (d) => d.slice(0, 7), next = (k) => { const [y, m] = k.split("-").map(Number); return m === 12 ? `${y + 1}-01` : `${y}-${pad2(m + 1)}`; };
   for (const p of (s && s.pauses) || []) {
@@ -3550,8 +3566,9 @@ async function api(req, res, url) {
         if (!rec) { rec = {id:uid("hom"),kind,title:old?.title || (kind === "homework" ? "দৈনিক বাড়ির কাজ" : "দৈনিক পড়া"),details:old?.details || "",session:student.session,batchIds:[target.id],dueDate:date,givenDate:old?.givenDate || date,auto:true,checks:{},createdAt:new Date().toISOString()}; db.homework.push(rec); }
         (rec.checks ||= {})[student.id] = check;
       }
+      const activated = status === "P" && resumeForAttendance(student, date);
       student.batchId = target.id; student.updatedAt = new Date().toISOString();
-      saveDb(); return send(res, 200, {ok:true});
+      saveDb(); return send(res, 200, {ok:true, activated});
     } catch(error) { db = JSON.parse(original); writeJsonAtomic(DB_FILE,db); throw error; }
   }
   if (p === "/api/admin/attendance" && m === "POST") {
@@ -3610,6 +3627,7 @@ async function api(req, res, url) {
     const st = ["P", "A", "L"].includes(b.status) ? b.status : "";
     const cl = (db.closures || []).find((c) => (c.batchIds || []).includes(s.batchId) && c.from <= date && (c.to || c.from) >= date);
     if (cl && st) return send(res, 400, { error: `বাছা তারিখে এই ব্যাচ বন্ধ${cl.reason ? " (" + cl.reason + ")" : ""} — হাজিরা লেখা যাবে না` });
+    const activated = st === "P" && resumeForAttendance(s, date);
     const key = `${date}|${s.batchId}`;
     const marks = { ...(db.attendance[key] || {}) };
     if (st) marks[s.id] = st; else delete marks[s.id];
@@ -3636,7 +3654,7 @@ async function api(req, res, url) {
       }
     }
     saveDb();
-    return send(res, 200, { ok: true, date, status: st, homework });
+    return send(res, 200, { ok: true, date, status: st, homework, activated });
   }
   // আইডি / মোবাইল আর PIN আবার SMS-এ
   if (p === "/api/admin/login-sms" && m === "POST") {
