@@ -1,0 +1,123 @@
+// মোবাইলে ব্যাচ বাছাই — ফোনের সাধারণ তালিকার বদলে নিচ থেকে ওঠা সুন্দর তালিকা।
+// select[data-sheet] আগের মতোই থাকে (মান ও change ইভেন্ট একই), শুধু ছোট পর্দায় একটা বাটন তার জায়গা নেয়।
+(() => {
+  const MOBILE = window.matchMedia("(max-width: 700px)");
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // "★ 27-A (শনি, সোম, বুধ · সকাল ৭:০০) — বর্তমান ব্যাচ" → নাম, দিন, সময়, বর্তমান কিনা
+  const parse = (text) => {
+    let t = String(text || "").trim(), current = false, note = "";
+    if (t.startsWith("★ ")) { current = true; t = t.slice(2); }
+    t = t.replace(/\s+—\s+বর্তমান ব্যাচ$/, () => { current = true; return ""; });
+    t = t.replace(/\s+—\s+(.+)$/, (_, n) => { note = n; return ""; });
+    const m = /^(.+?)\s*\((.+)\)$/.exec(t);
+    if (!m) return { name: t, days: "", time: "", current, note };
+    const parts = m[2].split(" · ");
+    return { name: m[1], days: parts[0] || "", time: parts.slice(1).join(" · "), current, note };
+  };
+
+  const titleOf = (select) => {
+    const label = select.closest("label");
+    const own = label ? [...label.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join(" ").replace(/\*$/, "").trim() : "";
+    return own || select.getAttribute("aria-label") || "ব্যাচ বেছে নিন";
+  };
+
+  const paint = (select) => {
+    const button = select._sheetButton;
+    if (!button) return;
+    const option = select.options[select.selectedIndex];
+    const info = option && option.value ? parse(option.textContent) : null;
+    button.disabled = select.disabled;
+    const key = (option ? option.value + "|" + option.textContent : "") + select.disabled;
+    if (button._key === key) return;
+    button._key = key;
+    button.innerHTML = info
+      ? `<span class="bs-main"><b>${esc(info.name)}</b>${info.current ? '<em class="bs-now">বর্তমান</em>' : ""}</span>
+         <small>${esc([info.days, info.time].filter(Boolean).join(" · "))}</small><i aria-hidden="true">⌄</i>`
+      : `<span class="bs-main bs-empty">${esc(option ? option.textContent : "ব্যাচ বেছে নিন")}</span><i aria-hidden="true">⌄</i>`;
+  };
+
+  const close = () => {
+    const sheet = document.querySelector(".bs-overlay");
+    if (!sheet) return;
+    sheet.classList.remove("open");
+    document.documentElement.classList.remove("bs-lock");
+    setTimeout(() => sheet.remove(), 180);
+    sheet._select?._sheetButton?.focus();
+  };
+
+  const open = (select) => {
+    close();
+    const rows = [];
+    for (const node of select.children) {
+      if (node.tagName === "OPTGROUP") {
+        rows.push(`<h4>${esc(node.label)}</h4>`);
+        for (const o of node.children) rows.push(item(o, select));
+      } else rows.push(item(node, select));
+    }
+    const overlay = document.createElement("div");
+    overlay.className = "bs-overlay";
+    overlay._select = select;
+    overlay.innerHTML = `<div class="bs-sheet" role="dialog" aria-modal="true" aria-label="${esc(titleOf(select))}">
+      <div class="bs-head"><span class="bs-grip"></span><h3>${esc(titleOf(select))}</h3><button type="button" class="bs-x" aria-label="বন্ধ করুন">✕</button></div>
+      <div class="bs-list">${rows.join("")}</div></div>`;
+    document.body.append(overlay);
+    document.documentElement.classList.add("bs-lock");
+    requestAnimationFrame(() => overlay.classList.add("open"));
+    overlay.querySelector(".bs-on")?.scrollIntoView({ block: "center" });
+    overlay.onclick = (event) => {
+      if (event.target === overlay || event.target.closest(".bs-x")) return close();
+      const pick = event.target.closest("[data-bs-value]");
+      if (!pick) return;
+      const value = pick.dataset.bsValue;
+      if (select.value !== value) {
+        select.value = value;
+        select.dispatchEvent(new Event("input", { bubbles: true }));
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      paint(select);
+      close();
+    };
+  };
+
+  const item = (option, select) => {
+    const selected = option.value === select.value;
+    if (!option.value) {
+      return `<button type="button" class="bs-item bs-plain${selected ? " bs-on" : ""}" data-bs-value="">${esc(option.textContent)}${selected ? '<span class="bs-tick">✓</span>' : ""}</button>`;
+    }
+    const info = parse(option.textContent);
+    return `<button type="button" class="bs-item${selected ? " bs-on" : ""}${info.current ? " bs-cur" : ""}" data-bs-value="${esc(option.value)}"${option.disabled ? " disabled" : ""}>
+      <span class="bs-code">${esc(info.name)}</span>
+      <span class="bs-body">
+        ${info.days ? `<span class="bs-days">${esc(info.days)}</span>` : ""}
+        ${info.time ? `<span class="bs-time">${esc(info.time)}</span>` : ""}
+        ${info.current ? '<em class="bs-now">★ বর্তমান ব্যাচ</em>' : ""}${info.note ? `<em class="bs-note">${esc(info.note)}</em>` : ""}
+      </span>
+      <span class="bs-tick">${selected ? "✓" : ""}</span>
+    </button>`;
+  };
+
+  const enhance = (select) => {
+    if (select._sheetButton) return;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "bs-field";
+    select.after(button);
+    select._sheetButton = button;
+    select.classList.add("bs-native");
+    button.onclick = () => { if (!select.disabled) open(select); };
+    select.addEventListener("change", () => paint(select));
+    new MutationObserver(() => paint(select)).observe(select, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled"] });
+    paint(select);
+  };
+
+  const scan = (root = document) => root.querySelectorAll?.("select[data-sheet]").forEach(enhance);
+  new MutationObserver((list) => {
+    for (const m of list) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches("select[data-sheet]")) enhance(n); else scan(n); }
+  }).observe(document.documentElement, { childList: true, subtree: true });
+  // কোডে সরাসরি মান বদলালে (change ছাড়া) বাটন যেন পিছিয়ে না থাকে
+  setInterval(() => document.querySelectorAll("select[data-sheet]").forEach((s) => s._sheetButton && paint(s)), 1500);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+  MOBILE.addEventListener?.("change", () => { if (!MOBILE.matches) close(); });
+  scan();
+})();

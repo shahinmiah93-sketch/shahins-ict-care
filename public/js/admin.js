@@ -27,7 +27,7 @@
       const list = DB.batches.filter((b) => b.session === s.name && (!liveOnly || b.active !== false || b.id === val));
       return list.length ? `<optgroup label="${esc(s.name)}">${list.map((b) => `<option value="${b.id}"${b.id === val ? " selected" : ""}>${esc(U.batchLabel(b))}${b.active === false ? " — নিষ্ক্রিয়" : ""}</option>`).join("")}</optgroup>` : "";
     }).join("");
-    return `<select name="${name}" id="${name}Sel">${placeholder ? `<option value="">${esc(placeholder)}</option>` : ""}${groups}</select>`;
+    return `<select name="${name}" id="${name}Sel" data-sheet>${placeholder ? `<option value="">${esc(placeholder)}</option>` : ""}${groups}</select>`;
   };
   const feeText = (c) => {
     if (!c) return "";
@@ -2160,7 +2160,7 @@ ${list.map(receiptHtml).join("")}
       const moving = draft.batchId !== student.batchId;
       const dirty = moving || draft.status !== original.status || taskFields.some(([key]) => draft[key] !== original[key]);
       oneResult.innerHTML = `<div class="at-one-match"><div class="at-stu at-one-who"><b>${esc(student.name)}</b><span>${esc(student.id)}</span></div>
-        <div class="at-one-batch${moving ? " moving" : ""}"><label>ব্যাচ<select id="attOneBatch" aria-label="ব্যাচ">${opt(DB.batches.filter(b => b.session === student.session && (b.active !== false || b.id === student.batchId)).map(b => [b.id, b.id === student.batchId ? `★ ${U.batchLabel(b)} — বর্তমান ব্যাচ` : U.batchLabel(b)]), draft.batchId)}</select></label><small class="at-one-now">বর্তমান ব্যাচ: <b>${esc(batchName(student.batchId))}</b></small>${moving ? `<small>সেভ করলে ব্যাচ বদলে ${esc(batchName(draft.batchId))} হবে — এই দিনের হাজিরাও সেখানে যাবে।</small>` : ""}</div>
+        <div class="at-one-batch${moving ? " moving" : ""}"><label>ব্যাচ<select id="attOneBatch" aria-label="ব্যাচ" data-sheet>${opt(DB.batches.filter(b => b.session === student.session && (b.active !== false || b.id === student.batchId)).map(b => [b.id, b.id === student.batchId ? `★ ${U.batchLabel(b)} — বর্তমান ব্যাচ` : U.batchLabel(b)]), draft.batchId)}</select></label><small class="at-one-now">বর্তমান ব্যাচ: <b>${esc(batchName(student.batchId))}</b></small>${moving ? `<small>সেভ করলে ব্যাচ বদলে ${esc(batchName(draft.batchId))} হবে — এই দিনের হাজিরাও সেখানে যাবে।</small>` : ""}</div>
         ${closed ? `<p>বাছা তারিখে এই ব্যাচ বন্ধ।</p>${moving ? `<div class="at-one-footer"><small>শুধু ব্যাচ বদলাবে।</small><button type="button" class="btn at-one-search" data-one-save>সেভ করুন</button></div>` : ""}` : `<div class="at-one-options">
           <div class="att-row" role="group" aria-label="হাজিরার অবস্থা">
             ${[["P", "✓ উপস্থিত"], ["A", "× অনুপস্থিত"], ["L", "○ ছুটি"]].map(([status, label]) =>
@@ -2343,7 +2343,7 @@ ${list.map(receiptHtml).join("")}
       const session = $("#ase").value;
       $("#abWrap").innerHTML = session
         ? batchSelectHtml("ab", "", "ব্যাচ বেছে নিন", session)
-        : '<select id="abSel" disabled><option value="">আগে সেশন বেছে নিন</option></select>';
+        : '<select id="abSel" data-sheet disabled><option value="">আগে সেশন বেছে নিন</option></select>';
       $("#abSel").onchange = fresh;
     };
     const fresh = () => {
