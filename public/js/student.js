@@ -365,7 +365,7 @@ ${inner}
           <div class="tile">${ring(attPct(), "উপস্থিতি", "var(--ok)")}</div>
           <div class="tile">${ring(avgPct(), "পরীক্ষার গড়", "var(--gold2)")}</div>
           <div class="tile dark"><small>শেষ পরীক্ষা</small><b>${last ? last.marks + "/" + bn(last.fullMarks) : "—"}</b><small>${last ? esc(last.title) + (last.rank ? " · অবস্থান " + bn(last.rank) + "/" + bn(last.of) : " · ফেল") : "এখনো পরীক্ষা হয়নি"}</small></div>
-          <div class="tile"><small>ফি</small><b>${f.balance > 0 ? money(f.balance) : "✓"}</b><small>${f.balance > 0 ? "বকেয়া আছে" : "সব পরিশোধিত"}</small></div>
+          <div class="tile ${f.balance > 0 ? "fee-summary-due" : "fee-summary-paid"}"><small>ফি</small><b>${f.balance > 0 ? money(f.balance) : "✓"}</b><small>${f.balance > 0 ? "বকেয়া আছে" : "সব পরিশোধিত"}</small></div>
         </div>
         ${(D.books?.balance || 0) > 0 ? `<section class="student-book-alert"><div><small>বই ও শিটের বকেয়া</small><strong>${money(D.books.balance)}</strong><span>বই ও শিটের হিসাব আলাদা করে দেখুন।</span></div><button type="button" class="btn line" data-go-books>হিসাব দেখুন →</button></section>` : ""}
         ${AS ? contactCard() : ""}
