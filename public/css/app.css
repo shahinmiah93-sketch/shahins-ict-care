@@ -1534,6 +1534,14 @@ html.embed .stu-top [data-as="pause"][data-study-state="inactive"]{background:#f
 
 /* একক হাজিরা — এক মাপে সাজানো: ব্যাচ, অবস্থা, কাজ, সেভ */
 #attOne .at-one-match{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:16px}
+#attOne .at-one-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}
+#attOne .at-one-head h3{margin:0;line-height:44px}
+#attOne .at-one-head label{display:grid;gap:6px;margin:0;font-weight:700;color:#284c43}
+#attOne .at-one-head .sdp-field,#attOne .at-one-head .sdp-trigger{box-sizing:border-box;height:46px;min-height:46px;border-radius:10px}
+#attOne .at-one-head .sdp-trigger{display:flex;align-items:center;gap:10px;width:100%;padding:0 14px;text-align:left}
+@media(max-width:700px){#attOne .at-one-head{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:10px}#attOne .at-one-head h3{line-height:1.3}#attOne .at-one-head label,#attOne .at-one-head .sdp-field{width:100%}}
+#attOne .at-one-off{flex:none;margin-left:6px;padding:2px 8px;border-radius:999px;background:#fde8e8;border:1px solid #f0b4b6;color:#a72929;font-size:11.5px;font-style:normal;font-weight:700;vertical-align:middle}
+#attOne .at-one-offnote{margin:0;padding:10px 12px;border-radius:10px;background:#fff4f4;border:1px solid #f3c7c9;color:#7d2226;font-size:13.5px;line-height:1.5}
 #attOne .at-one-who{display:flex;align-items:baseline;gap:8px;min-width:0;white-space:nowrap;overflow-wrap:normal}
 #attOne .at-one-who b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:17px}
 #attOne .at-one-who span{flex:none;padding:2px 8px;border-radius:999px;background:#eef6f3;color:#2f5c50;font-size:13px;font-weight:700}
