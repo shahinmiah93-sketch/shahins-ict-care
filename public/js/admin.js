@@ -312,6 +312,18 @@ ${filt ? `<p style="margin:0 0 10px;font-weight:600;color:#33433f">${esc(filt)}<
           await api("/api/admin/enrollment-month-fee",{body:{...payload,commit:true,token:preview.token}});await load();route();toast("এই মাসের ফি সংশোধন হয়েছে");return true;
         }});
       }
+      if (e.data.sicAct === "batch" && e.source === $(".stu-embed iframe")?.contentWindow) {
+        const student = studentById(e.data.id);
+        const choices = DB.batches.filter(b=>b.active !== false && b.session === student.session && b.id !== student.batchId);
+        if (!choices.length) return toast("এই সেশনে অন্য সক্রিয় ব্যাচ নেই",true);
+        return openForm({title:"ব্যাচ পরিবর্তন — " + student.name,saveText:"ব্যাচ পরিবর্তন করুন",fields:[
+          {type:"html",html:`<p>বর্তমান ব্যাচ: <b>${esc(batchName(student.batchId))}</b></p>`},
+          {name:"batchId",label:"নতুন ব্যাচ",type:"select",required:true,wide:true,options:[["","ব্যাচ বেছে নিন"],...choices.map(b=>[b.id,U.batchLabel(b)])]}
+        ],onSave:async data=>{
+          await api("/api/admin/attendance-batch-move",{body:{studentId:student.id,fromBatchId:student.batchId,batchId:data.batchId,date:U.today()}});
+          await load(); route(); toast("ব্যাচ পরিবর্তন হয়েছে — আগের রেকর্ড রাখা হয়েছে");
+        }});
+      }
       if (e.data.sicAct === "edit") { editBack = "student/" + encodeURIComponent(e.data.id); return studentForm(studentById(e.data.id)); }
       if (e.data.sicAct === "sms") { const s = studentById(e.data.id); if (confirm(`${s.name}-কে আইডি আর PIN SMS-এ পাঠাবেন?\n\n${loginSmsNote(s)}`)) resendLogin(s); return; }
       if (e.data.sicAct === "pay" && e.source === $(".stu-embed iframe")?.contentWindow) return paymentForm(e.data.id);
