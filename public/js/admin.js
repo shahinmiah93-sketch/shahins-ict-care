@@ -2159,9 +2159,8 @@ ${list.map(receiptHtml).join("")}
       const closed = U.closureOn(DB.closures, draft.batchId, day);
       const moving = draft.batchId !== student.batchId;
       const dirty = moving || draft.status !== original.status || taskFields.some(([key]) => draft[key] !== original[key]);
-      oneResult.innerHTML = `<div class="at-one-match"><div class="at-stu"><div><b>${esc(student.name)}</b>
-        <small>${esc(student.id)} · ${esc(batchName(student.batchId))} · ${esc(U.date(day))}</small></div></div>
-        <div class="at-one-batch${moving ? " moving" : ""}"><label>ব্যাচ<select id="attOneBatch" aria-label="ব্যাচ">${opt(DB.batches.filter(b => b.session === student.session && b.active !== false).map(b => [b.id, U.batchLabel(b)]), draft.batchId)}</select></label>${moving ? `<small>সেভ করলে ব্যাচ বদলে ${esc(batchName(draft.batchId))} হবে — এই দিনের হাজিরাও সেখানে যাবে।</small>` : ""}</div>
+      oneResult.innerHTML = `<div class="at-one-match"><div class="at-stu at-one-who"><b>${esc(student.name)}</b><span>${esc(student.id)}</span></div>
+        <div class="at-one-batch${moving ? " moving" : ""}"><label>ব্যাচ<select id="attOneBatch" aria-label="ব্যাচ">${opt(DB.batches.filter(b => b.session === student.session && (b.active !== false || b.id === student.batchId)).map(b => [b.id, b.id === student.batchId ? `★ ${U.batchLabel(b)} — বর্তমান ব্যাচ` : U.batchLabel(b)]), draft.batchId)}</select></label><small class="at-one-now">বর্তমান ব্যাচ: <b>${esc(batchName(student.batchId))}</b></small>${moving ? `<small>সেভ করলে ব্যাচ বদলে ${esc(batchName(draft.batchId))} হবে — এই দিনের হাজিরাও সেখানে যাবে।</small>` : ""}</div>
         ${closed ? `<p>বাছা তারিখে এই ব্যাচ বন্ধ।</p>${moving ? `<div class="at-one-footer"><small>শুধু ব্যাচ বদলাবে।</small><button type="button" class="btn at-one-search" data-one-save>সেভ করুন</button></div>` : ""}` : `<div class="at-one-options">
           <div class="att-row" role="group" aria-label="হাজিরার অবস্থা">
             ${[["P", "✓ উপস্থিত"], ["A", "× অনুপস্থিত"], ["L", "○ ছুটি"]].map(([status, label]) =>
@@ -2208,7 +2207,7 @@ ${list.map(receiptHtml).join("")}
       const matches = students.filter(student => window.SICStudentSearch.match(student, query));
       if (matches.length === 1 && showEmpty) return selectOne(matches[0]);
       oneResult.innerHTML = matches.length ? `<div class="at-one-suggestions">${matches.slice(0, 8).map((student) =>
-        `<button type="button" class="btn line" data-one-pick="${esc(student.id)}"><b>${esc(student.name)}</b><small>${esc(student.id)} · ${esc(batchName(student.batchId))}</small></button>`).join("")}</div>`
+        `<button type="button" class="btn line" data-one-pick="${esc(student.id)}"><b>${esc(student.name)}</b><small>${esc(student.id)} · ${esc(batchById(student.batchId)?.name || "—")}</small></button>`).join("")}</div>`
         : showEmpty ? "কোনো সক্রিয় শিক্ষার্থী পাওয়া যায়নি।" : "";
     };
     oneDate.onchange = () => { if (oneStudent) readOne(); };
