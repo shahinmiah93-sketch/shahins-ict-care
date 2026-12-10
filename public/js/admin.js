@@ -267,7 +267,7 @@ ${filt ? `<p style="margin:0 0 10px;font-weight:600;color:#33433f">${esc(filt)}<
   function studentPanelPage(c, id) {
     const s = studentById(decodeURIComponent(id || ""));
     if (!s) { c.innerHTML = '<div class="card"><p class="empty">শিক্ষার্থী পাওয়া যায়নি</p></div>'; return; }
-    $("#pageTitle").textContent = `শিক্ষার্থী: ${s.name}`;
+    $("#pageTitle").innerHTML = `<span class="student-page-label">শিক্ষার্থী: </span><span class="student-page-name">${esc(s.name)}</span>`;
     c.innerHTML = `<div class="card stu-embed"><iframe title="${esc(s.name)}-এর শিক্ষার্থী প্যানেল" src="/student.html?as=${encodeURIComponent(s.id)}&embed=1"></iframe></div>`;
     // ফ্রেমের উচ্চতা = ভেতরের পাতার উচ্চতা (পাতা নিজেই মেপে জানায়) — আলাদা স্ক্রলবার আসে না
   }
