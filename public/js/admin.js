@@ -1906,7 +1906,7 @@ ${list.map(receiptHtml).join("")}
     const preBatch = remembered?.batch || (remembered ? "" : linkedBatch?.id || "");
     const preSession = remembered?.session || (remembered ? "" : linkedBatch?.session || "");
     c.innerHTML = `<div class="card"><div class="sd-list-title"><div><h2>${mode === "online" ? "অনলাইন" : "অফলাইন"} শিক্ষার্থীর তালিকা</h2><p>এই তালিকায় শুধু ${mode === "online" ? "অনলাইন" : "অফলাইন"} মডিউলের ভর্তি ও হিসাব দেখানো হচ্ছে।</p></div>${mode === "offline" ? '<a class="sd-batch-move" href="#batchmove"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></svg><span>ব্যাচ পরিবর্তন</span><span aria-hidden="true">→</span></a>' : ""}</div>
-      <div class="toolbar">
+      <div class="toolbar student-list-filters">
         <input class="grow" id="q" placeholder="নাম, আইডি বা মোবাইল">
         <select id="fse">${opt(sessionOptions("সব সেশন"), preSession)}</select>
         <span id="fbWrap"${mode === "online" ? " hidden" : ""}></span>
@@ -1918,9 +1918,9 @@ ${list.map(receiptHtml).join("")}
         <button type="button" class="btn line" id="reviewStudentPhotos"${DB.students.some(s => scopeIds.has(s.id) && s.pendingPhoto) ? "" : " hidden"}>ছবি অনুমোদন (${bn(DB.students.filter(s => scopeIds.has(s.id) && s.pendingPhoto).length)})</button>
         <button type="button" class="btn line" id="reviewStudentProfiles">তথ্য সংশোধন (${bn(DB.students.filter(s => scopeIds.has(s.id) && s.pendingProfile).length)})</button>
         <button class="btn line" id="csv">↓ Excel</button>
-        <button class="btn line" id="cards">এই তালিকার আইডি কার্ড</button>
+        <button class="btn line" id="cards">আইডি কার্ড</button>
         <button class="btn line" id="loginSlips" title="A4 পাতায় ১০টি করে নাম, রোল ও PIN-এর স্লিপ">↓ লগইন স্লিপ PDF</button>
-        <button class="btn line" id="smsAll">📩 এই তালিকার সবাইকে আইডি ও PIN</button>
+        <button class="btn line" id="smsAll">📩 সবাইকে আইডি ও PIN পাঠান</button>
         </div><div class="student-list-counts" id="cnt" aria-live="polite">
       </div>
       <div class="tbl-wrap"><table class="students-table"><thead><tr><th>আইডি</th><th>নাম</th><th>সেশন / ব্যাচ</th><th>মডিউল</th><th>মোবাইল</th><th>ফি</th><th>অবস্থা</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
