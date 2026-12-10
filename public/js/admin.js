@@ -2159,7 +2159,8 @@ ${list.map(receiptHtml).join("")}
       const closed = U.closureOn(DB.closures, draft.batchId, day);
       const moving = draft.batchId !== student.batchId;
       const dirty = moving || draft.status !== original.status || taskFields.some(([key]) => draft[key] !== original[key]);
-      oneResult.innerHTML = `<div class="at-one-match"><div class="at-stu at-one-who"><b>${esc(student.name)}</b><span>${esc(student.id)}</span></div>
+      oneResult.innerHTML = `<div class="at-one-match"><div class="at-stu at-one-who"><b>${esc(student.name)}</b><span>${esc(student.id)}</span>${student.status === "inactive" ? '<em class="at-one-off">নিষ্ক্রিয়</em>' : ""}</div>
+        ${student.status === "inactive" ? `<p class="at-one-offnote">এই শিক্ষার্থী এখন নিষ্ক্রিয়। <b>উপস্থিত</b> দিয়ে সেভ করলে ${esc(U.date(day))} থেকে আবার সক্রিয় হয়ে যাবে।</p>` : ""}
         <div class="at-one-batch${moving ? " moving" : ""}"><label>ব্যাচ<select id="attOneBatch" aria-label="ব্যাচ" data-sheet>${opt(DB.batches.filter(b => b.session === student.session && (b.active !== false || b.id === student.batchId)).map(b => [b.id, b.id === student.batchId ? `${U.batchLabel(b)} — বর্তমান ব্যাচ` : U.batchLabel(b)]), draft.batchId)}</select></label><small class="at-one-now">বর্তমান ব্যাচ: <b>${esc(batchName(student.batchId))}</b></small>${moving ? `<small>সেভ করলে ব্যাচ বদলে ${esc(batchName(draft.batchId))} হবে — এই দিনের হাজিরাও সেখানে যাবে।</small>` : ""}</div>
         ${closed ? `<p>বাছা তারিখে এই ব্যাচ বন্ধ।</p>${moving ? `<div class="at-one-footer"><small>শুধু ব্যাচ বদলাবে।</small><button type="button" class="btn at-one-search" data-one-save>সেভ করুন</button></div>` : ""}` : `<div class="at-one-options">
           <div class="att-row" role="group" aria-label="হাজিরার অবস্থা">
@@ -2200,15 +2201,15 @@ ${list.map(receiptHtml).join("")}
       oneStudent = null;
       if (!query) { oneResult.textContent = ""; return; }
       const batchIds = new Set(DB.batches.map((batch) => batch.id));
-      const students = DB.students.filter((student) => student.status !== "inactive" && batchIds.has(student.batchId));
+      const students = DB.students.filter((student) => batchIds.has(student.batchId)); // নিষ্ক্রিয়রাও — উপস্থিত দিলে আবার সক্রিয় হয়
       const exact = students.find((student) => student.id === query);
       if (exact) return selectOne(exact);
       const phone = /^[+\d\s().-]+$/.test(query) ? query.replace(/\D/g, "") : "";
       const matches = students.filter(student => window.SICStudentSearch.match(student, query));
       if (matches.length === 1 && showEmpty) return selectOne(matches[0]);
       oneResult.innerHTML = matches.length ? `<div class="at-one-suggestions">${matches.slice(0, 8).map((student) =>
-        `<button type="button" class="btn line" data-one-pick="${esc(student.id)}"><b>${esc(student.name)}</b><small>${esc(student.id)} · ${esc(batchById(student.batchId)?.name || "—")}</small></button>`).join("")}</div>`
-        : showEmpty ? "কোনো সক্রিয় শিক্ষার্থী পাওয়া যায়নি।" : "";
+        `<button type="button" class="btn line" data-one-pick="${esc(student.id)}"><b>${esc(student.name)}${student.status === "inactive" ? '<em class="at-one-off">নিষ্ক্রিয়</em>' : ""}</b><small>${esc(student.id)} · ${esc(batchById(student.batchId)?.time || batchById(student.batchId)?.name || "—")}</small></button>`).join("")}</div>`
+        : showEmpty ? "কোনো শিক্ষার্থী পাওয়া যায়নি।" : "";
     };
     oneDate.onchange = () => { if (oneStudent) readOne(); };
     idInput.oninput = () => findOne();
@@ -2225,14 +2226,15 @@ ${list.map(receiptHtml).join("")}
       try {
         if (draft.batchId !== student.batchId) {
           const target = draft.batchId, from = student.batchId;
-          await api("/api/admin/attendance-batch-move", { body: { studentId: student.id, fromBatchId: from, batchId: target, date, status, ticks: selectedTicks, workEnabled: { hw: hw || undefined, lesson: lesson || undefined } } });
+          const moved = await api("/api/admin/attendance-batch-move", { body: { studentId: student.id, fromBatchId: from, batchId: target, date, status, ticks: selectedTicks, workEnabled: { hw: hw || undefined, lesson: lesson || undefined } } });
           await load();
           const shown = $("#ad")?.value === date && [from, target].includes($("#abSel")?.value);
           if (c.contains(oneResult)) { if (shown) keepDraw(); callBadge(); resetOne(); }
-          toast(`${student.name} এখন ${batchName(target)} ব্যাচে${status ? " — হাজিরা সেভ হয়েছে" : ""}`);
+          toast(`${student.name} এখন ${batchName(target)} ব্যাচে${status ? " — হাজিরা সেভ হয়েছে" : ""}${moved?.activated ? " · আবার সক্রিয় করা হয়েছে" : ""}`);
           return;
         }
         const saved = await api("/api/admin/attendance-one", { body: { studentId: student.id, status, date, ticks: selectedTicks } });
+        if (saved.activated) { await load(); if ($("#ad")?.value === saved.date && $("#abSel")?.value === student.batchId) keepDraw(); }
         const key = `${saved.date}|${student.batchId}`;
         if (saved.status) (DB.attendance[key] ||= {})[student.id] = saved.status;
         else if (DB.attendance[key]) {
@@ -2259,7 +2261,7 @@ ${list.map(receiptHtml).join("")}
           callBadge();
           resetOne();
         }
-        toast(saved.status ? "একক হাজিরা সেভ হয়েছে" : "হাজিরার চিহ্ন মুছে গেছে");
+        toast(saved.activated ? `হাজিরা সেভ হয়েছে · ${student.name} আবার সক্রিয়` : saved.status ? "একক হাজিরা সেভ হয়েছে" : "হাজিরার চিহ্ন মুছে গেছে");
       } catch (err) { toast(err.message, true); }
       finally {
         oneSaving = false;
