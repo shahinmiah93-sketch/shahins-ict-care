@@ -24,18 +24,20 @@
   .bs-x{width:34px;height:34px;border:0;border-radius:50%;background:#e6efeb;color:#2c4d44;font-size:15px;cursor:pointer}
   .bs-list{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 12px 16px;display:grid;gap:8px}
   .bs-list h4{margin:8px 4px 0;font-size:12.5px;letter-spacing:.3px;color:#5d7a72}
-  .bs-item{box-sizing:border-box;display:grid;grid-template-columns:62px minmax(0,1fr) 28px;align-items:center;gap:12px;width:100%;min-height:64px;margin:0;padding:10px 12px;border:1.5px solid #dbe6e2;border-radius:14px;background:#fff;color:#163b32;font:inherit;text-align:left;cursor:pointer}
+  .bs-item{box-sizing:border-box;display:grid;grid-template-columns:62px minmax(0,1fr) 28px;align-items:center;gap:12px;width:100%;height:auto;min-height:64px;margin:0;padding:10px 12px;border:1.5px solid #dbe6e2;border-radius:14px;background:#fff;color:#163b32;font:inherit;text-align:left;cursor:pointer}
   .bs-item:active{background:#f0f7f4}
   .bs-item:disabled{opacity:.5}
-  .bs-code{display:grid;place-items:center;height:44px;border-radius:11px;background:#e8f3ef;color:#0f4a3f;font-size:16px;font-weight:800}
+  .bs-code{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:46px;padding:4px 2px;border-radius:11px;background:#e8f3ef;color:#0f4a3f}
+  .bs-code b{font-size:16px;font-weight:800;line-height:1.15}
+  .bs-code small{font-size:11.5px;font-weight:700;line-height:1.2;opacity:.95}
   .bs-body{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 8px;min-width:0}
   .bs-days{font-weight:700;color:#24443c;font-size:14.5px}
   .bs-time{justify-self:start;padding:2px 9px;border-radius:999px;background:#eef6f3;color:#2f5c50;font-size:13px;font-weight:700}
   .bs-body em{grid-column:1/-1;justify-self:start;margin-top:1px}
   .bs-note{padding:2px 8px;border-radius:999px;background:#f1f1f1;color:#666;font-size:11.5px;font-style:normal}
   .bs-tick{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid #c9d8d2;color:#fff;font-size:14px;font-weight:800}
-  .bs-item.bs-cur{border-color:#ecc96b;background:#fffaf0}
-  .bs-item.bs-cur .bs-code{background:#fff1cc;color:#7a5600}
+  .bs-item.bs-cur{border-color:#e9c46a}
+  .bs-item.bs-cur .bs-code{background:#f6b93b;color:#fff}
   .bs-item.bs-on{border-color:#17a673;background:#eefaf4;box-shadow:0 0 0 1px #17a673 inset}
   .bs-item.bs-on .bs-code{background:#17a673;color:#fff}
   .bs-item.bs-on .bs-tick{border-color:#17a673;background:#17a673}
