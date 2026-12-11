@@ -1056,7 +1056,7 @@ const AUTO_SMS_DEFS = {
  bookOrder:{title:"বইয়ের অর্ডার",event:"ওয়েবসাইটে অর্ডার জমা হলে",scoped:false,to:"student",tags:["প্রতিষ্ঠান","নাম","অর্ডার","টাকা"],template:"{প্রতিষ্ঠান}: Order #{অর্ডার} received. Total Tk {টাকা}. We will call you to confirm.",filter:"Book"},
  birthday:{title:"জন্মদিনের শুভেচ্ছা",event:"জন্মদিনে একবার",scoped:true,to:"original",from:0,until:24,tags:["প্রতিষ্ঠান","নাম","আইডি"],template:"Happy Birthday, {নাম}!\n\nWishing you happiness, success, and a wonderful year ahead. Keep learning, keep smiling, and keep moving toward your dreams.\n\nBest wishes,\nMd Shahin Miah (Mentor-ICT)",filter:"Birthday"},
  absence:{title:"অনুপস্থিতির বার্তা",event:"হাজিরায় অনুপস্থিত থাকলে, প্রতিদিন",scoped:true,to:"guardian",from:19,until:22,tags:["প্রতিষ্ঠান","নাম","আইডি","তারিখ"],template:"সম্মানিত অভিভাবক, {নাম} আজ {তারিখ} ক্লাসে অনুপস্থিত ছিল। — Shahin Sir",filter:"Absent"},
- progress:{title:"মাসের অগ্রগতি",event:"মাসের শেষ দিন",scoped:true,to:"guardian",from:20,until:22,tags:["প্রতিষ্ঠান","নাম","আইডি","মোটক্লাস","পেরেছে","বাড়িরকাজ"],template:"সম্মানিত অভিভাবক, {নাম} এই মাসে মোট {মোটক্লাস}টি ক্লাসের মধ্যে {পেরেছে} দিন পড়া পেরেছে{বাড়িরকাজ}। — Shahin Sir",filter:"Monthly"},
+ progress:{title:"মাসের অগ্রগতি",event:"মাসের শেষ দিন",scoped:true,to:"guardian",from:20,until:22,tags:["প্রতিষ্ঠান","নাম","আইডি","মোটক্লাস","উপস্থিত","অনুপস্থিত","পেরেছে","মোটকাজ","কাজকরেছে","বাড়িরকাজ"],template:"সম্মানিত অভিভাবক, {নাম} এই মাসে মোট {মোটক্লাস}টি ক্লাসের মধ্যে {পেরেছে} দিন পড়া পেরেছে{বাড়িরকাজ}। — Shahin Sir",filter:"Monthly"},
  dues:{title:"বকেয়া পরিশোধের বার্তা",event:"মাসের নির্ধারিত দিন",scoped:true,to:"both",from:10,until:22,day:1,tags:["প্রতিষ্ঠান","নাম","আইডি","বকেয়া"],template:"সম্মানিত অভিভাবক, {নাম}-এর বেতন বাবদ মোট {বকেয়া} টাকা বকেয়া রয়েছে। অনুগ্রহ করে ৩টি ক্লাসের মধ্যে পরিশোধ করবেন। — Shahin Sir",filter:"Fee"}
 };
 const autoSmsOn = key => smsCfg.automation?.enabled !== false && smsCfg.automation?.[key] !== false;
@@ -4742,10 +4742,10 @@ absentTick(); setInterval(absentTick, 60e3).unref();
 const MONTHLY_FROM = 20, MONTHLY_UNTIL = 22;
 const bnNum = (n) => Number(n).toLocaleString("bn-BD", { useGrouping: false });
 function monthProgress(s, month) {
-  let classes = 0;
-  for (const [key, marks] of Object.entries(db.attendance)) if (key.startsWith(month) && (marks[s.id] === "P" || marks[s.id] === "A")) classes++;
+  let classes = 0, present = 0, absent = 0;
+  for (const [key, marks] of Object.entries(db.attendance)) if (key.startsWith(month) && (marks[s.id] === "P" || marks[s.id] === "A")) { classes++; if (marks[s.id] === "P") present++; else absent++; }
   const tally = (kind) => { let done = 0, total = 0; for (const h of db.homework) if (h.kind === kind && String(h.dueDate || h.givenDate).startsWith(month)) { const c = (h.checks || {})[s.id]; if (c === "done") { done++; total++; } else if (c === "not") total++; } return { done, total }; };
-  return { classes, lesson: tally("lesson"), homework: tally("homework") };
+  return { classes, present, absent, lesson: tally("lesson"), homework: tally("homework") };
 }
 let monthlyBusy = false;
 async function sendMonthlyProgress() {
@@ -4765,7 +4765,7 @@ async function sendMonthlyProgress() {
       const phone = [s.guardianPhone, s.fatherPhone, s.motherPhone].map(phoneOf).find((n) => /^01\d{9}$/.test(n));
       if (!autoSmsPhones("progress",s,[phone]).length) { console.error("অগ্রগতির SMS: অভিভাবকের নম্বর নেই", s.id); continue; }
       const work = p.homework.total ? ` এবং ${bnNum(p.homework.total)}টি বাড়ির কাজের মধ্যে ${bnNum(p.homework.done)}টি সম্পন্ন করেছে` : "";
-      try { for(const target of autoSmsPhones("progress",s,[phone])) await sendSms(target, autoSmsText("progress",s,{"মোটক্লাস":bnNum(p.classes),"পেরেছে":bnNum(p.lesson.done),"বাড়িরকাজ":work}), `মাসের অগ্রগতি — ${s.id}, ${month}`, "Monthly", () => autoSmsAllowed("progress",s)); }
+      try { for(const target of autoSmsPhones("progress",s,[phone])) await sendSms(target, autoSmsText("progress",s,{"মোটক্লাস":bnNum(p.classes),"উপস্থিত":bnNum(p.present),"অনুপস্থিত":bnNum(p.absent),"পেরেছে":bnNum(p.lesson.done),"মোটকাজ":bnNum(p.homework.total),"কাজকরেছে":bnNum(p.homework.done),"বাড়িরকাজ":work}), `মাসের অগ্রগতি — ${s.id}, ${month}`, "Monthly", () => autoSmsAllowed("progress",s)); }
       catch (e) { console.error("অগ্রগতির SMS:", s.id, e.message); }
     }
     saveDb();
