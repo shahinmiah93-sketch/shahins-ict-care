@@ -48,3 +48,4 @@
 .ex-page.exam-admin-page .ex-sub{font-size:13px;line-height:1.8}
 .ex-viewer{max-width:calc(100vw - 20px);width:calc(100vw - 20px);box-sizing:border-box}.ex-viewer .exv-head{padding:12px;gap:10px}.ex-viewer .exv-head h3{font-size:16px;overflow-wrap:anywhere}.ex-viewer .exv-foot{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px}.ex-viewer .exv-foot .btn{min-height:44px;width:100%;white-space:normal;text-align:center;margin:0}
 }
+@media(max-width:650px){.ex-page.exam-admin-page form.ln-up{position:static;top:auto;z-index:auto;display:grid;grid-template-columns:minmax(0,1fr)!important;align-items:stretch;color:#254e43;font-weight:400}.ex-page.exam-admin-page .ln-up-drop{grid-template-columns:minmax(0,1fr);max-width:100%}.ex-page.exam-admin-page .ln-up-drop input[type=file]{min-width:0;max-width:100%}}
