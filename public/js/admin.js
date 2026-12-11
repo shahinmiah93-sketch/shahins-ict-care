@@ -2763,6 +2763,7 @@ ${list.map(receiptHtml).join("")}
         <td>${tel(s.phone)}</td><td>${tel(s.guardianPhone, [s.guardianName, s.guardianRelation && "(" + s.guardianRelation + ")"].filter(Boolean).join(" "))}</td>
         <td>${tel(s.fatherPhone, s.fatherName)}</td><td>${tel(s.motherPhone, s.motherName)}</td></tr>`).join("")
         || '<tr><td colspan="7" class="empty">এই খোঁজে কেউ নেই</td></tr>';
+      document.querySelectorAll("#bbRows tr").forEach(tr => [...tr.cells].forEach((td,i) => { if(td.colSpan === 1) td.dataset.label = ["নং","শিক্ষার্থী","রক্তের গ্রুপ","শিক্ষার্থী","অভিভাবক","বাবা","মা"][i]; }));
     };
     $("#bbB").innerHTML = batchOpts();
     $("#bbGroups").onclick = (e) => { const t = e.target.closest("[data-g]"); if (t) { bb.g = t.dataset.g; draw(); } };
@@ -4222,10 +4223,11 @@ ${list.map(receiptHtml).join("")}
     });
   }
   function teachers(c) {
-    c.innerHTML = `<div class="card"><div class="card-head"><h2>আমাদের শিক্ষা পরিবার (ওয়েবসাইটে দেখায়)</h2><button class="btn gold" id="addT">+ নতুন শিক্ষক ও একাডেমিক সহযোগী</button></div>
+    c.innerHTML = `<div class="card setup-teachers"><div class="card-head"><h2>আমাদের শিক্ষা পরিবার (ওয়েবসাইটে দেখায়)</h2><button class="btn gold" id="addT">+ নতুন শিক্ষক ও একাডেমিক সহযোগী</button></div>
       <div class="tbl-wrap"><table><thead><tr><th>নাম</th><th>বিষয়</th><th>পরিচিতি</th><th></th></tr></thead><tbody>
-      ${DB.teachers.map((t) => `<tr><td><b>${esc(t.name)}</b></td><td>${esc(t.subject)}</td><td>${esc(t.bio)}</td><td class="num"><button class="icon-btn" data-et="${t.id}">✎</button><button class="icon-btn" data-dt="${t.id}">✕</button></td></tr>`).join("") || `<tr><td colspan="4" class="empty">কোনো শিক্ষক যোগ করা হয়নি</td></tr>`}
+      ${DB.teachers.map((t) => `<tr><td><b>${esc(t.name)}</b></td><td>${esc(t.subject)}</td><td>${esc(t.bio)}</td><td class="num"><button class="icon-btn" data-et="${t.id}" aria-label="${esc(t.name)} সম্পাদনা">✎ সম্পাদনা</button><button class="icon-btn" data-dt="${t.id}" aria-label="${esc(t.name)} মুছুন">✕ মুছুন</button></td></tr>`).join("") || `<tr><td colspan="4" class="empty">কোনো শিক্ষক যোগ করা হয়নি</td></tr>`}
       </tbody></table></div></div>`;
+    c.querySelectorAll(".setup-teachers tbody tr").forEach(tr => [...tr.cells].forEach((td,i) => { if(td.colSpan === 1) td.dataset.label = ["নাম","বিষয়","পরিচিতি",""][i]; }));
     $("#addT").onclick = () => teacherForm();
     c.onclick = (e) => { const t = e.target.closest("[data-et],[data-dt]"); if (!t) return; if (t.dataset.et) teacherForm(DB.teachers.find((x) => x.id === t.dataset.et)); if (t.dataset.dt) remove("teachers", t.dataset.dt, "এই শিক্ষকের তথ্য"); };
   }
@@ -4282,6 +4284,7 @@ ${list.map(receiptHtml).join("")}
           <section class="owner-action owner-action-security"><span class="owner-action-tag">লগইন সুরক্ষা</span><h3>দুই ধাপে পরিচয় যাচাই</h3><p>অ্যাডমিন লগইনে ইমেইলের কোড ও মোবাইলের SMS OTP দিয়ে পরিচয় নিশ্চিত করুন।</p><button type="button" class="btn owner-security-btn" id="enableOwnerSecurity">লগইন নিরাপত্তা চালু করুন <span aria-hidden="true">→</span></button></section>
           <section class="owner-action owner-action-delete"><span class="owner-action-tag">তথ্য মুছুন</span><h3>নতুন করে শুরু করুন</h3><p>সব শিক্ষার্থী, ভর্তি, পেমেন্ট, হাজিরা ও পরীক্ষাসহ সংশ্লিষ্ট তথ্য মুছে যাবে। মডিউল, সেশন, ব্যাচ, নোটিশ, শিক্ষক ও সেটিংস থাকবে।</p><span class="owner-action-note">আগে ব্যাকআপ হবে। ইমেইল ও SMS—দুটি কোড যাচাই করতে হবে।</span><button type="button" class="btn owner-delete-btn" id="clearSample">সব শিক্ষার্থী ও হিসাব মুছুন</button></section>
         </div></div>`;
+    c.innerHTML = `<div class="setup-settings">${c.innerHTML}</div>`;
     $("#paySet2").onclick = () => paySettingsForm().catch((e) => toast(e.message, true));
     // SMS: অবস্থা দেখানো, সেটিংস, ব্যালেন্স, পরীক্ষার SMS
     const smsState = () => api("/api/admin/sms-config").then((g) => { const el = $("#smsState"); if (el) el.textContent = g.live ? `চালু · Sender ID: ${g.senderId}` : g.hasKey ? "বন্ধ (API key দেওয়া আছে)" : "বন্ধ — API key দেওয়া হয়নি"; return g; });
@@ -4485,6 +4488,8 @@ ${list.map(receiptHtml).join("")}
   $("#logoutBtn").onclick = async (e) => { e.preventDefault(); await api("/api/admin/logout", { body: {} }).catch(() => {}); location.reload(); };
   start();
 })();
+
+
 
 
 
