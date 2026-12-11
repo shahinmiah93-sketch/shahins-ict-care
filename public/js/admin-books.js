@@ -184,7 +184,7 @@ window.SICBooks = function (X) {
     const chips = [["all", "সব"], ["due", "বাকি আছে"], ["free", "ফ্রি দেওয়া"], ["student", "শিক্ষার্থী"], ["outside", "বাইরের ক্রেতা"]];
     return `<section class="card"><div class="bk-head"><h3>বিক্রির খাতা</h3><input type="search" data-saleq value="${esc(S.saleQ)}" placeholder="নাম, আইডি, মোবাইল, রসিদ নং"><input type="month" data-month value="${esc(S.month)}" title="মাস (খালি = সব)"></div>
       <div class="gl-chips">${chips.map(([k, t]) => `<button type="button" data-sf="${k}" class="${S.saleFilter === k ? "on" : ""}">${t}</button>`).join("")}</div>
-      <div class="bk-sum bk-sum-top"><span>বিক্রি <b>${bn(L.length)}টি</b> · <b>${bn(copies)}</b> কপি</span><span>মোট দাম <b>${money(tot)}</b></span><span>জমা <b>${money(got)}</b></span><span class="${due ? "bk-low" : ""}">বাকি <b>${money(due)}</b></span></div>
+      <div class="bk-sum bk-sum-top"><span><small>বিক্রি / কপি</small><b>${bn(L.length)}টি · ${bn(copies)} কপি</b></span><span>মোট দাম <b>${money(tot)}</b></span><span>জমা <b>${money(got)}</b></span><span class="${due ? "bk-low" : ""}">বাকি <b>${money(due)}</b></span></div>
       ${L.length ? `<div class="tbl-wrap"><table class="exam-entry-table bk-tbl"><thead><tr><th>রসিদ · তারিখ</th><th>ক্রেতা</th><th>কী কী</th><th class="num">মোট</th><th class="num">জমা</th><th class="num">বাকি</th><th></th></tr></thead><tbody>
       ${L.map((s) => `<tr><td><b>S${bn(s.saleNo)}</b><small>${U.date(s.date)}${s.orderId ? " · অনলাইন" : ""}</small></td><td class="bk-buyer">${buyer(s)}</td><td class="bk-what">${esc(linesText(s.lines))}${s.discount && !s.free ? `<small>ছাড় ${money(s.discount)}</small>` : ""}${s.delivery ? `<small>ডেলিভারি ${money(s.delivery)}</small>` : ""}</td>
         <td class="num">${s.free ? '<span class="chip ok">ফ্রি</span>' : money(s.total)}</td><td class="num">${money(paidOf(s))}</td><td class="num">${dueOf(s) ? `<b class="bk-low">${money(dueOf(s))}</b>` : "—"}</td>
@@ -344,3 +344,4 @@ window.SICBooks = function (X) {
 
   return function booksPage(c) { C = c; c.onclick = onClick; c.oninput = onInput; c.onchange = onChange; render(); };
 };
+

@@ -3735,7 +3735,7 @@ ${list.map(receiptHtml).join("")}
   }
   function courses(c) {
     const act = activeStudents();
-    c.innerHTML = `
+    c.innerHTML = `<div class="courses-page">
       <div class="card"><div class="card-head"><div><h3>সেশনভিত্তিক কোর্স ফি</h3><p>সেশন অনুযায়ী মাসিক ব্যাচ ও এককালীন কোর্সের ফি নির্ধারণ করুন।</p></div><button type="button" class="btn gold" id="sessionCourseFee">সেশনভিত্তিক কোর্স ফি</button></div></div>
       ${[["offline", "", "কোচিংয়ে সরাসরি ক্লাস"], ["online", "", "অনলাইনে ক্লাস"]].map(([md, ic, sub]) => `<div class="card cm-panel ${md === "online" ? "t-on" : "t-off"}"><div class="card-head">${panelHead(ic, (md === "online" ? "অনলাইন" : "অফলাইন") + " কোর্স মডিউল", `${sub} · ${bn(DB.courses.filter((m) => modeOf(m) === md).length)}টি মডিউল`)}<button class="btn gold" data-addc="${md}">+ নতুন মডিউল</button></div>
         <div class="tbl-wrap"><table><thead><tr><th>মডিউল</th><th>ফি</th><th class="num">ভর্তি আছে</th><th>ওয়েবসাইটে</th><th></th></tr></thead><tbody>
@@ -3758,7 +3758,7 @@ ${list.map(receiptHtml).join("")}
               <td class="num"><button class="icon-btn" data-eb="${b.id}">✎</button><button class="icon-btn" data-db="${b.id}">✕</button></td></tr>`; }).join("") || '<tr><td colspan="6" class="empty">কোনো ব্যাচ নেই — "+ ব্যাচ যোগ" চাপুন</td></tr>'}
             </tbody></table></div></div>`;
         }).join("") || '<p class="empty">কোনো সেশন নেই — "নতুন সেশন খুলুন" চাপুন</p>'}
-      </div>`;
+      </div></div>`;    c.querySelectorAll(".courses-page table").forEach(table => { const labels = [...table.querySelectorAll("thead th")].map(th => th.textContent.trim()); table.querySelectorAll("tbody tr").forEach(tr => [...tr.cells].forEach((td, i) => { if (td.colSpan === 1) td.dataset.label = labels[i] || ""; })); });
     $("#sessionCourseFee").onclick = sessionCourseFeeForm;
     $("#addS").onclick = () => sessionForm();
     $("#addCl").onclick = () => closureForm();
@@ -4005,7 +4005,7 @@ ${list.map(receiptHtml).join("")}
     const all = (DB.daily || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.createdAt).localeCompare(String(a.createdAt)));
     const list = all.filter((d) => (!dailyFilter.cat || d.category === dailyFilter.cat) && (!dailyFilter.status || (dailyFilter.status === "draft" ? d.status === "draft" : dailyFilter.status === "scheduled" ? d.status !== "draft" && d.date > U.today() : d.status !== "draft" && d.date <= U.today())));
     const st = (d) => d.status === "draft" ? '<span class="chip">খসড়া</span>' : d.date > U.today() ? '<span class="chip gold">নির্ধারিত</span>' : '<span class="chip ok">প্রকাশিত</span>';
-    c.innerHTML = `<div class="card"><div class="card-head"><h2>প্রতিদিন শিখি</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn line" href="/daily" target="_blank" rel="noopener">→ ওয়েবসাইটে দেখুন</a><button class="btn gold" id="addDaily">+ নতুন পোস্ট</button></div></div>
+    c.innerHTML = `<div class="card daily-admin"><div class="card-head"><h2>প্রতিদিন শিখি</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn line" href="/daily" target="_blank" rel="noopener">→ ওয়েবসাইটে দেখুন</a><button class="btn gold" id="addDaily">+ নতুন পোস্ট</button></div></div>
       <p style="margin-top:0;color:var(--muted)">সবার জন্য ফ্রি — পড়তে লগইন লাগে না। প্রতিটি পোস্টে শিরোনাম, বিস্তারিত, ছবি, প্রকাশের তারিখ আর চাইলে MCQ কুইজ। খসড়া ওয়েবসাইটে দেখায় না; সামনের তারিখ দিলে সেদিন নিজে থেকে প্রকাশ হয়।</p>
       <div class="toolbar" style="margin:0 0 12px">
         <select id="dfCat"><option value="">সব ক্যাটাগরি</option>${DAILY_CATS.map(([k, t]) => `<option value="${k}"${dailyFilter.cat === k ? " selected" : ""}>${t} (${bn(all.filter((d) => d.category === k).length)})</option>`).join("")}</select>
@@ -4483,3 +4483,5 @@ ${list.map(receiptHtml).join("")}
   $("#logoutBtn").onclick = async (e) => { e.preventDefault(); await api("/api/admin/logout", { body: {} }).catch(() => {}); location.reload(); };
   start();
 })();
+
+
