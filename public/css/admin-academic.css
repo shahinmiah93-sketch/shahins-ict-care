@@ -64,3 +64,17 @@
 .ex-switch.sub-switch a{min-width:0;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:13px;padding:9px 7px;border-radius:9px;margin:0;white-space:normal}
 .ex-switch.sub-switch a small{font-size:10px;line-height:1.5}
 }
+@media(max-width:650px){
+.exam-builder-dialog{width:calc(100vw - 24px)!important;max-width:calc(100vw - 24px)!important;box-sizing:border-box}
+.exam-builder-dialog *{box-sizing:border-box;min-width:0}
+.exam-builder-dialog :is(.dialog-body,.form-grid){max-width:100%;padding-left:14px;padding-right:14px}
+.exam-builder-dialog :is(.exam-builder-basics,.exam-builder-more){grid-template-columns:minmax(0,1fr)!important;gap:12px}
+.exam-builder-dialog .exam-builder-basics>label:nth-child(2),.exam-builder-dialog .exam-time-field{grid-column:1/-1}
+.exam-builder-dialog :is(input:not([type=checkbox]):not([type=radio]),select,textarea){width:100%;min-width:0!important;max-width:100%;min-height:44px;font-size:14px}
+.exam-builder-dialog .exam-subject-row{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:10px;gap:10px}
+.exam-builder-dialog .exam-subject-row>label:first-child{grid-column:1/-1}
+.exam-builder-dialog .exam-subject-row .remove-exam-subject{justify-self:end}
+.exam-builder-dialog .dialog-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;padding:12px!important}
+.exam-builder-dialog .dialog-actions .btn{min-width:0;white-space:normal;padding:10px 6px;font-size:13px;margin:0}
+.exam-builder-dialog .sdp-field{flex:none!important;width:100%;min-width:0}.exam-builder-dialog .sdp-trigger{min-width:0;width:100%;white-space:normal}
+}
