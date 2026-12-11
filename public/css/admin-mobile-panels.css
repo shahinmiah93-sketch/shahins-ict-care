@@ -57,3 +57,9 @@
 .courses-page td[colspan]{grid-column:1/-1}.courses-page .sess-head{display:grid;gap:10px}.courses-page .sess-head>div{display:grid;grid-template-columns:1fr 1fr 42px;gap:6px}.courses-page .sess-head>div .btn{margin:0;width:100%;padding:8px 5px;font-size:12px}
 .courses-page .sess-block{padding:12px;margin-top:14px;min-width:0}.courses-page .sess-head h3{margin:0;line-height:1.6}.courses-page .sess-head h3 small{display:block}.courses-page .acc-menu{right:0;left:auto;min-width:230px}
 }
+@media(max-width:650px){
+.ex-page :is(.rs-bar,.ln-filter)>label:has(select[data-f="batch"]){grid-column:1/-1}
+.ex-page :is(.rs-bar,.ln-filter)>label:has(select[data-f="session"]){grid-column:1/-1}
+.daily-admin .tbl-wrap{border:0;overflow:visible}.daily-admin table,.daily-admin tbody{display:block;min-width:0;width:100%;border:0!important}.daily-admin thead{display:none}
+.daily-admin tbody tr{display:grid;grid-template-columns:1fr;gap:0;padding:10px;border:1px solid #d8e4df;border-radius:10px;margin:10px 0}.daily-admin td{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:9px 3px;border:0;min-width:0;white-space:normal;text-align:right}.daily-admin td::before{content:attr(data-label);flex:none;color:#6b8076;font-size:12px}.daily-admin td[colspan]{display:block;text-align:center;font-size:13px}.daily-admin td[colspan]::before{display:none}.daily-admin td:last-child:not([colspan]){justify-content:flex-end;border-top:1px solid #e5ece8}.daily-admin td small{display:block}.courses-page table{border:0!important}
+}

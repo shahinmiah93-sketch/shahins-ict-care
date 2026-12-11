@@ -408,7 +408,7 @@ h1{margin:3mm 0 0;font:700 46px 'Hind Siliguri','Nirmala UI',sans-serif;color:#0
   // ---- Class Performance Leaderboard (Performance ট্যাবের ভেতরে) ----
   // Overall = পরীক্ষা (Combined Academic) + হাজিরা + বাড়ির কাজ + পড়া, ভাগ অনুযায়ী (শুরুতে ৪০:২০:২০:২০);
   // কোনো অংশের তথ্য না থাকলে বাকি অংশগুলোর ভাগে হিসাব। র‍্যাঙ্কিংয়ে আসতে কমপক্ষে minDays দিন হাজিরা লাগে।
-  const PCATS = [["overall", "Overall Class Performance"], ["points", "মাসিক পয়েন্ট"], ["att", "Attendance"], ["hw", "Homework"], ["lesson", "Lesson"], ["exam", "Academic Exam"], ["all", "সব শিক্ষার্থী"]];
+  const PCATS = [["overall", "সার্বিক পারফরম্যান্স"], ["points", "মাসিক পয়েন্ট"], ["att", "হাজিরা"], ["hw", "বাড়ির কাজ"], ["lesson", "ক্লাসের পড়া"], ["exam", "পরীক্ষা"], ["all", "সব শিক্ষার্থী"]];
   const perfW = () => ({ exam: 40, att: 20, hw: 20, lesson: 20, minDays: 5, ...(DB().settings.perfWeights || {}) });
   function perfScore(r, cat, w) {
     const c = { exam: r.sc.combined, att: r.at.pct, hw: r.hw.pct, lesson: r.ls.pct };
@@ -941,4 +941,5 @@ h1{margin:3mm 0 0;font:700 46px 'Hind Siliguri','Nirmala UI',sans-serif;color:#0
     render();
   };
 };
+
 

@@ -3758,7 +3758,8 @@ ${list.map(receiptHtml).join("")}
               <td class="num"><button class="icon-btn" data-eb="${b.id}">✎</button><button class="icon-btn" data-db="${b.id}">✕</button></td></tr>`; }).join("") || '<tr><td colspan="6" class="empty">কোনো ব্যাচ নেই — "+ ব্যাচ যোগ" চাপুন</td></tr>'}
             </tbody></table></div></div>`;
         }).join("") || '<p class="empty">কোনো সেশন নেই — "নতুন সেশন খুলুন" চাপুন</p>'}
-      </div></div>`;    c.querySelectorAll(".courses-page table").forEach(table => { const labels = [...table.querySelectorAll("thead th")].map(th => th.textContent.trim()); table.querySelectorAll("tbody tr").forEach(tr => [...tr.cells].forEach((td, i) => { if (td.colSpan === 1) td.dataset.label = labels[i] || ""; })); });
+      </div></div>`;
+    c.querySelectorAll(".courses-page table").forEach(table => { const labels = [...table.querySelectorAll("thead th")].map(th => th.textContent.trim()); table.querySelectorAll("tbody tr").forEach(tr => [...tr.cells].forEach((td, i) => { if (td.colSpan === 1) td.dataset.label = labels[i] || ""; })); });
     $("#sessionCourseFee").onclick = sessionCourseFeeForm;
     $("#addS").onclick = () => sessionForm();
     $("#addCl").onclick = () => closureForm();
@@ -4013,6 +4014,7 @@ ${list.map(receiptHtml).join("")}
       <div class="tbl-wrap"><table><thead><tr><th>তারিখ</th><th>পোস্ট</th><th>ক্যাটাগরি</th><th>কুইজ</th><th>অবস্থা</th><th></th></tr></thead><tbody>
       ${list.map((d) => `<tr><td>${U.date(d.date)}</td><td><b>${esc(d.title)}</b><small>${esc(String(d.body || "").slice(0, 90))}</small></td><td>${esc(dailyCat(d.category))}</td><td>${(d.quiz || []).length ? bn(d.quiz.length) + "টি প্রশ্ন" : "—"}</td><td>${st(d)}</td>
         <td class="num">${d.status !== "draft" && d.date <= U.today() ? `<a class="icon-btn" href="/daily?post=${d.id}" target="_blank" rel="noopener" title="ওয়েবসাইটে দেখুন">↗</a>` : ""}<button class="icon-btn" data-ed="${d.id}">✎</button><button class="icon-btn" data-dd="${d.id}">✕</button></td></tr>`).join("") || '<tr><td colspan="6" class="empty">কোনো পোস্ট নেই — "+ নতুন পোস্ট" চাপুন</td></tr>'}</tbody></table></div></div>`;
+    c.querySelectorAll(".daily-admin table").forEach(table => { const labels = [...table.querySelectorAll("thead th")].map(th => th.textContent.trim()); table.querySelectorAll("tbody tr").forEach(tr => [...tr.cells].forEach((td, i) => { if (td.colSpan === 1) td.dataset.label = labels[i] || ""; })); });
     $("#addDaily").onclick = () => dailyForm();
     $("#dfCat").onchange = (e) => { dailyFilter.cat = e.target.value; daily(c); };
     $("#dfSt").onchange = (e) => { dailyFilter.status = e.target.value; daily(c); };
@@ -4483,5 +4485,6 @@ ${list.map(receiptHtml).join("")}
   $("#logoutBtn").onclick = async (e) => { e.preventDefault(); await api("/api/admin/logout", { body: {} }).catch(() => {}); location.reload(); };
   start();
 })();
+
 
 
