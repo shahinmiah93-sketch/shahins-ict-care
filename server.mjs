@@ -1056,7 +1056,7 @@ const AUTO_SMS_DEFS = {
  bookOrder:{title:"বইয়ের অর্ডার",event:"ওয়েবসাইটে অর্ডার জমা হলে",scoped:false,to:"student",tags:["প্রতিষ্ঠান","নাম","অর্ডার","টাকা"],template:"{প্রতিষ্ঠান}: Order #{অর্ডার} received. Total Tk {টাকা}. We will call you to confirm.",filter:"Book"},
  birthday:{title:"জন্মদিনের শুভেচ্ছা",event:"জন্মদিনে একবার",scoped:true,to:"original",from:0,until:24,tags:["প্রতিষ্ঠান","নাম","আইডি"],template:"Happy Birthday, {নাম}!\n\nWishing you happiness, success, and a wonderful year ahead. Keep learning, keep smiling, and keep moving toward your dreams.\n\nBest wishes,\nMd Shahin Miah (Mentor-ICT)",filter:"Birthday"},
  absence:{title:"অনুপস্থিতির বার্তা",event:"হাজিরায় অনুপস্থিত থাকলে, প্রতিদিন",scoped:true,to:"guardian",from:19,until:22,tags:["প্রতিষ্ঠান","নাম","আইডি","তারিখ"],template:"সম্মানিত অভিভাবক, {নাম} আজ {তারিখ} ক্লাসে অনুপস্থিত ছিল। — Shahin Sir",filter:"Absent"},
- progress:{title:"মাসের অগ্রগতি",event:"মাসের শেষ দিন",scoped:true,to:"guardian",from:20,until:22,tags:["প্রতিষ্ঠান","নাম","আইডি","মোটক্লাস","উপস্থিত","অনুপস্থিত","মোটপড়া","পেরেছে","মোটকাজ","কাজকরেছে","বাড়িরকাজ"],template:"সম্মানিত অভিভাবক, {নাম} এই মাসে মোট {মোটক্লাস}টি ক্লাসের মধ্যে {পেরেছে} দিন পড়া পেরেছে{বাড়িরকাজ}। — Shahin Sir",filter:"Monthly"},
+ progress:{title:"মাসের অগ্রগতি",event:"মাসের শেষ দিন",scoped:true,to:"guardian",from:20,until:22,tags:["প্রতিষ্ঠান","নাম","আইডি","মোটক্লাস","উপস্থিত","অনুপস্থিত","মোটপড়া","পেরেছে","মোটকাজ","কাজকরেছে"],hiddenTags:["বাড়িরকাজ"],template:"সম্মানিত অভিভাবক, {নাম} এ মাসে মোট {মোটক্লাস}টি ক্লাসের মধ্যে {উপস্থিত}টিতে উপস্থিত ছিল, {মোটপড়া} দিনের মধ্যে {পেরেছে} দিন পড়া পেরেছে এবং {মোটকাজ}টি বাড়ির কাজের মধ্যে {কাজকরেছে}টি সম্পন্ন করেছে। — Shahin Sir",filter:"Monthly"},
  dues:{title:"বকেয়া পরিশোধের বার্তা",event:"মাসের নির্ধারিত দিন",scoped:true,to:"both",from:10,until:22,day:1,tags:["প্রতিষ্ঠান","নাম","আইডি","বকেয়া"],template:"সম্মানিত অভিভাবক, {নাম}-এর বেতন বাবদ মোট {বকেয়া} টাকা বকেয়া রয়েছে। অনুগ্রহ করে ৩টি ক্লাসের মধ্যে পরিশোধ করবেন। — Shahin Sir",filter:"Fee"}
 };
 const autoSmsOn = key => smsCfg.automation?.enabled !== false && smsCfg.automation?.[key] !== false;
@@ -3382,7 +3382,7 @@ async function api(req, res, url) {
     const b=await readBody(req,30000), key=b.key, r=b.rule, def=AUTO_SMS_DEFS[key];
     const plain=x=>x && typeof x === "object" && !Array.isArray(x);
     if (!AUTO_SMS_KEYS.includes(key) || !plain(r) || typeof b.enabled !== "boolean" || typeof r.template !== "string" || !r.template.trim() || r.template.length>2000 || !["original","student","guardian","both"].includes(r.to) || (!def.scoped && r.to !== "student")) return send(res,400,{error:"বার্তা, প্রাপক ও চালু/বন্ধ অবস্থা সঠিকভাবে দিন"});
-    const allowedTags=new Set(def.tags);
+    const allowedTags=new Set([...def.tags,...(def.hiddenTags||[])]); // পুরনো সেভ করা বার্তার লুকানো ট্যাগও চলবে
     if ([...r.template.matchAll(/\{([^{}]+)\}/g)].some(m=>!allowedTags.has(m[1]))) return send(res,400,{error:"এই SMS-এর অনুমোদিত তথ্যের ট্যাগ ব্যবহার করুন"});
     if (["admission","onlineLogin"].includes(key) && !r.template.includes("{PIN}")) return send(res,400,{error:"লগইনের বার্তায় {PIN} রাখুন"});
     if (key === "admission" && !r.template.includes("{আইডি}")) return send(res,400,{error:"ভর্তির বার্তায় {আইডি} রাখুন"});
