@@ -12,3 +12,8 @@
 .hw-page .hw-check .exam-entry-table td:nth-child(2){grid-column:1/-1;font-size:16px;background:none;padding:0 0 8px;border-bottom:1px solid #e4ece7}.hw-page .hw-check .exam-entry-table td:nth-child(2)::before{display:none}.hw-page .hw-check .hw-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:0;width:100%;border:0;border-radius:0;overflow:visible}.hw-page .hw-check .hw-seg button{min-height:44px;border:1px solid #d1dfd8;border-radius:9px;padding:8px 3px;font:600 12px/1.5 var(--sans);white-space:normal}
 .hw-page .exam-entry-table td[colspan]{display:block;grid-column:1/-1;text-align:center}.hw-page .exam-entry-table td[colspan]::before{display:none}.hw-page .ex-rsum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hw-page .ex-rsum>span{min-width:0;padding:10px}.hw-page .ex-rsum>span:last-child:nth-child(odd){grid-column:1/-1}.hw-page .hw-form .rs-act{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hw-page .hw-form .rs-act .btn{width:100%;margin:0}
 }
+@media(max-width:650px){
+.ex-page.hw-page .hw-toolbar{grid-template-columns:minmax(0,1fr)!important;width:100%}.ex-page.hw-page .hw-toolbar .ln-filter,.ex-page.hw-page .hw-type-tabs{width:100%!important;max-width:none;justify-self:stretch}
+.ex-page.hw-page .hw-nav button.on{background:#ffdb7d!important;border-color:#ffdb7d!important;color:#273a43!important;box-shadow:none!important}
+.ex-page.hw-page .hw-type-tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important}.ex-page.hw-page .hw-type-tabs button{width:100%;min-width:0}
+}
