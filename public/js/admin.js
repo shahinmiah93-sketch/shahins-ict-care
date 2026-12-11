@@ -611,6 +611,31 @@ ${list.map(receiptHtml).join("")}
     achieversCtx(c, arg);
   };
   // SMS প্যানেল (admin-sms.js) — ব্যাচ / আইডি ধরে নিজের লেখা বার্তা বা পরীক্ষার ফলাফল
+  async function autoSmsPage(c) {
+    c.innerHTML = '<div class="card"><p>অটো SMS-এর সেটিংস আনা হচ্ছে…</p></div>';
+    try {
+      const response = await api("/api/admin/auto-sms"), config = response.config;
+      if (!c.isConnected) return;
+      const types = [
+        ["admission","ভর্তির ID ও PIN","ভর্তি নিশ্চিত হলে শিক্ষার্থীর নম্বরে, না থাকলে অভিভাবকের নম্বরে।"],
+        ["onlineLogin","অনলাইন কোর্সের লগইন","নতুন PIN তৈরি হলে অনলাইন শিক্ষার্থীর মোবাইলে।"],
+        ["payment","পেমেন্টের রসিদ","পেমেন্ট সেভ হলে শিক্ষার্থী ও অভিভাবককে রসিদের লিংক।"],
+        ["bookOrder","বইয়ের অর্ডার","ওয়েবসাইটে নতুন অর্ডার জমা হলে ক্রেতাকে।"],
+        ["birthday","জন্মদিনের শুভেচ্ছা","জন্মদিনে একবার; প্যানেলের শুভেচ্ছা নোটিশ আলাদাভাবে থাকবে।"],
+        ["absence","অনুপস্থিতির বার্তা","প্রতিদিন সন্ধ্যা ৭টা–রাত ১০টার মধ্যে অভিভাবককে।"],
+        ["progress","মাসের অগ্রগতি","মাসের শেষ দিন রাত ৮টা–১০টার মধ্যে অভিভাবককে।"],
+        ["dues","বকেয়া পরিশোধের বার্তা","মাসের ১ তারিখ সকাল ১০টা–রাত ১০টার মধ্যে বকেয়া থাকা শিক্ষার্থী ও অভিভাবককে।"]
+      ];
+      c.innerHTML = `<section class="card auto-sms-panel"><header><h2>অটো SMS নিয়ন্ত্রণ</h2><p>কোন বার্তা নিজে থেকে যাবে, সেটি এখান থেকে বেছে নিন।</p><span class="chip ${response.serviceLive ? "ok" : "bad"}">${response.serviceLive ? "SMS সার্ভিস চালু" : "SMS সার্ভিস বন্ধ / কনফিগার করা নেই"}</span></header><form id="autoSmsForm"><label class="auto-sms-master"><span><b>সব অটো SMS</b><small>বন্ধ করলে নিচের সব স্বয়ংক্রিয় বার্তা থামবে।</small></span><input type="checkbox" name="enabled"${config.enabled ? " checked" : ""}></label><div class="auto-sms-grid">${types.map(([key,title,note])=>`<label class="auto-sms-item"><span><b>${title}</b><small>${note}</small></span><input type="checkbox" name="${key}"${config[key] ? " checked" : ""}></label>`).join("")}</div><p class="auto-sms-note">এখানে বন্ধ করলেও হাতে পাঠানো SMS ও লগইন/নিরাপত্তার OTP চলবে। সেভ করলে নতুন SMS পাঠানো হবে না; শুধু পরবর্তী স্বয়ংক্রিয় বার্তার নিয়ম বদলাবে। ইতিমধ্যে গেটওয়েতে পাঠানো বার্তা ফেরানো যায় না। সময় বাংলাদেশ অনুযায়ী।</p><div class="auto-sms-footer"><span id="autoSmsStatus" role="status"></span><button class="btn gold" type="submit">সেটিংস সেভ করুন</button></div></form></section>`;
+      const form = $("#autoSmsForm",c), status = $("#autoSmsStatus",c);
+      form.onchange = () => {status.textContent="পরিবর্তন সেভ করা হয়নি";};
+      form.onsubmit = async event => {
+        event.preventDefault(); const button = $("button[type=submit]",form); button.disabled=true;
+        try { const body=Object.fromEntries(["enabled",...types.map(t=>t[0])].map(key=>[key,form.elements[key].checked])); await api("/api/admin/auto-sms",{body}); status.textContent="✓ সেটিংস সেভ হয়েছে"; toast("অটো SMS সেটিংস সেভ হয়েছে"); }
+        catch(error){status.textContent=error.message;toast(error.message,true);}finally{button.disabled=false;}
+      };
+    } catch(error) { if(c.isConnected)c.innerHTML=`<div class="card"><p>${esc(error.message)}</p></div>`; }
+  }
   let smsCtx = null;
   const smsPage = (c, arg) => {
     smsCtx = smsCtx || window.SICSms({ get DB() { return DB; }, load, opt, batchName, liveSessions });
@@ -679,6 +704,7 @@ ${list.map(receiptHtml).join("")}
     homework: ["বাড়ির কাজ / পড়া", (c, arg) => homeworkPage(c, arg)],
     books: ["বই ও শিট", booksPage],
     sms: ["SMS প্যানেল", smsPage],
+    autoSms: ["অটো SMS নিয়ন্ত্রণ", autoSmsPage],
     bloodbank: ["ব্লাড ব্যাংক", bloodBank],
     enquiries: ["ভর্তির খোঁজ", enquiries],
     leads: ["সম্ভাব্য শিক্ষার্থী", (c, arg) => leadsPage(c, arg)],
