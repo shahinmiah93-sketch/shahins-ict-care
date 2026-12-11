@@ -34,3 +34,4 @@ body:has(.setup-settings,.setup-teachers) #modal{width:calc(100vw - 24px);max-wi
 body:has(.setup-settings,.setup-teachers) #modal .fgrid{grid-template-columns:minmax(0,1fr);gap:13px}body:has(.setup-settings,.setup-teachers) #modal label{min-width:0;font-size:13px}body:has(.setup-settings,.setup-teachers) #modal .fgrid .wide{grid-column:1/-1}body:has(.setup-settings,.setup-teachers) #modal :is(input,select,textarea){min-width:0;max-width:100%}
 body:has(.setup-settings,.setup-teachers) #modalFoot{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px}body:has(.setup-settings,.setup-teachers) #modalErr{grid-column:1/-1;margin:0}body:has(.setup-settings,.setup-teachers) #modalErr:empty{display:none}body:has(.setup-settings,.setup-teachers) #modalFoot .btn{width:100%;margin:0;min-height:44px;white-space:normal}
 }
+@media(max-width:650px){.setup-settings .sc-pres [data-pre="all"]{grid-column:1/-1;width:100%}}
