@@ -40,7 +40,7 @@ window.SICBanners = function (X) {
   function render() {
     if (!C) return;
     const l = list(), live = l.filter((b) => b.active && b.image), secs = Number(DB().settings.bannerSeconds) || 5;
-    C.innerHTML = `<div class="ex-page">
+    C.innerHTML = `<div class="ex-page bn-page">
       <section class="ln-banner"><div><span class="eyebrow">ওয়েবসাইটের মূল পাতা</span><h2>বিজ্ঞাপন স্লাইডার</h2>
         <p>নোটিশের নিচের বড় স্লাইডারে যে ছবিগুলো ঘুরবে। মাঝে একটা বড় দেখায়, দুই পাশে আগের ও পরের ছবি উঁকি দেয়, নিজে থেকে লুপে ঘোরে।</p>
         <div class="ln-nums"><span><b>${bn(l.length)}</b>মোট</span><span><b>${bn(live.length)}</b>দেখাচ্ছে</span><span><b>${bn(secs)}</b>সেকেন্ড পরপর বদলায়</span></div></div>
@@ -106,3 +106,4 @@ window.SICBanners = function (X) {
   }
   return function bannersPage(c) { C = c; c.onclick = onClick; c.onchange = onChange; render(); };
 };
+

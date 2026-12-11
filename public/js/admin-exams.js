@@ -77,7 +77,7 @@ window.SICExams = function (X) {
     if (!C) return;
     const all = items(), it = S.open && all.find((i) => i.key === S.open);
     if (S.open && !it) S.open = "";
-    C.innerHTML = `<div class="ex-page">${it ? detail(it) : head(all) + body(all)}</div>`;
+    C.innerHTML = `<div class="ex-page exam-admin-page">${it ? detail(it) : head(all) + body(all)}</div>`;
     if (focusAfter) { const el = $(focusAfter, C); if (el) { el.focus(); if (el.setSelectionRange && el.value) el.setSelectionRange(el.value.length, el.value.length); } focusAfter = ""; }
   }
   function head(all) {
@@ -909,3 +909,4 @@ window.SICExams = function (X) {
     render();
   };
 };
+
