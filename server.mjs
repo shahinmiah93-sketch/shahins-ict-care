@@ -1050,7 +1050,8 @@ let smsCfg = readJson(SMS_FILE, null) || { apiKey: "", senderId: "", enabled: fa
 const smsOn = () => !!(smsCfg.enabled && smsCfg.apiKey && smsCfg.senderId);
 const AUTO_SMS_KEYS = ["admission", "onlineLogin", "payment", "bookOrder", "birthday", "absence", "progress", "dues"];
 const autoSmsOn = key => smsCfg.automation?.enabled !== false && smsCfg.automation?.[key] !== false;
-const autoSmsConfig = () => ({enabled:smsCfg.automation?.enabled !== false,...Object.fromEntries(AUTO_SMS_KEYS.map(key=>[key,smsCfg.automation?.[key] !== false]))});
+const autoSmsConfig = () => ({enabled:smsCfg.automation?.enabled !== false,...Object.fromEntries(AUTO_SMS_KEYS.map(key=>[key,smsCfg.automation?.[key] !== false])),absenceScope:smsCfg.automation?.absenceScope || {sessions:{},batches:{}}});
+const autoAbsenceAllowed = student => autoSmsOn("absence") && !!student && smsCfg.automation?.absenceScope?.sessions?.[student.session] !== false && smsCfg.automation?.absenceScope?.batches?.[student.batchId] !== false;
 
 const SMS_BASE = process.env.SMS_BASE || "https://bulksmsbd.net/api"; // পরীক্ষার সময় নকল সার্ভারে পাঠাতে
 const SMS_CODES = { 1001: "নম্বর ঠিক নেই", 1002: "Sender ID ঠিক নেই বা চালু হয়নি", 1003: "সব তথ্য দেওয়া হয়নি", 1005: "BulkSMSBD-এর ভেতরের সমস্যা", 1006: "ব্যালেন্সের মেয়াদ শেষ", 1007: "ব্যালেন্স নেই — রিচার্জ করুন", 1011: "API key ঠিক নেই", 1031: "অ্যাকাউন্ট এখনো যাচাই হয়নি", 1032: "এই কম্পিউটারের IP BulkSMSBD-তে whitelist করা নেই" };
@@ -3352,10 +3353,13 @@ async function api(req, res, url) {
   // SMS সার্ভিস (BulkSMSBD) — API key, Sender ID, চালু / বন্ধ; পরীক্ষার SMS; ব্যালেন্স
   if (p === "/api/admin/auto-sms" && ["GET","POST"].includes(m)) {
     if (m === "POST") {
-      const body = await readBody(req,5000), allowed = ["enabled",...AUTO_SMS_KEYS];
-      if (!body || allowed.some(key=>typeof body[key] !== "boolean") || Object.keys(body).some(key=>!allowed.includes(key))) return send(res,400,{error:"সব SMS অপশনের চালু বা বন্ধ অবস্থা দিন"});
+      const body = await readBody(req,30000), allowed = ["enabled",...AUTO_SMS_KEYS];
+      if (!body || allowed.some(key=>typeof body[key] !== "boolean") || Object.keys(body).some(key=>!allowed.includes(key) && key !== "absenceScope")) return send(res,400,{error:"সব SMS অপশনের চালু বা বন্ধ অবস্থা দিন"});
+      const scope = body.absenceScope ?? smsCfg.automation?.absenceScope ?? {sessions:{},batches:{}};
+      const plain = value => value && typeof value === "object" && !Array.isArray(value);
+      if (!plain(scope) || !plain(scope.sessions) || !plain(scope.batches) || Object.keys(scope).some(k=>!["sessions","batches"].includes(k)) || [scope.sessions,scope.batches].some(map=>Object.entries(map).some(([key,value])=>key.length>100 || ["__proto__","constructor","prototype"].includes(key) || typeof value !== "boolean"))) return send(res,400,{error:"সেশন ও ব্যাচের সঠিক চালু/বন্ধ অবস্থা দিন"});
       const previous = smsCfg;
-      smsCfg = {...smsCfg,automation:Object.fromEntries(allowed.map(key=>[key,body[key]]))};
+      smsCfg = {...smsCfg,automation:{...Object.fromEntries(allowed.map(key=>[key,body[key]])),absenceScope:scope}};
       try { writeJsonAtomic(SMS_FILE,smsCfg); } catch(error) { smsCfg=previous; throw error; }
     }
     return send(res,200,{config:autoSmsConfig(),serviceLive:smsOn()});
@@ -4670,11 +4674,11 @@ async function sendAbsentSms() {
     db.absentSent = { [day]: sent }; // আগের দিনগুলোর হিসাব রাখার দরকার নেই
     for (const sid of ids) {
       const s = absentStudent(day, sid);
-      if (!s) continue;
+      if (!autoAbsenceAllowed(s)) continue;
       sent.push(s.id); // আগে চিহ্ন, যাতে পরের মিনিটে আবার না যায়
       const phone = [s.guardianPhone, s.fatherPhone, s.motherPhone].map(phoneOf).find((n) => /^01\d{9}$/.test(n));
       if (!phone) { console.error("অনুপস্থিতির SMS: অভিভাবকের নম্বর নেই", s.id); continue; }
-      try { await sendSms(phone, `সম্মানিত অভিভাবক, ${s.name} আজ ${date} ক্লাসে অনুপস্থিত ছিল। — Shahin Sir`, `অনুপস্থিত — ${s.id}, ${day}`, "Absent", () => autoSmsOn("absence") && !!absentStudent(day, sid)); }
+      try { await sendSms(phone, `সম্মানিত অভিভাবক, ${s.name} আজ ${date} ক্লাসে অনুপস্থিত ছিল। — Shahin Sir`, `অনুপস্থিত — ${s.id}, ${day}`, "Absent", () => autoAbsenceAllowed(absentStudent(day, sid))); }
       catch (e) { console.error("অনুপস্থিতির SMS:", s.id, e.message); }
     }
     saveDb();
