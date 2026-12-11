@@ -53,6 +53,7 @@ window.SICHomework = function (X) {
       ${S.tab === "new" ? "" : `<div class="hw-toolbar"><div class="hw-type-tabs" aria-label="তালিকায় দেখুন">${[["", "সব"], ["homework", "বাড়ির কাজ"], ["lesson", "ক্লাসের পড়া"]].map(([k,t]) => `<button type="button" data-kind="${k}" aria-pressed="${S.f.kind === k}" class="${S.f.kind === k ? "on" : ""}">${t}</button>`).join("")}</div>
       <div class="ln-filter"><label>সেশন<select data-f="session">${X.opt(DB().sessions.map((s) => [s.name, s.name]), session())}</select></label><label>ব্যাচ<select data-f="batch">${X.opt([["", "সব ব্যাচ"], ...batches().map((b) => [b.id, U.batchLabel(b)])], S.f.batch)}</select></label></div></div>`}
       ${({ new: formTab, list: listTab, edit: editTab, check: checkTab, stats: statsTab })[S.tab]()}</div>`;
+    C.querySelectorAll("table").forEach(table => { const labels = [...table.querySelectorAll("thead th")].map(th => th.textContent.trim()); table.querySelectorAll("tbody tr").forEach(tr => [...tr.cells].forEach((td,i) => { if(td.colSpan === 1) td.dataset.label = labels[i] || ""; })); });
   }
 
   // ================= কাজ দিন =================
@@ -341,3 +342,4 @@ window.SICHomework = function (X) {
     render();
   };
 };
+
