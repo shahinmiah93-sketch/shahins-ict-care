@@ -196,6 +196,7 @@ window.SICLeads = function (X) {
         <button type="button" class="btn gold" data-tab="add">＋ নতুন যোগ করুন</button></section>
       <div class="ln-tabs">${tabs.map(([k, t, n]) => `<button type="button" data-tab="${k}" class="${S.tab === k ? "on" : ""}">${t}${n !== undefined ? ` <i>${bn(n)}</i>` : ""}</button>`).join("")}</div>
       ${({ list: listTab, follow: followTab, add: formTab, import: importTab, stats: statsTab, sms: smsTab })[S.tab]()}</div>`;
+    C.querySelectorAll("table").forEach(table=>{const labels=[...table.querySelectorAll("thead th")].map(th=>th.textContent.trim());table.querySelectorAll("tbody tr").forEach(tr=>[...tr.cells].forEach((td,i)=>{if(td.colSpan===1)td.dataset.label=labels[i]||"";}));});
   }
   const quick = async (l, patch, msg) => { try { await X.save("leads", { ...l, ...patch }, l.id); await X.load(); render(); toast(msg); } catch (e) { toast(e.message, true); } };
   function onClick(e) {
@@ -242,3 +243,4 @@ window.SICLeads = function (X) {
     render();
   };
 };
+

@@ -657,7 +657,7 @@ ${list.map(receiptHtml).join("")}
     const k = SEC_ALIAS[key] || key, sec = SECTIONS.find(([, tabs]) => tabs.some(([t]) => t === k));
     if (!sec) return c;
     // সম্ভারুণের ধাঁচে: বাঁয়ে ভাগের নাম, তারপর প্রতিটা বোতাম আলাদা হালকা রঙে; খোলা পাতারটা উজ্জ্বল, সাদা রিং
-    c.innerHTML = `<nav class="sec-tabs no-print"><span class="sec-name">${SEC_NAME[sec[0]]}</span>${sec[1].map(([t, label, bid], i) => `<a href="#${t}" class="sec-b c${i % 6}${t === k ? " on" : ""}">${label}${badgeText(bid) ? ` <b class="sec-n">${esc(badgeText(bid))}</b>` : ""}</a>`).join("")}</nav><div class="ex-sub-page"></div>`;
+    c.innerHTML = `<nav class="sec-tabs no-print"><span class="sec-name">${SEC_NAME[sec[0]]}</span>${sec[1].map(([t, label, bid], i) => `<a href="#${t}" class="sec-b c${i % 6}${t === k ? " on" : ""}">${label}${badgeText(bid) ? ` <b class="sec-n">${esc(badgeText(bid))}</b>` : ""}</a>`).join("")}</nav><div class="ex-sub-page${sec[0] === "admission" ? " admission-pages" : ""}"></div>`;
     return $(".ex-sub-page", c);
   }
 
@@ -1017,6 +1017,7 @@ ${list.map(receiptHtml).join("")}
         <td>${appChip(a.status)}${a.note ? `<small>${esc(a.note)}</small>` : ""}</td>
         <td class="num" style="white-space:nowrap"><button class="btn sm gold" data-oview="${a.id}">✎ অবস্থা</button> <button class="icon-btn" title="মুছুন" data-odel="${a.id}">✕</button></td></tr>`).join("")
         || `<tr><td colspan="9" class="empty">এই তালিকায় কোনো আবেদন নেই। আবেদন আসবে ওয়েবসাইটের অনলাইন মডিউলের "কোর্সটি কিনুন" থেকে।</td></tr>`;
+      const table = $("#oarows").closest("table"); const labels = [...table.querySelectorAll("thead th")].map(th=>th.textContent.trim()); table.querySelectorAll("tbody tr").forEach(tr=>[...tr.cells].forEach((td,i)=>{ if(td.colSpan===1)td.dataset.label=labels[i]||""; }));
     };
     draw();
     $("#oas").onchange = draw; $("#oaq").oninput = draw;
@@ -1052,6 +1053,7 @@ ${list.map(receiptHtml).join("")}
         <td>${appChip(a.status)}</td>
         <td class="num" style="white-space:nowrap">${a.status !== "approved" ? `<button class="btn sm gold" data-approve="${a.id}">ভর্তি করুন</button> ` : ""}<button class="icon-btn" title="বিস্তারিত" data-view="${a.id}">দেখুন</button><button class="icon-btn" title="মুছুন" data-del="${a.id}">✕</button></td></tr>`).join("")
         || `<tr><td colspan="7" class="empty">এই তালিকায় কোনো আবেদন নেই। আবেদন আসবে ওয়েবসাইটের <a href="/apply" target="_blank">অনলাইন ভর্তি</a> পেজ থেকে।</td></tr>`;
+      const table = $("#arows").closest("table"); const labels = [...table.querySelectorAll("thead th")].map(th=>th.textContent.trim()); table.querySelectorAll("tbody tr").forEach(tr=>[...tr.cells].forEach((td,i)=>{ if(td.colSpan===1)td.dataset.label=labels[i]||""; }));
     };
     draw();
     $("#as").onchange = draw; $("#aq").oninput = draw;
@@ -4488,6 +4490,7 @@ ${list.map(receiptHtml).join("")}
   $("#logoutBtn").onclick = async (e) => { e.preventDefault(); await api("/api/admin/logout", { body: {} }).catch(() => {}); location.reload(); };
   start();
 })();
+
 
 
 
