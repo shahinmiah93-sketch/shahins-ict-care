@@ -63,3 +63,8 @@
 .daily-admin .tbl-wrap{border:0;overflow:visible}.daily-admin table,.daily-admin tbody{display:block;min-width:0;width:100%;border:0!important}.daily-admin thead{display:none}
 .daily-admin tbody tr{display:grid;grid-template-columns:1fr;gap:0;padding:10px;border:1px solid #d8e4df;border-radius:10px;margin:10px 0}.daily-admin td{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:9px 3px;border:0;min-width:0;white-space:normal;text-align:right}.daily-admin td::before{content:attr(data-label);flex:none;color:#6b8076;font-size:12px}.daily-admin td[colspan]{display:block;text-align:center;font-size:13px}.daily-admin td[colspan]::before{display:none}.daily-admin td:last-child:not([colspan]){justify-content:flex-end;border-top:1px solid #e5ece8}.daily-admin td small{display:block}.courses-page table{border:0!important}
 }
+@media(max-width:650px){
+:is(.sms-page,.th-page) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){box-sizing:border-box;width:100%;min-width:0;max-width:100%;border:1px solid #cadcd3;border-radius:10px;padding:10px 11px;background:#fff;color:#234d42;font:400 14px/1.6 var(--sans);min-height:44px}
+:is(.sms-page,.th-page) :is(input,select,textarea):focus{outline:none;border-color:#338c70;box-shadow:0 0 0 3px #338c7014}
+.th-page .ld-grid label{display:grid;gap:6px;font-size:13px;line-height:1.6}.th-page .ld-grid .span2{grid-column:1/-1}
+}
