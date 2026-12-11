@@ -534,7 +534,7 @@ async function sslConfirm(f) {
     if (ok) {
       a.pay = { ...a.pay, status: "paid", channel: str(v.card_type, 60), bankTranId: str(v.bank_tran_id, 80), valId: str(v.val_id, 100), paidAt: new Date().toISOString() };
       const had = a.studentId, st = admitOnline(a);
-      if (st && !had && autoSmsOn("admission")) await smsStudentLogin(st);
+      if (st && !had && autoSmsOn("admission")) await smsStudentLogin(st,true);
       saveDb();
     }
   } catch (e) { console.error("SSLCommerz যাচাই হয়নি:", e.message); }
@@ -1049,10 +1049,24 @@ const SMS_FILE = path.join(DATA, "sms.json");
 let smsCfg = readJson(SMS_FILE, null) || { apiKey: "", senderId: "", enabled: false };
 const smsOn = () => !!(smsCfg.enabled && smsCfg.apiKey && smsCfg.senderId);
 const AUTO_SMS_KEYS = ["admission", "onlineLogin", "payment", "bookOrder", "birthday", "absence", "progress", "dues"];
+const AUTO_SMS_DEFS = {
+ admission:{title:"ভর্তির ID ও PIN",event:"ভর্তি নিশ্চিত হলে",scoped:true,to:"original",tags:["প্রতিষ্ঠান","নাম","আইডি","PIN"],template:"{প্রতিষ্ঠান}: Admission complete. Student ID: {আইডি}, PIN: {PIN}. Use these to log in to the Student Panel. Do not share.",filter:"ID/PIN"},
+ onlineLogin:{title:"অনলাইন কোর্সের লগইন",event:"নতুন অনলাইন লগইন PIN তৈরি হলে",scoped:false,to:"student",tags:["প্রতিষ্ঠান","নাম","মোবাইল","PIN"],template:"{প্রতিষ্ঠান}: Online course login - Mobile: {মোবাইল}, PIN: {PIN}. Do not share.",filter:"ID/PIN"},
+ payment:{title:"পেমেন্টের রসিদ",event:"পেমেন্ট সেভ হলে",scoped:true,to:"both",tags:["প্রতিষ্ঠান","নাম","আইডি","টাকা","রসিদ","লিংক"],template:"{প্রতিষ্ঠান}\nWe received Tk {টাকা} for {নাম}'s fees.\nReceipt No. {রসিদ}\nDownload your receipt: {লিংক}",filter:"Payment"},
+ bookOrder:{title:"বইয়ের অর্ডার",event:"ওয়েবসাইটে অর্ডার জমা হলে",scoped:false,to:"student",tags:["প্রতিষ্ঠান","নাম","অর্ডার","টাকা"],template:"{প্রতিষ্ঠান}: Order #{অর্ডার} received. Total Tk {টাকা}. We will call you to confirm.",filter:"Book"},
+ birthday:{title:"জন্মদিনের শুভেচ্ছা",event:"জন্মদিনে একবার",scoped:true,to:"original",from:0,until:24,tags:["প্রতিষ্ঠান","নাম","আইডি"],template:"Happy Birthday, {নাম}!\n\nWishing you happiness, success, and a wonderful year ahead. Keep learning, keep smiling, and keep moving toward your dreams.\n\nBest wishes,\nMd Shahin Miah (Mentor-ICT)",filter:"Birthday"},
+ absence:{title:"অনুপস্থিতির বার্তা",event:"হাজিরায় অনুপস্থিত থাকলে, প্রতিদিন",scoped:true,to:"guardian",from:19,until:22,tags:["প্রতিষ্ঠান","নাম","আইডি","তারিখ"],template:"সম্মানিত অভিভাবক, {নাম} আজ {তারিখ} ক্লাসে অনুপস্থিত ছিল। — Shahin Sir",filter:"Absent"},
+ progress:{title:"মাসের অগ্রগতি",event:"মাসের শেষ দিন",scoped:true,to:"guardian",from:20,until:22,tags:["প্রতিষ্ঠান","নাম","আইডি","মোটক্লাস","পেরেছে","বাড়িরকাজ"],template:"সম্মানিত অভিভাবক, {নাম} এই মাসে মোট {মোটক্লাস}টি ক্লাসের মধ্যে {পেরেছে} দিন পড়া পেরেছে{বাড়িরকাজ}। — Shahin Sir",filter:"Monthly"},
+ dues:{title:"বকেয়া পরিশোধের বার্তা",event:"মাসের নির্ধারিত দিন",scoped:true,to:"both",from:10,until:22,day:1,tags:["প্রতিষ্ঠান","নাম","আইডি","বকেয়া"],template:"সম্মানিত অভিভাবক, {নাম}-এর বেতন বাবদ মোট {বকেয়া} টাকা বকেয়া রয়েছে। অনুগ্রহ করে ৩টি ক্লাসের মধ্যে পরিশোধ করবেন। — Shahin Sir",filter:"Fee"}
+};
 const autoSmsOn = key => smsCfg.automation?.enabled !== false && smsCfg.automation?.[key] !== false;
-const autoSmsConfig = () => ({enabled:smsCfg.automation?.enabled !== false,...Object.fromEntries(AUTO_SMS_KEYS.map(key=>[key,smsCfg.automation?.[key] !== false])),absenceScope:smsCfg.automation?.absenceScope || {sessions:{},batches:{}}});
-const autoAbsenceAllowed = student => autoSmsOn("absence") && !!student && smsCfg.automation?.absenceScope?.sessions?.[student.session] !== false && smsCfg.automation?.absenceScope?.batches?.[student.batchId] !== false;
-
+const autoSmsRule = key => ({...AUTO_SMS_DEFS[key],scope:key === "absence" ? smsCfg.automation?.absenceScope || {sessions:{},batches:{}} : {sessions:{},batches:{}},...(smsCfg.automation?.rules?.[key] || {})});
+const autoSmsAllowed = (key,student) => {const rule=autoSmsRule(key);return autoSmsOn(key) && (!rule.scoped || (!!student && rule.scope.sessions?.[student.session] !== false && rule.scope.batches?.[student.batchId] !== false));};
+const autoSmsConfig = () => ({enabled:smsCfg.automation?.enabled !== false,...Object.fromEntries(AUTO_SMS_KEYS.map(key=>[key,smsCfg.automation?.[key] !== false])),absenceScope:smsCfg.automation?.absenceScope || {sessions:{},batches:{}},rules:Object.fromEntries(AUTO_SMS_KEYS.map(key=>[key,autoSmsRule(key)]))});
+const autoAbsenceAllowed = student => autoSmsAllowed("absence",student);
+const autoSmsWindow = (key,hour) => {const r=autoSmsRule(key);return hour >= r.from && hour < r.until;};
+const autoSmsText = (key,student,extra={}) => {const vars={"প্রতিষ্ঠান":smsBrand(),"নাম":student?.name || "","আইডি":student?.id || "","মোবাইল":student?.phone || "","PIN":student?.pin || "",...extra};return autoSmsRule(key).template.replace(/\{([^{}]+)\}/g,(tag,k)=>Object.hasOwn(vars,k)?String(vars[k]):tag);};
+const autoSmsPhones = (key,student,original=[]) => {const to=autoSmsRule(key).to, guardian=[student?.guardianPhone,student?.fatherPhone,student?.motherPhone].map(phoneOf).find(n=>/^01\d{9}$/.test(n));const phones=[...new Set((to === "original" ? original : to === "student" ? [student?.phone] : to === "guardian" ? [guardian] : [student?.phone,student?.guardianPhone]).map(phoneOf).filter(n=>/^01\d{9}$/.test(n)))];return to === "original" ? phones.slice(0,1) : phones;};
 const SMS_BASE = process.env.SMS_BASE || "https://bulksmsbd.net/api"; // পরীক্ষার সময় নকল সার্ভারে পাঠাতে
 const SMS_CODES = { 1001: "নম্বর ঠিক নেই", 1002: "Sender ID ঠিক নেই বা চালু হয়নি", 1003: "সব তথ্য দেওয়া হয়নি", 1005: "BulkSMSBD-এর ভেতরের সমস্যা", 1006: "ব্যালেন্সের মেয়াদ শেষ", 1007: "ব্যালেন্স নেই — রিচার্জ করুন", 1011: "API key ঠিক নেই", 1031: "অ্যাকাউন্ট এখনো যাচাই হয়নি", 1032: "এই কম্পিউটারের IP BulkSMSBD-তে whitelist করা নেই" };
 // SMS-এর ভাগ (যে ভাগ ধরে BulkSMSBD ব্যালেন্স কাটে): বাংলা ৭০ অক্ষরে ১টা, বড় হলে ৬৭-তে ১টা; শুধু ইংরেজি ১৬০ / ১৫৩
@@ -1114,16 +1128,16 @@ async function notifyPaymentReceipts(items) {
   for (const p of items) {
     if (!p.receiptToken) continue;
     const student = db.students.find((s) => s.id === p.studentId);
-    if (!student) continue;
+    if (!student || !autoSmsAllowed("payment",student)) continue;
     const name = str(student.nameEn, 100).replace(/[^ -~]/g, "").trim() || "student " + student.id;
     const code = paymentCode(p);
     const link = "https://shahinictcare.com/api/r/" + p.receiptToken;
-    const message = [smsBrand(), "We received Tk " + p.amount + " for " + name + "'s fees.", "Receipt No. " + code, "Download your receipt: " + link].join("\n");
-    for (const phone of resultPhones(student)) deliveries.push({ phone, message, code });
+    const message = autoSmsText("payment",student,{"নাম":name,"টাকা":p.amount,"রসিদ":code,"লিংক":link});
+    for (const phone of autoSmsPhones("payment",student,resultPhones(student))) deliveries.push({ phone, message, code, student });
   }
   for (let i = 0; i < deliveries.length; i += 10) {
-    await Promise.allSettled(deliveries.slice(i, i + 10).map(({ phone, message, code }) =>
-      sendSms(phone, message, "Payment receipt " + code, "Payment", () => autoSmsOn("payment"))));
+    await Promise.allSettled(deliveries.slice(i, i + 10).map(({ phone, message, code, student }) =>
+      sendSms(phone, message, "Payment receipt " + code, "Payment", () => autoSmsAllowed("payment",student))));
   }
   if (deliveries.length) saveDb();
 }
@@ -1213,8 +1227,21 @@ function sendPaymentReceipt(res, payment, download) {
   res.end('<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Money Receipt ' + code + '</title><link rel="stylesheet" href="/css/payment-receipt.css"><script defer src="/vendor/html2canvas-1.4.1.min.js"></script><script defer src="/js/payment-receipt.js"></script><div class="pb"><button type="button" id="download-receipt" data-code="' + code + '"' + (download ? ' data-auto-download' : '') + '>PDF ডাউনলোড</button> <button type="button" id="print-receipt">প্রিন্ট</button> <span role="status"></span></div><main class="receipt-view">' + receiptHtml(payment) + '</main></html>');
 }
 
-const smsStudentLogin = (s) => smsLogin(s, `${smsBrand()}: Admission complete. Student ID: ${s.id}, PIN: ${s.pin}. Use these to log in to the Student Panel. Do not share.`, `ভর্তি — আইডি ${s.id}, PIN ••••`, [s.phone, s.guardianPhone]);
-const smsLearnerLogin = (l) => smsLogin(l, `${smsBrand()}: Online course login - Mobile: ${l.phone}, PIN: ${l.pin}. Do not share.`, `অনলাইন কোর্স — ${l.phone}, PIN ••••`, [l.phone]);
+const autoLoginInFlight = new WeakMap();
+async function autoLoginSms(key,student,original,log) {
+ if(autoLoginInFlight.has(student)) return autoLoginInFlight.get(student);
+ const task=(async()=>{
+  if(!autoSmsAllowed(key,student)) return (student.loginSms={ok:false,status:"disabled",error:"এই শিক্ষার্থীর অটো SMS বন্ধ আছে"});
+  const phones=autoSmsPhones(key,student,original); if(!phones.length)return (student.loginSms={ok:false,error:"সঠিক মোবাইল নম্বর নেই"});
+  let result;
+  for(const phone of phones){if(!autoSmsAllowed(key,student))break;const copy={};result=await smsLogin(copy,autoSmsText(key,student),log,[phone]);if(!result.ok)break;}
+  return (student.loginSms=result || {ok:false,status:"disabled",error:"অটো SMS বন্ধ করা হয়েছে"});
+ })();
+ autoLoginInFlight.set(student,task);
+ try{return await task;}finally{autoLoginInFlight.delete(student);}
+}
+const smsStudentLogin = (s,automatic=false) => automatic ? autoLoginSms("admission",s,[s.phone,s.guardianPhone],`ভর্তি — আইডি ${s.id}, PIN ••••`) : smsLogin(s, `${smsBrand()}: Admission complete. Student ID: ${s.id}, PIN: ${s.pin}. Use these to log in to the Student Panel. Do not share.`, `ভর্তি — আইডি ${s.id}, PIN ••••`, [s.phone,s.guardianPhone]);
+const smsLearnerLogin = (l,automatic=false) => automatic ? autoLoginSms("onlineLogin",l,[l.phone],`অনলাইন কোর্স — ${l.phone}, PIN ••••`) : smsLogin(l, `${smsBrand()}: Online course login - Mobile: ${l.phone}, PIN: ${l.pin}. Do not share.`, `অনলাইন কোর্স — ${l.phone}, PIN ••••`, [l.phone]);
 // ফলাফলের SMS: নম্বর, পাস / ফেল, মেধাক্রম। key বদলালে (নম্বর সংশোধন) আবার পাঠানো যায়; নম্বর বাকি থাকলে null
 function resultSmsOf(ex, s) {
   const row = EC.results(ex).rows.find((r) => r.sid === s.id), arr = (ex.marks || {})[s.id] || [];
@@ -2547,7 +2574,7 @@ async function api(req, res, url) {
     const o = { id: uid("bor"), orderNo: nextNo(db.bookOrders, "orderNo", 1000), ...v, pickup, lines: L.lines, subtotal, delivery, total: subtotal + delivery, status: "new", saleId: "", createdAt: new Date().toISOString() };
     db.bookOrders.push(o); bookHits.set(ip, [...hits, now]);
     saveDb();
-    if (smsOn() && autoSmsOn("bookOrder")) sendSms(o.phone, `${smsBrand()}: Order #${o.orderNo} received. Total Tk ${o.total}. We will call you to confirm.`, `বইয়ের অর্ডার — #${o.orderNo}`, "Book").then(saveDb, (e) => console.error("অর্ডারের SMS:", e.message));
+    if (smsOn() && autoSmsOn("bookOrder")) sendSms(o.phone, autoSmsText("bookOrder",o,{"অর্ডার":o.orderNo,"টাকা":o.total}), `বইয়ের অর্ডার — #${o.orderNo}`, "Book").then(saveDb, (e) => console.error("অর্ডারের SMS:", e.message));
     return send(res, 200, { ok: true, orderNo: o.orderNo, total: o.total, delivery: o.delivery });
   }
   if (p === "/api/books/track" && m === "GET") {
@@ -2823,7 +2850,7 @@ async function api(req, res, url) {
     let smsSent = false;
     if (freshPin && smsOn() && autoSmsOn("onlineLogin")) {
       const key = "ip:" + clientIp(req), now = Date.now(), byIp = (otpSent.get(key) || []).filter((t) => now - t < 3600e3);
-      if (byIp.length < 10) { otpSent.set(key, [...byIp, now]); smsSent = (await smsLearnerLogin(me)).ok; saveDb(); }
+      if (byIp.length < 10) { otpSent.set(key, [...byIp, now]); smsSent = (await smsLearnerLogin(me,true)).ok; saveDb(); }
     }
     return send(res, 200, { ok: true, status: en.status, pin: freshPin || "", smsSent, name: me.name });
   }
@@ -3351,6 +3378,24 @@ async function api(req, res, url) {
   }
   // পেমেন্ট গেটওয়ে (SSLCommerz) — পাসওয়ার্ড কখনো ফেরত পাঠানো হয় না, শুধু "দেওয়া আছে কিনা"
   // SMS সার্ভিস (BulkSMSBD) — API key, Sender ID, চালু / বন্ধ; পরীক্ষার SMS; ব্যালেন্স
+  if (p === "/api/admin/auto-sms-rule" && m === "POST") {
+    const b=await readBody(req,30000), key=b.key, r=b.rule, def=AUTO_SMS_DEFS[key];
+    const plain=x=>x && typeof x === "object" && !Array.isArray(x);
+    if (!AUTO_SMS_KEYS.includes(key) || !plain(r) || typeof b.enabled !== "boolean" || typeof r.template !== "string" || !r.template.trim() || r.template.length>2000 || !["original","student","guardian","both"].includes(r.to) || (!def.scoped && r.to !== "student")) return send(res,400,{error:"বার্তা, প্রাপক ও চালু/বন্ধ অবস্থা সঠিকভাবে দিন"});
+    const allowedTags=new Set(def.tags);
+    if ([...r.template.matchAll(/\{([^{}]+)\}/g)].some(m=>!allowedTags.has(m[1]))) return send(res,400,{error:"এই SMS-এর অনুমোদিত তথ্যের ট্যাগ ব্যবহার করুন"});
+    if (["admission","onlineLogin"].includes(key) && !r.template.includes("{PIN}")) return send(res,400,{error:"লগইনের বার্তায় {PIN} রাখুন"});
+    if (key === "admission" && !r.template.includes("{আইডি}")) return send(res,400,{error:"ভর্তির বার্তায় {আইডি} রাখুন"});
+    if (key === "payment" && !r.template.includes("{লিংক}")) return send(res,400,{error:"রসিদের বার্তায় {লিংক} রাখুন"});
+    const scope=r.scope || {sessions:{},batches:{}};
+    if (!plain(scope.sessions) || !plain(scope.batches) || [scope.sessions,scope.batches].some(map=>Object.entries(map).some(([k,v])=>k.length>100 || ["__proto__","prototype","constructor"].includes(k) || typeof v!=="boolean"))) return send(res,400,{error:"সেশন ও ব্যাচের অবস্থা সঠিক নয়"});
+    if (def.from!==undefined && (!Number.isInteger(r.from) || !Number.isInteger(r.until) || r.from<0 || r.until>24 || r.from>=r.until)) return send(res,400,{error:"শুরুর ঘণ্টা ০–২৩, শেষের ঘণ্টা ১–২৪ এবং শেষ শুরুর পরে হতে হবে"});
+    if (key === "dues" && (!Number.isInteger(r.day) || r.day<1 || r.day>28)) return send(res,400,{error:"মাসের দিন ১–২৮ এর মধ্যে দিন"});
+    const previous=smsCfg, rule={template:r.template.trim(),to:r.to,scope,...(def.from!==undefined?{from:r.from,until:r.until}:{}),...(key === "dues"?{day:r.day}:{})};
+    smsCfg={...smsCfg,automation:{...smsCfg.automation,[key]:b.enabled,rules:{...smsCfg.automation?.rules,[key]:rule}}};
+    try{writeJsonAtomic(SMS_FILE,smsCfg);}catch(error){smsCfg=previous;throw error;}
+    return send(res,200,{ok:true});
+  }
   if (p === "/api/admin/auto-sms" && ["GET","POST"].includes(m)) {
     if (m === "POST") {
       const body = await readBody(req,30000), allowed = ["enabled",...AUTO_SMS_KEYS];
@@ -3359,10 +3404,10 @@ async function api(req, res, url) {
       const plain = value => value && typeof value === "object" && !Array.isArray(value);
       if (!plain(scope) || !plain(scope.sessions) || !plain(scope.batches) || Object.keys(scope).some(k=>!["sessions","batches"].includes(k)) || [scope.sessions,scope.batches].some(map=>Object.entries(map).some(([key,value])=>key.length>100 || ["__proto__","constructor","prototype"].includes(key) || typeof value !== "boolean"))) return send(res,400,{error:"সেশন ও ব্যাচের সঠিক চালু/বন্ধ অবস্থা দিন"});
       const previous = smsCfg;
-      smsCfg = {...smsCfg,automation:{...Object.fromEntries(allowed.map(key=>[key,body[key]])),absenceScope:scope}};
+      smsCfg = {...smsCfg,automation:{...smsCfg.automation,...Object.fromEntries(allowed.map(key=>[key,body[key]])),absenceScope:scope}};
       try { writeJsonAtomic(SMS_FILE,smsCfg); } catch(error) { smsCfg=previous; throw error; }
     }
-    return send(res,200,{config:autoSmsConfig(),serviceLive:smsOn()});
+    return send(res,200,{config:autoSmsConfig(),serviceLive:smsOn(),definitions:AUTO_SMS_DEFS,history:db.smsLog.filter(log=>Object.values(AUTO_SMS_DEFS).some(d=>d.filter===log.filter)).slice(-200).map(({date,at,filter,phone,ok,status,text})=>({date,at,filter,phone,ok,status,text}))});
   }
   if (p === "/api/admin/sms-config") {
     if (m === "POST") {
@@ -3820,7 +3865,7 @@ async function api(req, res, url) {
     const ld = db.leads.find((x) => x.id === str(b.leadId, 60)) || db.leads.find((x) => x.phone === s.phone);
     if (ld) Object.assign(ld, { status: "admitted", studentId: s.id, followUp: "", updatedAt: new Date().toISOString() });
     saveDb();
-    if (autoSmsOn("admission")) await smsStudentLogin(s);
+    if (autoSmsOn("admission")) await smsStudentLogin(s,true);
     saveDb();
     return send(res, 200, { ok: true, student: s, enrollment: enr, payment: pay });
   }
@@ -4463,7 +4508,7 @@ async function api(req, res, url) {
         Object.assign(item, clean, { updatedAt: new Date().toISOString() });
         if (startChanged) setFirstMonth(item); // শুরুর তারিখ বদলালে প্রথম মাসের ক্লাস আবার গোনা
         if (admissionChanged) for (const enrollment of db.enrollments.filter(e => e.studentId === item.id && e.admissionLinked)) { enrollment.startDate = item.admissionDate; setFirstMonth(enrollment); }
-        if (col === "onlineApps" && item.status === "approved") { const had = item.studentId, st = admitOnline(item); if (st && !had && autoSmsOn("admission")) await smsStudentLogin(st); } // অনলাইন মডিউলে ভর্তি নিশ্চিত → আইডি + PIN, SMS-এ
+        if (col === "onlineApps" && item.status === "approved") { const had = item.studentId, st = admitOnline(item); if (st && !had && autoSmsOn("admission")) await smsStudentLogin(st,true); } // অনলাইন মডিউলে ভর্তি নিশ্চিত → আইডি + PIN, SMS-এ
         if (col === "quizzes") syncQuizNotice(item);
         if (col === "exams" && Object.keys(item.published || {}).length) syncResultNotice(item);
         if (col === "ebooks") ebookSyncBuyers(item);
@@ -4625,24 +4670,28 @@ const birthdayToday = (dob, day) => { const md = String(dob || "").slice(5), now
 async function sendBirthdays() {
   const clock = new Date(); if (clock.getHours() === 0 && clock.getMinutes() < 1) return; // ১২:০১ থেকে
   const day = today(), year = day.slice(0, 4), list = db.students.filter((s) => s.lastBirthday !== year && birthdayToday(s.dob, day));
+  const smsList = db.students.filter(s=>birthdayToday(s.dob,day) && (s.lastBirthdaySms ?? s.lastBirthday) !== year);
   const stale = db.notices.filter((n) => n.birthday && n.until < day);
   // আগের (ইংরেজি) জন্মদিনের নোটিশ থাকলে প্যানেলের জন্য বাংলা নাম আর বাংলা শুভেচ্ছায় বদলে দেওয়া — সেদিনের জন্যই, নতুন করে পাঠানো হয় না
   let upgraded = false;
   for (const n of db.notices) if (n.birthday && BIRTHDAY_BODIES_OLD.includes(n.body) && (n.studentIds || []).length === 1) { const st = db.students.find((x) => x.id === n.studentIds[0]); if (st) { n.title = birthdayTitle(st); n.body = BIRTHDAY_BODY_BN; upgraded = true; } }
   if (upgraded) saveDb();
-  if (!list.length && !stale.length) return;
+  if (!list.length && !stale.length && !smsList.length) return;
   db.notices = db.notices.filter((n) => !stale.includes(n)); // আগের দিনের শুভেচ্ছা নোটিশ রাখার দরকার নেই
   for (const s of list) {
     const title = birthdayTitle(s);
+    if (s.lastBirthdaySms === undefined) s.lastBirthdaySms = s.lastBirthday || "";
     s.lastBirthday = year; // আগে চিহ্ন, যাতে পরের মিনিটের চেকে আবার না যায়
     db.notices.push({ id: uid("not"), birthday: true, studentIds: [s.id], title, body: BIRTHDAY_BODY_BN, date: day, until: day, public: false, important: true, createdAt: new Date().toISOString() });
   }
   saveDb();
-  for (const s of list) {
+  if (!autoSmsWindow("birthday",clock.getHours())) return;
+  for (const s of smsList) {
     const phone = [s.phone, s.guardianPhone].map(phoneOf).find((n) => /^01\d{9}$/.test(n));
-    if (!phone) continue;
-    if (!autoSmsOn("birthday")) continue;
-    try { await sendSms(phone, `Happy Birthday, ${firstName(s)}!\n\n${BIRTHDAY_BODY}`, `জন্মদিনের শুভেচ্ছা — ${s.id}`, "Birthday", () => autoSmsOn("birthday")); }
+    if (!autoSmsPhones("birthday",s,[phone]).length) continue;
+    if (!autoSmsAllowed("birthday",s)) continue;
+    s.lastBirthdaySms=year;
+    try { for(const target of autoSmsPhones("birthday",s,[phone])) await sendSms(target,autoSmsText("birthday",s,{"নাম":firstName(s)}), `জন্মদিনের শুভেচ্ছা — ${s.id}`, "Birthday", () => autoSmsAllowed("birthday",s)); }
     catch (e) { console.error("জন্মদিনের SMS:", s.id, e.message); }
   }
   saveDb();
@@ -4664,7 +4713,7 @@ function absentStudent(day, sid) {
 
 async function sendAbsentSms() {
   const hour = new Date().getHours();
-  if (!autoSmsOn("absence") || absentBusy || hour < ABSENT_FROM || hour >= ABSENT_UNTIL || !smsOn()) return;
+  if (!autoSmsOn("absence") || absentBusy || !autoSmsWindow("absence",hour) || !smsOn()) return;
   const day = today(), sent = (db.absentSent || {})[day] || [], ids = new Set();
   for (const [key, marks] of Object.entries(db.attendance)) if (key.startsWith(day + "|")) for (const [sid, st] of Object.entries(marks)) if (st === "A" && !sent.includes(sid)) ids.add(sid);
   if (!ids.size) return;
@@ -4677,8 +4726,8 @@ async function sendAbsentSms() {
       if (!autoAbsenceAllowed(s)) continue;
       sent.push(s.id); // আগে চিহ্ন, যাতে পরের মিনিটে আবার না যায়
       const phone = [s.guardianPhone, s.fatherPhone, s.motherPhone].map(phoneOf).find((n) => /^01\d{9}$/.test(n));
-      if (!phone) { console.error("অনুপস্থিতির SMS: অভিভাবকের নম্বর নেই", s.id); continue; }
-      try { await sendSms(phone, `সম্মানিত অভিভাবক, ${s.name} আজ ${date} ক্লাসে অনুপস্থিত ছিল। — Shahin Sir`, `অনুপস্থিত — ${s.id}, ${day}`, "Absent", () => autoAbsenceAllowed(absentStudent(day, sid))); }
+      if (!autoSmsPhones("absence",s,[phone]).length) { console.error("অনুপস্থিতির SMS: অভিভাবকের নম্বর নেই", s.id); continue; }
+      try { for(const target of autoSmsPhones("absence",s,[phone])) await sendSms(target,autoSmsText("absence",s,{"তারিখ":date}), `অনুপস্থিত — ${s.id}, ${day}`, "Absent", () => autoAbsenceAllowed(absentStudent(day, sid))); }
       catch (e) { console.error("অনুপস্থিতির SMS:", s.id, e.message); }
     }
     saveDb();
@@ -4701,7 +4750,7 @@ function monthProgress(s, month) {
 let monthlyBusy = false;
 async function sendMonthlyProgress() {
   const now = new Date(), hour = now.getHours(), tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-  if (!autoSmsOn("progress") || monthlyBusy || tomorrow.getDate() !== 1 || hour < MONTHLY_FROM || hour >= MONTHLY_UNTIL || !smsOn()) return;
+  if (!autoSmsOn("progress") || monthlyBusy || tomorrow.getDate() !== 1 || !autoSmsWindow("progress",hour) || !smsOn()) return;
   const month = today().slice(0, 7), sent = (db.monthlySent || {})[month] || [];
   const list = db.students.filter((s) => s.status !== "inactive" && !sent.includes(s.id));
   if (!list.length) return;
@@ -4709,13 +4758,14 @@ async function sendMonthlyProgress() {
   try {
     db.monthlySent = { [month]: sent };
     for (const s of list) {
+      if(!autoSmsAllowed("progress",s)) continue;
       sent.push(s.id); // আগে চিহ্ন, যাতে পরের মিনিটে আবার না যায়
       const p = monthProgress(s, month);
       if (!p.classes) continue; // এই মাসে ক্লাসের হিসাব নেই
       const phone = [s.guardianPhone, s.fatherPhone, s.motherPhone].map(phoneOf).find((n) => /^01\d{9}$/.test(n));
-      if (!phone) { console.error("অগ্রগতির SMS: অভিভাবকের নম্বর নেই", s.id); continue; }
+      if (!autoSmsPhones("progress",s,[phone]).length) { console.error("অগ্রগতির SMS: অভিভাবকের নম্বর নেই", s.id); continue; }
       const work = p.homework.total ? ` এবং ${bnNum(p.homework.total)}টি বাড়ির কাজের মধ্যে ${bnNum(p.homework.done)}টি সম্পন্ন করেছে` : "";
-      try { await sendSms(phone, `সম্মানিত অভিভাবক, ${s.name} এই মাসে মোট ${bnNum(p.classes)}টি ক্লাসের মধ্যে ${bnNum(p.lesson.done)} দিন পড়া পেরেছে${work}। — Shahin Sir`, `মাসের অগ্রগতি — ${s.id}, ${month}`, "Monthly", () => autoSmsOn("progress")); }
+      try { for(const target of autoSmsPhones("progress",s,[phone])) await sendSms(target, autoSmsText("progress",s,{"মোটক্লাস":bnNum(p.classes),"পেরেছে":bnNum(p.lesson.done),"বাড়িরকাজ":work}), `মাসের অগ্রগতি — ${s.id}, ${month}`, "Monthly", () => autoSmsAllowed("progress",s)); }
       catch (e) { console.error("অগ্রগতির SMS:", s.id, e.message); }
     }
     saveDb();
@@ -4730,7 +4780,7 @@ const FEE_FROM = 10, FEE_UNTIL = 22;
 let feeBusy = false;
 async function sendFeeDue() {
   const now = new Date(), hour = now.getHours();
-  if (!autoSmsOn("dues") || feeBusy || now.getDate() !== 1 || hour < FEE_FROM || hour >= FEE_UNTIL || !smsOn()) return;
+  if (!autoSmsOn("dues") || feeBusy || now.getDate() !== autoSmsRule("dues").day || !autoSmsWindow("dues",hour) || !smsOn()) return;
   const month = today().slice(0, 7), sent = (db.feeSent || {})[month] || [];
   const list = db.students.filter((s) => !sent.includes(s.id)); // পড়া বন্ধ হলেও বকেয়া থাকলে যায়
   if (!list.length) return;
@@ -4738,14 +4788,15 @@ async function sendFeeDue() {
   try {
     db.feeSent = { [month]: sent };
     for (const s of list) {
+      if(!autoSmsAllowed("dues",s)) continue;
       sent.push(s.id); // আগে চিহ্ন, যাতে পরের মিনিটে আবার না যায়
       const due = feeSummary(s).balance;
       if (due <= 0) continue;
       const phones = [...new Set([s.phone, s.guardianPhone].map(phoneOf).filter((n) => /^01\d{9}$/.test(n)))];
-      if (!phones.length) { console.error("বকেয়ার SMS: মোবাইল নম্বর নেই", s.id); continue; }
+      if (!autoSmsPhones("dues",s,phones).length) { console.error("বকেয়ার SMS: মোবাইল নম্বর নেই", s.id); continue; }
       const text = `সম্মানিত অভিভাবক, ${s.name}-এর বেতন বাবদ মোট ${Number(due).toLocaleString("bn-BD")} টাকা বকেয়া রয়েছে। অনুগ্রহ করে ৩টি ক্লাসের মধ্যে পরিশোধ করবেন। — Shahin Sir`;
-      for (const phone of phones) {
-        try { await sendSms(phone, text, `বকেয়া — ${s.id}, ${month}`, "Fee", () => autoSmsOn("dues")); }
+      for (const phone of autoSmsPhones("dues",s,phones)) {
+        try { await sendSms(phone, autoSmsText("dues",s,{"বকেয়া":Number(due).toLocaleString("bn-BD")}), `বকেয়া — ${s.id}, ${month}`, "Fee", () => autoSmsAllowed("dues",s)); }
         catch (e) { console.error("বকেয়ার SMS:", s.id, e.message); }
       }
     }
