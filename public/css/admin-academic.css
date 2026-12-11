@@ -54,3 +54,13 @@
 .ex-page .ln-row{min-width:0;gap:10px}.ex-page .ln-main{min-width:0;overflow-wrap:anywhere}.ex-page .ln-side{flex-wrap:wrap}
 .ex-page .hw-day{grid-template-columns:54px minmax(0,1fr)}.ex-page .hw-day .ex-body{min-width:0;padding:12px}.ex-page .hw-cols{grid-template-columns:1fr}
 }
+@media(max-width:650px){
+.ex-page label{min-width:0!important}.ex-page .hw-grid{grid-template-columns:1fr}.ex-page .hw-grid>label{grid-column:1/-1;width:100%}
+.ex-page .sdp-trigger>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sec-tabs:has(a[href="#evaluation"]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:7px;border-radius:14px}
+.sec-tabs:has(a[href="#evaluation"]) .sec-name{grid-column:1/-1;width:100%;padding:3px 5px;border:0}
+.sec-tabs:has(a[href="#evaluation"]) .sec-b{min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;padding:8px 5px;border-radius:9px;margin:0;white-space:normal}
+.ex-switch.sub-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:7px}
+.ex-switch.sub-switch a{min-width:0;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:13px;padding:9px 7px;border-radius:9px;margin:0;white-space:normal}
+.ex-switch.sub-switch a small{font-size:10px;line-height:1.5}
+}
