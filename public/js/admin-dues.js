@@ -6,7 +6,8 @@ window.SICDues = function (X) {
   "use strict";
   const { $, $$, esc, bn, api, toast } = U;
   const DB = () => X.DB;
-  const today = () => U.today();
+  let renderDay = null;
+  const today = () => renderDay || U.today();
   const money = (n) => U.money(n);
   const enNum = (s) => String(s || "").replace(/[০-৯]/g, (d) => "০১২৩৪৫৬৭৮৯".indexOf(d));
   const cleanPhone = (s) => enNum(s).replace(/\D/g, "").replace(/^88/, "");
@@ -104,6 +105,8 @@ window.SICDues = function (X) {
     const batchOpts = () => DB().batches.filter((b) => b.active !== false && (!S.session || b.session === S.session));
     const fillBatches = () => { $("#dcBa").innerHTML = `<option value="">সব ব্যাচ</option>` + batchOpts().map((b) => `<option value="${esc(b.id)}"${b.id === S.batch ? " selected" : ""}>${esc(U.batchLabel(b))}</option>`).join(""); };
     const draw = () => {
+      renderDay = U.today();
+      try {
       const all = dueStudents().filter(inScope), st = (s) => (calls()[s.id] || {}).status || "";
       const total = all.reduce((t, s) => t + s.fees.balance, 0);
       const n = (f) => all.filter((s) => f(priority(s.id))).length;
@@ -121,6 +124,7 @@ window.SICDues = function (X) {
       const tab = document.querySelector('.toolbar a[href="#fees/calls"]');
       if (tab) { const n = render.pending(); let bd = tab.querySelector(".at-tabn"); if (!bd && n) { bd = document.createElement("span"); bd.className = "at-tabn"; tab.append(" ", bd); } if (bd) bd.textContent = n ? bn(n) : ""; }
       drafts.restore(host);
+      } finally { renderDay = null; }
     };
     fillBatches(); draw();
     $("#dcSe").onchange = (e) => { S.session = e.target.value; S.batch = ""; fillBatches(); draw(); };
