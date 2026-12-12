@@ -18,3 +18,10 @@ body:is([data-admin-page=notices],[data-admin-page=faqs],[data-admin-page=ebooks
 }
 @media(max-width:650px){.mobile-record-table tbody td:last-child[data-label]:not([data-label=""]){display:flex;flex-direction:column;align-items:flex-start;background:#f5f9f6;padding:9px;border:0!important}.mobile-record-table tbody td:last-child[data-label]:not([data-label=""])::before{display:block}}
 @media(max-width:650px){body[data-admin-page="attendance"] .at-reg .st-toggle{min-height:44px;padding:10px 12px;box-sizing:border-box;line-height:1.5}}
+
+/* Keep attendance metadata below the full-height status switch. */
+@media(max-width:650px){
+  #arows .at-person .at-stu>div{min-width:0}
+  #arows .at-person .at-stu b{min-height:44px;padding-right:104px;box-sizing:border-box}
+  #arows .at-person .at-stu small{margin-top:6px}
+}
