@@ -94,6 +94,7 @@ window.SICDues = function (X) {
 
   function render(host) {
     const limits = {};
+    let selectedGroup = "pending";
     const sessions = DB().sessions.filter((x) => x.active !== false);
     host.innerHTML = `<div class="card ab-ctl ab-ctl-dues">
         <label>সেশন<select id="dcSe"><option value="">সব সেশন</option>${sessions.map((x) => `<option value="${esc(x.name)}"${x.name === S.session ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>
@@ -102,7 +103,8 @@ window.SICDues = function (X) {
         <label class="ab-switch" title="যাদের কথা হয়ে গেছে, কল প্রয়োজন নেই বা টাকা দেওয়ার কথা দিয়েছেন, তাদের সরিয়ে শুধু যাদের এখন কল করা দরকার তাদের দেখান"><input type="checkbox" id="dcNeed"${S.need ? " checked" : ""}><i class="ab-sw"></i><span>শুধু যাদের এখন কল করা দরকার</span></label>
       </div>
       <div class="ab-sum" id="dcSum"></div>
-      <div id="dcList"></div>`;
+      <div class="dc-group-tabs" id="dcGroups" role="tablist" aria-label="কলের বিভাগ"></div>
+      <div id="dcList" role="tabpanel" aria-live="polite"></div>`;
     const batchOpts = () => DB().batches.filter((b) => b.active !== false && (!S.session || b.session === S.session));
     const fillBatches = () => { $("#dcBa").innerHTML = `<option value="">সব ব্যাচ</option>` + batchOpts().map((b) => `<option value="${esc(b.id)}"${b.id === S.batch ? " selected" : ""}>${esc(U.batchLabel(b))}</option>`).join(""); };
     const draw = () => {
@@ -119,8 +121,11 @@ window.SICDues = function (X) {
       const pending = visible.filter(s => priority(s.id) >= 2 && priority(s.id) <= 5 && st(s) !== "noanswer");
       const completed = visible.filter(s => priority(s.id) === 6);
       const group = (title, rows) => { if (!rows.length) return ""; const key = title, limit = limits[key] || 10; return `<section class="dc-call-group"><h3 class="ab-batchhead">${title} (${bn(rows.length)})</h3>${rows.slice(0,limit).map(rowHtml).join("")}${rows.length > limit ? `<button type="button" class="btn line" style="width:100%;margin:10px 0" data-more-group="${esc(key)}">এই বিভাগের আরও ১০ জন দেখুন · ${bn(limit)} / ${bn(rows.length)}</button>` : ""}</section>`; };
-      const sections = group("📌 আবার কল করতে হবে — ফোন ধরেনি / বন্ধ / ফলো-আপ", followups) + group("কল বাকি", pending) + group("নিষ্পত্তি হয়েছে", completed);
-      $("#dcList").innerHTML = sections || `<div class="card empty">${all.length ? "এখন কাউকে কল করার দরকার নেই 🎉" : "কোনো বকেয়া নেই 🎉"}</div>`;
+      const groups = [["pending", "কল বাকি", pending], ["followup", "ফলো-আপ", followups], ["completed", "নিষ্পত্তি", completed]];
+      $("#dcGroups").innerHTML = groups.map(([key,title,rows]) => `<button type="button" role="tab" id="dc-tab-${key}" aria-controls="dcList" aria-selected="${selectedGroup === key}" data-dc-group="${key}">${title}<span>${bn(rows.length)}</span></button>`).join("");
+      const [,title,rows] = groups.find(([key]) => key === selectedGroup);
+      $("#dcList").setAttribute("aria-labelledby", "dc-tab-" + selectedGroup);
+      $("#dcList").innerHTML = group(title, rows) || `<div class="card empty">এই বিভাগে কোনো শিক্ষার্থী নেই।</div>`;
       // ওপরের ট্যাবের লাল সংখ্যা (ফি পাতার টুলবারে) — কল করার সাথে সাথে কমে
       const tab = document.querySelector('.toolbar a[href="#fees/calls"]');
       if (tab) { const n = render.pending(); let bd = tab.querySelector(".at-tabn"); if (!bd && n) { bd = document.createElement("span"); bd.className = "at-tabn"; tab.append(" ", bd); } if (bd) bd.textContent = n ? bn(n) : ""; }
@@ -196,6 +201,7 @@ window.SICDues = function (X) {
       updateStopHint();
     };
     host.onclick = (e) => {
+      const groupTab = e.target.closest("[data-dc-group]"); if (groupTab) { selectedGroup = groupTab.dataset.dcGroup; draw(); document.getElementById("dc-tab-" + selectedGroup)?.focus({preventScroll:true}); return; }
       const more = e.target.closest("[data-more-group]"); if (more) { const key = more.dataset.moreGroup; limits[key] = (limits[key] || 10) + 10; draw(); return; }
       const absence = e.target.closest("[data-dc-absence]");
       if (absence) return updateAbsenceCall(absence.closest(".ab-row").dataset.sid);

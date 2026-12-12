@@ -89,3 +89,13 @@ body:is([data-admin-page=notices],[data-admin-page=faqs],[data-admin-page=ebooks
  body[data-admin-page="ebooks"] .mobile-record-table tbody td:last-child .icon-btn{width:100%;border:0;border-radius:0;background:transparent;min-height:44px;font-size:20px;color:#183b30}
  body[data-admin-page="ebooks"] .mobile-record-table tbody td:last-child .icon-btn+.icon-btn{border-left:1px solid #dce6e0;color:#b33345}
 }
+
+/* Dues call categories stay visible while browsing one list. */
+.dc-group-tabs{position:sticky;top:64px;z-index:15;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:9px;margin:14px 0;background:#edf4f1;border:1px solid #ccddd4;border-radius:13px;box-shadow:0 3px 10px #123d2b12}
+.dc-group-tabs button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:8px;border:1px solid #cedbd6;border-radius:9px;background:#fff;color:#344d44;font:600 15px/1.5 var(--sans);cursor:pointer}
+.dc-group-tabs button span{padding:1px 7px;border-radius:20px;background:#edf2ef;font-size:12px}
+.dc-group-tabs [aria-selected="true"]{background:#173e70;color:#fff;border-color:#173e70}
+.dc-group-tabs [data-dc-group="followup"][aria-selected="true"]{background:#fff0d2;color:#8c4b00;border-color:#dfa440}
+.dc-group-tabs [data-dc-group="completed"][aria-selected="true"]{background:#d9f4e5;color:#106443;border-color:#41a778}
+.dc-group-tabs [aria-selected="true"] span{background:#ffffff35;color:inherit}
+@media(max-width:650px){.dc-group-tabs{top:72px;gap:5px;padding:6px}.dc-group-tabs button{gap:4px;padding:8px 3px;font-size:13px}.dc-group-tabs button span{padding:1px 5px;font-size:11px}}
