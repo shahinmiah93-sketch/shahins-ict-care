@@ -6,7 +6,7 @@ window.SICAchievers = function (X) {
   const { $, $$, esc, bn, api, toast } = U;
   const DB = () => X.DB;
   const GROUPS = [["university", "University Achievers", "বিশ্ববিদ্যালয়ে পড়ছে", "যেমন: ঢাকা বিশ্ববিদ্যালয়"], ["career", "Career Achievers", "পেশায় প্রতিষ্ঠিত", "যেমন: প্রেসিডেন্সি ইউনিভার্সিটি"]];
-  let C = null, F = null, file = null, preview = "", busy = false;
+  let C = null, F = null, file = null, preview = "", busy = false, selectedGroup = "university";
 
   const all = () => [...(DB().achievers || [])].sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.createdAt).localeCompare(String(b.createdAt)));
   const inGroup = (g) => all().filter((a) => a.group === g);
@@ -78,7 +78,7 @@ window.SICAchievers = function (X) {
   }
   function groupHtml([g, t, s]) {
     const l = inGroup(g);
-    return `<section class="card"><div class="qz-head"><h3>${t} <small class="ln-count">${s} · ${bn(l.length)} জন</small></h3><button type="button" class="btn gold sm" data-ac-new="${g}">＋ যোগ করুন</button></div>
+    return `<section class="card" data-ac-group="${g}"><div class="qz-head"><h3>${t} <small class="ln-count">${s} · ${bn(l.length)} জন</small></h3><button type="button" class="btn gold sm" data-ac-new="${g}">＋ যোগ করুন</button></div>
       ${l.length ? `<div class="bn-list">${l.map((a, i) => `<div class="bn-item${a.active ? "" : " off"}">
         <div class="bn-thumb">${a.image ? `<img src="${esc(imgOf(a))}" alt="" style="object-position:50% 25%">` : "<span>ছবি নেই</span>"}</div>
         <div class="bn-info"><span class="chip ${a.active && a.image ? "ok" : ""}">${a.active ? (a.image ? "দেখাচ্ছে" : "ছবি নেই") : "❚❚ বন্ধ"}</span><b>${esc(a.name)}</b>${a.detail || a.subject || a.careerSubject || a.careerUniversity ? `<small>${esc([a.detail, a.subject, a.careerUniversity, a.careerSubject].filter(Boolean).join(" · "))}</small>` : ""}${a.batch ? `<small>${esc(a.batch)}</small>` : ""}</div>
@@ -98,7 +98,8 @@ window.SICAchievers = function (X) {
         <div class="ln-nums"><span><b>${bn(inGroup("university").length)}</b>বিশ্ববিদ্যালয়</span><span><b>${bn(inGroup("career").length)}</b>পেশা</span><span><b>${bn(live.length)}</b>দেখাচ্ছে</span><span><b>${bn(String(secs))}</b>সেকেন্ড পরপর বদলায়</span></div></div>
         <span class="rs-btns"><a class="btn line" href="/#achievers" target="_blank">→ ওয়েবসাইটে দেখুন</a></span></section>
       ${F ? formHtml() : ""}
-      <div class="ac-cols">${GROUPS.map(groupHtml).join("")}</div>
+      <div class="ac-group-tabs" aria-label="সফল শিক্ষার্থীর বিভাগ">${GROUPS.map(([g,,label]) => `<button type="button" data-ac-select="${g}" aria-pressed="${selectedGroup === g}">${label} <span>${bn(inGroup(g).length)}</span></button>`).join("")}</div>
+      <div class="ac-cols" data-selected-group="${selectedGroup}">${GROUPS.map(groupHtml).join("")}</div>
       <section class="card" style="margin-top:14px"><h3>বদলানোর গতি</h3><div class="bn-sec"><label>প্রতিটা ছবি কত সেকেন্ড থাকবে<input data-ac-secs inputmode="decimal" value="${esc(String(secs))}"></label><button type="button" class="btn gold sm" data-ac-secs-save>সংরক্ষণ</button></div></section></div>`;
   }
   function read() {
@@ -136,6 +137,7 @@ window.SICAchievers = function (X) {
   }
   function onClick(e) {
     const t = (s) => e.target.closest(s); let el;
+    if ((el = t("[data-ac-select]"))) { selectedGroup = el.dataset.acSelect; C.querySelector(".ac-cols").dataset.selectedGroup = selectedGroup; C.querySelectorAll("[data-ac-select]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.acSelect === selectedGroup))); return; }
     if ((el = t("input[data-k]"))) return suggest(el, true);
     if ((el = t("[data-ac-new]"))) { F = blank(el.dataset.acNew); file = null; preview = ""; render(); return window.scrollTo({ top: 0, behavior: "smooth" }); }
     if ((el = t("[data-ac-edit]"))) { F = { ...blank(), ...DB().achievers.find((a) => a.id === el.dataset.acEdit) }; file = null; preview = ""; render(); return window.scrollTo({ top: 0, behavior: "smooth" }); }

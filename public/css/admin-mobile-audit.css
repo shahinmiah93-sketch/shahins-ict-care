@@ -25,3 +25,22 @@ body:is([data-admin-page=notices],[data-admin-page=faqs],[data-admin-page=ebooks
   #arows .at-person .at-stu b{min-height:44px;padding-right:104px;box-sizing:border-box}
   #arows .at-person .at-stu small{margin-top:6px}
 }
+
+.ac-group-tabs{display:none}
+@media(max-width:650px){
+  .mobile-audit-page .notice-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+  .mobile-audit-page .notice-actions .btn{width:100%;min-width:0;min-height:44px;white-space:nowrap;margin:0;overflow-wrap:normal}
+  .mobile-audit-page .ac-group-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0 12px}
+  .ac-group-tabs button{min-height:48px;padding:10px 8px;border:1px solid #6485b1;border-radius:12px;background:#173d75;color:#fff;font:600 14px/1.5 var(--sans)}
+  .ac-group-tabs button[aria-pressed="true"]{background:#ffcf50;color:#332907;border-color:#ffcf50}
+  .ac-group-tabs button span{display:inline-block;margin-left:4px}
+  .mobile-audit-page .ac-cols[data-selected-group="university"]>[data-ac-group="career"],.mobile-audit-page .ac-cols[data-selected-group="career"]>[data-ac-group="university"]{display:none}
+}
+
+@media(max-width:650px){
+ body[data-admin-page="learn"] .bn-acts,body[data-admin-page="achievers"] .bn-acts{padding-top:10px;border-top:1px solid #e0e8e4}
+ body:is([data-admin-page="learn"],[data-admin-page="achievers"]) .bn-acts .icon-btn{border:1px solid #ccdcd4;background:#f3f8f5;color:#315b4d;border-radius:9px;font-size:18px;opacity:1}
+ body:is([data-admin-page="learn"],[data-admin-page="achievers"]) .bn-acts .icon-btn:disabled{opacity:.4}
+ body:is([data-admin-page="learn"],[data-admin-page="achievers"]) .bn-acts .icon-btn:last-child{background:#fff1f2;border-color:#f1c4cb;color:#b42b42}
+ body:is([data-admin-page="learn"],[data-admin-page="achievers"]) .bn-acts .btn{border:1px solid #cbdcd4;white-space:nowrap}
+}
