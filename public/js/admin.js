@@ -725,6 +725,8 @@ ${list.map(receiptHtml).join("")}
     $("#side").classList.remove("open");
     if (modal.open) closeModal();
     const c = $("#content");
+    document.body.dataset.adminPage = key;
+    c.classList.toggle("mobile-audit-page", ["gallery","classMoments","achievers","ratings","notices","faqs","ebooks","learn","access","qna","quiz","autoSms","batchmove"].includes(key));
     c.innerHTML = "";
     c.onclick = c.onchange = c.oninput = c.onkeydown = c.onsubmit = null;
     fn(sectionWrap(ofStudent ? "students" : key, c), arg);
@@ -4490,6 +4492,7 @@ ${list.map(receiptHtml).join("")}
   $("#logoutBtn").onclick = async (e) => { e.preventDefault(); await api("/api/admin/logout", { body: {} }).catch(() => {}); location.reload(); };
   start();
 })();
+
 
 
 
