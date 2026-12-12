@@ -196,6 +196,7 @@ window.SICDues = function (X) {
       updateStopHint();
     };
     host.onclick = (e) => {
+      const more = e.target.closest("[data-more-group]"); if (more) { const key = more.dataset.moreGroup; limits[key] = (limits[key] || 10) + 10; draw(); return; }
       const absence = e.target.closest("[data-dc-absence]");
       if (absence) return updateAbsenceCall(absence.closest(".ab-row").dataset.sid);
       const who = e.target.closest("[data-who]");
