@@ -99,3 +99,8 @@ body:is([data-admin-page=notices],[data-admin-page=faqs],[data-admin-page=ebooks
 .dc-group-tabs [data-dc-group="completed"][aria-selected="true"]{background:#d9f4e5;color:#106443;border-color:#41a778}
 .dc-group-tabs [aria-selected="true"] span{background:#ffffff35;color:inherit}
 @media(max-width:650px){.dc-group-tabs{top:72px;gap:5px;padding:6px}.dc-group-tabs button{gap:4px;padding:8px 3px;font-size:13px}.dc-group-tabs button span{padding:1px 5px;font-size:11px}}
+
+/* Call-list totals lead with a full-width summary on mobile. */
+@media(max-width:650px){
+ #abSum>article:first-child,#dcSum>article:first-child{grid-column:1/-1;width:100%;box-sizing:border-box}
+}
