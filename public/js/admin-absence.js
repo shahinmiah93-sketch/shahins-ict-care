@@ -155,6 +155,7 @@ window.SICAbsence = function (X) {
   };
 
   function render(host) {
+    let selectedGroup = "pending";
     const sessions = DB().sessions.filter((x) => x.active !== false);
     if (!X.callDate && !S.session && !host.dataset.once) { S.session = (sessions[0] || {}).name || ""; host.dataset.once = "1"; }
     const batchOpts = () => DB().batches.filter((b) => b.active !== false && (!S.session || b.session === S.session));
@@ -162,11 +163,11 @@ window.SICAbsence = function (X) {
         <label>তারিখ<input type="date" id="abD" value="${esc(S.date)}" max="${today()}"></label>
         <label>সেশন<select id="abSe"><option value="">সব সেশন</option>${sessions.map((x) => `<option value="${esc(x.name)}"${x.name === S.session ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>
         <label>ব্যাচ<select id="abBa"></select></label>
-        <label class="ab-switch" title="কথা হয়েছে বা কল প্রয়োজন নেই—এমন সারি লুকিয়ে রাখুন"><input type="checkbox" id="abHide"${S.hideDone ? " checked" : ""}><i class="ab-sw"></i><span>নিষ্পত্তি হয়েছে যাদের, লুকান</span></label>
       </div>
       <div class="ab-sum" id="abSum"></div>
       <div id="abNote"></div>
-      <div id="abList"></div>`;
+      <div class="dc-group-tabs" id="abGroups" role="tablist" aria-label="অনুপস্থিতির কলের বিভাগ"></div>
+      <div id="abList" role="tabpanel" aria-live="polite"></div>`;
     const fillBatches = () => { $("#abBa").innerHTML = `<option value="">সব ব্যাচ</option>` + batchOpts().map((b) => `<option value="${esc(b.id)}"${b.id === S.batch ? " selected" : ""}>${esc(U.batchLabel(b))}</option>`).join(""); };
     const draw = () => {
       const fol = followRows(S.date), folKeys = new Set(fol.map((r) => r.key));
@@ -178,20 +179,11 @@ window.SICAbsence = function (X) {
       const un = unsavedBatches(S.date), withLast = [], without = [];
       for (const b of un) { const ld = lastSaved(b.id, S.date); (ld ? withLast : without).push({ b, ld }); }
       $("#abNote").innerHTML = (withLast.length ? `<p class="ab-info">ℹ ${U.date(S.date)} তারিখের হাজিরা এখনো সেভ হয়নি, তাই এই ব্যাচগুলোর <b>সর্বশেষ সেভ করা হাজিরার</b> অনুপস্থিতি দেখানো হচ্ছে: ${withLast.map(({ b, ld }) => `<b>${esc(b.name)}</b> (${esc(U.date(ld))})`).join(", ")}। আজকের হাজিরা সেভ করলে এখানে আজকের অনুপস্থিতিই আসবে।</p>` : "") + (without.length ? `<p class="ab-warn">⚠ এই ব্যাচগুলোর হাজিরা এখনো সেভ হয়নি (আগের কোনো হাজিরাও নেই), তাই এদের অনুপস্থিতি এখানে আসেনি: ${without.map(({ b }) => esc(b.name)).join(", ")}</p>` : "");
-      const contacted = abs.filter(r => previousContact(r));
-      const completed = S.hideDone ? [] : abs.filter((row) => isDone(st(row)));
-      const order = { "": 0, noanswer: 1, later: 2, talked: 3, nocall: 3 };
-      const sorted = (list) => list.filter((row) => !isDone(st(row))).sort((a, b) => order[st(a)] - order[st(b)] || streakOf(b.s.id, S.date) - streakOf(a.s.id, S.date) || String(a.s.id).localeCompare(String(b.s.id)));
-      const byBatch = new Map();
-      for (const r of sorted(abs.filter(r => !previousContact(r)))) { const k = r.s.batchId; if (!byBatch.has(k)) byBatch.set(k, []); byBatch.get(k).push(r); }
-      const batchOrder = [...byBatch.keys()].sort((a, b) => (DB().batches.findIndex((x) => x.id === a)) - (DB().batches.findIndex((x) => x.id === b)));
-      let html = "";
-      if (fol.length) html += `<h3 class="ab-batchhead">📌 আবার কল করতে হবে — ফোন ধরেনি / বন্ধ / ফলো-আপ (${bn(fol.length)})</h3>` + sorted(fol).map(rowHtml).join("");
-      html += batchOrder.map((k) => `<h3 class="ab-batchhead">${esc(X.batchName(k))} — ${bn(byBatch.get(k).length)} জন অনুপস্থিত${byBatch.get(k)[0].last ? ` <small class="ab-lastd">· সর্বশেষ হাজিরা: ${esc(U.date(byBatch.get(k)[0].date))}</small>` : ""}</h3>${byBatch.get(k).map(rowHtml).join("")}`).join("");
-      if (contacted.length) html += `<h3 class="ab-batchhead">আগে যোগাযোগ হয়েছে — এখনও অনুপস্থিত (${bn(contacted.length)})</h3>` + contacted.map(rowHtml).join("");
-      if (completed.length) {
-        html += `<h3 class="ab-batchhead">নিষ্পত্তি হয়েছে (${bn(completed.length)})</h3>` + completed.map(rowHtml).join("");
-      }
+      const combined = [...new Map([...fol, ...abs].map(r => [r.key, r])).values()];
+      const completed = combined.filter(r => isDone(st(r)));
+      const followups = combined.filter(r => !isDone(st(r)) && (folKeys.has(r.key) || previousContact(r) || ["noanswer","later"].includes(st(r))));
+      const followKeys = new Set(followups.map(r => r.key));
+      const pending = combined.filter(r => !isDone(st(r)) && !followKeys.has(r.key));
       const stopped = Object.entries(calls()).flatMap(([key, call]) => {
         const [date, sid] = key.split("|");
         if (date > S.date || call.reason !== "আর পড়বে না") return [];
@@ -201,8 +193,15 @@ window.SICAbsence = function (X) {
           (pause.absenceCallKey === key || (!pause.absenceCallKey && pause.reason === call.reason && call.at === s.updatedAt)));
         return linked ? [{ s, key, date }] : [];
       });
-      if (stopped.length) html += '<h3 class="ab-batchhead">পড়া বন্ধ — কারণ বদলে সক্রিয় করতে পারবেন</h3>' + stopped.map(rowHtml).join("");
-      $("#abList").innerHTML = html || `<div class="card empty">${abs.length ? "সবার কলের কাজ নিষ্পত্তি হয়েছে 🎉" : `${esc(U.date(S.date))} তারিখে কোনো অনুপস্থিত শিক্ষার্থী নেই (বা হাজিরা এখনো সেভ হয়নি)।`}</div>`;
+      const doneRows = [...new Map([...completed,...stopped].map(r => [r.key,r])).values()];
+      const groups = [["pending","কল বাকি",pending],["followup","ফলো-আপ",followups],["completed","নিষ্পত্তি",doneRows]];
+      $("#abGroups").innerHTML = groups.map(([key,title,rows]) => `<button type="button" role="tab" id="ab-tab-${key}" aria-controls="abList" aria-selected="${selectedGroup === key}" data-ab-group="${key}">${title}<span>${bn(rows.length)}</span></button>`).join("");
+      const [,title,rows] = groups.find(([key]) => key === selectedGroup);
+      const byBatch = new Map();
+      for (const r of rows) { const k = r.s.batchId; if (!byBatch.has(k)) byBatch.set(k,[]); byBatch.get(k).push(r); }
+      const html = [...byBatch].map(([k,batchRows]) => `<h3 class="ab-batchhead">${esc(X.batchName(k))} — ${bn(batchRows.length)} জন${batchRows[0].last ? ` <small class="ab-lastd">· সর্বশেষ হাজিরা: ${esc(U.date(batchRows[0].date))}</small>` : ""}</h3>${batchRows.map(rowHtml).join("")}`).join("");
+      $("#abList").setAttribute("aria-labelledby","ab-tab-" + selectedGroup);
+      $("#abList").innerHTML = html || `<div class="card empty">${title} বিভাগে কোনো শিক্ষার্থী নেই।</div>`;
       const badge = $("#attCallN"); if (badge) badge.textContent = pendingCount(today()) || "";
       drafts.restore(host);
     };
@@ -210,7 +209,6 @@ window.SICAbsence = function (X) {
     $("#abD").onchange = (e) => { S.date = e.target.value || today(); draw(); };
     $("#abSe").onchange = (e) => { S.session = e.target.value; S.batch = ""; fillBatches(); draw(); };
     $("#abBa").onchange = (e) => { S.batch = e.target.value; draw(); };
-    $("#abHide").onchange = (e) => { S.hideDone = e.target.checked; draw(); };
 
     const persist = async (row, status) => {
       const key = row.dataset.key;
@@ -308,6 +306,7 @@ window.SICAbsence = function (X) {
       });
     };
     host.onclick = (e) => {
+      const tab = e.target.closest("[data-ab-group]"); if (tab) { selectedGroup = tab.dataset.abGroup; draw(); document.getElementById("ab-tab-" + selectedGroup)?.focus({preventScroll:true}); return; }
       const due = e.target.closest("[data-ab-due]");
       if (due) return updateDueCall(due.closest(".ab-row").dataset.sid);
       const who = e.target.closest("[data-who]");
