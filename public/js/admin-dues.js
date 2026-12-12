@@ -44,7 +44,7 @@ window.SICDues = function (X) {
   const msgFor = (s) => `আসসালামু আলাইকুম। ${DB().settings.name || "Shahin's ICT Care"} থেকে বলছি। ${s.name}-এর ফি বাবদ ${money(s.fees.balance).replace("৳", "")} টাকা বকেয়া আছে। অনুগ্রহ করে পরিশোধ করুন।`;
 
   // আজ এই শিক্ষার্থীর অভিভাবককে বকেয়ার SMS গেছে কি না — SMS খাতা (smsLog) থেকে
-  const smsChip = (s) => ((DB().smsLog || []).some((l) => l.ok && l.date === today() && String(l.text || "").includes(`— ${s.id}`) && l.filter === "CallDue") ? ` <span class="chip ok">✉ আজ SMS গেছে</span>` : "");
+  const smsChip = (s) => { const date = today(); return (DB().smsLog || []).some((l) => l.filter === "CallDue" && l.ok && l.date === date && String(l.text || "").includes(`— ${s.id}`)) ? ` <span class="chip ok">✉ আজ SMS গেছে</span>` : ""; };
 
   function absenceDates(student) {
     const now = today();
@@ -225,3 +225,4 @@ window.SICDues = function (X) {
 };
 
 window.SICDues.reasons = ["টাকার সমস্যা", "পরে দেবেন", "ভুলে গিয়েছিলেন", "ফি নিয়ে আপত্তি", "ছেড়ে দিতে পারে", "জানতেন না", "অন্যান্য"];
+
