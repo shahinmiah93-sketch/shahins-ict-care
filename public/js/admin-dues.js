@@ -93,6 +93,7 @@ window.SICDues = function (X) {
   };
 
   function render(host) {
+    const limits = {};
     const sessions = DB().sessions.filter((x) => x.active !== false);
     host.innerHTML = `<div class="card ab-ctl ab-ctl-dues">
         <label>সেশন<select id="dcSe"><option value="">সব সেশন</option>${sessions.map((x) => `<option value="${esc(x.name)}"${x.name === S.session ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>
@@ -117,7 +118,7 @@ window.SICDues = function (X) {
       const followups = visible.filter(s => priority(s.id) <= 1 || st(s) === "noanswer");
       const pending = visible.filter(s => priority(s.id) >= 2 && priority(s.id) <= 5 && st(s) !== "noanswer");
       const completed = visible.filter(s => priority(s.id) === 6);
-      const group = (title, rows) => rows.length ? `<section class="dc-call-group"><h3 class="ab-batchhead">${title} (${bn(rows.length)})</h3>${rows.map(rowHtml).join("")}</section>` : "";
+      const group = (title, rows) => { if (!rows.length) return ""; const key = title, limit = limits[key] || 10; return `<section class="dc-call-group"><h3 class="ab-batchhead">${title} (${bn(rows.length)})</h3>${rows.slice(0,limit).map(rowHtml).join("")}${rows.length > limit ? `<button type="button" class="btn line" style="width:100%;margin:10px 0" data-more-group="${esc(key)}">এই বিভাগের আরও ১০ জন দেখুন · ${bn(limit)} / ${bn(rows.length)}</button>` : ""}</section>`; };
       const sections = group("📌 আবার কল করতে হবে — ফোন ধরেনি / বন্ধ / ফলো-আপ", followups) + group("কল বাকি", pending) + group("নিষ্পত্তি হয়েছে", completed);
       $("#dcList").innerHTML = sections || `<div class="card empty">${all.length ? "এখন কাউকে কল করার দরকার নেই 🎉" : "কোনো বকেয়া নেই 🎉"}</div>`;
       // ওপরের ট্যাবের লাল সংখ্যা (ফি পাতার টুলবারে) — কল করার সাথে সাথে কমে
