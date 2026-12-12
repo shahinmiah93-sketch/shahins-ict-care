@@ -44,3 +44,8 @@ body:is([data-admin-page=notices],[data-admin-page=faqs],[data-admin-page=ebooks
  body:is([data-admin-page="learn"],[data-admin-page="achievers"]) .bn-acts .icon-btn:last-child{background:#fff1f2;border-color:#f1c4cb;color:#b42b42}
  body:is([data-admin-page="learn"],[data-admin-page="achievers"]) .bn-acts .btn{border:1px solid #cbdcd4;white-space:nowrap}
 }
+
+@media(max-width:650px){
+ body[data-admin-page="notices"] .mobile-record-table .notice-actions .btn{white-space:nowrap}
+ body:is([data-admin-page="learn"],[data-admin-page="achievers"]) .bn-acts :is(.btn,.icon-btn){height:46px;min-height:46px;box-sizing:border-box}
+}
