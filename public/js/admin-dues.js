@@ -92,7 +92,6 @@ window.SICDues = function (X) {
   };
 
   function render(host) {
-    let shown = 30, lastScope = "";
     const sessions = DB().sessions.filter((x) => x.active !== false);
     host.innerHTML = `<div class="card ab-ctl ab-ctl-dues">
         <label>সেশন<select id="dcSe"><option value="">সব সেশন</option>${sessions.map((x) => `<option value="${esc(x.name)}"${x.name === S.session ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>
@@ -105,22 +104,19 @@ window.SICDues = function (X) {
     const batchOpts = () => DB().batches.filter((b) => b.active !== false && (!S.session || b.session === S.session));
     const fillBatches = () => { $("#dcBa").innerHTML = `<option value="">সব ব্যাচ</option>` + batchOpts().map((b) => `<option value="${esc(b.id)}"${b.id === S.batch ? " selected" : ""}>${esc(U.batchLabel(b))}</option>`).join(""); };
     const draw = () => {
-      const scope = JSON.stringify([S.session,S.batch,S.q,S.need]); if(scope !== lastScope){shown=30;lastScope=scope;}
       const all = dueStudents().filter(inScope), st = (s) => (calls()[s.id] || {}).status || "";
       const total = all.reduce((t, s) => t + s.fees.balance, 0);
       const n = (f) => all.filter((s) => f(priority(s.id))).length;
       const box = (tx, v, cls, raw) => `<article class="${cls || ""}"><small>${tx}</small><b>${raw ? v : bn(v)}</b></article>`;
       $("#dcSum").innerHTML = box("মোট বকেয়া", money(total), total ? "bad" : "", true) + box("বকেয়া আছে", all.length) + box("কল প্রয়োজন নেই", all.filter((s) => st(s) === "nocall").length, "ok") + box("কল করা হয়নি", n((p) => p === 2), n((p) => p === 2) ? "warn" : "") + box("টাকা দেওয়ার তারিখ পেরিয়েছে", n((p) => p === 0), n((p) => p === 0) ? "bad" : "") + box("আজ আবার ফোন", n((p) => p === 1), n((p) => p === 1) ? "warn" : "") + box("টাকা দেবেন বলেছেন", all.filter((s) => st(s) === "promised").length, "ok");
       const list = all.filter((s) => !S.need || priority(s.id) <= 3).sort((a, b) => priority(a.id) - priority(b.id) || b.fees.balance - a.fees.balance || String(a.id).localeCompare(String(b.id)));
-      const visible = list.slice(0, shown);
-      const followups = visible.filter(s => priority(s.id) <= 1);
-      const unanswered = visible.filter(s => st(s) === "noanswer");
+      const visible = list;
+      const followups = visible.filter(s => priority(s.id) <= 1 || st(s) === "noanswer");
       const pending = visible.filter(s => priority(s.id) >= 2 && priority(s.id) <= 5 && st(s) !== "noanswer");
       const completed = visible.filter(s => priority(s.id) === 6);
       const group = (title, rows) => rows.length ? `<section class="dc-call-group"><h3 class="ab-batchhead">${title} (${bn(rows.length)})</h3>${rows.map(rowHtml).join("")}</section>` : "";
-      const sections = group("📌 আবার কল করতে হবে — ফোন ধরেনি / বন্ধ / ফলো-আপ", followups) + group("📌 আবার কল করতে হবে — ফোন ধরেনি / বন্ধ / ফলো-আপ", unanswered) + group("কল বাকি", pending) + group("নিষ্পত্তি হয়েছে", completed);
+      const sections = group("📌 আবার কল করতে হবে — ফোন ধরেনি / বন্ধ / ফলো-আপ", followups) + group("কল বাকি", pending) + group("নিষ্পত্তি হয়েছে", completed);
       $("#dcList").innerHTML = sections || `<div class="card empty">${all.length ? "এখন কাউকে কল করার দরকার নেই 🎉" : "কোনো বকেয়া নেই 🎉"}</div>`;
-      if (list.length > shown) $("#dcList").insertAdjacentHTML("beforeend", `<div class="card dc-more" style="display:grid;gap:10px;text-align:center"><span>${bn(Math.min(shown,list.length))} / ${bn(list.length)} জন দেখানো হচ্ছে</span><button type="button" class="btn line" data-more-dues>আরও ৩০ জন দেখুন</button></div>`);
       // ওপরের ট্যাবের লাল সংখ্যা (ফি পাতার টুলবারে) — কল করার সাথে সাথে কমে
       const tab = document.querySelector('.toolbar a[href="#fees/calls"]');
       if (tab) { const n = render.pending(); let bd = tab.querySelector(".at-tabn"); if (!bd && n) { bd = document.createElement("span"); bd.className = "at-tabn"; tab.append(" ", bd); } if (bd) bd.textContent = n ? bn(n) : ""; }
@@ -195,7 +191,6 @@ window.SICDues = function (X) {
       updateStopHint();
     };
     host.onclick = (e) => {
-      if(e.target.closest("[data-more-dues]")){shown += 30;draw();return;}
       const absence = e.target.closest("[data-dc-absence]");
       if (absence) return updateAbsenceCall(absence.closest(".ab-row").dataset.sid);
       const who = e.target.closest("[data-who]");
