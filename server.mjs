@@ -1208,7 +1208,7 @@ function receiptHtml(p) {
         <div class="c ${due ? "unpaid" : "paid"}"><small>বর্তমান মোট বকেয়া</small><b>${due ? receiptMoney(due) : "বকেয়া নেই"}</b></div>
         ${receiptCoverage(cov)}
       </div>
-      <div class="sg"><span><img class="receipt-signature" src="/images/signature.png" alt="শাহিন স্যারের স্বাক্ষর">গ্রহণকারীর স্বাক্ষর</span><span>প্রদানকারীর স্বাক্ষর</span></div></section>`;
+      <div class="sg">${s.fees && Number.isFinite(Number(s.fees.balance)) && due === 0 ? `<div class="full-paid-seal" aria-label="সম্পূর্ণ পরিশোধিত">FULL PAID<small>সম্পূর্ণ পরিশোধিত</small></div>` : ""}<span><img class="receipt-signature" src="/images/signature.png" alt="শাহিন স্যারের স্বাক্ষর">গ্রহণকারীর স্বাক্ষর</span><span>প্রদানকারীর স্বাক্ষর</span></div></section>`;
 }
 
 const receiptEscape = (value) => String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);

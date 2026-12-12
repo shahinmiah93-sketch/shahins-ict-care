@@ -504,7 +504,7 @@ ${filt ? `<p style="margin:0 0 10px;font-weight:600;color:#33433f">${esc(filt)}<
           <div class="c ${due ? "unpaid" : "paid"}"><small>বর্তমান মোট বকেয়া</small><b>${due ? money(due) : "বকেয়া নেই"}</b></div>
           ${receiptCoverage(cov)}
         </div>
-        <div class="sg"><span><img class="receipt-signature" src="${location.origin}/images/signature.png" alt="শাহিন স্যারের স্বাক্ষর">গ্রহণকারীর স্বাক্ষর</span><span>প্রদানকারীর স্বাক্ষর</span></div></section>`;
+        <div class="sg">${s.fees && Number.isFinite(Number(s.fees.balance)) && due === 0 ? `<div class="full-paid-seal" aria-label="সম্পূর্ণ পরিশোধিত">FULL PAID<small>সম্পূর্ণ পরিশোধিত</small></div>` : ""}<span><img class="receipt-signature" src="${location.origin}/images/signature.png" alt="শাহিন স্যারের স্বাক্ষর">গ্রহণকারীর স্বাক্ষর</span><span>প্রদানকারীর স্বাক্ষর</span></div></section>`;
   }
   function printReceipts(list) {
     list = list.filter(Boolean);
@@ -532,6 +532,7 @@ ${filt ? `<p style="margin:0 0 10px;font-weight:600;color:#33433f">${esc(filt)}<
       .cov th:first-child,.cov td:first-child{text-align:left}
       .cov td.paid{color:#0b7a4b}.cov td.unpaid{color:#b4233c}
       .cov-advance{display:flex;justify-content:space-between;gap:8px;margin:1mm 0 0;font-size:12px}@media print{.cov{min-height:0!important;padding:.6mm 4mm!important}.cov th,.cov td{padding:.45mm 0}.r:has(.cov) .sg{padding-top:8mm!important}.r:has(.cov) .hd{padding-bottom:1.2mm!important}.r:has(.cov) .bar{margin-top:2mm!important}.r:has(.cov) .c{min-height:8mm!important;padding:.8mm 4mm!important}}.amt b{font-size:18px;color:#0b3b36}.paid b{color:#0b7a4b}.unpaid b{color:#b4233c}
+      .sg{position:relative}.full-paid-seal{position:absolute;left:50%;top:1mm;transform:translateX(-50%) rotate(-8deg);width:43mm;padding:1mm 2mm;border:3px double #138052;border-radius:6px;text-align:center;color:#10754b;background:#effbf4;font:800 21px/1.1 Arial,sans-serif;letter-spacing:1px;print-color-adjust:exact;-webkit-print-color-adjust:exact}.full-paid-seal small{display:block;font:600 11px/1.5 "Hind Siliguri",sans-serif;letter-spacing:0}
       .sg{margin-top:auto;padding-top:9mm;display:flex;justify-content:space-between}.sg span{position:relative;width:29mm;border-top:1.4px solid #1d2b28;padding-top:1.5mm;text-align:center;font-size:10px;font-weight:600}
       .receipt-signature{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:23mm;height:5.5mm;object-fit:contain}
       .pb{position:sticky;top:0;background:#0b3b36;color:#fff;text-align:center;padding:8px}.pb button{font:inherit;font-weight:700;padding:6px 18px;border:0;border-radius:999px;background:#f3c55d;cursor:pointer}

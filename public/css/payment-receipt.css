@@ -23,3 +23,5 @@
 @font-face{font-family:ReceiptBangla;src:url(/fonts/kalpurush.ttf)}
 body{font-family:ReceiptBangla,sans-serif}.org b{font-family:inherit}.receipt-view{overflow-x:auto}.pb{z-index:1}.pb button:disabled{opacity:.65}
 @media print{.receipt-view{overflow:visible}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+.sg{position:relative}.full-paid-seal{position:absolute;left:50%;top:1mm;transform:translateX(-50%) rotate(-8deg);width:43mm;padding:1mm 2mm;border:3px double #138052;border-radius:6px;text-align:center;color:#10754b;background:#effbf4;font:800 21px/1.1 Arial,sans-serif;letter-spacing:1px;print-color-adjust:exact;-webkit-print-color-adjust:exact}.full-paid-seal small{display:block;font:600 11px/1.5 "Hind Siliguri",sans-serif;letter-spacing:0}
