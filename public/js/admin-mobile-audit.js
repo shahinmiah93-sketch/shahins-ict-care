@@ -2,12 +2,13 @@
 (() => {
   const root = document.getElementById('content');
   if (!root) return;
-  const pages = new Set(['ratings','notices','faqs','ebooks','access','batchmove']);
+  const pages = new Set(['ratings','notices','faqs','ebooks','access','batchmove','fees']);
   let queued = false;
   const label = () => {
     queued = false;
     if (!pages.has(document.body.dataset.adminPage)) return;
     root.querySelectorAll('table').forEach(table => {
+      if(document.body.dataset.adminPage === 'fees' && !table.classList.contains('fr-tbl')) return;
       const headers = [...table.querySelectorAll('thead th')].map(th => th.textContent.trim());
       if (!headers.length || table.closest('dialog')) return;
       table.classList.add('mobile-record-table');
@@ -22,3 +23,4 @@
   addEventListener('hashchange',schedule);
   label();
 })();
+
