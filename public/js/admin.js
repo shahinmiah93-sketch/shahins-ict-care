@@ -1105,7 +1105,7 @@ ${list.map(receiptHtml).join("")}
       { name: "guardianOccupation", label: "অভিভাবকের পেশা", combo: "OCCUPATIONS" },
       { name: "guardianPhone", label: "অভিভাবকের নাম্বার", type: "tel", placeholder: "01XXXXXXXXX", remind: true },
       { name: "guardianRelation", label: "অভিভাবকের সাথে সম্পর্ক", combo: "RELATIONS" },
-      { type: "html", html: '<div class="guardian-quick"><strong>অভিভাবকের তথ্য নিন</strong><div><label><input type="radio" name="guardianCopy" value="father"> বাবা অভিভাবক</label><label><input type="radio" name="guardianCopy" value="mother"> মা অভিভাবক</label></div></div>' },
+      { type: "html", html: '<div class="guardian-quick"><strong>অভিভাবকের তথ্য নিন</strong><div><label><input type="radio" name="guardianCopy" value="father"> বাবা অভিভাবক</label><label><input type="radio" name="guardianCopy" value="mother"> মা অভিভাবক</label><label><input type="radio" name="guardianCopy" value="other"> অন্য অভিভাবক</label></div></div>' },
     ]],
     ["৪.৪ ঠিকানা", [
       { name: "address", label: "বর্তমান ঠিকানা", type: "address", remind: true, span: 2 },
@@ -1342,7 +1342,7 @@ ${list.map(receiptHtml).join("")}
       if (!q("guardianRelation")) return;
       const rel = q("guardianRelation").value.trim();
       const src = /^(বাবা|পিতা|আব্বা)$/.test(rel) ? "father" : /^(মা|মাতা|আম্মা)$/.test(rel) ? "mother" : null;
-      form.querySelectorAll('[name="guardianCopy"]').forEach(r => { r.checked = r.value === src; });
+      form.querySelectorAll('[name="guardianCopy"]').forEach(r => { r.checked = src ? r.value === src : r.value === "other" && !!rel; });
       const gf = ["Name", "Occupation", "Phone"].filter((k) => q("guardian" + k));
       if (!src) {
         // বাবা/মা থেকে অন্য সম্পর্কে গেলে কপি করা তথ্য মুছে খালি ঘর দেয়
@@ -1355,7 +1355,7 @@ ${list.map(receiptHtml).join("")}
       const el = q(n);
       if (el) { el.addEventListener("input", syncGuardian); el.addEventListener("change", syncGuardian); }
     });
-    form.querySelectorAll('[name="guardianCopy"]').forEach(r => r.addEventListener("change", () => { q("guardianRelation").value = r.value === "father" ? "বাবা" : "মা"; syncGuardian(); }));
+    form.querySelectorAll('[name="guardianCopy"]').forEach(r => r.addEventListener("change", () => { if (r.value === "other") { q("guardianRelation").value = "অন্যান্য"; for (const key of ["Name","Occupation","Phone"]) { const el = q("guardian"+key); el.readOnly = false; el.classList.remove("auto-copied"); } q("guardianRelation").focus(); } else { q("guardianRelation").value = r.value === "father" ? "বাবা" : "মা"; syncGuardian(); } }));
     syncGuardian(); // এডিটে সম্পর্ক বাবা/মা থাকলে শুরু থেকেই মিলিয়ে রাখে
     // HSC বিষয়: বিভাগ অনুযায়ী বিষয়-০১/০২/০৩ ও ৪র্থ বিষয়ের তালিকা; নিচে আবশ্যিক + পত্রসহ পুরো তালিকা (নম্বর একটানা)
     const setSubjectOptions = (keep) => {

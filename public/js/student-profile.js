@@ -48,9 +48,10 @@ window.SICStudentProfile = function ({ profile, onSaved }) {
     });
   }
   const guardianRelation = form.elements.namedItem('guardianRelation');
-  guardianRelation.closest('.sp-grid').insertAdjacentHTML('afterbegin','<div class="sp-guardian-quick" role="group" aria-label="অভিভাবকের তথ্য নিন"><label><input type="radio" name="guardianCopy" value="father"> বাবা অভিভাবক</label><label><input type="radio" name="guardianCopy" value="mother"> মা অভিভাবক</label></div>');
+  guardianRelation.closest('.sp-grid').insertAdjacentHTML('afterbegin','<div class="sp-guardian-quick" role="group" aria-label="অভিভাবকের তথ্য নিন"><label><input type="radio" name="guardianCopy" value="father"> বাবা অভিভাবক</label><label><input type="radio" name="guardianCopy" value="mother"> মা অভিভাবক</label><label><input type="radio" name="guardianCopy" value="other"> অন্য অভিভাবক</label></div>');
   const guardianChoices = [...form.querySelectorAll('[name="guardianCopy"]')];
   const copyGuardian = source => {
+    if (source === 'other') { if (/^(বাবা|পিতা|আব্বা|মা|মাতা|আম্মা)$/.test(guardianRelation.value.trim())) guardianRelation.value = ''; guardianRelation.focus(); return; }
     const relation = source === 'father' ? 'বাবা' : 'মা';
     if (![...guardianRelation.options].some(o=>o.value === relation)) guardianRelation.add(new Option(relation,relation));
     guardianRelation.value = relation;
