@@ -2337,6 +2337,12 @@ async function updateStudentProfile(req, res, student) {
   return send(res, 200, { ok: true, profileCompletion: studentProfileCompletion(student), pending: Object.keys(changes).length, saved: Object.keys(additions).length });
 }
 const PROFILE_LABELS = { ...PROFILE_REQUIRED, bloodGroup:"রক্তের গ্রুপ", religion:"ধর্ম", nationality:"জাতীয়তা", phone2:"অতিরিক্ত মোবাইল", whatsapp:"হোয়াটসঅ্যাপ", email:"ইমেইল", fatherName:"বাবার নাম", fatherOccupation:"বাবার পেশা", fatherPhone:"বাবার মোবাইল", motherName:"মায়ের নাম", motherOccupation:"মায়ের পেশা", motherPhone:"মায়ের মোবাইল", guardianRelation:"অভিভাবকের সাথে সম্পর্ক", guardianOccupation:"অভিভাবকের পেশা", sameAddress:"বর্তমান ঠিকানাই স্থায়ী ঠিকানা", sscExam:"পরীক্ষা", sscSchool:"SSC প্রতিষ্ঠান", sscBoard:"SSC বোর্ড", sscGroup:"SSC বিভাগ", sscYear:"SSC সাল", sscGpa:"SSC GPA", sscRoll:"SSC রোল", sscReg:"SSC রেজিস্ট্রেশন নম্বর", collegeRoll:"কলেজ রোল", subject1:"বিষয়–১", subject2:"বিষয়–২", subject3:"বিষয়–৩", subject4:"৪র্থ বিষয়", groupSubjects:"গ্রুপ বিষয়", fourthSubject:"৪র্থ বিষয় (অতিরিক্ত)", source:"ভর্তির উৎস", refName:"রেফারেন্সকারীর নাম", refPhone:"রেফারেন্সকারীর মোবাইল", refOccupation:"রেফারেন্সকারীর পেশা" };
+function approvedProfileContacts(student) {
+  return Object.fromEntries(['fatherPhone','motherPhone','guardianPhone'].map(key => {
+    const last = [...(student.profileChangeHistory || [])].reverse().find(entry => entry.changes?.[key]);
+    return [key, !!(last?.status === 'approved' && last.changes[key].to === student[key])];
+  }));
+}
 async function reviewStudentProfile(req, res) {
   const body = await readBody(req), student = db.students.find(s => s.id === str(body.id,40));
   const pending = student?.pendingProfile;
@@ -3263,6 +3269,7 @@ async function api(req, res, url) {
     if (!s) return send(res, 401, { error: "লগইন করুন" });
     const batch = db.batches.find((b) => b.id === s.batchId) || null;
     const { pin, note, profileChangeHistory, ...profile } = s;
+    profile.approvedContacts = approvedProfileContacts(s);
     const fees = feeSummary(s);
     return send(res, 200, {
       profile, profileCompletion: studentProfileCompletion(s), batch, courses: fees.items.filter((i) => i.status === "active" && i.kind !== "previous_due").map((i) => i.course),

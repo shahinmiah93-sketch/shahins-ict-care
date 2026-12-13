@@ -1617,3 +1617,5 @@ html .tiles .tile.fee-summary-paid,html.embed .tiles .tile.fee-summary-paid{--tc
 .student-profile-dialog .sp-grid>label:has([name="address"]),.student-profile-dialog .sp-grid>label:has([name="permanentAddress"]){grid-column:1/-1;width:100%}.student-profile-dialog .sp-grid textarea[name="address"],.student-profile-dialog .sp-grid textarea[name="permanentAddress"]{width:100%;min-height:86px;box-sizing:border-box}
 
 .student-profile-dialog .sp-grid>label:has([name="email"]){grid-column:1/-1;width:100%}
+
+.sp-grid label>small.sp-approved{display:flex;align-items:center;gap:6px;margin-top:7px;color:#08774e;font-size:12px;font-weight:600}.sp-approved>span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#08b77c;color:white;font:bold 16px/1 sans-serif}

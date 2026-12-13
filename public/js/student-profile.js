@@ -28,7 +28,7 @@ window.SICStudentProfile = function ({ profile, onSaved }) {
       input = `<input name="dob" type="hidden" value="${esc(value)}"><button type="button" class="sp-date-toggle" aria-label="জন্মতারিখের ক্যালেন্ডার খুলুন" aria-expanded="false"></button>`;
     } else if(type==='textarea') input=`<textarea name="${key}" rows="2" maxlength="300"${req}>${esc(value)}</textarea>`;
     else input=`<input name="${key}" type="${type||'text'}"${type==='tel'?(key==='phone2'?' inputmode="tel" autocomplete="tel"':' inputmode="numeric" autocomplete="tel"'):['sscRoll','sscReg'].includes(key)?' inputmode="numeric"':''} value="${esc(value)}" maxlength="${key==='phone2'?40:/phone|whatsapp/i.test(key)?16:300}"${type==='date'?` max="${U.today()}"`:''}${req}>`;
-    return `<label>${esc(label)}${required.has(key)?' <em>*</em>':' <small>ঐচ্ছিক</small>'}${input}${changes[key] ? `<small class="sp-pending">অনুমোদনের অপেক্ষায় · আগে: ${esc(String(changes[key].from || 'খালি'))}</small>` : ''}</label>`;
+    return `<label>${esc(label)}${required.has(key)?' <em>*</em>':' <small>ঐচ্ছিক</small>'}${input}${['fatherPhone','motherPhone','guardianPhone'].includes(key) ? `<small data-contact-status="${key}" class="${changes[key]?'sp-pending':profile.approvedContacts?.[key]?'sp-approved':''}">${changes[key]?'⏳ অনুমোদনের অপেক্ষায় · আগের নম্বর: '+esc(String(changes[key].from || 'খালি')):profile.approvedContacts?.[key]?'<span aria-hidden="true">✓</span> অনুমোদিত':''}</small>` : ''}</label>`;
   };
   const dialog=document.createElement('dialog'); dialog.className='student-profile-dialog';
   dialog.innerHTML=`<form><header><div><small>রোল ${esc(profile.id)}</small><h2>ভর্তি ফর্ম সম্পূর্ণ করুন</h2></div><button type="button" class="sp-close" aria-label="ফর্ম বন্ধ করুন">×</button></header><p class="sp-help">আগের তথ্য দেওয়া আছে। <b>*</b> চিহ্নের ঘরগুলো পূরণ করুন; অন্য তথ্য প্রযোজ্য হলে দিন।</p>${groups.map(([title,fields],i)=>`<section><h3><span>${U.bn(i+1)}</span>${title}</h3><div class="sp-grid">${fields.map(field).join('')}</div></section>`).join('')}<p class="sp-error" role="alert"></p><footer><button type="button" class="btn line" data-cancel>পরে পূরণ করব</button><button type="submit" class="btn gold">তথ্য সংরক্ষণ করুন</button></footer></form>`;
@@ -37,6 +37,16 @@ window.SICStudentProfile = function ({ profile, onSaved }) {
   dialog.querySelector('.sp-help').textContent = 'যতটুকু তথ্য দিয়েছেন, ততটুকুই সংরক্ষণ করতে পারবেন। বাবা, মা বা অভিভাবকের আগে দেওয়া মোবাইল নম্বর বদলালে অনুমোদন লাগবে; অন্য তথ্য সরাসরি সংরক্ষণ হবে।';
   save.textContent = 'সংরক্ষণ / সংশোধন পাঠান';
   const close=()=>{if(!busy)dialog.close();};dialog.querySelector('.sp-close').onclick=close;dialog.querySelector('[data-cancel]').onclick=close;dialog.oncancel=e=>{if(busy)e.preventDefault();};dialog.onclose=()=>dialog.remove();
+  for (const key of ['fatherPhone','motherPhone','guardianPhone']) {
+    const input = form.elements.namedItem(key), badge = form.querySelector('[data-contact-status="'+key+'"]');
+    input.addEventListener('input',()=>{
+      const value = input.value.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/\D/g,'').replace(/^88/,'');
+      const pending = changes[key] && value === changes[key].to;
+      const approved = !pending && value === profile[key] && profile.approvedContacts?.[key];
+      badge.className = pending?'sp-pending':approved?'sp-approved':value !== (profile[key] || '') && profile[key]?'sp-pending':'';
+      badge.innerHTML = pending?'⏳ অনুমোদনের অপেক্ষায়':approved?'<span aria-hidden="true">✓</span> অনুমোদিত':value !== (profile[key] || '') && profile[key]?'সংরক্ষণ করলে অনুমোদনের জন্য পাঠানো হবে':'';
+    });
+  }
   const same=form.elements.namedItem('sameAddress'),address=form.elements.namedItem('address'),permanent=form.elements.namedItem('permanentAddress');
   const dob = form.elements.namedItem('dob'), dateToggle = form.querySelector('.sp-date-toggle');
   function updateDateLabel() {
