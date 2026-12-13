@@ -1625,3 +1625,5 @@ html .tiles .tile.fee-summary-paid,html.embed .tiles .tile.fee-summary-paid{--tc
 .student-profile-dialog .sp-guardian-quick{grid-column:1;gap:10px 16px}@media(max-width:650px){.student-profile-dialog .sp-guardian-quick{grid-column:1/-1}}
 
 .student-profile-dialog .sp-guardian-quick{grid-column:1/-1;min-height:44px;padding:9px 12px}.student-profile-dialog .sp-guardian-quick label{white-space:nowrap}
+
+.student-profile-dialog .sp-guardian-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:0}.student-profile-dialog .sp-guardian-quick label{justify-content:center;min-height:44px;padding:9px 4px;font-size:12px;gap:6px;box-sizing:border-box}.student-profile-dialog .sp-guardian-quick label+label{border-left:1px solid #d3e4da}@media(max-width:380px){.student-profile-dialog .sp-guardian-quick label{white-space:normal;text-align:center;flex-direction:column;font-size:11px;gap:4px}}

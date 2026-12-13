@@ -49,3 +49,5 @@
 #admForm .adm-grid>.wide:has(.guardian-quick){align-self:end}#admForm .guardian-quick{min-height:44px;height:44px;padding:8px 12px;display:flex;align-items:center;gap:16px}#admForm .guardian-quick strong{display:none}#admForm .guardian-quick>div{align-items:center;gap:12px 24px}#admForm .guardian-quick label{line-height:1.4}@media(max-width:650px){#admForm .guardian-quick{height:auto;min-height:44px;padding:11px 12px}#admForm .guardian-quick>div{gap:10px 16px}}
 
 #admForm .guardian-quick{height:auto;min-height:44px}#admForm .guardian-quick>div{gap:10px 16px}
+
+#admForm .guardian-quick{padding:0}#admForm .guardian-quick>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;width:100%}#admForm .guardian-quick label{justify-content:center;min-height:44px;padding:9px 4px;box-sizing:border-box;font-size:13px}#admForm .guardian-quick label+label{border-left:1px solid #d3e4da}@media(max-width:380px){#admForm .guardian-quick label{flex-direction:column;text-align:center;font-size:11px;gap:4px}}
