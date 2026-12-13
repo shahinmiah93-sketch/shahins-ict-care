@@ -588,31 +588,29 @@ window.U = {
       startDate: dmy(ctx.startDate), endDate: dmy(ctx.endDate), duration: ctx.duration, receiptNo: ctx.receiptNo,
       source: d.source, refName: d.refName, refPhone: d.refPhone, refOccupation: d.refOccupation,
     };
-    // ঘরের উচ্চতা থেকে লেখার মাপ (মিমি → pt); লম্বা লেখা প্রিন্ট উইন্ডোতে ছোট হয়ে ঘরে ধরে যায়
-    const cells = (list) => list.map(([k, x, y, x0, x1, y1, mode]) => {
-      const v = val[k];
-      if (mode === "list") {
-        // আবশ্যিক ঘরে PDF-এর আগের ছাপা লেখা ঢেকে দেওয়া (খালি ফর্মেও নম্বর ঠিক থাকে)
-        const cover = k === "compulsory" ? `<div class="er" style="left:${x0}%;top:${y - 0.3}%;width:${x1 - x0}%;height:${y1 - y + 0.2}%"></div>` : "";
-        if (!v || !v.length) return cover;
-        return cover + `<div class="v fit list" style="left:${x}%;top:${y}%;width:${x1 - x - 0.6}%;height:${y1 - y}%;font-size:11.5pt">${v.map((s) => `<div>${e(s)}</div>`).join("")}</div>`;
-      }
-      if (v === undefined || v === null || v === "") return "";
-      const big = ["studentId", "joiningDate", "nameEn", "name"].includes(k);
-      const hmm = ((y1 - y) / 100) * 297, fs = Math.min(mode === "wrap" ? 11.5 : big ? 19 : 15.5, hmm * 0.68 * 2.835);
-      const left = mode === "c" ? x0 : x, width = (mode === "c" ? x1 - x0 : x1 - x - 0.6);
-      return `<div class="v fit ${mode || ""}" style="left:${left}%;top:${y}%;width:${width}%;height:${y1 - y}%;font-size:${fs.toFixed(1)}pt">${e(String(v))}</div>`;
-    }).join("");
-    const [px0, py0, px1, py1] = M.photo;
-    return `
-<div class="afx" style="background-image:url('${location.origin}/images/form-p1.png')">
-  ${ctx.serial ? `<div class="sl" style="left:${M.sl[0]}%;top:${M.sl[1]}%">${e(String(ctx.serial))}</div>` : ""}
-  <img class="ph" src="${e(ctx.photoUrl || U.avatarSrc(d.gender))}" style="left:${px0}%;top:${py0}%;width:${px1 - px0}%;height:${py1 - py0}%" alt="">
-  ${cells(M.p1)}
-</div>
-<div class="afx" style="background-image:url('${location.origin}/images/form-p2.png')">
-  ${cells(M.p2)}
-</div>`;
+    val.sscRoll = d.sscRoll; val.sscReg = d.sscReg;
+    const item = (key,label,wide=false) => { const v=val[key]; return `<div class="af-field${wide?' af-wide':''}"><small>${label}</small><div>${Array.isArray(v)?v.map(x=>e(String(x))).join('<br>'):e(String(v??'')) || '<span class="af-blank">—</span>'}</div></div>`; };
+    const section = (title,fields) => `<section class="af-section"><h3>${title}</h3><div class="af-grid">${fields.map(args=>item(...args)).join('')}</div></section>`;
+    const settings=ctx.settings||{};
+    const header = (page) => `<header class="af-header"><img src="${location.origin}/images/logo-receipt.png" alt=""><div><h1>${e(settings.nameBn || "শাহিন’স আইসিটি কেয়ার")}</h1><p>${e(settings.address || 'মাস্টার কলোনি, মাদারীপুর')} · ${e(settings.phone || '01749-105902')}</p><strong>ADMISSION FORM <span>ভর্তি ফর্ম</span></strong></div><aside><small>ক্রমিক নম্বর</small><b>${e(String(ctx.serial || '—'))}</b><small>পৃষ্ঠা ${page} / ২</small></aside></header>`;
+    const footer = '<footer class="af-footer">Shahin’s ICT Care <span>শিক্ষার্থীর তথ্য ও ভর্তি বিবরণ</span></footer>';
+    return `<style>
+    .afx.af-paper{height:297mm;padding:12mm 14mm 11mm;background:#fff;color:#173c36;display:flex;flex-direction:column;font-family:'Hind Siliguri','Nirmala UI',sans-serif;border-top:3mm solid #12654f}
+    .af-header{display:grid;grid-template-columns:24mm 1fr 25mm;gap:5mm;align-items:center;padding-bottom:5mm;border-bottom:1px solid #bdd7ca}.af-header>img{width:24mm;max-height:23mm;object-fit:contain}.af-header h1{font-size:20pt;line-height:1.3;margin:0;color:#115947}.af-header p{font-size:9pt;margin:2mm 0;color:#61786d}.af-header strong{font-size:12pt;letter-spacing:1px}.af-header strong span{font-size:10pt;letter-spacing:0;margin-left:3mm;color:#6a8076}.af-header aside{text-align:right;border-left:1px solid #dbe6df;padding-left:3mm}.af-header aside small{display:block;color:#718379;font-size:8pt}.af-header aside b{display:block;font-size:14pt;margin:1mm 0}
+    .af-identity{display:grid;grid-template-columns:1fr 1fr 24mm;gap:4mm;align-items:center;background:#edf7f1;padding:3mm 4mm;border-radius:3mm;margin:4mm 0}.af-identity small{display:block;font-size:8pt;color:#647b70}.af-identity b{font-size:17pt;color:#0a6450}.af-identity img{width:22mm;height:27mm;object-fit:cover;border:1px solid #c9dcd2;border-radius:2mm;background:white}
+    .af-section{margin-top:3.5mm;break-inside:avoid}.af-section h3{margin:0 0 2mm;padding:1.5mm 3mm;background:#edf5f0;border-left:1mm solid #1a8060;border-radius:1mm;font-size:11pt;color:#145c48}.af-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border:1px solid #d9e5dd;border-radius:2mm;overflow:hidden}.af-field{padding:1.8mm 3mm;min-height:11mm;border-bottom:1px solid #e4ece6;min-width:0}.af-field:nth-child(odd){border-right:1px solid #e4ece6}.af-field small{display:block;color:#6b7e75;font-size:8pt;line-height:1.3;margin-bottom:.8mm}.af-field>div{font-size:10.5pt;font-weight:600;line-height:1.4;overflow-wrap:anywhere}.af-field.af-wide{grid-column:1/-1;border-right:0}.af-blank{color:#b3c2ba}.af-footer{margin-top:auto;border-top:1px solid #d2e1d8;padding-top:2mm;color:#6e8176;font-size:8pt;display:flex;justify-content:space-between}.af-signs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12mm;margin:13mm 0 5mm;text-align:center;font-size:9pt}.af-signs>span{border-top:1px solid #839e8c;padding-top:2mm}.af-declaration{font-size:9pt;line-height:1.7;border:1px solid #d8e5dc;border-radius:2mm;padding:3mm;margin-top:4mm}.af-second .af-field{min-height:13mm}
+    .afx.af-paper{padding:9mm 12mm 8mm}.af-header{padding-bottom:3mm}.af-header h1{font-size:18pt}.af-identity{margin:3mm 0;padding:2mm 3mm}.af-identity img{height:23mm;width:19mm}.af-section{margin-top:2.5mm}.af-section h3{font-size:10pt;padding:1mm 2mm;margin-bottom:1mm}.af-field{padding:1.1mm 2.5mm;min-height:9mm}.af-field small{font-size:7.5pt;margin-bottom:.3mm}.af-field>div{font-size:10pt;line-height:1.25}.af-second .af-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.af-second .af-field{min-height:10mm}.af-second .af-field.af-wide{grid-column:span 2}.af-second .af-field>div{font-size:9pt;line-height:1.25}.af-second .af-signs{margin-top:10mm;margin-bottom:3mm}.af-second .af-section:nth-of-type(2) .af-field:has(br){grid-column:span 2}.af-second .af-section:nth-of-type(2) .af-field:last-child{grid-column:1/-1}
+    </style><article class="afx af-paper">${header('১')}
+    <div class="af-identity"><div><small>শিক্ষার্থী আইডি / STUDENT ID</small><b>${e(String(ctx.studentId||''))}</b></div><div><small>ভর্তির তারিখ / JOINING DATE</small><b>${e(dmy(ctx.joiningDate))}</b></div><img src="${e(ctx.photoUrl||U.avatarSrc(d.gender))}" alt="শিক্ষার্থীর ছবি"></div>
+    ${section('১ · শিক্ষার্থীর পরিচয়',[['name','নাম (বাংলা)'],['nameEn','নাম (ইংরেজি)'],['dob','জন্ম তারিখ'],['gender','লিঙ্গ'],['bloodGroup','রক্তের গ্রুপ'],['religion','ধর্ম'],['nationality','জাতীয়তা'],['phone','শিক্ষার্থীর মোবাইল'],['phone2','অতিরিক্ত নম্বর'],['whatsapp','WhatsApp']])}
+    ${section('২ · বাবা ও মায়ের তথ্য',[['fatherName','বাবার নাম'],['fatherOccupation','বাবার পেশা'],['fatherPhone','বাবার মোবাইল',true],['motherName','মায়ের নাম'],['motherOccupation','মায়ের পেশা'],['motherPhone','মায়ের মোবাইল',true]])}
+    ${section('৩ · অভিভাবক ও ঠিকানা',[['guardianName','অভিভাবকের নাম'],['guardianRelation','সম্পর্ক'],['guardianOccupation','অভিভাবকের পেশা'],['guardianPhone','অভিভাবকের মোবাইল'],['address','বর্তমান ঠিকানা',true],['permanentAddress','স্থায়ী ঠিকানা',true]])}${footer}</article>
+    <article class="afx af-paper af-second">${header('২')}
+    ${section('৪ · শিক্ষাগত যোগ্যতা',[['sscExam','পরীক্ষা'],['sscYear','পাসের সাল'],['sscSchool','প্রতিষ্ঠান',true],['sscBoard','বোর্ড'],['sscGroup','বিভাগ'],['sscRoll','SSC রোল'],['sscReg','SSC রেজিস্ট্রেশন নম্বর'],['sscGpa','GPA'],['collegeRoll','কলেজ রোল']])}
+    ${section('৫ · একাডেমিক তথ্য',[['college','কলেজ',true],['klass','শ্রেণি ও সেশন'],['group','বিভাগ'],['courseType','মডিউল',true],['batchLabel','ক্লাস ব্যাচ ও সময়',true],['compulsory','আবশ্যিক বিষয়',true],['groupSubjects','গ্রুপ বিষয়'],['fourthSubject','৪র্থ বিষয়']])}
+    ${section('৬ · ফি ও ভর্তি বিবরণ',[['paymentType','পেমেন্টের ধরন'],['duration','কোর্সের মেয়াদ'],['fee','ফি'],['discount','ছাড়'],['payable','পরিশোধযোগ্য'],['receiptNo','রসিদ নম্বর'],['startDate','কোর্স শুরু'],['endDate','কোর্স শেষ']])}
+    ${section('৭ · রেফারেন্স',[['source','ভর্তির উৎস'],['refName','রেফারেন্সকারীর নাম'],['refPhone','মোবাইল'],['refOccupation','পেশা']])}
+    <div class="af-signs"><span>শিক্ষার্থীর স্বাক্ষর</span><span>অভিভাবকের স্বাক্ষর</span><span>কর্তৃপক্ষের স্বাক্ষর</span></div>${footer}</article>`;
   },
   // ছোট .xlsx ফাইল (লাইব্রেরি ছাড়া): সব ঘর লেখা হিসেবে — তাই ৮৮০১… নম্বর Excel-এ 8.8E+12 হয়ে যায় না
   xlsx(filename, headers, rows) {

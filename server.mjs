@@ -2316,6 +2316,7 @@ async function updateStudentProfile(req, res, student) {
   for (const key of ["phone", "whatsapp", "fatherPhone", "motherPhone", "guardianPhone", "refPhone"]) if (clean[key] && !/^01\d{9}$/.test(clean[key])) return send(res, 400, { error: "মোবাইল নম্বর ০১ দিয়ে শুরু ১১ সংখ্যার হতে হবে" });
   if (clean.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean.email)) return send(res, 400, { error: "সঠিক ইমেইল দিন" });
   if (clean.sscGpa && (!Number.isFinite(Number(clean.sscGpa)) || Number(clean.sscGpa) < 0 || Number(clean.sscGpa) > 5)) return send(res, 400, { error: "SSC GPA ০ থেকে ৫-এর মধ্যে দিন" });
+  for (const key of Object.keys(current)) if (typeof current[key] !== 'boolean' && String(current[key] ?? '').trim() && !String(clean[key] ?? '').trim()) return send(res,400,{error:(PROFILE_LABELS[key] || key) + ' আগে দেওয়া আছে। ঘরটি খালি করা যাবে না; নতুন তথ্য দিয়ে বদলান।'});
   const original = JSON.stringify(student);
   const changes = Object.fromEntries(Object.entries(student.pendingProfile?.changes || {}).filter(([key]) => ["fatherPhone", "motherPhone", "guardianPhone"].includes(key))), additions = {};
   const filled = value => typeof value === "boolean" ? value : String(value ?? "").trim() !== "";

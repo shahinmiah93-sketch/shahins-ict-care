@@ -63,3 +63,8 @@ test('Legacy settlement applies general changes, preserves three contacts and co
 });
 
 test('Approved contact ticks match the last reviewed value and do not mark unapproved numbers',()=>{const a=app(),student={guardianPhone:'01811111111',fatherPhone:'01711111111',profileChangeHistory:[{status:'approved',changes:{guardianPhone:{to:'01811111111'},fatherPhone:{to:'01700000000'}}}]};assert.equal(a.c.approvedProfileContacts(student).guardianPhone,true);assert.equal(a.c.approvedProfileContacts(student).fatherPhone,false);assert.equal(a.c.approvedProfileContacts(student).motherPhone,false);student.profileChangeHistory.push({status:'rejected',changes:{guardianPhone:{to:'01911111111'}}});assert.equal(a.c.approvedProfileContacts(student).guardianPhone,false);});
+
+test('Saved fields cannot be cleared but may be changed; untouched blank fields stay optional',async()=>{
+ for(const key of ['name','nameEn','dob','phone','guardianPhone','college','address']){const a=app(),student={id:'fixture',...complete},before=JSON.stringify(student);const r=await a.c.updateStudentProfile({body:{[key]:''}},{},student);assert.equal(r.status,400,key);assert.equal(JSON.stringify(student),before);}
+ const a=app(),student={id:'fixture',...complete};assert.equal((await a.c.updateStudentProfile({body:{college:'Updated College',email:''}},{},student)).status,200);assert.equal(student.college,'Updated College');
+});

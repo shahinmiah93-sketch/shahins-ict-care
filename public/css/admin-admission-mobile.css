@@ -21,3 +21,21 @@
 .ex-page.exam-admin-page .ln-months button:last-child:nth-child(odd){grid-column:1/-1}.ex-page.exam-admin-page .ln-months button.on{background:#ffdb7d!important;color:#263e46!important;border-color:#ffdb7d!important;box-shadow:none!important}.ex-page.exam-admin-page .ln-months button.none{opacity:.7}.ex-page.exam-admin-page .ln-months i{font-style:normal;background:#ffffff20;padding:2px 7px;border-radius:7px;line-height:1.5}.ex-page.exam-admin-page .ln-months button.on i{background:#00000010;color:#263e46}
 .admission-pages #oacsv{grid-column:1/-1}.admission-pages .ld-page>.ln-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px}.admission-pages .ld-page>.ln-tabs button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;min-width:0;margin:0;padding:10px 6px;border:1px solid #ffffff30;border-radius:9px;background:#ffffff08;color:#eef4ff;font:600 13px/1.5 var(--sans);white-space:normal;box-shadow:none}.admission-pages .ld-page>.ln-tabs button i,.sec-tabs:has(a[href="#applications"]) .sec-n{font-style:normal;padding:2px 7px;border-radius:6px;background:#ffffff20;color:#fff!important;line-height:1.5;font-size:11px}.admission-pages .ld-page>.ln-tabs button.on i,.sec-tabs:has(a[href="#applications"]) .sec-b.on .sec-n{background:#00000012;color:#263e46!important}
 }
+
+/* Admission editor: consistent sections, controls and module choices at every size. */
+#admForm .adm-sec{margin:16px;border:1px solid #dbe6e2;border-radius:14px;padding:20px;background:#fff;box-shadow:0 2px 8px #0d493209}
+#admForm .adm-sec h3{margin:0 0 18px;padding:0 0 11px;border:0;border-bottom:1px solid #dce8e2;background:none;color:#11594c;font-size:17px;line-height:1.5}
+#admForm .adm-grid{gap:18px 16px;align-items:start}
+#admForm .adm-grid>label{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;min-width:0;font-size:13px;line-height:1.5}
+#admForm .adm-grid label>small{display:block;min-height:0;line-height:1.5;color:#758880;font-size:11px}
+#admForm .adm-grid :is(input:not([type=checkbox]):not([type=radio]),select){height:44px;min-height:44px;margin:0;width:100%;min-width:0;border-radius:9px;box-sizing:border-box}
+#admForm .adm-grid .sdp-trigger{height:44px;min-height:44px}
+#admForm .mod-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+#admForm .mod-card{min-height:88px;justify-content:flex-start;text-align:left;background:#f7faf8;border:1px solid #cfded6;border-radius:11px;padding:13px;gap:12px}
+#admForm .mod-card:has(input:checked){background:#e3f5eb;border:2px solid #158360;box-shadow:0 0 0 3px #15836012}
+#admForm .mod-card .code{width:36px;height:36px;border-radius:9px;background:#e0eee8;color:#17634e;font-size:13px}
+#admForm .mod-card b{font-size:15px}#admForm .mod-card small{display:block;margin-top:5px;font-size:12px;color:#6d7769}
+#admForm .adm-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin:16px;padding:16px;background:#f3f8f5;border:1px solid #dce7df;border-radius:12px}
+#admForm .adm-actions .btn{min-height:46px;min-width:160px;margin:0;border-radius:10px;font-size:14px}#admForm .adm-actions .err:empty{display:none}#admForm .adm-actions .err:not(:empty){width:100%}
+@media(min-width:651px){#admForm .adm-grid>label:has([name=discountPct]){grid-column:2;grid-row:2}#admForm .adm-grid>label:has([name=discount]){grid-column:1;grid-row:2}#admForm .adm-grid>label:has([name=paid]){grid-column:3;grid-row:2}#admForm .adm-grid>label:has([name=method]){grid-column:3;grid-row:1}}
+@media(max-width:650px){#admForm .adm-sec{margin:12px 0;padding:14px;border-radius:12px}#admForm .adm-grid{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:14px}#admForm .adm-grid>label{grid-column:1/-1!important}#admForm .mod-cards{grid-template-columns:repeat(2,minmax(0,1fr))}#admForm .mod-card{display:block;min-height:108px;padding:10px;text-align:left}#admForm .mod-card .code{width:26px;height:26px;margin-bottom:7px;font-size:11px}#admForm .mod-card b{font-size:13px}#admForm .mod-card small{font-size:11px}#admForm .adm-actions{display:grid;grid-template-columns:minmax(0,1fr);margin:12px 0;padding:12px}#admForm .adm-actions .btn{width:100%;min-width:0}}
