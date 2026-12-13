@@ -1241,11 +1241,10 @@ async function autoLoginSms(key,student,original,log) {
  try{return await task;}finally{autoLoginInFlight.delete(student);}
 }
 const smsStudentLogin = (s,automatic=false) => automatic ? autoLoginSms("admission",s,[s.phone,s.guardianPhone],`ভর্তি — আইডি ${s.id}, PIN ••••`) : smsLogin(s, `${smsBrand()}: Admission complete. Student ID: ${s.id}, PIN: ${s.pin}. Use these to log in to the Student Panel. Do not share.`, `ভর্তি — আইডি ${s.id}, PIN ••••`, [s.phone,s.guardianPhone]);
-// Follow the configured admission SMS recipients after a saved contact change.
+// A saved contact replacement goes only to the new number, never the old recipient.
 async function smsChangedStudentContact(student, previous) {
-  const before = autoSmsPhones("admission", previous, [previous.phone, previous.guardianPhone]);
-  const after = autoSmsPhones("admission", student, [student.phone, student.guardianPhone]);
-  const added = after.filter(phone => !before.includes(phone));
+  const keys = ["phone", "guardianPhone", "fatherPhone", "motherPhone"];
+  const added = [...new Set(keys.filter(key => phoneOf(student[key]) !== phoneOf(previous[key])).map(key => phoneOf(student[key])).filter(phone => /^01\d{9}$/.test(phone)))];
   if (!added.length || !autoSmsAllowed("admission", student)) return;
   for (const phone of added) {
     if (!autoSmsAllowed("admission", student)) break;
