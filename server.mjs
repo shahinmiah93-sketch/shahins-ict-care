@@ -1653,7 +1653,7 @@ const STUDENT_KEYS = (b) => ({
   // ভর্তির উৎস ও রেফারেন্স
   source: str(b.source, 60), refName: str(b.refName, 120), refPhone: phoneOf(b.refPhone), refOccupation: str(b.refOccupation, 60),
   phone: phoneOf(b.phone), email: str(b.email, 120), college: str(b.college, 150), klass: str(b.klass, 60), group: str(b.group, 40),
-  sscRoll: str(b.sscRoll, 20), sscBoard: str(b.sscBoard, 40), sscGpa: str(b.sscGpa, 10), sscYear: str(b.sscYear, 4),
+  sscRoll: str(b.sscRoll, 20), sscReg: str(b.sscReg, 30), sscBoard: str(b.sscBoard, 40), sscGpa: str(b.sscGpa, 10), sscYear: str(b.sscYear, 4),
   fatherName: str(b.fatherName, 120), fatherOccupation: str(b.fatherOccupation, 60), fatherPhone: phoneOf(b.fatherPhone),
   motherName: str(b.motherName, 120), motherOccupation: str(b.motherOccupation, 60), motherPhone: phoneOf(b.motherPhone),
   guardianName: str(b.guardianName, 120),
@@ -2336,7 +2336,7 @@ async function updateStudentProfile(req, res, student) {
   catch (error) { Object.keys(student).forEach(k => delete student[k]); Object.assign(student, JSON.parse(original)); throw error; }
   return send(res, 200, { ok: true, profileCompletion: studentProfileCompletion(student), pending: Object.keys(changes).length, saved: Object.keys(additions).length });
 }
-const PROFILE_LABELS = { ...PROFILE_REQUIRED, bloodGroup:"রক্তের গ্রুপ", religion:"ধর্ম", nationality:"জাতীয়তা", phone2:"অতিরিক্ত মোবাইল", whatsapp:"হোয়াটসঅ্যাপ", email:"ইমেইল", fatherName:"বাবার নাম", fatherOccupation:"বাবার পেশা", fatherPhone:"বাবার মোবাইল", motherName:"মায়ের নাম", motherOccupation:"মায়ের পেশা", motherPhone:"মায়ের মোবাইল", guardianRelation:"অভিভাবকের সাথে সম্পর্ক", guardianOccupation:"অভিভাবকের পেশা", sameAddress:"বর্তমান ঠিকানাই স্থায়ী ঠিকানা", sscExam:"পরীক্ষা", sscSchool:"SSC প্রতিষ্ঠান", sscBoard:"SSC বোর্ড", sscGroup:"SSC বিভাগ", sscYear:"SSC সাল", sscGpa:"SSC GPA", sscRoll:"SSC রোল", collegeRoll:"কলেজ রোল", subject1:"বিষয়–১", subject2:"বিষয়–২", subject3:"বিষয়–৩", subject4:"৪র্থ বিষয়", groupSubjects:"গ্রুপ বিষয়", fourthSubject:"৪র্থ বিষয় (অতিরিক্ত)", source:"ভর্তির উৎস", refName:"রেফারেন্সকারীর নাম", refPhone:"রেফারেন্সকারীর মোবাইল", refOccupation:"রেফারেন্সকারীর পেশা" };
+const PROFILE_LABELS = { ...PROFILE_REQUIRED, bloodGroup:"রক্তের গ্রুপ", religion:"ধর্ম", nationality:"জাতীয়তা", phone2:"অতিরিক্ত মোবাইল", whatsapp:"হোয়াটসঅ্যাপ", email:"ইমেইল", fatherName:"বাবার নাম", fatherOccupation:"বাবার পেশা", fatherPhone:"বাবার মোবাইল", motherName:"মায়ের নাম", motherOccupation:"মায়ের পেশা", motherPhone:"মায়ের মোবাইল", guardianRelation:"অভিভাবকের সাথে সম্পর্ক", guardianOccupation:"অভিভাবকের পেশা", sameAddress:"বর্তমান ঠিকানাই স্থায়ী ঠিকানা", sscExam:"পরীক্ষা", sscSchool:"SSC প্রতিষ্ঠান", sscBoard:"SSC বোর্ড", sscGroup:"SSC বিভাগ", sscYear:"SSC সাল", sscGpa:"SSC GPA", sscRoll:"SSC রোল", sscReg:"SSC রেজিস্ট্রেশন নম্বর", collegeRoll:"কলেজ রোল", subject1:"বিষয়–১", subject2:"বিষয়–২", subject3:"বিষয়–৩", subject4:"৪র্থ বিষয়", groupSubjects:"গ্রুপ বিষয়", fourthSubject:"৪র্থ বিষয় (অতিরিক্ত)", source:"ভর্তির উৎস", refName:"রেফারেন্সকারীর নাম", refPhone:"রেফারেন্সকারীর মোবাইল", refOccupation:"রেফারেন্সকারীর পেশা" };
 async function reviewStudentProfile(req, res) {
   const body = await readBody(req), student = db.students.find(s => s.id === str(body.id,40));
   const pending = student?.pendingProfile;
