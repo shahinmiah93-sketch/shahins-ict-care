@@ -2679,7 +2679,7 @@ ${list.map(receiptHtml).join("")}
       const box = $("#paySug"); if (!box) return;
       box.innerHTML = matches.length > 1 && !studentById(sel.value) ? matches.map((x) => `<button type="button" class="btn line" data-pick="${esc(x.id)}">${esc(x.id)} — <b>${esc(x.name)}${x.status === "inactive" ? " · নিষ্ক্রিয়" : ""}</b> <small>${esc([x.phone, x.guardianPhone].filter(Boolean)[0] || "")} · ${esc(batchName(x.batchId))}</small></button>`).join("") : "";
     };
-    const pick = (id) => { sel.value = id; idQ.value = id; matches = []; amt.value = ""; info(); drawSug(); };
+    const pick = (id) => { sel.value = id; idQ.value = id; matches = []; amt.value = ""; touched = false; info(); drawSug(); };
     const after = () => {
       const s = selectedStudent(), el = $("#payAfter"); if (!el) return; if (!s) { el.textContent = ""; return; }
       // নিষ্ক্রিয় করার টিক থাকলে বন্ধ-করার-পরের পাওনা ধরে, যাতে ওপরে-নিচে দুই রকম অঙ্ক না দেখায়
@@ -2695,7 +2695,7 @@ ${list.map(receiptHtml).join("")}
       if ((keepEnrollment && previousEnrollment === "") || s?.fees.items.some(i => i.enrollmentId === previousEnrollment)) es.value = previousEnrollment;
       const it = s && s.fees.items.find((i) => i.enrollmentId === es.value);
       const monthFee = it?.monthly ? (it.breakdown || []).find(r => r.month === monthInput.value)?.fee ?? it.net : s?.fees.balance;
-      if (s && !amt.value) { base = Math.max(0, Math.min(s.fees.balance, monthFee)); touched = false; amt.value = base ? String(Math.max(0, base - (Number(dsc.value) || 0))) : ""; }
+      if (s && !amt.value && !touched) { base = Math.max(0, Math.min(s.fees.balance, monthFee)); touched = false; amt.value = base ? String(Math.max(0, base - (Number(dsc.value) || 0))) : ""; }
       offState();
       if (s && monthInput.value > thisMonth()) $("#payInfo").insertAdjacentHTML("beforeend", `<small>আগের মাসের উপস্থিতি সমন্বয় ও নির্বাচিত মাসের পুরো ফিসহ হিসাব।</small>`);
       after();
@@ -2724,15 +2724,15 @@ ${list.map(receiptHtml).join("")}
       } catch (error) { offNote.textContent = "হিসাব দেখানো গেল না: " + error.message; }
     };
     off.addEventListener("change", offState);
-    sel.addEventListener("change", () => { idQ.value = sel.value; amt.value = ""; info(); });
+    sel.addEventListener("change", () => { idQ.value = sel.value; amt.value = ""; touched = false; info(); });
     // আইডি লিখলে (বাংলা অঙ্কেও) তালিকা নিজে থেকে সেই শিক্ষার্থীতে যায়
-    idQ.addEventListener("input", () => { matches = findStudents(idQ.value); sel.value = matches.length === 1 ? matches[0].id : ""; amt.value = ""; info(); drawSug(); });
+    idQ.addEventListener("input", () => { matches = findStudents(idQ.value); sel.value = matches.length === 1 ? matches[0].id : ""; amt.value = ""; touched = false; info(); drawSug(); });
     $("#paySug").addEventListener("click", (e) => { const b = e.target.closest("[data-pick]"); if (b) pick(b.dataset.pick); });
     idQ.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); if (matches.length > 1 && !studentById(sel.value)) pick(matches[0].id); } });
     amt.addEventListener("input", () => { touched = true; after(); });
     dsc.addEventListener("input", () => { if (!touched && base) amt.value = String(Math.max(0, base - (Number(dsc.value) || 0))); after(); });
-    es.addEventListener("change", () => { amt.value = ""; info(true); });
-    monthInput.addEventListener("change", () => { amt.value = ""; info(true); });
+    es.addEventListener("change", () => { amt.value = ""; touched = false; info(true); });
+    monthInput.addEventListener("change", () => { if (!touched) amt.value = ""; info(true); });
     info();
   }
   // ---------- ব্লাড ব্যাংক: শিক্ষার্থীর তথ্য থেকে — রক্তের গ্রুপ আর শিক্ষার্থী / অভিভাবক / বাবা / মায়ের নম্বর ----------
