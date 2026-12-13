@@ -125,7 +125,7 @@
     if (f.type === "batch") input = batchSelectHtml(f.name, val, f.placeholder || "ব্যাচ বেছে নিন", f.session, true);
     else if (f.type === "select") input = `<select name="${f.name}"${req}>${opt(f.options, val)}</select>`;
     else if (f.type === "textarea") input = `<textarea name="${f.name}" rows="${f.rows || 3}"${req} placeholder="${esc(f.placeholder || "")}">${esc(val)}</textarea>`;
-    else input = `<input name="${f.name}" type="${f.type || "text"}" value="${esc(val)}"${req}${f.min !== undefined ? ` min="${f.min}"` : ""}${f.step ? ` step="${f.step}"` : ""}${f.combo ? ` data-combo="${f.combo}"` : ""} placeholder="${esc(f.placeholder || (f.combo ? "লিখে খুঁজুন বা বেছে নিন" : ""))}">`;
+    else input = `<input name="${f.name}" type="${f.type || "text"}"${f.type === "tel" ? ' inputmode="numeric" autocomplete="tel"' : ""} value="${esc(val)}"${req}${f.min !== undefined ? ` min="${f.min}"` : ""}${f.step ? ` step="${f.step}"` : ""}${f.combo ? ` data-combo="${f.combo}"` : ""} placeholder="${esc(f.placeholder || (f.combo ? "লিখে খুঁজুন বা বেছে নিন" : ""))}">`;
     return `<label${cls}>${esc(f.label)}${f.required ? " *" : ""}${f.hint ? ` <small style="color:var(--muted);font-weight:400">${esc(f.hint)}</small>` : ""}${input}</label>`;
   }
   function openModal({ title, body, saveText = "সেভ করুন", onSave, wide, noFoot }) {

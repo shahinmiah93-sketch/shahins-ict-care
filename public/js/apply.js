@@ -79,9 +79,9 @@
           ${select("bloodGroup", "রক্তের গ্রুপ", U.BLOOD_GROUPS)}
           ${select("religion", "ধর্ম", U.RELIGIONS)}
           <label>জাতীয়তা<input name="nationality" value="${esc(data.nationality ?? "বাংলাদেশী")}"></label>
-          ${input("phone", "শিক্ষার্থীর মোবাইল নাম্বার-১", { req: true, mode: "tel", ph: "01XXXXXXXXX", auto: "tel", max: 14 })}
-          ${input("phone2", "শিক্ষার্থীর মোবাইল নাম্বার-২", { mode: "tel", ph: "ঐচ্ছিক", max: 14 })}
-          ${input("whatsapp", "শিক্ষার্থীর হোয়াটসঅ্যাপ", { mode: "tel", ph: "ঐচ্ছিক", max: 14 })}
+          ${input("phone", "শিক্ষার্থীর মোবাইল নাম্বার-১", { req: true, type: "tel", mode: "numeric", ph: "01XXXXXXXXX", auto: "tel", max: 14 })}
+          ${input("phone2", "শিক্ষার্থীর মোবাইল নাম্বার-২", { type: "tel", mode: "numeric", ph: "ঐচ্ছিক", max: 14 })}
+          ${input("whatsapp", "শিক্ষার্থীর হোয়াটসঅ্যাপ", { type: "tel", mode: "numeric", ph: "ঐচ্ছিক", max: 14 })}
         </div>
         <div class="wide g3">
           ${input("college", "কলেজ", { ph: "যেমন: আপনার কলেজের নাম" })}
@@ -108,13 +108,13 @@
         <div class="wide g3">
           ${input("fatherName", "বাবার নাম")}
           ${input("fatherOccupation", "বাবার পেশা", { combo: "OCCUPATIONS", ph: "লিখে খুঁজুন বা বেছে নিন" })}
-          ${input("fatherPhone", "বাবার মোবাইল নাম্বার", { mode: "tel", ph: "01XXXXXXXXX", max: 14 })}
+          ${input("fatherPhone", "বাবার মোবাইল নাম্বার", { type: "tel", mode: "numeric", ph: "01XXXXXXXXX", max: 14 })}
           ${input("motherName", "মায়ের নাম")}
           ${input("motherOccupation", "মায়ের পেশা", { combo: "OCCUPATIONS", ph: "লিখে খুঁজুন বা বেছে নিন" })}
-          ${input("motherPhone", "মায়ের মোবাইল নাম্বার", { mode: "tel", ph: "01XXXXXXXXX", max: 14 })}
+          ${input("motherPhone", "মায়ের মোবাইল নাম্বার", { type: "tel", mode: "numeric", ph: "01XXXXXXXXX", max: 14 })}
           ${input("guardianName", "অভিভাবকের নাম")}
           ${input("guardianOccupation", "অভিভাবকের পেশা", { combo: "OCCUPATIONS", ph: "লিখে খুঁজুন বা বেছে নিন" })}
-          ${input("guardianPhone", "অভিভাবকের নাম্বার", { req: true, mode: "tel", ph: "01XXXXXXXXX", max: 14 })}
+          ${input("guardianPhone", "অভিভাবকের নাম্বার", { req: true, type: "tel", mode: "numeric", ph: "01XXXXXXXXX", max: 14 })}
           ${input("guardianRelation", "অভিভাবকের সাথে সম্পর্ক", { combo: "RELATIONS", ph: "যেমন: বাবা" })}
         </div>
         <div class="wide addr-row">
@@ -136,7 +136,7 @@
           <h3 class="wide" style="margin:0">ভর্তির উৎস ও রেফারেন্স <small style="color:var(--muted);font-weight:400">(ঐচ্ছিক)</small></h3>
           ${input("source", "আমাদের ব্যাপারে কিভাবে জেনেছো?", { combo: "SOURCES", ph: "লিখে খুঁজুন বা বেছে নিন" })}
           ${input("refName", "রেফারেন্সকারীর নাম")}
-          ${input("refPhone", "রেফারেন্সকারীর মোবাইল নাম্বার", { mode: "tel", ph: "01XXXXXXXXX", max: 14 })}
+          ${input("refPhone", "রেফারেন্সকারীর মোবাইল নাম্বার", { type: "tel", mode: "numeric", ph: "01XXXXXXXXX", max: 14 })}
           ${input("refOccupation", "রেফারেন্সকারীর পেশা", { combo: "OCCUPATIONS", ph: "লিখে খুঁজুন বা বেছে নিন" })}
           <label class="wide">কিছু জানাতে চাইলে<textarea name="message" rows="2" placeholder="ঐচ্ছিক">${esc(data.message || "")}</textarea></label>
           <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
@@ -286,7 +286,7 @@
   function renderStatus(err, result) {
     $("#pane").innerHTML = `<h2>আবেদনের অবস্থা</h2><p class="sub">যে মোবাইল নম্বর দিয়ে আবেদন করেছিলেন, সেটা দিন — ঐ নম্বরের সব আবেদন (অফলাইন ও অনলাইন) দেখাবে।</p>
       <form class="form" id="lookForm" novalidate style="box-shadow:none;border:0;padding:0">
-        <label class="wide">মোবাইল নম্বর<input name="phone" required inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel"></label>
+        <label class="wide">মোবাইল নম্বর<input name="phone" type="tel" required inputmode="numeric" placeholder="01XXXXXXXXX" autocomplete="tel"></label>
         <button class="btn gold wide" type="submit">অবস্থা দেখুন</button></form>
       ${err ? `<p class="err-box" role="alert">⚠ ${esc(err)}</p>` : ""}${result ? result.list.map(slipHtml).join("") : ""}`;
     side();
