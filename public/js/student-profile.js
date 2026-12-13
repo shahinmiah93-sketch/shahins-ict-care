@@ -47,6 +47,22 @@ window.SICStudentProfile = function ({ profile, onSaved }) {
       badge.innerHTML = pending?'⏳ অনুমোদনের অপেক্ষায়':approved?'<span aria-hidden="true">✓</span> অনুমোদিত':value !== (profile[key] || '') && profile[key]?'সংরক্ষণ করলে অনুমোদনের জন্য পাঠানো হবে':'';
     });
   }
+  const guardianRelation = form.elements.namedItem('guardianRelation');
+  guardianRelation.closest('label').insertAdjacentHTML('afterend','<div class="sp-guardian-quick" role="group" aria-label="অভিভাবকের তথ্য নিন"><label><input type="radio" name="guardianCopy" value="father"> বাবা অভিভাবক</label><label><input type="radio" name="guardianCopy" value="mother"> মা অভিভাবক</label></div>');
+  const guardianChoices = [...form.querySelectorAll('[name="guardianCopy"]')];
+  const copyGuardian = source => {
+    const relation = source === 'father' ? 'বাবা' : 'মা';
+    if (![...guardianRelation.options].some(o=>o.value === relation)) guardianRelation.add(new Option(relation,relation));
+    guardianRelation.value = relation;
+    for (const suffix of ['Name','Occupation','Phone']) {
+      const value = form.elements.namedItem(source+suffix).value.trim();
+      const target = form.elements.namedItem('guardian'+suffix);
+      if (value) { target.value = value; target.dispatchEvent(new Event('input',{bubbles:true})); }
+    }
+  };
+  guardianChoices.forEach(r=>r.addEventListener('change',()=>copyGuardian(r.value)));
+  for (const source of ['father','mother']) for (const suffix of ['Name','Occupation','Phone']) form.elements.namedItem(source+suffix).addEventListener('input',()=>{if(guardianChoices.some(r=>r.checked && r.value===source)) copyGuardian(source);});
+  guardianRelation.addEventListener('change',()=>guardianChoices.forEach(r=>r.checked=false));
   const same=form.elements.namedItem('sameAddress'),address=form.elements.namedItem('address'),permanent=form.elements.namedItem('permanentAddress');
   const dob = form.elements.namedItem('dob'), dateToggle = form.querySelector('.sp-date-toggle');
   function updateDateLabel() {
