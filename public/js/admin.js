@@ -1090,17 +1090,23 @@ ${list.map(receiptHtml).join("")}
       { name: "whatsapp", label: "শিক্ষার্থীর হোয়াটসঅ্যাপ", type: "tel", placeholder: "01XXXXXXXXX" },
     ], "g4"],
     // ছবির মতো ৩ × ৩: নাম · পেশা · মোবাইল
-    ["৪. শিক্ষার্থীর অভিভাবক ও পারিবারিক তথ্য", [
+    ["৪.১ বাবার তথ্য", [
       { name: "fatherName", label: "বাবার নাম", remind: true },
       { name: "fatherOccupation", label: "বাবার পেশা", combo: "OCCUPATIONS" },
       { name: "fatherPhone", label: "বাবার মোবাইল নাম্বার", type: "tel", placeholder: "01XXXXXXXXX" },
+    ]],
+    ["৪.২ মায়ের তথ্য", [
       { name: "motherName", label: "মায়ের নাম" },
       { name: "motherOccupation", label: "মায়ের পেশা", combo: "OCCUPATIONS" },
       { name: "motherPhone", label: "মায়ের মোবাইল নাম্বার", type: "tel", placeholder: "01XXXXXXXXX" },
+    ]],
+    ["৪.৩ অভিভাবকের তথ্য", [
       { name: "guardianName", label: "অভিভাবকের নাম" },
       { name: "guardianOccupation", label: "অভিভাবকের পেশা", combo: "OCCUPATIONS" },
       { name: "guardianPhone", label: "অভিভাবকের নাম্বার", type: "tel", placeholder: "01XXXXXXXXX", remind: true },
       { name: "guardianRelation", label: "অভিভাবকের সাথে সম্পর্ক", combo: "RELATIONS" },
+    ]],
+    ["৪.৪ ঠিকানা", [
       { name: "address", label: "বর্তমান ঠিকানা", type: "address", remind: true, span: 2 },
       { name: "permanentAddress", type: "none" },
       { name: "sameAddress", type: "none" },

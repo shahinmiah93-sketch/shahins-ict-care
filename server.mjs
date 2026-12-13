@@ -2298,7 +2298,7 @@ function studentProfileCompletion(student) {
 }
 async function updateStudentProfile(req, res, student) {
   const body = await readBody(req, 64 * 1024);
-  if (!["M", "F", "O"].includes(body.gender ?? student.gender)) return send(res, 400, { error: "লিঙ্গ বেছে নিন" });
+  if ((body.gender ?? student.gender) && !["M", "F", "O"].includes(body.gender ?? student.gender)) return send(res, 400, { error: "লিঙ্গ বেছে নিন" });
   const current = STUDENT_KEYS(student), submitted = STUDENT_KEYS({ ...student, ...body });
   const baseline = body.profileBase && typeof body.profileBase === "object" ? STUDENT_KEYS(body.profileBase) : null;
   if (body.profileBase && (body.profileBase.pendingProfile?.version || "") !== (student.pendingProfile?.version || "")) return send(res,409,{error:"সংশোধনের অনুরোধ বদলেছে। পেজ রিফ্রেশ করে আবার খুলুন"});
@@ -2311,20 +2311,17 @@ async function updateStudentProfile(req, res, student) {
     edits[key] = submitted[key];
   }
   const clean = STUDENT_KEYS({ ...student, ...edits });
-  const completion = studentProfileCompletion(clean);
-  if (!completion.complete) return send(res, 400, { error: "এই তথ্যগুলো পূরণ করুন: " + completion.missing.map(x => x.label).join(", ") });
-  if (!importValidDate(clean.dob) || clean.dob >= today()) return send(res, 400, { error: "সঠিক জন্ম তারিখ দিন" });
+  if (!body.gender && !student.gender) clean.gender = "";
+  if (clean.dob && (!importValidDate(clean.dob) || clean.dob >= today())) return send(res, 400, { error: "সঠিক জন্ম তারিখ দিন" });
   for (const key of ["phone", "phone2", "whatsapp", "fatherPhone", "motherPhone", "guardianPhone", "refPhone"]) if (clean[key] && !/^01\d{9}$/.test(clean[key])) return send(res, 400, { error: "মোবাইল নম্বর ০১ দিয়ে শুরু ১১ সংখ্যার হতে হবে" });
   if (clean.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean.email)) return send(res, 400, { error: "সঠিক ইমেইল দিন" });
   if (clean.sscGpa && (!Number.isFinite(Number(clean.sscGpa)) || Number(clean.sscGpa) < 0 || Number(clean.sscGpa) > 5)) return send(res, 400, { error: "SSC GPA ০ থেকে ৫-এর মধ্যে দিন" });
   const original = JSON.stringify(student);
-  const changes = {}, additions = {};
-  const addressKeys = ["address", "permanentAddress", "sameAddress"];
+  const changes = Object.fromEntries(Object.entries(student.pendingProfile?.changes || {}).filter(([key]) => ["fatherPhone", "motherPhone", "guardianPhone"].includes(key))), additions = {};
   const filled = value => typeof value === "boolean" ? value : String(value ?? "").trim() !== "";
-  const addressReview = addressKeys.some(k => clean[k] !== current[k] && (filled(current[k]) || (k === "sameAddress" && (filled(current.address) || filled(current.permanentAddress)))));
   for (const key of Object.keys(current)) {
     if (clean[key] === current[key]) continue;
-    if (filled(current[key]) || (addressReview && addressKeys.includes(key))) changes[key] = { from: current[key], to: clean[key], label: PROFILE_LABELS[key] || key };
+    if (["fatherPhone", "motherPhone", "guardianPhone"].includes(key) && filled(current[key])) changes[key] = { from: current[key], to: clean[key], label: PROFILE_LABELS[key] || key };
     else additions[key] = clean[key];
   }
   fs.copyFileSync(DB_FILE, path.join(BACKUPS, `before-profile-${student.id}-${Date.now()}.json`));
