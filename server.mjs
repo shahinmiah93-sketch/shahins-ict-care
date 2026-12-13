@@ -1241,6 +1241,18 @@ async function autoLoginSms(key,student,original,log) {
  try{return await task;}finally{autoLoginInFlight.delete(student);}
 }
 const smsStudentLogin = (s,automatic=false) => automatic ? autoLoginSms("admission",s,[s.phone,s.guardianPhone],`ভর্তি — আইডি ${s.id}, PIN ••••`) : smsLogin(s, `${smsBrand()}: Admission complete. Student ID: ${s.id}, PIN: ${s.pin}. Use these to log in to the Student Panel. Do not share.`, `ভর্তি — আইডি ${s.id}, PIN ••••`, [s.phone,s.guardianPhone]);
+// Follow the configured admission SMS recipients after a saved contact change.
+async function smsChangedStudentContact(student, previous) {
+  const before = autoSmsPhones("admission", previous, [previous.phone, previous.guardianPhone]);
+  const after = autoSmsPhones("admission", student, [student.phone, student.guardianPhone]);
+  const added = after.filter(phone => !before.includes(phone));
+  if (!added.length || !autoSmsAllowed("admission", student)) return;
+  for (const phone of added) {
+    if (!autoSmsAllowed("admission", student)) break;
+    student.loginSms = await smsLogin({}, autoSmsText("admission", student), `নম্বর পরিবর্তন — আইডি ${student.id}, PIN ••••`, [phone]);
+    saveDb();
+  }
+}
 const smsLearnerLogin = (l,automatic=false) => automatic ? autoLoginSms("onlineLogin",l,[l.phone],`অনলাইন কোর্স — ${l.phone}, PIN ••••`) : smsLogin(l, `${smsBrand()}: Online course login - Mobile: ${l.phone}, PIN: ${l.pin}. Do not share.`, `অনলাইন কোর্স — ${l.phone}, PIN ••••`, [l.phone]);
 // ফলাফলের SMS: নম্বর, পাস / ফেল, মেধাক্রম। key বদলালে (নম্বর সংশোধন) আবার পাঠানো যায়; নম্বর বাকি থাকলে null
 function resultSmsOf(ex, s) {
@@ -2335,6 +2347,7 @@ async function updateStudentProfile(req, res, student) {
     saveDb();
   }
   catch (error) { Object.keys(student).forEach(k => delete student[k]); Object.assign(student, JSON.parse(original)); throw error; }
+  await smsChangedStudentContact(student, JSON.parse(original));
   return send(res, 200, { ok: true, profileCompletion: studentProfileCompletion(student), pending: Object.keys(changes).length, saved: Object.keys(additions).length });
 }
 const PROFILE_LABELS = { ...PROFILE_REQUIRED, bloodGroup:"রক্তের গ্রুপ", religion:"ধর্ম", nationality:"জাতীয়তা", phone2:"অতিরিক্ত মোবাইল", whatsapp:"হোয়াটসঅ্যাপ", email:"ইমেইল", fatherName:"বাবার নাম", fatherOccupation:"বাবার পেশা", fatherPhone:"বাবার মোবাইল", motherName:"মায়ের নাম", motherOccupation:"মায়ের পেশা", motherPhone:"মায়ের মোবাইল", guardianRelation:"অভিভাবকের সাথে সম্পর্ক", guardianOccupation:"অভিভাবকের পেশা", sameAddress:"বর্তমান ঠিকানাই স্থায়ী ঠিকানা", sscExam:"পরীক্ষা", sscSchool:"SSC প্রতিষ্ঠান", sscBoard:"SSC বোর্ড", sscGroup:"SSC বিভাগ", sscYear:"SSC সাল", sscGpa:"SSC GPA", sscRoll:"SSC রোল", sscReg:"SSC রেজিস্ট্রেশন নম্বর", collegeRoll:"কলেজ রোল", subject1:"বিষয়–১", subject2:"বিষয়–২", subject3:"বিষয়–৩", subject4:"৪র্থ বিষয়", groupSubjects:"গ্রুপ বিষয়", fourthSubject:"৪র্থ বিষয় (অতিরিক্ত)", source:"ভর্তির উৎস", refName:"রেফারেন্সকারীর নাম", refPhone:"রেফারেন্সকারীর মোবাইল", refOccupation:"রেফারেন্সকারীর পেশা" };
@@ -4538,6 +4551,7 @@ async function api(req, res, url) {
         if (col === "enrollments") { clean.discount = Math.min(Math.max(0, clean.discount), num(item.fee)); if (!clean.startDate) delete clean.startDate; }
         const startChanged = col === "enrollments" && clean.startDate && clean.startDate !== item.startDate;
         const admissionChanged = col === "students" && clean.admissionDate !== item.admissionDate;
+        const previousContact = col === "students" ? { ...item } : null;
         Object.assign(item, clean, { updatedAt: new Date().toISOString() });
         if (startChanged) setFirstMonth(item); // শুরুর তারিখ বদলালে প্রথম মাসের ক্লাস আবার গোনা
         if (admissionChanged) for (const enrollment of db.enrollments.filter(e => e.studentId === item.id && e.admissionLinked)) { enrollment.startDate = item.admissionDate; setFirstMonth(enrollment); }
