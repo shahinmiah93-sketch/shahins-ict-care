@@ -563,7 +563,7 @@ window.U = {
     const tk = (n) => (n === undefined || n === null || n === "" ? "" : `${Number(n).toLocaleString("en-IN")}/-`);
     const blank = !d.name && !d.nameEn;
     const val = {
-      studentId: ctx.studentId, joiningDate: dmy(ctx.joiningDate),
+      studentId: ctx.studentId, joiningDate: dmy(ctx.joiningDate), session: d.session,
       nameEn: d.nameEn, name: d.name, dob: dmy(d.dob), gender: { M: "Male", F: "Female", O: "Other" }[d.gender] || "",
       bloodGroup: d.bloodGroup, religion: d.religion, nationality: d.nationality, phone: d.phone, phone2: d.phone2, whatsapp: d.whatsapp,
       fatherName: d.fatherName, fatherOccupation: d.fatherOccupation, fatherPhone: d.fatherPhone,
@@ -602,6 +602,7 @@ window.U = {
     .afx.af-paper{padding:9mm 12mm 8mm}.af-header{padding-bottom:3mm}.af-header h1{font-size:18pt}.af-identity{margin:3mm 0;padding:2mm 3mm}.af-identity img{height:23mm;width:19mm}.af-section{margin-top:2.5mm}.af-section h3{font-size:10pt;padding:1mm 2mm;margin-bottom:1mm}.af-field{padding:1.1mm 2.5mm;min-height:9mm}.af-field small{font-size:7.5pt;margin-bottom:.3mm}.af-field>div{font-size:10pt;line-height:1.25}.af-second .af-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.af-second .af-field{min-height:10mm}.af-second .af-field.af-wide{grid-column:span 2}.af-second .af-field>div{font-size:9pt;line-height:1.25}.af-second .af-signs{margin-top:10mm;margin-bottom:3mm}.af-second .af-section:nth-of-type(2) .af-field:has(br){grid-column:span 2}.af-second .af-section:nth-of-type(2) .af-field:last-child{grid-column:1/-1}
     </style><article class="afx af-paper">${header('১')}
     <div class="af-identity"><div><small>শিক্ষার্থী আইডি / STUDENT ID</small><b>${e(String(ctx.studentId||''))}</b></div><div><small>ভর্তির তারিখ / JOINING DATE</small><b>${e(dmy(ctx.joiningDate))}</b></div><img src="${e(ctx.photoUrl||U.avatarSrc(d.gender))}" alt="শিক্ষার্থীর ছবি"></div>
+    ${section('সেশন ও ক্লাসের তথ্য',[['session','সেশন'],['courseType','মডিউল'],['batchLabel','ক্লাস ব্যাচ · দিন ও সময়',true]])}
     ${section('১ · শিক্ষার্থীর পরিচয়',[['name','নাম (বাংলা)'],['nameEn','নাম (ইংরেজি)'],['dob','জন্ম তারিখ'],['gender','লিঙ্গ'],['bloodGroup','রক্তের গ্রুপ'],['religion','ধর্ম'],['nationality','জাতীয়তা'],['phone','শিক্ষার্থীর মোবাইল'],['phone2','অতিরিক্ত নম্বর'],['whatsapp','WhatsApp']])}
     ${section('২ · বাবা ও মায়ের তথ্য',[['fatherName','বাবার নাম'],['fatherOccupation','বাবার পেশা'],['fatherPhone','বাবার মোবাইল',true],['motherName','মায়ের নাম'],['motherOccupation','মায়ের পেশা'],['motherPhone','মায়ের মোবাইল',true]])}
     ${section('৩ · অভিভাবক ও ঠিকানা',[['guardianName','অভিভাবকের নাম'],['guardianRelation','সম্পর্ক'],['guardianOccupation','অভিভাবকের পেশা'],['guardianPhone','অভিভাবকের মোবাইল'],['address','বর্তমান ঠিকানা',true],['permanentAddress','স্থায়ী ঠিকানা',true]])}${footer}</article>
