@@ -1,6 +1,6 @@
 // Private admission paperwork: mounted only in the admin interface.
 window.SICAdmissionFiles = function (studentId = '') {
-  const root = document.createElement('section'); root.className = 'card';
+  const root = document.createElement('section'); root.className = 'card admission-files';
   root.innerHTML = '<h3>ভর্তি ফর্মের সংযুক্তি <small class="muted">· শুধু অ্যাডমিন</small></h3><p class="muted">অফলাইন ভর্তি ফর্মের স্ক্যান বা প্রয়োজনীয় কাগজ যুক্ত করুন। একাধিক PDF, JPG, PNG বা WEBP বাছতে পারবেন। প্রতি ফাইল সর্বোচ্চ ১০ MB।</p><label class="btn line">＋ ফাইল বাছুন<input data-files type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp" hidden></label> <button type="button" class="btn gold" data-upload hidden>ফাইল সংরক্ষণ করুন</button><p data-status role="status" aria-live="polite"></p><div data-queue></div><div data-list></div>';
   const input = root.querySelector('[data-files]'), button = root.querySelector('[data-upload]'), status = root.querySelector('[data-status]'), queueBox = root.querySelector('[data-queue]'), list = root.querySelector('[data-list]');
   let id = studentId, queue = [], busy = false;

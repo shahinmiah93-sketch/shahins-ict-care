@@ -1105,7 +1105,7 @@ ${list.map(receiptHtml).join("")}
       { name: "guardianOccupation", label: "অভিভাবকের পেশা", combo: "OCCUPATIONS" },
       { name: "guardianPhone", label: "অভিভাবকের নাম্বার", type: "tel", placeholder: "01XXXXXXXXX", remind: true },
       { name: "guardianRelation", label: "অভিভাবকের সাথে সম্পর্ক", combo: "RELATIONS" },
-      { type: "html", html: '<div class="guardian-quick"><strong>অভিভাবকের তথ্য নিন</strong><div><label><input type="radio" name="guardianCopy" value="father"> বাবাই অভিভাবক</label><label><input type="radio" name="guardianCopy" value="mother"> মাই অভিভাবক</label></div></div>' },
+      { type: "html", html: '<div class="guardian-quick"><strong>অভিভাবকের তথ্য নিন</strong><div><label><input type="radio" name="guardianCopy" value="father"> বাবা অভিভাবক</label><label><input type="radio" name="guardianCopy" value="mother"> মা অভিভাবক</label></div></div>' },
     ]],
     ["৪.৪ ঠিকানা", [
       { name: "address", label: "বর্তমান ঠিকানা", type: "address", remind: true, span: 2 },
@@ -1189,7 +1189,7 @@ ${list.map(receiptHtml).join("")}
       enroll: ["আগের শিক্ষার্থী", s ? `${s.name} — ${s.id}` : "", replacing ? `মডিউল বদলান। সেভ করলে ${courseById(replacing.courseId)?.name || "পুরোনো মডিউল"} শেষ হবে এবং নতুনটি চালু হবে। আগের ফি ও পেমেন্টের হিসাব থাকবে।` : "এই শিক্ষার্থীকে আরেকটি মডিউলে ভর্তি করুন। আইডি একই থাকবে।"],
     }[mode];
 
-    const moduleCards = DB.courses.filter(m => !replacing || (m.active !== false && !currentModules.some(e => e.courseId === m.id))).map((m) => `<label class="mod-card${m.active === false ? " off" : ""}"><input type="radio" name="courseId" value="${m.id}"${pick.courseId === m.id ? " checked" : ""}><span class="code">${esc(m.code || m.icon || "")}</span><span><b>${esc(m.name)}</b><small>${feeText(m)}</small></span></label>`).join("");
+    const moduleCards = DB.courses.filter(m => !replacing || (m.active !== false && !currentModules.some(e => e.courseId === m.id))).map((m) => `<label class="mod-card${m.active === false ? " off" : ""}${/রেগুলার|regular/i.test(m.name || "") ? " regular-module" : ""}"><input type="radio" name="courseId" value="${m.id}"${pick.courseId === m.id ? " checked" : ""}><span class="code">${esc(m.code || m.icon || "")}</span><span><b>${esc(m.name)}</b><small>${feeText(m)}</small></span></label>`).join("");
 
     c.innerHTML = `
       <div class="card adm-head">
