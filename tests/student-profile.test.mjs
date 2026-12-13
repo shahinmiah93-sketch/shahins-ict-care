@@ -56,3 +56,8 @@ test('Extra contact accepts IP and international numbers without changing other 
  for(const number of ['09612345678','+44 7700 900123','০০৯৭১-৫০-১২৩৪৫৬৭']){const a=app(),student={id:'fixture',...complete};const r=await a.c.updateStudentProfile({body:{phone2:number}},{},student);assert.equal(r.status,200);assert.equal(student.phone2,number.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)));}
  const a=app(),student={id:'fixture',...complete};assert.equal((await a.c.updateStudentProfile({body:{guardianPhone:'09612345678'}},{},student)).status,400);
 });
+
+test('Legacy settlement applies general changes, preserves three contacts and conflicts, and is idempotent',()=>{
+ const a=app(),student={id:'fixture',...complete,fatherPhone:'01711111111',motherPhone:'01811111111',pendingProfile:{version:'old',changes:{nameEn:{from:complete.nameEn,to:'Updated English'},fatherPhone:{from:'01711111111',to:'01911111111'},motherPhone:{from:'01811111111',to:'01611111111'},guardianPhone:{from:complete.guardianPhone,to:'01511111111'},college:{from:'Obsolete college',to:'Request college'}}}};a.c.db.students.push(student);
+ assert.equal(a.c.settleGeneralProfileRequests().fields,1);assert.equal(student.nameEn,'Updated English');assert.equal(student.fatherPhone,'01711111111');assert.equal(student.motherPhone,'01811111111');assert.equal(student.guardianPhone,complete.guardianPhone);assert.equal(student.college,complete.college);assert.equal(Object.keys(student.pendingProfile.changes).length,4);assert.equal(a.c.settleGeneralProfileRequests().fields,0);assert.equal(student.profileChangeHistory[0].auto,true);
+});

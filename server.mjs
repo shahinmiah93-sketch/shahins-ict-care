@@ -2355,6 +2355,34 @@ async function reviewStudentProfile(req, res) {
   } catch(error) { Object.keys(student).forEach(k=>delete student[k]); Object.assign(student,JSON.parse(original)); throw error; }
   return send(res,200,{ok:true});
 }
+// Settle legacy general-detail requests; protected family contacts still require review.
+function settleGeneralProfileRequests() {
+  const protectedKeys = new Set(['fatherPhone','motherPhone','guardianPhone']);
+  const plans = [];
+  for (const student of db.students) {
+    const pending = student.pendingProfile;
+    if (!pending?.changes) continue;
+    const current = STUDENT_KEYS(student); if (!student.gender) current.gender = '';
+    const changes = Object.fromEntries(Object.entries(pending.changes).filter(([key,change]) => !protectedKeys.has(key) && Object.hasOwn(current,key) && (current[key] === change.from || current[key] === change.to)));
+    if (Object.keys(changes).length) plans.push({student,pending,changes});
+  }
+  if (!plans.length) return {students:0,fields:0};
+  fs.copyFileSync(DB_FILE,path.join(BACKUPS,`before-general-profile-settlement-${Date.now()}.json`));
+  const snapshots = plans.map(({student}) => [student,JSON.stringify(student)]), at = new Date().toISOString();
+  try {
+    for (const {student,pending,changes} of plans) {
+      for (const [key,change] of Object.entries(changes)) student[key] = change.to;
+      const remaining = Object.fromEntries(Object.entries(pending.changes).filter(([key]) => !Object.hasOwn(changes,key)));
+      student.profileChangeHistory = [...(student.profileChangeHistory || []),{...pending,changes,status:'approved',auto:true,at,count:Object.keys(changes).length}].slice(-20);
+      if (Object.keys(remaining).length) student.pendingProfile = {...pending,version:uid('profile'),changes:remaining};
+      else { delete student.pendingProfile; student.profileReview = {status:'approved',auto:true,at,count:Object.keys(changes).length}; }
+      if (studentProfileCompletion(student).complete) student.profileCompletedAt ||= at;
+    }
+    saveDb();
+  } catch(error) { for (const [student,json] of snapshots) { Object.keys(student).forEach(k=>delete student[k]); Object.assign(student,JSON.parse(json)); } throw error; }
+  return {students:plans.length,fields:plans.reduce((n,p)=>n+Object.keys(p.changes).length,0)};
+}
+settleGeneralProfileRequests();
 // শিক্ষার্থীর নিজের ছবি দেওয়া — অনুমোদন ছাড়াই সাথে সাথে চালু হয় (প্রথমবার বা বদলে)। আগের ছবি ব্যাকআপে থাকে; দিনে সর্বোচ্চ ১০ বার।
 async function studentPhotoRequest(req, res, student) {
   const b = await readBody(req, 3 * 1024 * 1024);
