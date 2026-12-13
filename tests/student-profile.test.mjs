@@ -51,3 +51,8 @@ test('One-field partial saves work and only three existing contact numbers need 
  await a.c.updateStudentProfile({body:{name:'New name',phone:'01922222222',fatherPhone:'01911111111',motherPhone:'01611111111',guardianPhone:'01511111111'}},{},student);
  assert.equal(student.name,'New name');assert.equal(student.phone,'01922222222');assert.deepEqual(Object.keys(student.pendingProfile.changes).sort(),['fatherPhone','guardianPhone','motherPhone']);
 });
+
+test('Extra contact accepts IP and international numbers without changing other phone rules',async()=>{
+ for(const number of ['09612345678','+44 7700 900123','০০৯৭১-৫০-১২৩৪৫৬৭']){const a=app(),student={id:'fixture',...complete};const r=await a.c.updateStudentProfile({body:{phone2:number}},{},student);assert.equal(r.status,200);assert.equal(student.phone2,number.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)));}
+ const a=app(),student={id:'fixture',...complete};assert.equal((await a.c.updateStudentProfile({body:{guardianPhone:'09612345678'}},{},student)).status,400);
+});

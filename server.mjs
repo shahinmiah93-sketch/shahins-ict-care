@@ -1644,7 +1644,7 @@ const enDigits = (s) => String(s || "").replace(/[০-৯]/g, (d) => "০১২�
 const STUDENT_KEYS = (b) => ({
   name: str(b.name, 120), nameEn: str(b.nameEn, 120), gender: ["M", "F", "O"].includes(b.gender) ? b.gender : "", dob: str(b.dob, 10),
   bloodGroup: str(b.bloodGroup, 12), religion: str(b.religion, 30), nationality: str(b.nationality, 40),
-  phone2: phoneOf(b.phone2), whatsapp: phoneOf(b.whatsapp),
+  phone2: str(b.phone2, 40).replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d)), whatsapp: phoneOf(b.whatsapp),
   // শিক্ষাগত যোগ্যতা (SSC) ও একাডেমিক
   sscExam: str(b.sscExam, 30), sscSchool: str(b.sscSchool, 150), sscGroup: str(b.sscGroup, 40), collegeRoll: str(b.collegeRoll, 20),
   groupSubjects: str(b.groupSubjects, 300), fourthSubject: str(b.fourthSubject, 80),
@@ -2313,7 +2313,7 @@ async function updateStudentProfile(req, res, student) {
   const clean = STUDENT_KEYS({ ...student, ...edits });
   if (!body.gender && !student.gender) clean.gender = "";
   if (clean.dob && (!importValidDate(clean.dob) || clean.dob >= today())) return send(res, 400, { error: "সঠিক জন্ম তারিখ দিন" });
-  for (const key of ["phone", "phone2", "whatsapp", "fatherPhone", "motherPhone", "guardianPhone", "refPhone"]) if (clean[key] && !/^01\d{9}$/.test(clean[key])) return send(res, 400, { error: "মোবাইল নম্বর ০১ দিয়ে শুরু ১১ সংখ্যার হতে হবে" });
+  for (const key of ["phone", "whatsapp", "fatherPhone", "motherPhone", "guardianPhone", "refPhone"]) if (clean[key] && !/^01\d{9}$/.test(clean[key])) return send(res, 400, { error: "মোবাইল নম্বর ০১ দিয়ে শুরু ১১ সংখ্যার হতে হবে" });
   if (clean.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean.email)) return send(res, 400, { error: "সঠিক ইমেইল দিন" });
   if (clean.sscGpa && (!Number.isFinite(Number(clean.sscGpa)) || Number(clean.sscGpa) < 0 || Number(clean.sscGpa) > 5)) return send(res, 400, { error: "SSC GPA ০ থেকে ৫-এর মধ্যে দিন" });
   const original = JSON.stringify(student);

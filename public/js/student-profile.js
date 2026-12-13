@@ -27,7 +27,7 @@ window.SICStudentProfile = function ({ profile, onSaved }) {
     } else if (key === 'dob') {
       input = `<input name="dob" type="hidden" value="${esc(value)}"><button type="button" class="sp-date-toggle" aria-label="জন্মতারিখের ক্যালেন্ডার খুলুন" aria-expanded="false"></button>`;
     } else if(type==='textarea') input=`<textarea name="${key}" rows="2" maxlength="300"${req}>${esc(value)}</textarea>`;
-    else input=`<input name="${key}" type="${type||'text'}"${type==='tel'?' inputmode="numeric" autocomplete="tel"':['sscRoll','sscReg'].includes(key)?' inputmode="numeric"':''} value="${esc(value)}" maxlength="${/phone|whatsapp/i.test(key)?16:300}"${type==='date'?` max="${U.today()}"`:''}${req}>`;
+    else input=`<input name="${key}" type="${type||'text'}"${type==='tel'?(key==='phone2'?' inputmode="tel" autocomplete="tel"':' inputmode="numeric" autocomplete="tel"'):['sscRoll','sscReg'].includes(key)?' inputmode="numeric"':''} value="${esc(value)}" maxlength="${key==='phone2'?40:/phone|whatsapp/i.test(key)?16:300}"${type==='date'?` max="${U.today()}"`:''}${req}>`;
     return `<label>${esc(label)}${required.has(key)?' <em>*</em>':' <small>ঐচ্ছিক</small>'}${input}${changes[key] ? `<small class="sp-pending">অনুমোদনের অপেক্ষায় · আগে: ${esc(String(changes[key].from || 'খালি'))}</small>` : ''}</label>`;
   };
   const dialog=document.createElement('dialog'); dialog.className='student-profile-dialog';

@@ -1419,7 +1419,7 @@ ${list.map(receiptHtml).join("")}
       if (mode !== "enroll") { d.batchId = q("batchId").value; d.admissionDate = q("admissionDate").value; }
       if (showPerson && !d.name) return err("শিক্ষার্থীর নাম দিন", q("name"));
       if (mode !== "enroll" && !d.batchId) return err("ক্লাস ব্যাচ বেছে নিন", q("batchId"));
-      for (const n of ["phone", "phone2", "whatsapp", "fatherPhone", "motherPhone", "guardianPhone", "refPhone"]) if (d[n] && !/^01\d{9}$/.test(d[n].replace(/[০-৯]/g, (x) => "০১২৩৪৫৬৭৮৯".indexOf(x)).replace(/\D/g, "").replace(/^88/, ""))) return err("মোবাইল নম্বর ঠিক নেই (01XXXXXXXXX)", q(n));
+      for (const n of ["phone", "whatsapp", "fatherPhone", "motherPhone", "guardianPhone", "refPhone"]) if (d[n] && !/^01\d{9}$/.test(d[n].replace(/[০-৯]/g, (x) => "০১২৩৪৫৬৭৮৯".indexOf(x)).replace(/\D/g, "").replace(/^88/, ""))) return err("মোবাইল নম্বর ঠিক নেই (01XXXXXXXXX)", q(n));
       const k = calc();
       if (showModule) {
         if (!k.m) return err("একটি মডিউল বেছে নিন", $(".mod-cards"));
