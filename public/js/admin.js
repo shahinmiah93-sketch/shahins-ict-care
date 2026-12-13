@@ -1474,12 +1474,9 @@ ${list.map(receiptHtml).join("")}
   };
   // আইডি আর PIN SMS-এ গেল কি না
   function loginSmsNote(s) {
-    const r = s.loginSms;
     const normalize = value => String(value || "").replace(/[০-৯]/g, d => String("০১২৩৪৫৬৭৮৯".indexOf(d))).replace(/\D/g, "").replace(/^88/, "");
     const phone = [s.phone, s.guardianPhone].map(normalize).find(n => /^01\d{9}$/.test(n));
-    const target = phone ? `এখন SMS পাঠালে যাবে: ${phone}।` : "এখন SMS পাঠানোর জন্য সঠিক মোবাইল নম্বর নেই।";
-    const history = !r ? "এখনো SMS পাঠানো হয়নি।" : r.ok ? `আগেরবার আইডি ও PIN-এর SMS ${r.phone} নম্বরে পাঠানোর জন্য গেটওয়ে গ্রহণ করেছিল।` : r.status === "unknown" ? `আগের SMS পাঠানোর ফল নিশ্চিত নয়: ${r.error}।` : `আগের SMS পাঠানো যায়নি: ${r.error}।`;
-    return target + " " + history;
+    return phone ? `আইডি ও PIN-এর SMS ${phone} নম্বরে পাঠানো হবে।` : "SMS পাঠানোর জন্য সঠিক মোবাইল নম্বর দিন।";
   }
   const loginSmsSending = new Set();
   async function resendLogin(s, note) { // note না থাকলে শুধু টোস্ট
