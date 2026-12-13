@@ -199,7 +199,7 @@ window.SICAbsence = function (X) {
       const [,title,rows] = groups.find(([key]) => key === selectedGroup);
       const byBatch = new Map();
       for (const r of rows) { const k = r.s.batchId; if (!byBatch.has(k)) byBatch.set(k,[]); byBatch.get(k).push(r); }
-      const html = [...byBatch].map(([k,batchRows]) => `<h3 class="ab-batchhead">${esc(X.batchName(k))} — ${bn(batchRows.length)} জন${batchRows[0].last ? ` <small class="ab-lastd">· সর্বশেষ হাজিরা: ${esc(U.date(batchRows[0].date))}</small>` : ""}</h3>${batchRows.map(rowHtml).join("")}`).join("");
+      const html = (selectedGroup === "followup" ? `<h3 class="ab-batchhead">আবার কল করতে হবে—ফোন ধরেনি/বন্ধ/ফলো-আপ (${bn(rows.length)})</h3>` : "") + [...byBatch].map(([k,batchRows]) => `<h3 class="ab-batchhead">${esc(X.batchName(k))} — ${bn(batchRows.length)} জন${batchRows[0].last ? ` <small class="ab-lastd">· সর্বশেষ হাজিরা: ${esc(U.date(batchRows[0].date))}</small>` : ""}</h3>${batchRows.map(rowHtml).join("")}`).join("");
       $("#abList").setAttribute("aria-labelledby","ab-tab-" + selectedGroup);
       $("#abList").innerHTML = html || `<div class="card empty">${title} বিভাগে কোনো শিক্ষার্থী নেই।</div>`;
       const badge = $("#attCallN"); if (badge) badge.textContent = pendingCount(today()) || "";

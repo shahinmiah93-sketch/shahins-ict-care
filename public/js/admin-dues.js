@@ -125,7 +125,7 @@ window.SICDues = function (X) {
       $("#dcGroups").innerHTML = groups.map(([key,title,rows]) => `<button type="button" role="tab" id="dc-tab-${key}" aria-controls="dcList" aria-selected="${selectedGroup === key}" data-dc-group="${key}">${title}<span>${bn(rows.length)}</span></button>`).join("");
       const [,title,rows] = groups.find(([key]) => key === selectedGroup);
       $("#dcList").setAttribute("aria-labelledby", "dc-tab-" + selectedGroup);
-      $("#dcList").innerHTML = group(title, rows) || `<div class="card empty">এই বিভাগে কোনো শিক্ষার্থী নেই।</div>`;
+      $("#dcList").innerHTML = group(selectedGroup === "followup" ? "আবার কল করতে হবে—ফোন ধরেনি/বন্ধ/ফলো-আপ" : title, rows) || `<div class="card empty">এই বিভাগে কোনো শিক্ষার্থী নেই।</div>`;
       // ওপরের ট্যাবের লাল সংখ্যা (ফি পাতার টুলবারে) — কল করার সাথে সাথে কমে
       const tab = document.querySelector('.toolbar a[href="#fees/calls"]');
       if (tab) { const n = render.pending(); let bd = tab.querySelector(".at-tabn"); if (!bd && n) { bd = document.createElement("span"); bd.className = "at-tabn"; tab.append(" ", bd); } if (bd) bd.textContent = n ? bn(n) : ""; }
