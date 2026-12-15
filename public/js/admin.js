@@ -2674,7 +2674,10 @@ ${list.map(receiptHtml).join("")}
       const q = normQ(raw), ql = String(raw || "").trim().toLowerCase(), dg = digitsOf(q); if (!q) return []; // ql: বাংলা অঙ্ক সহ নাম ("শিক্ষার্থী ৪") মেলাতে
       const pool = DB.students;
       const exact = pool.filter((x) => String(x.id).toLowerCase() === q); if (exact.length) return exact;
-      return pool.filter(x => window.SICStudentSearch.match(x, q)).slice(0, 8);
+      return pool.filter(x => window.SICStudentSearch.match(x, q)).sort((a, b) => {
+        const starts = x => [x.name, x.nameEn].some(name => window.SICStudentSearch.text(name).startsWith(window.SICStudentSearch.text(q)));
+        return Number(starts(b)) - Number(starts(a));
+      });
     };
     const drawSug = () => {
       const box = $("#paySug"); if (!box) return;

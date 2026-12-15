@@ -35,3 +35,12 @@ test('One match selects the student; several show a pick list; Enter takes the f
   assert.match(admin, /data-pick=/);
   assert.match(admin, /matches\.length > 1 && !studentById\(sel\.value\)\) pick\(matches\[0\]\.id\)/);
 });
+
+test('payment search includes matches beyond the first eight and prioritizes name prefixes',()=>{
+ const students=Array.from({length:9},(_,i)=>({id:String(i),name:'নাম সু'+i}));
+ students.push({id:'susmita',name:'সুস্মিতা আক্তার'});
+ const c={DB:{students},window:win,normQ:S.text,digitsOf:S.digits};vm.createContext(c);
+ const start=admin.indexOf('    const findStudents =');
+ vm.runInContext(admin.slice(start,admin.indexOf('    const drawSug =',start))+';globalThis.find=findStudents;',c);
+ const matches=c.find('সু');assert.equal(matches.length,10);assert.equal(matches[0].id,'susmita');
+});
