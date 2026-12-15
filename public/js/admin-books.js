@@ -113,8 +113,7 @@ window.SICBooks = function (X) {
     const selected=DB().students.find(x=>x.id===S.sale.studentId), query=S.studentQ.trim();
     who.innerHTML=selected ? `<span class="bk-selected-icon">✓</span><div><b>${esc(selected.name)}</b><small>ID: ${esc(selected.id)} · ${esc(X.batchName(selected.batchId))}</small><small>${esc(selected.phone || selected.guardianPhone || "নম্বর দেওয়া নেই")}</small></div>` : '<small>নাম, ID বা নম্বর লিখে নিচের তালিকা থেকে শিক্ষার্থী বেছে নিন।</small>';
     const matches=query && !selected ? saleStudents().filter(st=>window.SICStudentSearch.match(st,query)) : [];
-    box.innerHTML=matches.slice(0,12).map(st=>`<button type="button" data-book-student="${esc(st.id)}"><span><b>${esc(st.name)}</b><small>ID: ${esc(st.id)} · ${esc(X.batchName(st.batchId))}</small></span><small>${esc(st.phone || st.guardianPhone || "")}</small></button>`).join('') || (query && !selected ? '<p>এই খোঁজে কোনো শিক্ষার্থী পাওয়া যায়নি। সেশন ও ব্যাচের ফিল্টারও দেখুন।</p>' : '');
-    if(matches.length>12)box.insertAdjacentHTML('beforeend','<p>আরও মিল আছে—পুরো নাম বা নম্বর লিখুন।</p>');
+    box.innerHTML=matches.slice().sort((a,b)=>window.SICStudentSearch.rank(a,b,query)).map(st=>`<button type="button" data-book-student="${esc(st.id)}"><span><b>${esc(st.name)}</b><small>ID: ${esc(st.id)} · ${esc(X.batchName(st.batchId))}</small></span><small>${esc(st.phone || st.guardianPhone || "")}</small></button>`).join('') || (query && !selected ? '<p>এই খোঁজে কোনো শিক্ষার্থী পাওয়া যায়নি। সেশন ও ব্যাচের ফিল্টারও দেখুন।</p>' : '');
   }
   function sellHtml() {
     const s = S.sale || (S.sale = blankSale()), avail = books().filter((b) => b.active !== false);

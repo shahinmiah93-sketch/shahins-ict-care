@@ -369,7 +369,7 @@ window.SICExams = function (X) {
     idSid = sid;
     if (selectionChanged || !sid) {
       if (matches.length > 1) {
-        result.innerHTML = '<div class="ex-recent">' + matches.slice(0, 30).map((student) =>
+        result.innerHTML = '<div class="ex-recent">' + matches.slice().sort((a,b)=>window.SICStudentSearch.rank(a,b,typed)).map((student) =>
           '<button type="button" class="btn line" data-id-match="' + esc(student.id) + '">' + esc(student.name) + ' · ' + esc(student.id) + '</button>').join("") + '</div>';
       } else {
         result.innerHTML = !sid && submitted && typed

@@ -10,5 +10,10 @@ window.SICStudentSearch = (() => {
     const number = /^[+\d\s().-]+$/.test(q) ? digits(q) : '';
     return !!number && phones(student).some(phone => phone.includes(number));
   };
-  return { text, digits, phones, match };
+  const rank = (a, b, query) => {
+    const q = text(query);
+    const score = student => text(student?.id) === q ? 0 : [student?.name, student?.nameEn].some(name => text(name).startsWith(q)) ? 1 : 2;
+    return score(a) - score(b);
+  };
+  return { text, digits, phones, match, rank };
 })();
