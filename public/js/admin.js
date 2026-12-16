@@ -1912,7 +1912,12 @@ ${list.map(receiptHtml).join("")}
     const scopeIds = SICStudentDirectory.ids(DB, mode);
     const scopedCourses = DB.courses.filter(m => modeOf(m) === mode);
     const listModules = sid => enrollmentsOf(sid).filter(e => e.status === "active" && e.kind !== "previous_due" && modeOf(courseById(e.courseId)) === mode).map(e => courseById(e.courseId)?.name).filter(Boolean);
-    const scopedFees = s => { const items = (s.fees?.items || []).filter(i => modeOf(courseById(i.courseId)) === mode), enrollmentIds = new Set(items.map(i => i.enrollmentId)); const totalDue=items.reduce((n,i)=>n+i.due,0), mine=DB.payments.filter(p=>p.studentId===s.id&&(enrollmentIds.has(p.enrollmentId)||(!p.enrollmentId&&mode==="offline"))), paid=mine.reduce((n,p)=>n+Number(p.amount||0),0), discounts=mine.reduce((n,p)=>n+Number(p.discount||0),0); return {items,totalDue,paid,discounts,balance:totalDue-paid-discounts}; };
+    let paymentSource, paymentsByStudent = new Map();
+    const scopedFees = s => {
+      if (paymentSource !== DB.payments) {
+        paymentSource = DB.payments; paymentsByStudent = new Map();
+        for (const payment of DB.payments) { const rows = paymentsByStudent.get(payment.studentId) || []; rows.push(payment); paymentsByStudent.set(payment.studentId, rows); }
+      } const items = (s.fees?.items || []).filter(i => modeOf(courseById(i.courseId)) === mode), enrollmentIds = new Set(items.map(i => i.enrollmentId)); const totalDue=items.reduce((n,i)=>n+i.due,0), mine=(paymentsByStudent.get(s.id)||[]).filter(p=>(enrollmentIds.has(p.enrollmentId)||(!p.enrollmentId&&mode==="offline"))), paid=mine.reduce((n,p)=>n+Number(p.amount||0),0), discounts=mine.reduce((n,p)=>n+Number(p.discount||0),0); return {items,totalDue,paid,discounts,balance:totalDue-paid-discounts}; };
     const linkedBatch = arg.startsWith("batch/") ? batchById(arg.slice(6)) : null;
     const filterKey = linkedBatch ? `${mode}/${linkedBatch.id}` : mode;
     const remembered = studentBatchFilters.get(filterKey);
@@ -1952,12 +1957,13 @@ ${list.map(receiptHtml).join("")}
         && (!fm || enrollmentsOf(s.id).some((e) => e.courseId === fm && e.status === "active"))
         && (!qv || window.SICStudentSearch.match(s, qv))).map(s => ({ ...s, fees: scopedFees(s) }));
     };
+    let visibleLimit = 50, searchTimer;
     const draw = () => {
       const l = list();
       const legacyCount = mode === "online" ? SICStudentDirectory.legacyTable($("#sdLegacyOnline"), DB, { q:$("#q").value.trim().toLowerCase(), session:$("#fse").value, module:$("#fm").value, status:$("#fs").value }) || 0 : 0;
       $("#cnt").innerHTML = `<span class="student-count total"><small>মোট শিক্ষার্থী</small><b>${bn(l.length + legacyCount)} <em>জন</em></b></span><span class="student-count active"><small>সক্রিয় · পড়ছে</small><b>${bn(l.filter(s => s.status !== "inactive").length)} <em>জন</em></b></span><span class="student-count inactive"><small>নিষ্ক্রিয় · পড়া বন্ধ</small><b>${bn(l.filter(s => s.status === "inactive").length)} <em>জন</em></b></span>${legacyCount ? `<span class="student-count"><small>পুরোনো অনলাইন ভর্তি</small><b>${bn(legacyCount)} <em>জন</em></b></span>` : ""}`;
       $("#rows").closest(".tbl-wrap").hidden = mode === "online" && !l.length && legacyCount > 0;
-      $("#rows").innerHTML = l.map((s) => `<tr>
+      $("#rows").innerHTML = l.slice(0,visibleLimit).map((s) => `<tr>
         <td><b>${esc(s.id)}</b></td><td class="student-name-cell"><div class="student-name-line">${avatar(s.photo, "s", s.id, s.name, 32, s.gender)}<a href="${panelUrl(s.id)}" data-view="${s.id}"><b>${esc(s.name)}</b></a></div><small>${esc(s.college)}</small></td>
         <td>${esc(s.session || "—")}<small>${esc(batchName(s.batchId))}</small></td>
         <td>${listModules(s.id).map((n) => `<span class="chip" style="margin:1px">${esc(n)}</span>`).join("") || "—"}</td>
@@ -1966,6 +1972,10 @@ ${list.map(receiptHtml).join("")}
         <td>${stToggle(s)}</td>
         <td class="num" style="white-space:nowrap"><button class="icon-btn" title="বিস্তারিত" data-view="${s.id}">দেখুন</button><button class="icon-btn" title="ভর্তি ফর্ম প্রিন্ট" data-print="${s.id}">প্রিন্ট</button><button class="icon-btn" title="বদলান" data-edit="${s.id}">✎</button><button class="icon-btn" title="মুছুন" data-del="${s.id}">✕</button></td></tr>`).join("")
         || `<tr><td colspan="8" class="empty">কোনো শিক্ষার্থী পাওয়া যায়নি</td></tr>`;
+      let more = c.querySelector("#studentListMore");
+      if (!more) { more = document.createElement("button"); more.id = "studentListMore"; more.type = "button"; more.className = "btn line"; more.style.cssText = "width:100%;margin-top:12px"; $("#rows").closest(".tbl-wrap").after(more); more.onclick = () => { visibleLimit += 50; draw(); }; }
+      more.hidden = l.length <= visibleLimit;
+      more.textContent = `আরও ৫০ জন দেখুন (${bn(Math.min(visibleLimit,l.length))} / ${bn(l.length)})`;
     };
     const rememberAndDraw = () => {
       const filter = { session: $("#fse").value, batch: $("#fbSel").value };
@@ -1978,7 +1988,8 @@ ${list.map(receiptHtml).join("")}
     };
     drawBatchSel(preBatch); rememberAndDraw();
     $("#fse").onchange = () => { drawBatchSel(); rememberAndDraw(); };
-    ["q", "fm", "fs"].forEach((id) => $("#" + id).addEventListener("input", draw));
+    $("#q").addEventListener("input", () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { if (!c.isConnected) return; visibleLimit = 50; draw(); }, 160); });
+    ["fm", "fs"].forEach((id) => $("#" + id).addEventListener("input", () => { visibleLimit = 50; draw(); }));
     $("#rows").onclick = async (e) => {
       const pay = e.target.closest("[data-list-pay]");
       if (pay) return paymentForm(pay.dataset.listPay, draw);
