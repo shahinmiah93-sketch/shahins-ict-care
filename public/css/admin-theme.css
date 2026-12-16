@@ -552,3 +552,10 @@ body.dash-dark .side a.nav-item[href="#bloodbank"] i{color:#ff7a7a}
 .notice-actions{display:flex;flex-wrap:wrap;gap:6px}
 .notice-actions .btn{min-height:34px;white-space:nowrap}
 .notice-table-wrap:focus-visible,.notice-audience summary:focus-visible,.notice-actions .btn:focus-visible{outline:2px solid #17836b;outline-offset:2px}
+
+/* Keep dashboard figures inside the card, including when the sidebar narrows it. */
+.tiles.kpi{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.kpi .tile{min-width:0;container-type:inline-size}
+.kpi .tile small,.kpi .tile em{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.kpi .tile b{min-width:0;max-width:100%;font-size:clamp(20px,9cqi,28px);letter-spacing:0;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+@media(max-width:560px){.tiles.kpi{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi .tile{padding:14px 12px}.kpi .tile b{font-size:clamp(17px,11cqi,23px)}}
