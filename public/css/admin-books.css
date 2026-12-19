@@ -39,3 +39,5 @@
 }
 
 @media(max-width:650px){.bk-page .bk-tabs button[data-tab="sell"]{grid-column:1/-1}}
+
+@media(max-width:650px){.bk-page .bk-tabs button[data-tab="items"]{grid-row:1;grid-column:1}.bk-page .bk-tabs button[data-tab="sales"]{grid-row:1;grid-column:2}.bk-page .bk-tabs button[data-tab="sell"]{grid-row:2;grid-column:1/-1}}
