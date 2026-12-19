@@ -12,3 +12,5 @@
 .bk-page .bk-booking-actions .btn{width:100%;min-height:44px;border-radius:10px;font-size:14px;font-weight:600}
 .bk-page .bk-booking-actions .btn:focus-visible,.bk-page .bk-booking-new:focus-visible{outline:3px solid #155f50;outline-offset:3px}
 @media(max-width:650px){.bk-page .bk-booking-head{flex-direction:column;align-items:stretch;gap:12px}.bk-page .bk-booking-new{width:100%;min-height:48px}.bk-page .bk-booking-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.bk-page .bk-booking-actions .btn:last-child:nth-child(odd){grid-column:1/-1}}
+
+.bk-booking-matches{display:grid;gap:6px;max-height:240px;overflow:auto}.bk-booking-matches:empty{display:none}.bk-booking-matches button{width:100%;min-height:48px;padding:10px 12px;text-align:left;border:1px solid #d3e2dc;border-radius:9px;background:#f7faf9;color:#174f45;font:inherit;cursor:pointer}.bk-booking-matches small{display:block;color:#61776e;font-size:12px}.bk-booking-selected{padding:12px;border:1px solid #b8ddcd;border-radius:10px;background:#eaf7f0;color:#135e48}

@@ -49,13 +49,33 @@ window.SICBooks = function (X) {
     return `<section class="card bk-bookings"><div class="bk-head bk-booking-head"><h3>প্রি-বুকিং</h3><button type="button" class="btn gold bk-booking-new" data-new-booking><span aria-hidden="true">＋</span> নতুন বুকিং নিন</button></div><p class="muted">বুকিংয়ে স্টক কমবে না। বই দেওয়ার সময় বিক্রি ও অগ্রিম সমন্বয় হবে।</p>${rows.length?rows.map(b=>`<article class="card" style="margin-top:12px;padding:16px"><div class="bk-head"><h3>B${bn(b.bookingNo)} · ${esc(b.name)}</h3><span class="chip">${bookingStatus[b.status]}</span></div><p>${esc(b.studentId?"আইডি: "+b.studentId+" · ":"")}${esc(b.phone || "")} · ${U.date(b.date)}</p><p>${esc(linesText(b.lines))}</p><p>মোট: <b>${money(b.total)}</b> · অগ্রিম: <b>${money(b.advance)}</b> · ${b.status==="cancelled"?b.refundedAt?"ফেরত দেওয়া হয়েছে: "+money(b.refundAmount):"ফেরত বাকি: "+money(b.advance):b.status==="delivered"?"বিক্রির খাতায় সমন্বিত":"বাকি: "+money(b.total-b.advance)}</p>${b.note?`<p>${esc(b.note)}</p>`:""}<div class="toolbar bk-booking-actions"><button type="button" class="btn line" data-booking-print="${b.id}">বুকিং স্লিপ</button>${!["delivered","cancelled"].includes(b.status)?`${b.status!=="ready"?`<button type="button" class="btn line" data-booking-action="ready" data-booking-id="${b.id}">বই প্রস্তুত</button>`:""}<button type="button" class="btn gold" data-booking-deliver="${b.id}">বই দিন / বিক্রি করুন</button><button type="button" class="btn line danger" data-booking-action="cancel" data-booking-id="${b.id}">বাতিল</button>`:b.status==="cancelled"&&b.advance&&!b.refundedAt?`<button type="button" class="btn line" data-booking-action="refund" data-booking-id="${b.id}">অগ্রিম ফেরত দিয়েছি</button>`:""}</div></article>`).join(""):"<p class='empty'>কোনো প্রি-বুকিং নেই।</p>"}</section>`;
   }
   function bookingForm(){
+    let selectedStudentId="";
     X.openForm({title:"বই / শিট প্রি-বুকিং",fields:[
-      {name:"studentId",label:"শিক্ষার্থী হলে আইডি দিন — না হলে খালি রাখুন",placeholder:"যেমন: 280001"},
-      {name:"name",label:"বাইরের ক্রেতার নাম"},{name:"phone",label:"বাইরের ক্রেতার মোবাইল",type:"tel"},
+      {name:"bookingQuery",label:"শিক্ষার্থী খুঁজুন — আইডি, বাংলা / ইংরেজি নাম বা যোগাযোগ নম্বর",placeholder:"আইডি, নাম বা মোবাইল লিখুন"},
+      {type:"html",html:'<div id="bookingStudentMatches" class="wide bk-booking-matches"></div>'},
+      {name:"name",label:"ক্রেতার নাম — শিক্ষার্থী বাছলে স্বয়ংক্রিয়"},{name:"phone",label:"ক্রেতার মোবাইল",type:"tel"},
       {name:"bookId",label:"বই / শিট",type:"select",required:true,options:[["","বেছে নিন"],...books().map(b=>[b.id,b.title])]},
       {name:"qty",label:"পরিমাণ",type:"number",min:1,required:true},{name:"price",label:"প্রতি কপির দাম — খালি রাখলে বইয়ের দাম",type:"text"},
       {name:"advance",label:"অগ্রিম টাকা",type:"number",min:0},{name:"method",label:"মাধ্যম",type:"select",options:META().methods.map(m=>[m,m])},{name:"note",label:"নোট"}
-    ],values:{qty:1,advance:0,method:META().methods[0]},onSave:async d=>{const r=await api("/api/admin/books/bookings",{body:{...d,items:[{bookId:d.bookId,qty:d.qty,price:d.price}]}});await X.load();render();toast("বুকিং সেভ হয়েছে");bookingPrint(r.item);}});
+    ],values:{qty:1,advance:0,method:META().methods[0]},onSave:async d=>{if(d.bookingQuery && !selectedStudentId)throw Error("তালিকা থেকে শিক্ষার্থী বেছে নিন; বাইরের ক্রেতা হলে সার্চ খালি রাখুন");d.studentId=selectedStudentId;delete d.bookingQuery;const r=await api("/api/admin/books/bookings",{body:{...d,items:[{bookId:d.bookId,qty:d.qty,price:d.price}]}});await X.load();render();toast("বুকিং সেভ হয়েছে");bookingPrint(r.item);}});
+    const query=$('#modalBody [name="bookingQuery"]'), name=$('#modalBody [name="name"]'), phone=$('#modalBody [name="phone"]'), box=$("#bookingStudentMatches");
+    const selectStudent=student=>{
+      selectedStudentId=student.id;name.value=student.name || "";phone.value=student.phone || student.guardianPhone || "";
+      name.readOnly=true;phone.readOnly=true;
+      box.innerHTML=`<div class="bk-booking-selected">✓ <b>${esc(student.name)}</b> · ${esc(student.id)}${student.nameEn?`<small>${esc(student.nameEn)}</small>`:""}</div>`;
+    };
+    query.addEventListener("input",()=>{
+      if(selectedStudentId){selectedStudentId="";name.value="";phone.value="";}
+      name.readOnly=false;phone.readOnly=false;
+      const value=query.value.trim(), search=window.SICStudentSearch;
+      if(!value){box.innerHTML="";return;}
+      const matches=DB().students.filter(student=>search.match(student,value)).sort((a,b)=>search.rank(a,b,value));
+      const exact=matches.find(student=>search.text(student.id)===search.text(value));
+      if(exact){selectStudent(exact);return;}
+      box.innerHTML=matches.length?matches.map(student=>`<button type="button" data-booking-student="${esc(student.id)}"><span><b>${esc(student.name)}</b> · ${esc(student.id)}<small>${esc(student.nameEn || "")}${student.nameEn?" · ":""}${esc(student.phone || student.guardianPhone || "")}</small></span></button>`).join(""):"<p>কোনো শিক্ষার্থী পাওয়া যায়নি।</p>";
+    });
+    box.addEventListener("click",event=>{const button=event.target.closest("[data-booking-student]");if(!button)return;const student=DB().students.find(s=>s.id===button.dataset.bookingStudent);if(student){query.value=student.id;selectStudent(student);}});
+
   }
   function bookingPrint(b){X.printDoc("প্রি-বুকিং B"+b.bookingNo,`<h2>বই / শিট প্রি-বুকিং স্লিপ</h2><p>B${bn(b.bookingNo)} · ${U.date(b.date)} · ${bookingStatus[b.status]}</p><p>${esc(b.name)} · ${esc(b.studentId || "")} · ${esc(b.phone || "")}</p><table><thead><tr><th>বই</th><th>পরিমাণ</th><th>প্রতি কপি</th><th>মোট</th></tr></thead><tbody>${b.lines.map(l=>`<tr><td>${esc(l.title)}</td><td>${bn(l.qty)}</td><td>${money(l.price)}</td><td>${money(l.qty*l.price)}</td></tr>`).join("")}</tbody></table><p>মোট: ${money(b.total)} · অগ্রিম: ${money(b.advance)} · বুকিংয়ের সময় বাকি: ${money(b.total-b.advance)}</p>${b.status==="cancelled"?`<p>অগ্রিম ফেরত: ${b.refundedAt?money(b.refundAmount):"বাকি"}</p>`:""}<p>${esc(b.note || "")}</p><div class="sign"><span>ক্রেতার স্বাক্ষর</span><span>গ্রহণকারীর স্বাক্ষর</span></div>`);}
   function deliverBooking(b){X.openForm({title:"বই দিন — B"+b.bookingNo,fields:[{type:"html",html:`<p>${esc(b.name)} · অগ্রিম ${money(b.advance)} · বাকি ${money(b.total-b.advance)}</p>`},{name:"amount",label:"এখন জমা — বাকি রাখলে ০",type:"number",min:0,max:b.total-b.advance},{name:"method",label:"মাধ্যম",type:"select",options:META().methods.map(m=>[m,m])}],values:{amount:b.total-b.advance,method:META().methods[0]},onSave:async d=>{const r=await api("/api/admin/books/bookings/"+b.id,{body:{action:"deliver",...d}});await X.load();render();toast("বই দেওয়া ও বিক্রি সেভ হয়েছে");receipt(r.sale);}});}
