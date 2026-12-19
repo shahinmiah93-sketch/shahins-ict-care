@@ -51,7 +51,7 @@ window.SICBooks = function (X) {
   function bookingForm(){
     let selectedStudentId="";
     X.openForm({title:"বই / শিট প্রি-বুকিং",fields:[
-      {name:"bookingQuery",label:"শিক্ষার্থী খুঁজুন — আইডি, বাংলা / ইংরেজি নাম বা যোগাযোগ নম্বর",placeholder:"আইডি, নাম বা মোবাইল লিখুন"},
+      {name:"bookingQuery",label:"শিক্ষার্থী খুঁজুন",placeholder:"আইডি, নাম বা মোবাইল লিখুন"},
       {type:"html",html:'<div id="bookingStudentMatches" class="wide bk-booking-matches"></div>'},
       {name:"name",label:"ক্রেতার নাম — শিক্ষার্থী বাছলে স্বয়ংক্রিয়"},{name:"phone",label:"ক্রেতার মোবাইল",type:"tel"},
       {name:"bookId",label:"বই / শিট",type:"select",required:true,options:[["","বেছে নিন"],...books().map(b=>[b.id,b.title])]},
@@ -64,6 +64,7 @@ window.SICBooks = function (X) {
       name.readOnly=true;phone.readOnly=true;
       box.innerHTML=`<div class="bk-booking-selected">✓ <b>${esc(student.name)}</b> · ${esc(student.id)}${student.nameEn?`<small>${esc(student.nameEn)}</small>`:""}</div>`;
     };
+    query.closest("label")?.classList.add("wide", "bk-booking-search");
     query.addEventListener("input",()=>{
       if(selectedStudentId){selectedStudentId="";name.value="";phone.value="";}
       name.readOnly=false;phone.readOnly=false;
