@@ -30,18 +30,35 @@ window.SICBooks = function (X) {
     const B = books(), SL = sales(), O = orders();
     const stockVal = B.reduce((a, b) => a + Number(b.stock || 0) * Number(b.price || 0), 0);
     const due = SL.reduce((a, s) => a + dueOf(s), 0), newO = O.filter((o) => o.status === "new").length;
-    const tabs = [["items", "বই ও শিট", B.length], ["sell", "＋ নতুন বিক্রি"], ["sales", "বিক্রির খাতা", SL.length], ["orders", "অনলাইন অর্ডার", newO], ["stock", "স্টকের হিসাব"]];
+    const tabs = [["items", "বই ও শিট", B.length], ["sell", "＋ নতুন বিক্রি"], ["sales", "বিক্রির খাতা", SL.length], ["orders", "অনলাইন অর্ডার", newO], ["bookings", "প্রি-বুকিং", (DB().bookBookings || []).filter(b=>!["delivered","cancelled"].includes(b.status)).length], ["stock", "স্টকের হিসাব"]];
     C.innerHTML = `<div class="ex-page bk-page">
       <section class="ln-banner"><div><span class="eyebrow">স্টক · বিক্রি · অনলাইন অর্ডার</span><h2>বই ও শিট</h2>
         <p>বই আর লেকচার শিট স্টকে তুলুন, শিক্ষার্থী বা বাইরের যে কাউকে বিক্রি করুন (ছাড়, ফ্রি, বাকি), আর ওয়েবসাইট থেকে আসা অর্ডার সামলান।</p>
         <div class="ln-nums"><span><b>${bn(B.filter((b) => b.active !== false).length)}</b>বই ও শিট</span><span><b>${bn(B.reduce((a, b) => a + Number(b.stock || 0), 0))}</b>কপি স্টকে</span><span><b>${money(stockVal)}</b>স্টকের দাম</span><span><b>${money(due)}</b>মোট বাকি</span><span><b>${bn(newO)}</b>নতুন অর্ডার</span></div></div>
         <span class="rs-btns"><a class="btn line" href="/books" target="_blank">→ ওয়েবসাইটে দেখুন</a></span></section>
       <div class="sms-tabs bk-tabs">${tabs.map(([k, t, n]) => `<button type="button" data-tab="${k}" class="${S.tab === k ? "on" : ""}">${t}${n ? ` <i>${bn(n)}</i>` : ""}</button>`).join("")}</div>
-      <div id="bkBody">${({ items: itemsHtml, sell: sellHtml, sales: salesHtml, orders: ordersHtml, stock: stockHtml }[S.tab] || itemsHtml)()}</div></div>`;
+      <div id="bkBody">${({ items: itemsHtml, sell: sellHtml, sales: salesHtml, orders: ordersHtml, stock: stockHtml, bookings: bookingsHtml }[S.tab] || itemsHtml)()}</div></div>`;
     C.querySelectorAll("table").forEach(table=>{const headers=[...table.querySelectorAll("thead th")].map(th=>th.textContent.trim());table.querySelectorAll("tbody tr").forEach(row=>[...row.cells].forEach((td,i)=>{if(td.colSpan===1 && headers[i])td.dataset.label=headers[i];}));});
     if (S.tab === "sell") { sumSale(); drawStudentSearch(); }
   }
 
+
+  const bookingStatus={booked:"বুকিং হয়েছে",ready:"বই প্রস্তুত",delivered:"দেওয়া হয়েছে",cancelled:"বাতিল"};
+  function bookingsHtml(){
+    const rows=[...(DB().bookBookings || [])].reverse();
+    return `<section class="card"><div class="bk-head"><h3>প্রি-বুকিং</h3><button type="button" class="btn gold" data-new-booking>＋ বুকিং নিন</button></div><p class="muted">বুকিংয়ে স্টক কমবে না। বই দেওয়ার সময় বিক্রি ও অগ্রিম সমন্বয় হবে।</p>${rows.length?rows.map(b=>`<article class="card" style="margin-top:12px;padding:16px"><div class="bk-head"><h3>B${bn(b.bookingNo)} · ${esc(b.name)}</h3><span class="chip">${bookingStatus[b.status]}</span></div><p>${esc(b.studentId?"আইডি: "+b.studentId+" · ":"")}${esc(b.phone || "")} · ${U.date(b.date)}</p><p>${esc(linesText(b.lines))}</p><p>মোট: <b>${money(b.total)}</b> · অগ্রিম: <b>${money(b.advance)}</b> · ${b.status==="cancelled"?b.refundedAt?"ফেরত দেওয়া হয়েছে: "+money(b.refundAmount):"ফেরত বাকি: "+money(b.advance):b.status==="delivered"?"বিক্রির খাতায় সমন্বিত":"বাকি: "+money(b.total-b.advance)}</p>${b.note?`<p>${esc(b.note)}</p>`:""}<div class="toolbar"><button type="button" class="btn line" data-booking-print="${b.id}">বুকিং স্লিপ</button>${!["delivered","cancelled"].includes(b.status)?`${b.status!=="ready"?`<button type="button" class="btn line" data-booking-action="ready" data-booking-id="${b.id}">বই প্রস্তুত</button>`:""}<button type="button" class="btn gold" data-booking-deliver="${b.id}">বই দিন / বিক্রি করুন</button><button type="button" class="btn line danger" data-booking-action="cancel" data-booking-id="${b.id}">বাতিল</button>`:b.status==="cancelled"&&b.advance&&!b.refundedAt?`<button type="button" class="btn line" data-booking-action="refund" data-booking-id="${b.id}">অগ্রিম ফেরত দিয়েছি</button>`:""}</div></article>`).join(""):"<p class='empty'>কোনো প্রি-বুকিং নেই।</p>"}</section>`;
+  }
+  function bookingForm(){
+    X.openForm({title:"বই / শিট প্রি-বুকিং",fields:[
+      {name:"studentId",label:"শিক্ষার্থী হলে আইডি দিন — না হলে খালি রাখুন",placeholder:"যেমন: 280001"},
+      {name:"name",label:"বাইরের ক্রেতার নাম"},{name:"phone",label:"বাইরের ক্রেতার মোবাইল",type:"tel"},
+      {name:"bookId",label:"বই / শিট",type:"select",required:true,options:[["","বেছে নিন"],...books().map(b=>[b.id,b.title])]},
+      {name:"qty",label:"পরিমাণ",type:"number",min:1,required:true},{name:"price",label:"প্রতি কপির দাম — খালি রাখলে বইয়ের দাম",type:"text"},
+      {name:"advance",label:"অগ্রিম টাকা",type:"number",min:0},{name:"method",label:"মাধ্যম",type:"select",options:META().methods.map(m=>[m,m])},{name:"note",label:"নোট"}
+    ],values:{qty:1,advance:0,method:META().methods[0]},onSave:async d=>{const r=await api("/api/admin/books/bookings",{body:{...d,items:[{bookId:d.bookId,qty:d.qty,price:d.price}]}});await X.load();render();toast("বুকিং সেভ হয়েছে");bookingPrint(r.item);}});
+  }
+  function bookingPrint(b){X.printDoc("প্রি-বুকিং B"+b.bookingNo,`<h2>বই / শিট প্রি-বুকিং স্লিপ</h2><p>B${bn(b.bookingNo)} · ${U.date(b.date)} · ${bookingStatus[b.status]}</p><p>${esc(b.name)} · ${esc(b.studentId || "")} · ${esc(b.phone || "")}</p><table><thead><tr><th>বই</th><th>পরিমাণ</th><th>প্রতি কপি</th><th>মোট</th></tr></thead><tbody>${b.lines.map(l=>`<tr><td>${esc(l.title)}</td><td>${bn(l.qty)}</td><td>${money(l.price)}</td><td>${money(l.qty*l.price)}</td></tr>`).join("")}</tbody></table><p>মোট: ${money(b.total)} · অগ্রিম: ${money(b.advance)} · বুকিংয়ের সময় বাকি: ${money(b.total-b.advance)}</p>${b.status==="cancelled"?`<p>অগ্রিম ফেরত: ${b.refundedAt?money(b.refundAmount):"বাকি"}</p>`:""}<p>${esc(b.note || "")}</p><div class="sign"><span>ক্রেতার স্বাক্ষর</span><span>গ্রহণকারীর স্বাক্ষর</span></div>`);}
+  function deliverBooking(b){X.openForm({title:"বই দিন — B"+b.bookingNo,fields:[{type:"html",html:`<p>${esc(b.name)} · অগ্রিম ${money(b.advance)} · বাকি ${money(b.total-b.advance)}</p>`},{name:"amount",label:"এখন জমা — বাকি রাখলে ০",type:"number",min:0,max:b.total-b.advance},{name:"method",label:"মাধ্যম",type:"select",options:META().methods.map(m=>[m,m])}],values:{amount:b.total-b.advance,method:META().methods[0]},onSave:async d=>{const r=await api("/api/admin/books/bookings/"+b.id,{body:{action:"deliver",...d}});await X.load();render();toast("বই দেওয়া ও বিক্রি সেভ হয়েছে");receipt(r.sale);}});}
   // ---------- বই ও শিট ----------
   function itemsHtml() {
     const q = S.q.trim().toLowerCase(), L = books().filter((b) => !q || `${b.title} ${b.author}`.toLowerCase().includes(q));
@@ -284,6 +301,14 @@ window.SICBooks = function (X) {
   function onClick(e) {
     const t = (s) => e.target.closest(s); let el;
     if ((el = t("[data-book-student]"))) { S.sale.studentId=el.dataset.bookStudent; const student=DB().students.find(x=>x.id===S.sale.studentId);S.studentQ=student ? student.id + " · " + student.name : "";return render(); }
+    if (t("[data-new-booking]")) return bookingForm();
+    if ((el=t("[data-booking-print]"))) return bookingPrint((DB().bookBookings || []).find(b=>b.id===el.dataset.bookingPrint));
+    if ((el=t("[data-booking-deliver]"))) return deliverBooking((DB().bookBookings || []).find(b=>b.id===el.dataset.bookingDeliver));
+    if ((el=t("[data-booking-action]"))) {
+      const action=el.dataset.bookingAction,id=el.dataset.bookingId;
+      if(!confirm(action==="refund"?"অগ্রিম টাকা ক্রেতাকে ফেরত দিয়েছেন—নিশ্চিত?":action==="cancel"?"বুকিং বাতিল করবেন? অগ্রিম থাকলে ফেরতের হিসাব আলাদা থাকবে।":"বই প্রস্তুত হিসেবে রাখবেন?"))return;
+      return api("/api/admin/books/bookings/"+id,{body:{action}}).then(async()=>{await X.load();render();toast("সেভ হয়েছে");}).catch(error=>toast(error.message,true));
+    }
     if ((el = t("[data-tab]"))) { S.tab = el.dataset.tab; return render(); }
     if (t("[data-new]")) return bookForm(null);
     if ((el = t("[data-edit]"))) return bookForm(bookById(el.dataset.edit));

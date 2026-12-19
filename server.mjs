@@ -101,7 +101,7 @@ if (!db) {
   writeJsonAtomic(DB_FILE, db);
   console.log(`ডেটাবেজ নতুন কাঠামোয় (v${DB_VERSION}) আপডেট হয়েছে।`);
 }
-const COLLECTIONS = ["sessions", "courses", "batches", "students", "enrollments", "payments", "exams", "enquiries", "notices", "teachers", "applications", "closures", "docs", "homework", "quizzes", "banners", "achievers", "leads", "smsLog", "talentHunts", "thRegs", "freeClasses", "onlineCourses", "learners", "ocEnrolls", "gallery", "ratings", "onlineApps", "faqs", "qna", "ebooks", "daily", "examRoutines", "books", "bookMoves", "bookSales", "bookOrders"];
+const COLLECTIONS = ["sessions", "courses", "batches", "students", "enrollments", "payments", "exams", "enquiries", "notices", "teachers", "applications", "closures", "docs", "homework", "quizzes", "banners", "achievers", "leads", "smsLog", "talentHunts", "thRegs", "freeClasses", "onlineCourses", "learners", "ocEnrolls", "gallery", "ratings", "onlineApps", "faqs", "qna", "ebooks", "daily", "examRoutines", "books", "bookMoves", "bookSales", "bookOrders", "bookBookings"];
 for (const c of COLLECTIONS) db[c] ||= [];
 db.attendance ||= {};
 db.absentSent ||= {}; // আজ কার অভিভাবককে অনুপস্থিতির SMS গেছে: { তারিখ: [আইডি] }
@@ -1319,7 +1319,7 @@ const nextNo = (list, key, start) => list.reduce((m, x) => Math.max(m, x[key] ||
 const bookShip = () => { const s = db.settings.bookShip || {}; return { home: BD_GEO[s.homeDiv] && BD_GEO[s.homeDiv].includes(s.home) ? s.home : "ঢাকা", homeDiv: BD_GEO[s.homeDiv] ? s.homeDiv : "ঢাকা", inside: s.inside ?? 70, outside: s.outside ?? 130, pickup: s.pickup !== false, note: s.note || "" }; };
 const shipCharge = (district, pickup) => { const s = bookShip(); return pickup && s.pickup ? 0 : district === s.home ? s.inside : s.outside; };
 // জিনিসের তালিকা যাচাই: একই বই একবারই (পরিমাণ যোগ হয়), স্টকের বেশি নয়; দাম না দিলে বইয়ের দাম
-function bookLines(items, { listPrice = false, onlineOnly = false } = {}) {
+function bookLines(items, { listPrice = false, onlineOnly = false, allowOutOfStock = false } = {}) {
   const map = new Map();
   for (const it of Array.isArray(items) ? items.slice(0, 50) : []) {
     const b = bookById(str(it.bookId || it.id, 60)), qty = Math.floor(num(it.qty));
@@ -1331,7 +1331,7 @@ function bookLines(items, { listPrice = false, onlineOnly = false } = {}) {
   }
   const lines = [...map.values()];
   if (!lines.length) return { error: "অন্তত একটা বই / শিট আর পরিমাণ দিন" };
-  for (const l of lines) { const b = bookById(l.bookId); if (num(b.stock) < l.qty) return { error: `"${b.title}" স্টকে আছে ${num(b.stock)}টি — ${l.qty}টি দেওয়া যাবে না` }; }
+  for (const l of lines) { const b = bookById(l.bookId); if (!allowOutOfStock && num(b.stock) < l.qty) return { error: `"${b.title}" স্টকে আছে ${num(b.stock)}টি — ${l.qty}টি দেওয়া যাবে না` }; }
   return { lines };
 }
 const moveStock = (lines, sign) => lines.forEach((l) => { const b = bookById(l.bookId); if (b) b.stock = num(b.stock) + sign * l.qty; });
@@ -1358,6 +1358,37 @@ function makeSale(b, extra = {}) {
 function dropSale(sale) {
   moveStock(sale.lines, +1);
   db.bookSales = db.bookSales.filter((x) => x.id !== sale.id);
+}
+
+function createBookBooking(b) {
+ const student = b.studentId ? db.students.find(s => s.id === str(b.studentId,40)) : null;
+ if (b.studentId && !student) return {error:"শিক্ষার্থীর আইডি ঠিক নেই"};
+ const name=student ? student.name : str(b.name,120), phone=student ? phoneOf(student.phone || student.guardianPhone) : phoneOf(b.phone);
+ if (!name) return {error:"ক্রেতার নাম দিন"};
+ if (phone && !/^01\d{9}$/.test(phone)) return {error:"মোবাইল নম্বর ঠিক নেই"};
+ for(const line of b.items || []) if(line.price!==undefined && line.price!=="" && (!Number.isFinite(Number(line.price))||Number(line.price)<0))return {error:"দাম সঠিকভাবে দিন"};
+ const result=bookLines(b.items,{allowOutOfStock:true});if(result.error)return result;
+ const total=result.lines.reduce((n,l)=>n+l.qty*l.price,0), advance=Number(b.advance || 0);
+ if(!Number.isFinite(advance)||advance<0||advance>total)return {error:"অগ্রিম শূন্য থেকে মোট দামের মধ্যে দিন"};
+ const item={id:uid("bbk"),bookingNo:nextNo(db.bookBookings,"bookingNo",1000),studentId:student?.id || "",buyerType:student?"student":"outside",name,phone,lines:result.lines,total,advance,method:BOOK_METHODS.includes(b.method)?b.method:BOOK_METHODS[0],date:today(),note:str(b.note,300),status:"booked",createdAt:new Date().toISOString()};
+ db.bookBookings.push(item);return {item};
+}
+function updateBookBooking(item,b) {
+ const action=b.action;
+ if(action==="refund") {
+  if(item.status!=="cancelled"||!item.advance||item.refundedAt)return {error:"ফেরত দেওয়ার মতো অগ্রিম নেই"};
+  item.refundedAt=new Date().toISOString();item.refundAmount=item.advance;return {item};
+ }
+ if(["delivered","cancelled"].includes(item.status))return {error:"এই বুকিং ইতিমধ্যে সম্পন্ন বা বাতিল হয়েছে"};
+ if(action==="ready"){item.status="ready";return {item};}
+ if(action==="cancel"){item.status="cancelled";item.cancelledAt=new Date().toISOString();return {item};}
+ if(action!=="deliver")return {error:"সঠিক কাজ বেছে নিন"};
+ const amount=Number(b.amount || 0),due=item.total-item.advance;
+ if(!Number.isFinite(amount)||amount<0||amount>due)return {error:"বাকি টাকার চেয়ে বেশি জমা নেওয়া যাবে না"};
+ const result=makeSale({buyerType:item.buyerType,studentId:item.studentId,name:item.name,phone:item.phone,items:item.lines,paid:0,date:today(),method:item.method,note:item.note},{fields:{bookingId:item.id}});
+ if(result.error)return result;
+ result.sale.payments=[...(item.advance?[{id:uid("bpy"),date:item.date,amount:item.advance,method:item.method,bookingAdvance:true}]:[]),...(amount?[{id:uid("bpy"),date:today(),amount,method:BOOK_METHODS.includes(b.method)?b.method:BOOK_METHODS[0]}]:[])];
+ item.status="delivered";item.saleId=result.sale.id;item.deliveredAt=new Date().toISOString();return {item,sale:result.sale};
 }
 const BOOK_STATUS = { new: "নতুন", confirmed: "নিশ্চিত", shipped: "পাঠানো হয়েছে", delivered: "পৌঁছেছে", cancelled: "বাতিল" };
 const bookHits = new Map();
@@ -4101,6 +4132,17 @@ async function api(req, res, url) {
     db.bookMoves.push(mv); saveDb();
     return send(res, 200, { ok: true, item: bk, move: mv });
   }
+  const bookingRoute=p.match(/^\/api\/admin\/books\/bookings(?:\/([\w-]+))?$/);
+  if(bookingRoute && m==="POST") {
+    const body=await readBody(req), backup=JSON.stringify({books:db.books,bookBookings:db.bookBookings,bookSales:db.bookSales});
+    try {
+      const item=bookingRoute[1] && db.bookBookings.find(x=>x.id===bookingRoute[1]);
+      if(bookingRoute[1]&&!item)return send(res,404,{error:"বুকিং পাওয়া যায়নি"});
+      const result=item?updateBookBooking(item,body):createBookBooking(body);
+      if(result.error)return send(res,400,result);
+      saveDb();return send(res,200,{ok:true,...result});
+    } catch(error){Object.assign(db,JSON.parse(backup));throw error;}
+  }
   if (p === "/api/admin/books/sale" && m === "POST") {
     const r = makeSale(await readBody(req));
     if (r.error) return send(res, 400, { error: r.error });
@@ -4120,6 +4162,7 @@ async function api(req, res, url) {
       return send(res, 200, { ok: true, item: sale });
     }
     if (!bsm[2] && m === "DELETE") { // বিক্রি বাতিল: স্টক ফেরত; অনলাইন অর্ডারের হলে অর্ডার আবার "নতুন"
+      if (sale.bookingId) return send(res,400,{error:"প্রি-বুকিং থেকে দেওয়া বইয়ের বিক্রি মুছতে পারবেন না; বুকিংয়ের হিসাব সংরক্ষিত থাকবে"});
       dropSale(sale);
       const o = sale.orderId && db.bookOrders.find((x) => x.id === sale.orderId);
       if (o) { o.saleId = ""; if (o.status !== "cancelled") o.status = "new"; }
@@ -4391,6 +4434,7 @@ async function api(req, res, url) {
   const cm = p.match(/^\/api\/admin\/c\/([a-zA-Z]+)(?:\/([\w-]+))?$/);
   if (cm && COLLECTIONS.includes(cm[1])) {
     const [, col, id] = cm;
+    if(col==="bookBookings") return send(res,400,{error:"বুকিংয়ের নিজস্ব প্যানেল ব্যবহার করুন"});
     const list = db[col];
     if (m === "DELETE" && id) {
       const i = list.findIndex((x) => x.id === id);
@@ -4399,7 +4443,7 @@ async function api(req, res, url) {
       if (col === "sessions" && db.batches.some((b) => b.session === list[i].name)) return send(res, 400, { error: "এই সেশনে ব্যাচ আছে, আগে ব্যাচগুলো মুছুন (অথবা সেশনটি বন্ধ করে দিন)" });
       if (col === "courses" && db.enrollments.some((e) => e.courseId === id)) return send(res, 400, { error: "এই মডিউলে শিক্ষার্থী ভর্তি আছে, মুছা যাবে না — চাইলে ওয়েবসাইট থেকে লুকিয়ে রাখুন" });
       if (col === "enrollments" && db.payments.some((x) => x.enrollmentId === id)) return send(res, 400, { error: "এই ভর্তিতে পেমেন্ট আছে — মুছে না দিয়ে \"শেষ\" করে দিন" });
-      if (col === "books" && (db.bookSales.some((s) => s.lines.some((l) => l.bookId === id)) || db.bookOrders.some((o) => o.lines.some((l) => l.bookId === id)))) return send(res, 400, { error: "এই বই / শিট বিক্রি বা অর্ডার হয়েছে — মুছে না দিয়ে \"বন্ধ\" করে রাখুন (হিসাব থাকবে)" });
+      if (col === "books" && (db.bookBookings.some(s=>s.lines.some(l=>l.bookId===id)) || db.bookSales.some((s) => s.lines.some((l) => l.bookId === id)) || db.bookOrders.some((o) => o.lines.some((l) => l.bookId === id)))) return send(res, 400, { error: "এই বই / শিট বিক্রি বা অর্ডার হয়েছে — মুছে না দিয়ে \"বন্ধ\" করে রাখুন (হিসাব থাকবে)" });
       if (col === "books") db.bookMoves = db.bookMoves.filter((x) => x.bookId !== id);
       const gone = list[i];
       list.splice(i, 1);
