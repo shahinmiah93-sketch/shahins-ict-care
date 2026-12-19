@@ -37,3 +37,5 @@
  .bk-page .bk-items td.bk-acts{padding-top:12px;margin-top:9px;gap:8px}
  .bk-page .bk-items .bk-acts .btn{min-height:42px;font-size:13px}
 }
+
+@media(max-width:650px){.bk-page .bk-tabs button[data-tab="sell"]{grid-column:1/-1}}
