@@ -75,3 +75,16 @@
  .ex-page .ex-ranking th:nth-child(3),.ex-page .ex-ranking td:nth-child(3){min-width:165px;white-space:normal;word-break:normal;overflow-wrap:normal}
  .ex-page .ex-rh{line-height:1.6;margin-top:18px}
 }
+
+/* Exam entry controls: consistent tabs and search action on desktop and mobile. */
+.ex-page .ex-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;padding:5px;margin:12px 0 16px;border:1px solid #dce8e3;border-radius:13px;background:#f2f7f5;box-sizing:border-box}
+.ex-page .ex-modes button{display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;padding:10px 12px;border:1px solid transparent;border-radius:9px;background:transparent;color:#49645c;font:600 14px/1.4 var(--sans);white-space:normal;text-align:center;box-shadow:none;transition:background .15s,color .15s}
+.ex-page .ex-modes button.on{background:#473185;color:#fff;border-color:#473185;box-shadow:0 3px 8px #47318522}
+.ex-page .ex-modes button:not(.on):hover{background:#e3eee9;color:#174f42}
+.ex-page .ex-id{display:flex;align-items:flex-end;gap:10px}
+.ex-page .ex-id label{width:auto;flex:1;min-width:0;gap:7px}
+.ex-page .ex-id input{height:48px;min-width:0;box-sizing:border-box;padding:10px 14px;border:1px solid #c6dcd1;border-radius:10px;font-size:16px;letter-spacing:0;line-height:1.5}
+.ex-page .ex-id [data-id-find]{display:flex;align-items:center;justify-content:center;min-height:48px;padding:10px 24px;border:1px solid #126350;border-radius:10px;background:#126350;color:#fff;font:700 15px/1.5 var(--sans);white-space:nowrap;box-shadow:0 3px 8px #12635018}
+.ex-page .ex-id [data-id-find]:hover{background:#0d5142}
+.ex-page .ex-modes button:focus-visible,.ex-page .ex-id [data-id-find]:focus-visible{outline:3px solid #d9a441;outline-offset:2px}
+@media(max-width:650px){.ex-page .ex-modes{gap:5px;padding:4px}.ex-page .ex-modes button{padding:9px 4px;font-size:12px;min-height:46px}.ex-page .ex-id{display:grid;grid-template-columns:minmax(0,1fr)}.ex-page .ex-id label,.ex-page .ex-id [data-id-find]{width:100%}}
