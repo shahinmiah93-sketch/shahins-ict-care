@@ -288,8 +288,8 @@ window.SICExams = function (X) {
     const { head, rows, others, R, cols } = rankingTable(ex), s = R.stats;
     return `<div class="ex-rsum"><span><b>${bn(s.sat)}/${bn(s.students)}</b>অংশ নিয়েছে</span><span class="ok"><b>${bn(s.pass)}</b>পাস</span><span class="bad"><b>${bn(s.fail)}</b>ফেল</span><span><b>${num2(s.avg)}</b>গড়</span><span><b>${num2(s.high)}</b>সর্বোচ্চ</span></div>
       <h4 class="ex-rh">মেধাক্রম — শুধু পাস করা শিক্ষার্থী (${bn(s.pass)} জন)</h4>
-      <div class="tbl-wrap"><table class="exam-entry-table"><thead>${head}</thead><tbody>${rows || `<tr><td colspan="${cols}" class="empty">এখনো কেউ পাস করেনি / নম্বর দেওয়া হয়নি</td></tr>`}</tbody></table></div>
-      ${others ? `<h4 class="ex-rh ex-rh-bad">মেধাক্রমে নেই — ফেল ও অনুপস্থিত (${bn(s.fail + s.absent)} জন)</h4><div class="tbl-wrap"><table class="exam-entry-table ex-others"><thead>${head}</thead><tbody>${others}</tbody></table></div>` : ""}
+      <div class="tbl-wrap"><table class="exam-entry-table ex-ranking"><thead>${head}</thead><tbody>${rows || `<tr><td colspan="${cols}" class="empty">এখনো কেউ পাস করেনি / নম্বর দেওয়া হয়নি</td></tr>`}</tbody></table></div>
+      ${others ? `<h4 class="ex-rh ex-rh-bad">মেধাক্রমে নেই — ফেল ও অনুপস্থিত (${bn(s.fail + s.absent)} জন)</h4><div class="tbl-wrap"><table class="exam-entry-table ex-others ex-ranking"><thead>${head}</thead><tbody>${others}</tbody></table></div>` : ""}
       <p class="ex-rule">পাস: প্রতিটা বিষয়ের CQ আর MCQ — দুটোতেই আলাদাভাবে এক-তৃতীয়াংশ নম্বর লাগে (লাল ঘর = ঐ অংশে ফেল)। ফেল করলে মেধাক্রমে আসে না। মোট সমান হলে যার CQ বেশি সে আগে।${EC.attemptsOf(ex) > 1 ? " যতবার পরীক্ষা দিয়েছে শুধু সেগুলোর গড় ধরা হয়, দশমিকসহ।" : ""}</p>`;
   }
   function printRank() {
