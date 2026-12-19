@@ -88,3 +88,6 @@
 .ex-page .ex-id [data-id-find]:hover{background:#0d5142}
 .ex-page .ex-modes button:focus-visible,.ex-page .ex-id [data-id-find]:focus-visible{outline:3px solid #d9a441;outline-offset:2px}
 @media(max-width:650px){.ex-page .ex-modes{gap:5px;padding:4px}.ex-page .ex-modes button{padding:9px 4px;font-size:12px;min-height:46px}.ex-page .ex-id{display:grid;grid-template-columns:minmax(0,1fr)}.ex-page .ex-id label,.ex-page .ex-id [data-id-find]{width:100%}}
+
+.ex-page .ex-modes button:not(.on){background:#fff;border:1px solid #9fbcb0;color:#214f41;box-shadow:0 2px 4px #153f3210;font-weight:700}
+.ex-page .ex-modes button:not(.on):hover{background:#e3f1ea;border-color:#52866f;color:#113e2e}
