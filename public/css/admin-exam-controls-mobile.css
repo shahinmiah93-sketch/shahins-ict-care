@@ -91,3 +91,9 @@
 
 .ex-page .ex-modes button:not(.on){background:#fff;border:1px solid #9fbcb0;color:#214f41;box-shadow:0 2px 4px #153f3210;font-weight:700}
 .ex-page .ex-modes button:not(.on):hover{background:#e3f1ea;border-color:#52866f;color:#113e2e}
+
+/* Keep the student lookup compact and centred. */
+.ex-page .ex-id{max-width:620px;width:100%;margin:18px auto 0;justify-content:center;gap:10px}
+.ex-page .ex-id label{flex:1;max-width:420px}
+.ex-page .ex-id [data-id-find]{flex:none;min-height:48px;padding:10px 22px;border-radius:11px;box-shadow:0 3px 8px #1263501a}
+@media(max-width:650px){.ex-page .ex-id{max-width:420px;margin:14px auto 0;justify-items:center}.ex-page .ex-id label{width:100%;max-width:100%}.ex-page .ex-id [data-id-find]{width:auto;min-width:160px;justify-self:center;padding:10px 24px}}
