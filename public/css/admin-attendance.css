@@ -128,3 +128,5 @@
   .toolbar.fee-add>.btn,.toolbar.fee-views>.btn{font-size:14px}
   .toolbar.fee-views>.btn.fee-call{font-size:16px}
 }
+
+@media(max-width:650px){#attSum>article:nth-child(2){grid-column:1/-1;width:100%;box-sizing:border-box}}
