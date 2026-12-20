@@ -255,7 +255,7 @@ window.SICExams = function (X) {
     return '<strong>' + esc(match[1]) + '</strong><br><span class="ek-batch-time">' + esc(match[2]) + '</span>';
   }
   function idEntry(ex) {
-    return `<div class="ex-id"><label>রোল, নাম বা মোবাইল নম্বর<input data-id-input placeholder="রোল, নাম বা মোবাইল নম্বর" value="${esc(idSid)}" autocomplete="off"></label><button type="button" class="btn" data-id-find>শিক্ষার্থী খুঁজুন</button></div><div data-id-result>${idEntryResult(ex)}</div>`;
+    return `<div class="ex-id ex-lookup"><label><span>শিক্ষার্থী খুঁজুন</span><input data-id-input placeholder="রোল, নাম বা মোবাইল নম্বর" value="${esc(idSid)}" autocomplete="off"></label><button type="button" class="btn ex-lookup-button" data-id-find aria-label="শিক্ষার্থী খুঁজুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>খুঁজুন</span></button></div><div data-id-result>${idEntryResult(ex)}</div>`;
   }
   function idEntryResult(ex) {
     const ps = EC.parts(ex), s = idSid && X.studentById(idSid), inEx = s && (ex.studentIds || []).includes(s.id);

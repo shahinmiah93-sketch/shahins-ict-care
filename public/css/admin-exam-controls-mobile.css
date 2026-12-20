@@ -97,3 +97,15 @@
 .ex-page .ex-id label{flex:1;max-width:420px}
 .ex-page .ex-id [data-id-find]{flex:none;min-height:48px;padding:10px 22px;border-radius:11px;box-shadow:0 3px 8px #1263501a}
 @media(max-width:650px){.ex-page .ex-id{max-width:420px;margin:14px auto 0;justify-items:center}.ex-page .ex-id label{width:100%;max-width:100%}.ex-page .ex-id [data-id-find]{width:auto;min-width:160px;justify-self:center;padding:10px 24px}}
+
+/* Student lookup: compact labelled field with a distinct search action. */
+.ex-page .ex-id.ex-lookup{display:flex;align-items:flex-end;width:100%;max-width:560px;box-sizing:border-box;margin:22px auto 0;padding:18px;gap:10px;background:#f5f9f7;border:1px solid #d6e6dd;border-radius:16px;box-shadow:0 5px 16px #123e2e08}
+.ex-page .ex-id.ex-lookup label{display:grid;flex:1;width:auto;max-width:none;min-width:0;gap:9px;color:#214d40;font-size:14px;font-weight:700}
+.ex-page .ex-id.ex-lookup input{height:48px;border:1px solid #bdcfc5;border-radius:10px;background:#fff;padding:11px 13px;font-size:15px;font-weight:400;box-shadow:inset 0 1px 2px #173d2c05}
+.ex-page .ex-id.ex-lookup input:focus{border-color:#1b8267;box-shadow:0 0 0 3px #1b826717}
+.ex-page .ex-id.ex-lookup .ex-lookup-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;width:auto;min-width:112px;height:48px;min-height:48px;padding:10px 18px;border:1px solid #11604d;border-radius:10px;background:linear-gradient(145deg,#168369,#105d4d);color:#fff;font-size:15px;font-weight:700;box-shadow:0 4px 9px #11604d26;transition:background .15s,box-shadow .15s}
+.ex-page .ex-lookup-button svg{width:19px;height:19px;flex:none}
+.ex-page .ex-id.ex-lookup .ex-lookup-button:hover{background:#0e5e49;box-shadow:0 5px 12px #11604d33}
+.ex-page .ex-id.ex-lookup .ex-lookup-button:active{box-shadow:0 1px 3px #11604d22;transform:translateY(1px)}
+.ex-page .ex-lookup+[data-id-result]>.ex-hint{max-width:560px;margin:10px auto 0;text-align:center;font-size:12px;line-height:1.7;color:#6a7c73}
+@media(max-width:400px){.ex-page .ex-id.ex-lookup{padding:12px;gap:8px}.ex-page .ex-id.ex-lookup .ex-lookup-button{min-width:85px;padding:10px 12px}.ex-page .ex-id.ex-lookup input{font-size:14px;padding:10px}}
