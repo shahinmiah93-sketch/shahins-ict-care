@@ -109,3 +109,5 @@
 .ex-page .ex-id.ex-lookup .ex-lookup-button:active{box-shadow:0 1px 3px #11604d22;transform:translateY(1px)}
 .ex-page .ex-lookup+[data-id-result]>.ex-hint{max-width:560px;margin:10px auto 0;text-align:center;font-size:12px;line-height:1.7;color:#6a7c73}
 @media(max-width:400px){.ex-page .ex-id.ex-lookup{padding:12px;gap:8px}.ex-page .ex-id.ex-lookup .ex-lookup-button{min-width:85px;padding:10px 12px}.ex-page .ex-id.ex-lookup input{font-size:14px;padding:10px}}
+
+.ex-page .ex-rsum{justify-content:center}
