@@ -111,3 +111,16 @@
 @media(max-width:400px){.ex-page .ex-id.ex-lookup{padding:12px;gap:8px}.ex-page .ex-id.ex-lookup .ex-lookup-button{min-width:85px;padding:10px 12px}.ex-page .ex-id.ex-lookup input{font-size:14px;padding:10px}}
 
 .ex-page .ex-rsum{justify-content:center}
+
+.ex-page .ex-lock.ex-lock-panel{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;margin:16px 0;padding:18px 20px;border:1px solid #bad9cc;border-left:5px solid #21846a;border-radius:13px;background:#eff8f3;color:#194f40;box-sizing:border-box}
+.ex-page .ex-lock-panel.is-correcting{background:#fff8e8;border-color:#ebd398;border-left-color:#d79a20}
+.ex-page .ex-lock-copy{flex:1;min-width:180px}
+.ex-page .ex-lock-copy strong{display:block;font-size:17px;font-weight:700;line-height:1.5;color:#164c3e}
+.ex-page .ex-lock-copy p{margin:5px 0 0;font-size:13px;line-height:1.65;color:#596d62;overflow-wrap:anywhere}
+.ex-page .ex-lock-actions{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.ex-page .ex-lock-actions .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border-radius:9px;font:600 14px/1.5 var(--sans);text-decoration:none;white-space:normal;text-align:center;box-sizing:border-box;margin:0}
+.ex-page .ex-lock-actions .ex-lock-done{background:#176b54;color:#fff;border:1px solid #176b54;box-shadow:0 3px 7px #176b541c}
+.ex-page .ex-lock-actions .ex-lock-results{background:#fff;color:#244e40;border:1px solid #a7c6b7;text-decoration:none}
+.ex-page .ex-lock-actions .ex-lock-done:hover{background:#10543f}.ex-page .ex-lock-actions .ex-lock-results:hover{background:#e6f2eb}
+.ex-page .ex-lock-actions .btn:focus-visible{outline:3px solid #d9a441;outline-offset:2px}
+@media(max-width:650px){.ex-page .ex-lock.ex-lock-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;padding:15px;border-radius:12px}.ex-page .ex-lock-copy{min-width:0}.ex-page .ex-lock-copy strong{font-size:16px}.ex-page .ex-lock-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}.ex-page .ex-lock-actions .btn{width:100%;min-height:46px;padding:9px 7px;font-size:13px}}

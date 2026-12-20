@@ -230,9 +230,9 @@ window.SICExams = function (X) {
     const pb = Object.keys(ex.published || {});
     if (!pb.length) return `<div class="ex-lock draft">Draft — ফলাফল এখনো প্রকাশ হয়নি, শিক্ষার্থীরা নম্বর দেখতে পায় না। যাচাই করে <a href="#results">ফলাফল ব্যবস্থাপনা</a> থেকে Publish করুন।</div>`;
     const why = S.correct[ex.id];
-    return `<div class="ex-lock">প্রকাশিত: ${esc(pb.map(X.batchName).join(", "))} — ঐ ব্যাচের নম্বর লক করা। ${why
-      ? `<b>✎ সংশোধন চলছে</b> (কারণ: ${esc(why)}) <button type="button" class="btn line sm" data-correct-end>সংশোধন শেষ</button>`
-      : `<button type="button" class="btn line sm" data-correct>✎ সংশোধন চালু করুন</button>`} <a href="#results">ফলাফল ব্যবস্থাপনা →</a></div>`;
+    return `<div class="ex-lock ex-lock-panel${why ? " is-correcting" : ""}"><div class="ex-lock-copy"><strong>${why ? "✎ সংশোধন চলছে" : "ফলাফল প্রকাশিত — নম্বর লক করা"}</strong><p>${why ? `কারণ: ${esc(why)}` : `প্রকাশিত ব্যাচ: ${esc(pb.map(X.batchName).join(", "))}`}</p></div><div class="ex-lock-actions">${why
+      ? '<button type="button" class="btn ex-lock-done" data-correct-end>✓ সংশোধন শেষ</button>'
+      : '<button type="button" class="btn ex-lock-done" data-correct>✎ সংশোধন চালু করুন</button>'}<a class="btn ex-lock-results" href="#results">ফলাফল ব্যবস্থাপনা →</a></div></div>`;
   }
   // এই সারির (এখন লেখা নম্বরসহ) ফলাফল — Chapter Final-এ অন্য বারের নম্বরসহ গড় ধরে
   function liveResult(ex, sid, cell) {
