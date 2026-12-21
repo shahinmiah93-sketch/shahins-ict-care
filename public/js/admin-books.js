@@ -76,10 +76,10 @@ window.SICBooks = function (X) {
       {name:"bookingQuery",label:"শিক্ষার্থী খুঁজুন",placeholder:"আইডি, নাম বা মোবাইল লিখুন"},
       {type:"html",html:'<div id="bookingStudentMatches" class="wide bk-booking-matches"></div>'},
       {name:"name",label:"ক্রেতার নাম — শিক্ষার্থী বাছলে স্বয়ংক্রিয়"},{name:"phone",label:"ক্রেতার মোবাইল",type:"tel"},
-      {name:"bookId",label:"বই / শিট",type:"select",required:true,options:[["","বেছে নিন"],...books().map(b=>[b.id,b.title])]},
-      {name:"qty",label:"পরিমাণ",type:"number",min:1,required:true},{type:"html",html:'<div id="bookingPreviousOrders" class="wide bk-booking-previous" hidden></div>'},{name:"price",label:"প্রতি কপির দাম",type:"text"},
+      {name:"bookId",label:"বই / শিট",type:"select",wide:true,required:true,options:[["","বেছে নিন"],...books().map(b=>[b.id,b.title])]},
+      {name:"qty",label:"পরিমাণ",type:"number",min:1,required:true},{name:"price",label:"প্রতি কপির দাম",type:"number",min:0},{type:"html",html:'<div id="bookingPreviousOrders" class="wide bk-booking-previous" hidden></div>'},{name:"bookingTotal",label:"মোট মূল্য",type:"text"},
       {name:"advance",label:"অগ্রিম টাকা",type:"number",min:0},{name:"method",label:"মাধ্যম",type:"select",options:META().methods.map(m=>[m,m])},{name:"date",label:"বুকিংয়ের তারিখ",type:"date"},{name:"note",label:"নোট"},...(existing?[{name:"reason",label:"সংশোধনের কারণ",required:true,wide:true}]:[])
-    ],values:existing?{...existing,bookingQuery:existing.studentId || "",bookId:existing.lines[0].bookId,qty:existing.lines[0].qty,price:existing.lines[0].price}:{qty:1,advance:0,date:U.today(),method:META().methods[0]},onSave:async d=>{if(d.bookingQuery && !selectedStudentId)throw Error("তালিকা থেকে শিক্ষার্থী বেছে নিন; বাইরের ক্রেতা হলে সার্চ খালি রাখুন");d.studentId=selectedStudentId;delete d.bookingQuery;const r=await api("/api/admin/books/bookings"+(existing?"/"+existing.id:""),{body:{...d,...(existing?{action:"edit",revision:existing.revision || 0}:{}),items:[{bookId:d.bookId,qty:d.qty,price:d.price}]}});await X.load();render();toast(existing?"বুকিং সংশোধন হয়েছে":"বুকিং সেভ হয়েছে");bookingPrint(r.item);}});
+    ],values:existing?{...existing,bookingQuery:existing.studentId || "",bookId:existing.lines[0].bookId,qty:existing.lines[0].qty,price:existing.lines[0].price}:{qty:1,advance:0,date:U.today(),method:META().methods[0]},onSave:async d=>{if(d.bookingQuery && !selectedStudentId)throw Error("তালিকা থেকে শিক্ষার্থী বেছে নিন; বাইরের ক্রেতা হলে সার্চ খালি রাখুন");d.studentId=selectedStudentId;delete d.bookingQuery;delete d.bookingTotal;const r=await api("/api/admin/books/bookings"+(existing?"/"+existing.id:""),{body:{...d,...(existing?{action:"edit",revision:existing.revision || 0}:{}),items:[{bookId:d.bookId,qty:d.qty,price:d.price}]}});await X.load();render();toast(existing?"বুকিং সংশোধন হয়েছে":"বুকিং সেভ হয়েছে");bookingPrint(r.item);}});
     const bookSelect=$('#modalBody [name="bookId"]'), priceInput=$('#modalBody [name="price"]');
     const previousBox=$("#bookingPreviousOrders");
     const showPrevious=()=>{
@@ -88,9 +88,15 @@ window.SICBooks = function (X) {
       previousBox.innerHTML=rows.length?`<strong>এই শিক্ষার্থী আগে এই বই বুকিং / কিনেছে</strong><ul>${rows.map(r=>`<li><b>${esc(r.code)}</b> · ${U.date(r.date)} · ${bn(r.qty)} কপি · ${esc(r.status)}</li>`).join("")}</ul><small>নতুন বুকিং দেওয়ার আগে আগের তথ্য মিলিয়ে নিন।</small>`:"";
     };
     bookSelect.addEventListener("change",showPrevious);
-    const fillBookPrice=()=>{const book=bookById(bookSelect.value);priceInput.value=book?String(offerPrice(book)):"";};
+    const qtyInput=$('#modalBody [name="qty"]'), totalInput=$('#modalBody [name="bookingTotal"]'), advanceInput=$('#modalBody [name="advance"]');
+    totalInput.readOnly=true;
+    let advanceEdited=!!existing;
+    const updateBookingTotal=()=>{const total=Math.round(Math.max(0,Number(qtyInput.value)||0)*Math.max(0,Number(priceInput.value)||0)*100)/100;totalInput.value=String(total);if(!advanceEdited)advanceInput.value=String(total);};
+    advanceInput.addEventListener("input",()=>{advanceEdited=true;});
+    qtyInput.addEventListener("input",updateBookingTotal);priceInput.addEventListener("input",updateBookingTotal);
+    const fillBookPrice=()=>{const book=bookById(bookSelect.value);priceInput.value=book?String(offerPrice(book)):"";updateBookingTotal();};
     bookSelect.addEventListener("change",fillBookPrice);
-    if(!existing)fillBookPrice();
+    if(!existing)fillBookPrice();else updateBookingTotal();
     const query=$('#modalBody [name="bookingQuery"]'), name=$('#modalBody [name="name"]'), phone=$('#modalBody [name="phone"]'), box=$("#bookingStudentMatches");
     const selectStudent=student=>{
       selectedStudentId=student.id;name.value=student.name || "";phone.value=student.phone || student.guardianPhone || "";
