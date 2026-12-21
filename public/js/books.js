@@ -58,7 +58,7 @@
     const preorder=L.some(l=>l.b.preorder), paymentMode=preorder?"bkash":form.paymentMode;
     const geo = D.geo, dists = form.division ? geo[form.division] || [] : [];
     return `<aside class="bk-cart" id="cart"><h2>🛒 আপনার কার্ট <small>${bn(L.reduce((a, l) => a + l.qty, 0))}টি</small></h2>
-      <ul class="bk-lines">${L.map((l) => `<li><span>${esc(l.b.title)} <small>× ${bn(l.qty)}</small></span><b>${money(l.qty * l.b.price)}</b><button type="button" data-rm="${l.b.id}" aria-label="বাদ দিন">✕</button></li>`).join("")}</ul>
+      <ul class="bk-lines">${L.map((l) => `<li><span class="bk-line-info"><strong>${esc(l.b.title)}</strong><small>পরিমাণ: ${bn(l.qty)}টি</small></span><b>${money(l.qty * l.b.price)}</b><button type="button" data-rm="${l.b.id}" aria-label="বাদ দিন">✕</button></li>`).join("")}</ul>
       <form class="bk-form" id="orderForm" novalidate>
         <h3>ডেলিভারির তথ্য</h3>
         <label>আপনার নাম *<input name="name" value="${esc(form.name)}" autocomplete="name" required></label>
