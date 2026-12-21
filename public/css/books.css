@@ -112,3 +112,5 @@ body.books-page{background:#07070a;color:#e9e9ef}
 .bk-cb{text-align:center;min-width:0}.bk-cb h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:16px}.bk-cb>small{text-align:center}.bk-cb .bk-more{align-self:center}.bk-cb .bk-price{justify-content:center}.bk-cb .bk-preorder-deal{text-align:center;justify-items:center}.bk-card-discount{display:inline-flex;align-self:center;justify-content:center;padding:4px 12px;border-radius:999px;background:linear-gradient(135deg,#ff6a3d,#f0306e);color:#fff;font-size:13px;font-weight:700;line-height:1.5}.bk-cb .bk-step{width:100%}@media(max-width:560px){.bk-cb h3{font-size:14px}}
 
 .bk-cb h3+small{margin-top:-7px;line-height:1.4}@media(max-width:560px){.bk-cb h3+small{margin-top:-5px}}
+
+.bk-how label{justify-content:center;min-width:0;white-space:nowrap;box-sizing:border-box;min-height:48px;padding:10px 8px;gap:6px}.bk-how input[type=radio]{width:18px;height:18px;min-height:0;flex:0 0 18px;margin:0;padding:0}.bk-how label small{display:inline}@media(max-width:480px){.bk-how{grid-template-columns:1fr}.bk-how label{font-size:15px;min-height:48px}}
