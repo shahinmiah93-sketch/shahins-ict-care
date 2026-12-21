@@ -75,6 +75,7 @@ window.SICBooks = function (X) {
     };
     if(existing?.studentId){const student=DB().students.find(s=>s.id===existing.studentId);if(student)selectStudent(student);}
     query.closest("label")?.classList.add("wide", "bk-booking-search");
+    $('#modalBody [name="note"]').closest("label")?.classList.add("wide");
     query.addEventListener("input",()=>{
       if(selectedStudentId){selectedStudentId="";name.value="";phone.value="";}
       name.readOnly=false;phone.readOnly=false;
