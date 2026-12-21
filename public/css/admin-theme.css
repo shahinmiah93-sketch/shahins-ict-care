@@ -559,3 +559,8 @@ body.dash-dark .side a.nav-item[href="#bloodbank"] i{color:#ff7a7a}
 .kpi .tile small,.kpi .tile em{min-width:0;white-space:normal;overflow-wrap:anywhere}
 .kpi .tile b{min-width:0;max-width:100%;font-size:31px;letter-spacing:0;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
 @media(max-width:560px){.tiles.kpi{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi .tile{padding:14px 12px}.kpi .tile b{font-size:24px}}
+
+/* Centre every dashboard card row, including incomplete rows at any zoom. */
+.tiles.kpi{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:14px}
+.tiles.kpi>.tile{flex:0 1 250px;width:250px;min-width:0;box-sizing:border-box}
+@media(max-width:560px){.tiles.kpi{gap:10px}.tiles.kpi>.tile{flex:0 1 calc(50% - 5px);width:calc(50% - 5px)}}
