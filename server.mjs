@@ -1360,7 +1360,7 @@ function dropSale(sale) {
   db.bookSales = db.bookSales.filter((x) => x.id !== sale.id);
 }
 
-function createBookBooking(b) {
+function createBookBooking(b, persist = true) {
  const student = b.studentId ? db.students.find(s => s.id === str(b.studentId,40)) : null;
  if (b.studentId && !student) return {error:"শিক্ষার্থীর আইডি ঠিক নেই"};
  const name=student ? student.name : str(b.name,120), phone=student ? phoneOf(student.phone || student.guardianPhone) : phoneOf(b.phone);
@@ -1371,7 +1371,8 @@ function createBookBooking(b) {
  const total=result.lines.reduce((n,l)=>n+l.qty*l.price,0), advance=Number(b.advance || 0);
  if(!Number.isFinite(advance)||advance<0||advance>total)return {error:"অগ্রিম শূন্য থেকে মোট দামের মধ্যে দিন"};
  const item={id:uid("bbk"),bookingNo:nextNo(db.bookBookings,"bookingNo",1000),studentId:student?.id || "",buyerType:student?"student":"outside",name,phone,lines:result.lines,total,advance,method:BOOK_METHODS.includes(b.method)?b.method:BOOK_METHODS[0],date:today(),note:str(b.note,300),status:"booked",createdAt:new Date().toISOString()};
- db.bookBookings.push(item);return {item};
+ if(b.date){if(!/^\d{4}-\d{2}-\d{2}$/.test(b.date)||Number.isNaN(Date.parse(b.date)))return {error:"সঠিক তারিখ দিন"};item.date=b.date;}
+ if(persist) db.bookBookings.push(item);return {item};
 }
 function updateBookBooking(item,b) {
  const action=b.action;
@@ -1380,6 +1381,17 @@ function updateBookBooking(item,b) {
   item.refundedAt=new Date().toISOString();item.refundAmount=item.advance;return {item};
  }
  if(["delivered","cancelled"].includes(item.status))return {error:"এই বুকিং ইতিমধ্যে সম্পন্ন বা বাতিল হয়েছে"};
+ if(action==="edit") {
+  if(Number(b.revision)!==Number(item.revision || 0))return {error:"বুকিং বদলেছে। রিফ্রেশ করে আবার খুলুন"};
+  const reason=str(b.reason,300);if(!reason)return {error:"সংশোধনের কারণ দিন"};
+  const result=createBookBooking(b,false);if(result.error)return result;
+  const keys=["studentId","buyerType","name","phone","lines","total","advance","method","date","note"];
+  const before=Object.fromEntries(keys.map(key=>[key,item[key]])), after=Object.fromEntries(keys.map(key=>[key,result.item[key]]));
+  const changed=keys.filter(key=>JSON.stringify(before[key])!==JSON.stringify(after[key]));
+  if(!changed.length)return {item};
+  item.editHistory=[...(item.editHistory || []),{at:new Date().toISOString(),reason,before,after,changed}];
+  Object.assign(item,after,{revision:Number(item.revision || 0)+1,updatedAt:new Date().toISOString()});return {item};
+ }
  if(action==="ready"){item.status="ready";return {item};}
  if(action==="cancel"){item.status="cancelled";item.cancelledAt=new Date().toISOString();return {item};}
  if(action!=="deliver")return {error:"সঠিক কাজ বেছে নিন"};
