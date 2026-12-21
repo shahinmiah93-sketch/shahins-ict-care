@@ -53,6 +53,12 @@ window.SICBooks = function (X) {
     const rows=[...(DB().bookBookings || [])].reverse();
     return `<section class="card bk-bookings"><div class="bk-head bk-booking-head"><h3>প্রি-বুকিং</h3><button type="button" class="btn gold bk-booking-new" data-new-booking><span aria-hidden="true">＋</span> নতুন বুকিং নিন</button></div><p class="muted">বুকিংয়ে স্টক কমবে না। বই দেওয়ার সময় বিক্রি ও অগ্রিম সমন্বয় হবে।</p>${rows.length?rows.map(b=>`<article class="card" style="margin-top:12px;padding:16px"><div class="bk-head bk-booking-title"><h3>B${bn(b.bookingNo)} · ${esc(b.name)}</h3><span class="chip">${bookingStatus[b.status]}</span></div>${bookingInfo(b)}${b.note?`<p>${esc(b.note)}</p>`:""}<div class="toolbar bk-booking-actions"><button type="button" class="btn line" data-booking-print="${b.id}">বুকিং স্লিপ</button>${!["delivered","cancelled"].includes(b.status)?`<button type="button" class="btn line" data-booking-edit="${b.id}">✎ সম্পাদনা</button>${b.status!=="ready"?`<button type="button" class="btn line" data-booking-action="ready" data-booking-id="${b.id}">বই প্রস্তুত</button>`:""}<button type="button" class="btn gold" data-booking-deliver="${b.id}">বই দিন / বিক্রি করুন</button><button type="button" class="btn line danger" data-booking-action="cancel" data-booking-id="${b.id}">বাতিল</button>`:b.status==="cancelled"&&b.advance&&!b.refundedAt?`<button type="button" class="btn line" data-booking-action="refund" data-booking-id="${b.id}">অগ্রিম ফেরত দিয়েছি</button>`:""}</div>${b.editHistory?.length?`<details style="margin-top:12px"><summary>সংশোধনের ইতিহাস (${bn(b.editHistory.length)})</summary>${b.editHistory.map(h=>`<p>${esc(when(h.at))} · ${esc(h.reason)}<br>আগে: ${esc(linesText(h.before.lines))} · মোট ${money(h.before.total)} · জমা ${money(h.before.advance)}<br>পরে: ${esc(linesText(h.after.lines))} · মোট ${money(h.after.total)} · জমা ${money(h.after.advance)}</p>`).join("")}</details>`:""}</article>`).join(""):"<p class='empty'>কোনো প্রি-বুকিং নেই।</p>"}</section>`;
   }
+  function previousBookOrders(studentId,bookId,excludeId=""){
+    if(!studentId || !bookId)return [];
+    const bookings=(DB().bookBookings || []).filter(b=>b.studentId===studentId && b.id!==excludeId && b.status!=="cancelled" && b.lines.some(l=>l.bookId===bookId));
+    const linked=new Set(bookings.map(b=>b.id));if(excludeId)linked.add(excludeId);
+    return [...bookings.map(b=>({code:"B"+b.bookingNo,date:b.date,status:bookingStatus[b.status],qty:b.lines.filter(l=>l.bookId===bookId).reduce((n,l)=>n+l.qty,0)})),...(DB().bookSales || []).filter(s=>s.studentId===studentId && !linked.has(s.bookingId) && s.lines.some(l=>l.bookId===bookId)).map(s=>({code:"S"+s.saleNo,date:s.date,status:"বিক্রি হয়েছে",qty:s.lines.filter(l=>l.bookId===bookId).reduce((n,l)=>n+l.qty,0)}))];
+  }
   function bookingForm(existing=null){
     let selectedStudentId=existing?.studentId || "";
     X.openForm({title:existing?"বুকিং সম্পাদনা — B"+existing.bookingNo:"বই / শিট প্রি-বুকিং",fields:[
@@ -60,10 +66,17 @@ window.SICBooks = function (X) {
       {type:"html",html:'<div id="bookingStudentMatches" class="wide bk-booking-matches"></div>'},
       {name:"name",label:"ক্রেতার নাম — শিক্ষার্থী বাছলে স্বয়ংক্রিয়"},{name:"phone",label:"ক্রেতার মোবাইল",type:"tel"},
       {name:"bookId",label:"বই / শিট",type:"select",required:true,options:[["","বেছে নিন"],...books().map(b=>[b.id,b.title])]},
-      {name:"qty",label:"পরিমাণ",type:"number",min:1,required:true},{name:"price",label:"প্রতি কপির দাম",type:"text"},
+      {name:"qty",label:"পরিমাণ",type:"number",min:1,required:true},{type:"html",html:'<div id="bookingPreviousOrders" class="wide bk-booking-previous" hidden></div>'},{name:"price",label:"প্রতি কপির দাম",type:"text"},
       {name:"advance",label:"অগ্রিম টাকা",type:"number",min:0},{name:"method",label:"মাধ্যম",type:"select",options:META().methods.map(m=>[m,m])},{name:"date",label:"বুকিংয়ের তারিখ",type:"date"},{name:"note",label:"নোট"},...(existing?[{name:"reason",label:"সংশোধনের কারণ",required:true}]:[])
     ],values:existing?{...existing,bookingQuery:existing.studentId || "",bookId:existing.lines[0].bookId,qty:existing.lines[0].qty,price:existing.lines[0].price}:{qty:1,advance:0,date:U.today(),method:META().methods[0]},onSave:async d=>{if(d.bookingQuery && !selectedStudentId)throw Error("তালিকা থেকে শিক্ষার্থী বেছে নিন; বাইরের ক্রেতা হলে সার্চ খালি রাখুন");d.studentId=selectedStudentId;delete d.bookingQuery;const r=await api("/api/admin/books/bookings"+(existing?"/"+existing.id:""),{body:{...d,...(existing?{action:"edit",revision:existing.revision || 0}:{}),items:[{bookId:d.bookId,qty:d.qty,price:d.price}]}});await X.load();render();toast(existing?"বুকিং সংশোধন হয়েছে":"বুকিং সেভ হয়েছে");bookingPrint(r.item);}});
     const bookSelect=$('#modalBody [name="bookId"]'), priceInput=$('#modalBody [name="price"]');
+    const previousBox=$("#bookingPreviousOrders");
+    const showPrevious=()=>{
+      const rows=previousBookOrders(selectedStudentId,bookSelect.value,existing?.id || "");
+      previousBox.hidden=!rows.length;
+      previousBox.innerHTML=rows.length?`<strong>এই শিক্ষার্থী আগে এই বই বুকিং / কিনেছে</strong><ul>${rows.map(r=>`<li><b>${esc(r.code)}</b> · ${U.date(r.date)} · ${bn(r.qty)} কপি · ${esc(r.status)}</li>`).join("")}</ul><small>নতুন বুকিং দেওয়ার আগে আগের তথ্য মিলিয়ে নিন।</small>`:"";
+    };
+    bookSelect.addEventListener("change",showPrevious);
     const fillBookPrice=()=>{const book=bookById(bookSelect.value);priceInput.value=book?String(book.price || 0):"";};
     bookSelect.addEventListener("change",fillBookPrice);
     if(!existing)fillBookPrice();
@@ -71,15 +84,16 @@ window.SICBooks = function (X) {
     const selectStudent=student=>{
       selectedStudentId=student.id;name.value=student.name || "";phone.value=student.phone || student.guardianPhone || "";
       const batchText=student.batchId && X.batchName ? X.batchName(student.batchId) : "";
-      name.readOnly=true;phone.readOnly=true;
+      name.readOnly=true;phone.readOnly=true;showPrevious();
       box.innerHTML=`<div class="bk-booking-selected">✓ <b>${esc(student.name)}</b> · ${esc(student.id)}${batchText?` <span class="bk-booking-batch">· ব্যাচ: ${esc(batchText)}</span>`:""}${student.nameEn?`<small>${esc(student.nameEn)}</small>`:""}</div>`;
     };
+    showPrevious();
     if(existing?.studentId){const student=DB().students.find(s=>s.id===existing.studentId);if(student)selectStudent(student);}
     query.closest("label")?.classList.add("wide", "bk-booking-search");
     $('#modalBody [name="note"]').closest("label")?.classList.add("wide");
     query.addEventListener("input",()=>{
       if(selectedStudentId){selectedStudentId="";name.value="";phone.value="";}
-      name.readOnly=false;phone.readOnly=false;
+      name.readOnly=false;phone.readOnly=false;showPrevious();
       const value=query.value.trim(), search=window.SICStudentSearch;
       if(!value){box.innerHTML="";return;}
       const matches=DB().students.filter(student=>search.match(student,value)).sort((a,b)=>search.rank(a,b,value));
