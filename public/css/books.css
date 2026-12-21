@@ -126,3 +126,5 @@ body.books-page{background:#07070a;color:#e9e9ef}
 .bk-lines .bk-line-info strong{display:block;padding-bottom:7px;border-bottom:1px solid rgba(255,255,255,.16)}@media(max-width:560px){.bk-lines .bk-line-info strong{padding-bottom:8px}}
 
 @media(max-width:560px){.bk-payment-instruction-title{text-align:justify;text-justify:inter-word}.bk-bkash-instructions .bk-payment-detail{display:block;line-height:1.8}.bk-payment-detail>span{display:inline;margin-right:5px}.bk-payment-detail>strong{display:inline;font-size:15px;line-height:inherit}}
+
+.bk-lines li button{font-size:12px;line-height:1}
