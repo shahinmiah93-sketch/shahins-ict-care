@@ -7,7 +7,7 @@
   $("#year").textContent = bn(new Date().getFullYear());
   const KEY = "sic-book-cart";
   const KIND = { book: "বই", sheet: "লেকচার শিট" };
-  let D, cart = {}, form = { name: "", phone: "", studentId: "", pickup: false, division: "", district: "", area: "", address: "", note: "", paymentMode:"cod", paymentSender:"", paymentTrxId:"" }, busy = false;
+  let D, cart = {}, form = { name: "", phone: "", studentId: "", pickup: false, division: "", district: "", area: "", address: "", note: "", paymentMode:"cod", paymentSender:"", paymentTrxId:"" }, busy = false, checkout = false;
   try { cart = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch { cart = {}; }
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch {} };
 
@@ -84,20 +84,25 @@
       <div id="trackOut">${r || ""}</div></section>`;
   }
 
-  function render() {
-    const scroll = scrollY;
-    main.innerHTML = `<section class="dl-hero bks-hero"><div class="wrap"><span class="dl-free">🚚 সারা দেশে হোম ডেলিভারি · বিকাশ ও ক্যাশ অন ডেলিভারি</span>
-        <h1>বই ও লেকচার শিট <small>Books &amp; Sheets</small></h1><p>Shahin Sir-এর বই আর লেকচার শিট ঘরে বসে অর্ডার করুন।</p></div></section>
-      <div class="wrap bks-wrap"><div class="bk-grid">${D.items.map(card).join("") || '<p class="bks-load">এখন অনলাইনে অর্ডারের মতো কোনো বই নেই — শিগগিরই আসছে।</p>'}</div>${cartHtml()}</div>
-      <div class="wrap">${trackHtml()}</div>`;
-    scrollTo(0, scroll);
-    if (location.hash === "#track") $("#track").scrollIntoView();
+  function selectionHtml() {
+    const L=lines(),qty=L.reduce((n,l)=>n+l.qty,0),total=L.reduce((n,l)=>n+l.qty*l.b.price,0);
+    return `<section class="bk-selection" id="cart" aria-live="polite"><div><b>বাছাই করেছেন: ${bn(qty)}টি</b><span>বইয়ের মোট দাম <strong>${money(total)}</strong></span></div><button type="button" class="btn gold" data-checkout${qty?'':' disabled'}>অর্ডার করুন →</button></section>`;
   }
-  const reCart = () => { const c = $("#cart"); if (c) c.outerHTML = cartHtml(); };
+  function render() {
+    const scroll=scrollY;
+    main.innerHTML=`<section class="dl-hero bks-hero"><div class="wrap"><span class="dl-free">🚚 সারা দেশে হোম ডেলিভারি · বিকাশ ও ক্যাশ অন ডেলিভারি</span><h1>${checkout?'অর্ডার সম্পন্ন করুন':'বই ও লেকচার শিট'} <small>Books &amp; Sheets</small></h1><p>${checkout?'ডেলিভারি ও পেমেন্টের তথ্য দিন।':'বই ও পরিমাণ বেছে নিচের অর্ডার করুন বাটনে চাপুন।'}</p></div></section>
+    ${checkout?`<div class="wrap bk-checkout-page"><button type="button" class="btn ghost bk-back-books" data-back-books>← বইয়ের তালিকায় ফিরুন</button>${cartHtml()}</div>`:`<div class="wrap bk-catalogue-page"><div class="bk-grid">${D.items.map(card).join('')||'<p class="bks-load">এখন কোনো বই নেই।</p>'}</div>${selectionHtml()}</div>`}
+    <div class="wrap">${trackHtml()}</div>`;
+    scrollTo(0,scroll);
+    if(location.hash==="#track") $("#track").scrollIntoView();
+  }
+  const reCart=()=>{if(checkout&&!lines().length){checkout=false;render();return;}const c=$("#cart");if(c)c.outerHTML=checkout?cartHtml():selectionHtml();};
   const reCard = (id) => { const el = $(`[data-inc="${id}"],[data-dec="${id}"]`); const art = el && el.closest(".bk-card"); if (art) art.outerHTML = card(byId(id)); };
 
   main.addEventListener("click", (e) => {
     const t = (s) => e.target.closest(s); let el;
+    if(t("[data-checkout]") && lines().length){checkout=true;render();main.scrollIntoView({behavior:"smooth"});return;}
+    if(t("[data-back-books]")){checkout=false;render();main.scrollIntoView({behavior:"smooth"});return;}
     if ((el = t("[data-open]"))) return openBook(el.dataset.open);
     if ((el = t("[data-inc]"))) { const id = el.dataset.inc; cart[id] = Math.min(20, (cart[id] || 0) + 1); keep(); reCard(id); return reCart(); }
     if ((el = t("[data-dec]"))) { const id = el.dataset.dec; cart[id] = (cart[id] || 0) - 1; if (cart[id] <= 0) delete cart[id]; keep(); reCard(id); return reCart(); }
