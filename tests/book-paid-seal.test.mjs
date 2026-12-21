@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
+const src=fs.readFileSync(new URL('../public/js/admin-books.js',import.meta.url),'utf8');const c={};vm.createContext(c);vm.runInContext(src.slice(src.indexOf('  function bookPaidSeal('),src.indexOf('  function bookingPrint')),c);
+test('book paid seal only appears for fully paid positive finite total',()=>{assert.match(c.bookPaidSeal(150,150),/FULL PAID/);for(const [total,paid] of [[150,0],[150,100],[0,0],[150,NaN],[NaN,150]])assert.equal(c.bookPaidSeal(total,paid),'');});
+test('booking and sale print use stored signature and cancelled booking cannot show paid seal',()=>{assert.match(src,/b.status!=="cancelled"\?bookPaidSeal/);assert.ok((src.match(/U.sig\("গ্রহণকারীর স্বাক্ষর"\)/g)||[]).length>=2);});

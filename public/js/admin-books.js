@@ -79,7 +79,10 @@ window.SICBooks = function (X) {
     box.addEventListener("click",event=>{const button=event.target.closest("[data-booking-student]");if(!button)return;const student=DB().students.find(s=>s.id===button.dataset.bookingStudent);if(student){query.value=student.id;selectStudent(student);}});
 
   }
-  function bookingPrint(b){X.printDoc("প্রি-বুকিং B"+b.bookingNo,`<h2>বই / শিট প্রি-বুকিং স্লিপ</h2><p>B${bn(b.bookingNo)} · ${U.date(b.date)} · ${bookingStatus[b.status]}</p><p>${esc(b.name)} · ${esc(b.studentId || "")} · ${esc(b.phone || "")}</p><table><thead><tr><th>বই</th><th>পরিমাণ</th><th>প্রতি কপি</th><th>মোট</th></tr></thead><tbody>${b.lines.map(l=>`<tr><td>${esc(l.title)}</td><td>${bn(l.qty)}</td><td>${money(l.price)}</td><td>${money(l.qty*l.price)}</td></tr>`).join("")}</tbody></table><p>মোট: ${money(b.total)} · অগ্রিম: ${money(b.advance)} · বুকিংয়ের সময় বাকি: ${money(b.total-b.advance)}</p>${b.status==="cancelled"?`<p>অগ্রিম ফেরত: ${b.refundedAt?money(b.refundAmount):"বাকি"}</p>`:""}<p>${esc(b.note || "")}</p><div class="sign"><span>ক্রেতার স্বাক্ষর</span><span>গ্রহণকারীর স্বাক্ষর</span></div>`);}
+  function bookPaidSeal(total,paid){
+    return Number.isFinite(Number(total)) && Number(total)>0 && Number.isFinite(Number(paid)) && Number(paid)>=Number(total) ? '<div style="position:absolute;left:50%;top:-15mm;transform:translateX(-50%) rotate(-8deg);border:2px solid #c52839;border-radius:5px;padding:3mm 5mm;color:#b91c32;background:#fff4f5;text-align:center;font:bold 18px/1.2 Arial,sans-serif;white-space:nowrap">FULL PAID<small style="display:block;font:600 11px/1.6 var(--sans)">সম্পূর্ণ পরিশোধিত</small></div>' : '';
+  }
+  function bookingPrint(b){const linkedSale=b.saleId && (DB().bookSales || []).find(s=>s.id===b.saleId), paid=linkedSale?paidOf(linkedSale):b.advance;X.printDoc("প্রি-বুকিং B"+b.bookingNo,`<h2>বই / শিট প্রি-বুকিং স্লিপ</h2><p>B${bn(b.bookingNo)} · ${U.date(b.date)} · ${bookingStatus[b.status]}</p><p>${esc(b.name)} · ${esc(b.studentId || "")} · ${esc(b.phone || "")}</p><table><thead><tr><th>বই</th><th>পরিমাণ</th><th>প্রতি কপি</th><th>মোট</th></tr></thead><tbody>${b.lines.map(l=>`<tr><td>${esc(l.title)}</td><td>${bn(l.qty)}</td><td>${money(l.price)}</td><td>${money(l.qty*l.price)}</td></tr>`).join("")}</tbody></table><p>মোট: ${money(b.total)} · অগ্রিম: ${money(b.advance)} · বুকিংয়ের সময় বাকি: ${money(b.total-b.advance)}</p>${b.status==="cancelled"?`<p>অগ্রিম ফেরত: ${b.refundedAt?money(b.refundAmount):"বাকি"}</p>`:""}<p>${esc(b.note || "")}</p><div class="sign" style="position:relative;margin-top:25mm">${b.status!=="cancelled"?bookPaidSeal(b.total,paid):""}<span>ক্রেতার স্বাক্ষর</span>${U.sig("গ্রহণকারীর স্বাক্ষর")}</div>`);}
   function deliverBooking(b){X.openForm({title:"বই দিন — B"+b.bookingNo,fields:[{type:"html",html:`<p>${esc(b.name)} · অগ্রিম ${money(b.advance)} · বাকি ${money(b.total-b.advance)}</p>`},{name:"amount",label:"এখন জমা — বাকি রাখলে ০",type:"number",min:0,max:b.total-b.advance},{name:"method",label:"মাধ্যম",type:"select",options:META().methods.map(m=>[m,m])}],values:{amount:b.total-b.advance,method:META().methods[0]},onSave:async d=>{const r=await api("/api/admin/books/bookings/"+b.id,{body:{action:"deliver",...d}});await X.load();render();toast("বই দেওয়া ও বিক্রি সেভ হয়েছে");receipt(r.sale);}});}
   // ---------- বই ও শিট ----------
   function itemsHtml() {
@@ -256,7 +259,7 @@ window.SICBooks = function (X) {
       <tr><td colspan="4" class="r">জমা</td><td class="r">${money(paidOf(s))}</td></tr>
       <tr><td colspan="4" class="r"><b>বাকি</b></td><td class="r"><b>${money(dueOf(s))}</b></td></tr></tbody></table>
       ${(s.payments || []).length > 1 ? `<p style="margin-top:8px">জমার ইতিহাস: ${s.payments.map((p) => `${U.date(p.date)} — ${money(p.amount)} (${esc(p.method)})`).join(" · ")}</p>` : ""}
-      <div class="sign"><span>ক্রেতার স্বাক্ষর</span><span>গ্রহণকারীর স্বাক্ষর</span></div>`);
+      <div class="sign" style="position:relative;margin-top:25mm">${bookPaidSeal(s.total,paidOf(s))}<span>ক্রেতার স্বাক্ষর</span>${U.sig("গ্রহণকারীর স্বাক্ষর")}</div>`);
   }
 
   // ---------- অনলাইন অর্ডার ----------
