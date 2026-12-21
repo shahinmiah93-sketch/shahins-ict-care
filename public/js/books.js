@@ -20,15 +20,16 @@
 
   const byId = (id) => D.items.find((b) => b.id === id);
   const lines = () => Object.entries(cart).map(([id, qty]) => ({ b: byId(id), qty })).filter((l) => l.b);
+  const orderLabel=()=>lines().some(l=>l.b.preorder)?"প্রি-অর্ডার":"অর্ডার";
   const ship = () => (form.pickup && D.ship.pickup ? 0 : !form.district ? null : form.district === D.ship.home ? D.ship.inside : D.ship.outside);
 
   function card(b) {
     const q = cart[b.id] || 0;
     return `<article class="bk-card${b.inStock ? "" : " out"}">
-      <div class="bk-cv" data-open="${b.id}" role="button" tabindex="0" aria-label="${esc(b.title)} — বিস্তারিত দেখুন">${b.cover ? `<img src="${esc(b.cover)}" alt="" loading="lazy">` : `<div class="bk-cv-ph"><span>${b.kind === "sheet" ? "📄" : "📘"}</span><b>${esc(b.title)}</b></div>`}<span class="bk-kind">${KIND[b.kind] || "বই"}</span>${b.oldPrice > b.price ? `<span class="bk-off">${bn(Math.round((1 - b.price / b.oldPrice) * 100))}% ছাড়</span>` : ""}</div>
+      <div class="bk-cv" data-open="${b.id}" role="button" tabindex="0" aria-label="${esc(b.title)} — বিস্তারিত দেখুন">${b.cover ? `<img src="${esc(b.cover)}" alt="" loading="lazy">` : `<div class="bk-cv-ph"><span>${b.kind === "sheet" ? "📄" : "📘"}</span><b>${esc(b.title)}</b></div>`}<span class="bk-kind">${b.preorder?"প্রি-অর্ডার":KIND[b.kind] || "বই"}</span>${b.oldPrice > b.price ? `<span class="bk-off">${bn(Math.round((1 - b.price / b.oldPrice) * 100))}% ছাড়</span>` : ""}</div>
       <div class="bk-cb"><h3 data-open="${b.id}">${esc(b.title)}</h3>${b.author ? `<small>${esc(b.author)}</small>` : ""}${b.short ? `<button type="button" class="bk-more" data-open="${b.id}">বিবরণ দেখুন →</button>` : ""}
         <div class="bk-price"><b>${b.price ? money(b.price) : "ফ্রি"}</b>${b.oldPrice > b.price ? `<s>${money(b.oldPrice)}</s>` : ""}${b.left ? `<em>মাত্র ${bn(b.left)}টি বাকি</em>` : ""}</div>
-        ${!b.inStock ? '<span class="bk-none">স্টক শেষ</span>' : q ? `<div class="bk-step"><button type="button" data-dec="${b.id}" aria-label="কম">−</button><b>${bn(q)}</b><button type="button" data-inc="${b.id}" aria-label="বেশি">+</button></div>` : `<button type="button" class="btn gold bk-add" data-inc="${b.id}">কার্টে যোগ করুন</button>`}</div></article>`;
+        ${b.preorder?`<p class="bk-preorder-deal">প্রি-অর্ডারে ${money(b.regularPrice-b.price)} সাশ্রয় · নিয়মিত মূল্য ${money(b.regularPrice)}</p>`:""}${!b.inStock ? '<span class="bk-none">স্টক শেষ</span>' : q ? `<div class="bk-step"><button type="button" data-dec="${b.id}" aria-label="কম">−</button><b>${bn(q)}</b><button type="button" data-inc="${b.id}" aria-label="বেশি">+</button></div>` : `<button type="button" class="btn gold bk-add" data-inc="${b.id}">${b.preorder?"প্রি-অর্ডার করুন":"কার্টে যোগ করুন"}</button>`}</div></article>`;
   }
 
   // বইয়ের বিবরণের পপআপ: বড় ছবি, নাম, লেখক, দাম, ছোট বিবরণ, কার্টে যোগ করার বোতাম
@@ -40,8 +41,8 @@
       <div class="bk-dcv">${b.cover ? `<img src="${esc(b.cover)}" alt="${esc(b.title)}">` : `<div class="bk-cv-ph"><span>${b.kind === "sheet" ? "📄" : "📘"}</span></div>`}</div>
       <div class="bk-dbody"><span class="bk-kind2">${KIND[b.kind] || "বই"}</span><h3>${esc(b.title)}</h3>${b.author ? `<small>${esc(b.author)}</small>` : ""}
         <div class="bk-price"><b>${b.price ? money(b.price) : "ফ্রি"}</b>${b.oldPrice > b.price ? `<s>${money(b.oldPrice)}</s><span class="bk-off2">${bn(Math.round((1 - b.price / b.oldPrice) * 100))}% ছাড়</span>` : ""}${b.left ? `<em>মাত্র ${bn(b.left)}টি বাকি</em>` : ""}</div>
-        ${desc ? `<div class="bk-ddesc">${desc}</div>` : ""}
-        ${!b.inStock ? '<span class="bk-none">স্টক শেষ</span>' : `<button type="button" class="btn gold bk-dadd">কার্টে যোগ করুন</button>`}</div>`;
+        ${b.preorder?`<p class="bk-preorder-deal">প্রি-অর্ডারে ${money(b.regularPrice-b.price)} সাশ্রয় · নিয়মিত মূল্য ${money(b.regularPrice)}</p>`:""}${desc ? `<div class="bk-ddesc">${desc}</div>` : ""}
+        ${!b.inStock ? '<span class="bk-none">স্টক শেষ</span>' : `<button type="button" class="btn gold bk-dadd">${b.preorder?"প্রি-অর্ডার করুন":"কার্টে যোগ করুন"}</button>`}</div>`;
     document.body.append(d);
     d.addEventListener("close", () => d.remove());
     d.addEventListener("click", (e) => {
@@ -72,7 +73,7 @@
         <div class="bk-total"><span>বই / শিট <b>${money(sub)}</b></span><span>ডেলিভারি চার্জ <b>${sh === null ? "জেলা বাছলে দেখাবে" : sh ? money(sh) : "ফ্রি"}</b></span><span class="grand">মোট <b>${money(sub + (sh || 0))}</b></span></div>
         <p class="bk-cod">💵 টাকা পণ্য হাতে পেয়ে দেবেন (ক্যাশ অন ডেলিভারি)।${D.ship.note ? " " + esc(D.ship.note) : ""}</p>
         <p class="bk-err" id="orderErr"></p>
-        <button class="btn gold bk-go" type="submit"${busy ? " disabled" : ""}>${busy ? "অর্ডার হচ্ছে…" : "✓ অর্ডার নিশ্চিত করুন"}</button>
+        <button class="btn gold bk-go" type="submit"${busy ? " disabled" : ""}>${busy ? "অর্ডার হচ্ছে…" : "✓ "+orderLabel()+" নিশ্চিত করুন"}</button>
       </form></aside>`;
   }
 
@@ -116,13 +117,13 @@
       const out = $("#trackOut");
       try {
         const r = await U.api(`/api/books/track?${new URLSearchParams({ no: f.no.value, phone: f.phone.value })}`);
-        out.innerHTML = `<div class="bk-tr"><b>অর্ডার #${bn(r.orderNo)}</b> <span class="bk-st st-${esc(r.status)}">${esc(r.statusName)}</span><ul>${r.lines.map((l) => `<li>${esc(l.title)} × ${bn(l.qty)} <span>${money(l.qty * l.price)}</span></li>`).join("")}<li>ডেলিভারি <span>${money(r.delivery)}</span></li><li class="g">মোট <span>${money(r.total)}</span></li></ul></div>`;
+        out.innerHTML = `<div class="bk-tr"><b>${r.preorder?"প্রি-অর্ডার":"অর্ডার"} #${bn(r.orderNo)}</b> <span class="bk-st st-${esc(r.status)}">${esc(r.statusName)}</span><ul>${r.lines.map((l) => `<li>${esc(l.title)} × ${bn(l.qty)} <span>${money(l.qty * l.price)}</span></li>`).join("")}<li>ডেলিভারি <span>${money(r.delivery)}</span></li><li class="g">মোট <span>${money(r.total)}</span></li></ul></div>`;
       } catch (er) { out.innerHTML = `<p class="bk-err">${esc(er.message)}</p>`; }
       return;
     }
     if (f.id !== "orderForm" || busy) return;
     const err = $("#orderErr"); err.textContent = "";
-    const body = { ...form, phone: form.phone.trim(), items: lines().map((l) => ({ id: l.b.id, qty: l.qty })), website: f.website.value };
+    const body = { ...form, phone: form.phone.trim(), items: lines().map((l) => ({ id: l.b.id, qty: l.qty, expectedPrice:l.b.price })), website: f.website.value };
     if (form.name.trim().length < 2) return (err.textContent = "আপনার নাম লিখুন");
     if (!/^01\d{9}$/.test(body.phone.replace(/[০-৯]/g, (d) => "০১২৩৪৫৬৭৮৯".indexOf(d)).replace(/\D/g, "").replace(/^88/, ""))) return (err.textContent = "সঠিক মোবাইল নম্বর দিন (০১ দিয়ে শুরু, ১১ সংখ্যা)");
     if (!(form.pickup && D.ship.pickup)) {
@@ -136,14 +137,14 @@
       cart = {}; keep(); busy = false;
       D = await U.api("/api/books").catch(() => D);
       render();
-      $("#cart").outerHTML = `<aside class="bk-cart done" id="cart"><div class="bk-ok">✓</div><h2>অর্ডার হয়েছে!</h2>
-        <p>আপনার অর্ডার নম্বর <b class="bk-no">#${bn(r.orderNo)}</b></p><p>মোট ${money(r.total)}${r.delivery ? ` (ডেলিভারি ${money(r.delivery)} সহ)` : ""} — পণ্য হাতে পেয়ে দেবেন।</p>
+      $("#cart").outerHTML = `<aside class="bk-cart done" id="cart"><div class="bk-ok">✓</div><h2>${r.preorder?"প্রি-অর্ডার":"অর্ডার"} হয়েছে!</h2>
+        <p>আপনার ${r.preorder?"প্রি-অর্ডার":"অর্ডার"} নম্বর <b class="bk-no">#${bn(r.orderNo)}</b></p><p>মোট ${money(r.total)}${r.delivery ? ` (ডেলিভারি ${money(r.delivery)} সহ)` : ""} — পণ্য হাতে পেয়ে দেবেন।</p>
         <p>আমরা শিগগিরই ${esc(body.phone)} নম্বরে ফোন করে নিশ্চিত করব। নম্বরটা লিখে রাখুন — নিচে "অর্ডারের অবস্থা" থেকে দেখতে পারবেন।</p>
         <button type="button" class="btn ghost" onclick="location.reload()">আরও অর্ডার করুন</button></aside>`;
       $("#cart").scrollIntoView({ behavior: "smooth", block: "center" });
     } catch (er) {
       busy = false; err.textContent = er.message;
-      const b = f.querySelector(".bk-go"); b.disabled = false; b.textContent = "✓ অর্ডার নিশ্চিত করুন";
+      const b = f.querySelector(".bk-go"); b.disabled = false; b.textContent = "✓ "+orderLabel()+" নিশ্চিত করুন";
     }
   });
 

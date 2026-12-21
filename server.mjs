@@ -1053,7 +1053,7 @@ const AUTO_SMS_DEFS = {
  admission:{title:"ভর্তির ID ও PIN",event:"ভর্তি নিশ্চিত হলে",scoped:true,to:"original",tags:["প্রতিষ্ঠান","নাম","আইডি","PIN"],template:"{প্রতিষ্ঠান}: Admission complete. Student ID: {আইডি}, PIN: {PIN}. Use these to log in to the Student Panel. Do not share.",filter:"ID/PIN"},
  onlineLogin:{title:"অনলাইন কোর্সের লগইন",event:"নতুন অনলাইন লগইন PIN তৈরি হলে",scoped:false,to:"student",tags:["প্রতিষ্ঠান","নাম","মোবাইল","PIN"],template:"{প্রতিষ্ঠান}: Online course login - Mobile: {মোবাইল}, PIN: {PIN}. Do not share.",filter:"ID/PIN"},
  payment:{title:"পেমেন্টের রসিদ",event:"পেমেন্ট সেভ হলে",scoped:true,to:"both",tags:["প্রতিষ্ঠান","নাম","আইডি","টাকা","রসিদ","লিংক"],template:"{প্রতিষ্ঠান}\nWe received Tk {টাকা} for {নাম}'s fees.\nReceipt No. {রসিদ}\nDownload your receipt: {লিংক}",filter:"Payment"},
- bookOrder:{title:"বইয়ের অর্ডার",event:"ওয়েবসাইটে অর্ডার জমা হলে",scoped:false,to:"student",tags:["প্রতিষ্ঠান","নাম","অর্ডার","টাকা"],template:"{প্রতিষ্ঠান}: Order #{অর্ডার} received. Total Tk {টাকা}. We will call you to confirm.",filter:"Book"},
+ bookOrder:{title:"বইয়ের অর্ডার",event:"ওয়েবসাইটে অর্ডার জমা হলে",scoped:false,to:"student",tags:["প্রতিষ্ঠান","নাম","অর্ডার","টাকা","অর্ডারধরন"],template:"{প্রতিষ্ঠান}: {অর্ডারধরন} #{অর্ডার} received. Total Tk {টাকা}. We will call you to confirm.",filter:"Book"},
  bookBooking:{title:"বই প্রি-বুকিং নিশ্চিতকরণ",event:"অ্যাডমিন প্রি-বুকিং সেভ করলে",scoped:false,to:"student",tags:["প্রতিষ্ঠান","নাম","আইডি","বুকিং","বই","পরিমাণ","মোট","জমা","বাকি","তারিখ"],template:"{প্রতিষ্ঠান}: {নাম}, book booking {বুকিং} confirmed. Books: {বই}. Total Tk {মোট}, paid Tk {জমা}, due Tk {বাকি}.",filter:"BookBooking"},
  bookDelivery:{title:"বুকিংয়ের বই ডেলিভারি",event:"বুকিংয়ের বই দেওয়া / বিক্রি সম্পন্ন হলে",scoped:false,to:"student",tags:["প্রতিষ্ঠান","নাম","আইডি","বুকিং","বই","পরিমাণ","মোট","জমা","বাকি","তারিখ"],template:"{প্রতিষ্ঠান}: {নাম}, books for booking {বুকিং} delivered. Books: {বই}. Total Tk {মোট}, paid Tk {জমা}, due Tk {বাকি}.",filter:"BookDelivery"},
  birthday:{title:"জন্মদিনের শুভেচ্ছা",event:"জন্মদিনে একবার",scoped:true,to:"original",from:0,until:24,tags:["প্রতিষ্ঠান","নাম","আইডি"],template:"Happy Birthday, {নাম}!\n\nWishing you happiness, success, and a wonderful year ahead. Keep learning, keep smiling, and keep moving toward your dreams.\n\nBest wishes,\nMd Shahin Miah (Mentor-ICT)",filter:"Birthday"},
@@ -1321,19 +1321,25 @@ const nextNo = (list, key, start) => list.reduce((m, x) => Math.max(m, x[key] ||
 const bookShip = () => { const s = db.settings.bookShip || {}; return { home: BD_GEO[s.homeDiv] && BD_GEO[s.homeDiv].includes(s.home) ? s.home : "ঢাকা", homeDiv: BD_GEO[s.homeDiv] ? s.homeDiv : "ঢাকা", inside: s.inside ?? 70, outside: s.outside ?? 130, pickup: s.pickup !== false, note: s.note || "" }; };
 const shipCharge = (district, pickup) => { const s = bookShip(); return pickup && s.pickup ? 0 : district === s.home ? s.inside : s.outside; };
 // জিনিসের তালিকা যাচাই: একই বই একবারই (পরিমাণ যোগ হয়), স্টকের বেশি নয়; দাম না দিলে বইয়ের দাম
+function bookOffer(book){
+ const regularPrice=Math.max(0,Number(book.price)||0), preorder=book.orderStage==="preorder" && Number.isFinite(Number(book.preorderPrice)) && Number(book.preorderPrice)>=0 && Number(book.preorderPrice)<regularPrice;
+ return {preorder,regularPrice,price:preorder?Number(book.preorderPrice):regularPrice};
+}
 function bookLines(items, { listPrice = false, onlineOnly = false, allowOutOfStock = false } = {}) {
   const map = new Map();
   for (const it of Array.isArray(items) ? items.slice(0, 50) : []) {
     const b = bookById(str(it.bookId || it.id, 60)), qty = Math.floor(num(it.qty));
     if (!b || qty < 1) continue;
     if (onlineOnly && !(b.online && b.active !== false)) return { error: `"${b.title}" এখন অনলাইনে অর্ডার করা যায় না` };
-    const price = listPrice || it.price === undefined || it.price === "" ? b.price : Math.max(0, Math.round(num(it.price)));
+    const offer=bookOffer(b);
+    if(onlineOnly && it.expectedPrice!==undefined && Number(it.expectedPrice)!==offer.price)return {error:"বইয়ের দাম বদলেছে। পেজ রিফ্রেশ করে নতুন দাম দেখে আবার অর্ডার করুন"};
+    const price = listPrice || it.price === undefined || it.price === "" ? offer.price : Math.max(0, Math.round(num(it.price)));
     const old = map.get(b.id);
-    map.set(b.id, { bookId: b.id, title: b.title, titleEn: b.titleEn || "", kind: b.kind, qty: (old ? old.qty : 0) + qty, price: old ? old.price : price });
+    map.set(b.id, { bookId: b.id, title: b.title, titleEn: b.titleEn || "", kind: b.kind, preorder: onlineOnly && offer.preorder, regularPrice: offer.regularPrice, qty: (old ? old.qty : 0) + qty, price: old ? old.price : price });
   }
   const lines = [...map.values()];
   if (!lines.length) return { error: "অন্তত একটা বই / শিট আর পরিমাণ দিন" };
-  for (const l of lines) { const b = bookById(l.bookId); if (!allowOutOfStock && num(b.stock) < l.qty) return { error: `"${b.title}" স্টকে আছে ${num(b.stock)}টি — ${l.qty}টি দেওয়া যাবে না` }; }
+  for (const l of lines) { const b = bookById(l.bookId); if (!allowOutOfStock && !(onlineOnly && l.preorder) && num(b.stock) < l.qty) return { error: `"${b.title}" স্টকে আছে ${num(b.stock)}টি — ${l.qty}টি দেওয়া যাবে না` }; }
   return { lines };
 }
 const moveStock = (lines, sign) => lines.forEach((l) => { const b = bookById(l.bookId); if (b) b.stock = num(b.stock) + sign * l.qty; });
@@ -1376,10 +1382,10 @@ function createBookBooking(b, persist = true) {
  if(b.date){if(!/^\d{4}-\d{2}-\d{2}$/.test(b.date)||Number.isNaN(Date.parse(b.date)))return {error:"সঠিক তারিখ দিন"};item.date=b.date;}
  if(persist) db.bookBookings.push(item);return {item};
 }
-async function smsBookBooking(item,key,sale=null) {
- if(!smsOn() || !autoSmsAllowed(key,null))return;
+async function smsBookBooking(item,key,sale=null, retry=false) {
+ if(!smsOn() || !autoSmsAllowed(key,null))return {error:"SMS সার্ভিস বা এই অটো SMS বন্ধ আছে"};
  item.smsNotifications ||= {};
- if(item.smsNotifications[key])return;
+ if(item.smsNotifications[key] && !retry)return;
  const student=item.studentId && db.students.find(s=>s.id===item.studentId);
  const phone=[student?.phone,student?.guardianPhone,item.phone].map(phoneOf).find(n=>/^01\d{9}$/.test(n));
  const record={at:new Date().toISOString(),phone:phone || "",status:"sending"};
@@ -1865,7 +1871,7 @@ const CLEAN = {
     }).filter((q) => q.q && q.options.length >= 2),
   }),
   // ছাপা বই / শিট — স্টক এখানে বদলায় না (শুধু "স্টক যোগ" আর বিক্রি থেকে)
-  books: (b) => ({ kind: b.kind === "sheet" ? "sheet" : "book", title: str(b.title, 200), titleEn: str(b.titleEn, 200), author: str(b.author, 120), short: str(b.short, 600),
+  books: (b) => ({ kind: b.kind === "sheet" ? "sheet" : "book", title: str(b.title, 200), titleEn: str(b.titleEn, 200), orderStage: b.orderStage === "preorder" ? "preorder" : "regular", preorderPrice: Math.max(0, Math.round(num(b.preorderPrice))), author: str(b.author, 120), short: str(b.short, 600),
     price: Math.max(0, Math.round(num(b.price))), oldPrice: Math.max(0, Math.round(num(b.oldPrice))), cost: Math.max(0, Math.round(num(b.cost))),
     lowStock: Math.max(0, Math.floor(num(b.lowStock))), online: !!b.online, active: b.active !== false, order: Math.floor(num(b.order)) || 0 }),
   ebooks: (b) => ({ validityDays: Math.max(0, Math.min(3650, Math.floor(num(b.validityDays)) || 0)), title: str(b.title, 200), short: str(b.short, 600), category: str(b.category, 40), pinned: !!b.pinned, kind: ["premium", "students"].includes(b.kind) ? b.kind : "free", price: Math.max(0, Math.round(num(b.price))), oldPrice: Math.max(0, Math.round(num(b.oldPrice))), active: b.active !== false, order: Math.floor(num(b.order)) || 0,
@@ -2655,8 +2661,8 @@ async function api(req, res, url) {
   // ---- বই ও শিট: অনলাইনে অর্ডার (/books) — "অনলাইনে অর্ডার" চালু থাকা বইগুলো; টাকা পণ্য হাতে পেয়ে (ক্যাশ অন ডেলিভারি) ----
   if (p === "/api/books" && m === "GET") {
     const items = db.books.filter((b) => b.online && b.active !== false && b.title).sort(byOrder).map((b) => ({
-      id: b.id, kind: b.kind, title: b.title, author: b.author, short: b.short, price: b.price, oldPrice: b.oldPrice,
-      inStock: num(b.stock) > 0, left: num(b.stock) > 0 && num(b.stock) <= 5 ? num(b.stock) : 0, cover: b.image ? `/api/bookimg/${b.id}/image?v=${b.image.v}` : "" }));
+      id: b.id, kind: b.kind, title: b.title, author: b.author, short: b.short, price: bookOffer(b).price, regularPrice: bookOffer(b).regularPrice, preorder: bookOffer(b).preorder, oldPrice: bookOffer(b).preorder ? bookOffer(b).regularPrice : b.oldPrice,
+      inStock: bookOffer(b).preorder || num(b.stock) > 0, left: !bookOffer(b).preorder && num(b.stock) > 0 && num(b.stock) <= 5 ? num(b.stock) : 0, cover: b.image ? `/api/bookimg/${b.id}/image?v=${b.image.v}` : "" }));
     return send(res, 200, { items, ship: bookShip(), geo: BD_GEO, phone: db.settings.phone || "" });
   }
   if (p === "/api/books/order" && m === "POST") {
@@ -2674,20 +2680,20 @@ async function api(req, res, url) {
       if (v.address.length < 5) return send(res, 400, { error: "পূর্ণ ঠিকানা লিখুন (গ্রাম / রাস্তা, বাড়ি)" });
     }
     if (v.studentId && !db.students.some((s) => s.id === v.studentId)) v.studentId = ""; // ভুল আইডি হলে বাইরের ক্রেতা ধরা হয়
-    const L = bookLines((Array.isArray(b.items) ? b.items : []).map((x) => ({ bookId: x.id, qty: Math.min(20, Math.floor(num(x.qty))) })), { listPrice: true, onlineOnly: true });
+    const L = bookLines((Array.isArray(b.items) ? b.items : []).map((x) => ({ bookId: x.id, qty: Math.min(20, Math.floor(num(x.qty))),expectedPrice:x.expectedPrice })), { listPrice: true, onlineOnly: true });
     if (L.error) return send(res, 400, { error: L.error.replace(/স্টকে আছে.*/, "এখন স্টকে নেই বা যথেষ্ট নেই — পরিমাণ কমিয়ে দিন") });
     const subtotal = L.lines.reduce((a, l) => a + l.qty * l.price, 0), delivery = shipCharge(v.district, pickup);
-    const o = { id: uid("bor"), orderNo: nextNo(db.bookOrders, "orderNo", 1000), ...v, pickup, lines: L.lines, subtotal, delivery, total: subtotal + delivery, status: "new", saleId: "", createdAt: new Date().toISOString() };
+    const o = { id: uid("bor"), orderNo: nextNo(db.bookOrders, "orderNo", 1000), ...v, pickup, preorder:L.lines.some(l=>l.preorder), lines: L.lines, subtotal, delivery, total: subtotal + delivery, status: "new", saleId: "", createdAt: new Date().toISOString() };
     db.bookOrders.push(o); bookHits.set(ip, [...hits, now]);
     saveDb();
-    if (smsOn() && autoSmsOn("bookOrder")) sendSms(o.phone, autoSmsText("bookOrder",o,{"অর্ডার":o.orderNo,"টাকা":o.total}), `বইয়ের অর্ডার — #${o.orderNo}`, "Book").then(saveDb, (e) => console.error("অর্ডারের SMS:", e.message));
-    return send(res, 200, { ok: true, orderNo: o.orderNo, total: o.total, delivery: o.delivery });
+    if (smsOn() && autoSmsOn("bookOrder")) sendSms(o.phone, autoSmsText("bookOrder",o,{"অর্ডার":o.orderNo,"টাকা":o.total,"অর্ডারধরন":o.preorder?"Pre-order":"Order"}), `বইয়ের অর্ডার — #${o.orderNo}`, "Book").then(saveDb, (e) => console.error("অর্ডারের SMS:", e.message));
+    return send(res, 200, { ok: true, orderNo: o.orderNo, preorder:o.preorder, total: o.total, delivery: o.delivery });
   }
   if (p === "/api/books/track" && m === "GET") {
     const no = Math.floor(num(enDigits(url.searchParams.get("no")))), phone = phoneOf(url.searchParams.get("phone"));
     const o = db.bookOrders.find((x) => x.orderNo === no && x.phone === phone);
     if (!o) return send(res, 404, { error: "এই অর্ডার নম্বর আর মোবাইলে কোনো অর্ডার পাওয়া যায়নি" });
-    return send(res, 200, { orderNo: o.orderNo, status: o.status, statusName: BOOK_STATUS[o.status], lines: o.lines.map(({ title, qty, price }) => ({ title, qty, price })), subtotal: o.subtotal, delivery: o.delivery, total: o.total, createdAt: o.createdAt });
+    return send(res, 200, { orderNo: o.orderNo, preorder:!!o.preorder, status: o.status, statusName: BOOK_STATUS[o.status], lines: o.lines.map(({ title, qty, price }) => ({ title, qty, price })), subtotal: o.subtotal, delivery: o.delivery, total: o.total, createdAt: o.createdAt });
   }
   // ---- অতিথি অ্যাকাউন্ট (মোবাইল নম্বর = আইডি, ৪ সংখ্যার PIN) — প্রশ্নোত্তর বক্স আর অনলাইন কুইজ একই অ্যাকাউন্টে ----
   // অনলাইন কুইজের আগের অতিথি (PIN ছাড়া) একবার PIN বেছে নিয়ে অ্যাকাউন্টটা নিজের করে নিতে পারে।
@@ -4170,6 +4176,13 @@ async function api(req, res, url) {
     try {
       const item=bookingRoute[1] && db.bookBookings.find(x=>x.id===bookingRoute[1]);
       if(bookingRoute[1]&&!item)return send(res,404,{error:"বুকিং পাওয়া যায়নি"});
+      if(body.action==="resendSms"){
+        if(!item || item.status==="cancelled")return send(res,400,{error:"এই বুকিংয়ের SMS পাঠানো যাবে না"});
+        const key=item.status==="delivered"?"bookDelivery":"bookBooking", sale=item.saleId && db.bookSales.find(s=>s.id===item.saleId);
+        const sms=await smsBookBooking(item,key,sale,true);
+        if(sms?.error)return send(res,400,sms);
+        return send(res,200,{ok:true,item});
+      }
       result=item?updateBookBooking(item,body):createBookBooking(body);
       if(result.error)return send(res,400,result);
       saveDb();
@@ -4568,6 +4581,7 @@ async function api(req, res, url) {
         if (!(clean.amount > 0 || (clean.amount === 0 && clean.discount > 0))) return send(res, 400, { error: "টাকার পরিমাণ বা ছাড় দিন" });
       }
       if (col === "achievers" && !clean.name) return send(res, 400, { error: "শিক্ষার্থীর নাম লিখুন" });
+      if(col==="books" && clean.orderStage==="preorder" && !(clean.preorderPrice>0 && clean.preorderPrice<clean.price))return send(res,400,{error:"প্রি-অর্ডারের দাম নিয়মিত দামের চেয়ে কম দিন"});
       if (col === "books" && !clean.title) return send(res, 400, { error: "বই / শিটের নাম লিখুন" });
       if (col === "faqs" && (!clean.q || !clean.a)) return send(res, 400, { error: "প্রশ্ন আর উত্তর দুটোই লিখুন" });
       if (col === "freeClasses" && !clean.title) return send(res, 400, { error: "ক্লাসের নাম লিখুন" });

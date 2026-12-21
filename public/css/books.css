@@ -94,3 +94,5 @@ body.books-page{background:#07070a;color:#e9e9ef}
 .bk-ddesc p{margin:0 0 10px;color:#d3d3db;font-size:16px;line-height:1.85}
 .bk-dadd{margin-top:auto;width:100%;justify-content:center;padding:13px}
 @media(max-width:640px){.bk-dlg[open]{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);max-height:calc(100vh - 24px)}.bk-dcv{aspect-ratio:auto;max-height:none;height:min(46vh,380px)}.bk-dbody{padding:18px 18px 22px;max-height:none}.bk-dbody h3{font-size:20px}}
+
+.bk-preorder-deal{margin:6px 0 12px;padding:8px 10px;border-radius:8px;background:#e9f7ef;color:#176647;font-size:13px;line-height:1.6;font-weight:600}
