@@ -20,6 +20,9 @@
 
   const byId = (id) => D.items.find((b) => b.id === id);
   const lines = () => Object.entries(cart).map(([id, qty]) => ({ b: byId(id), qty })).filter((l) => l.b);
+  const paymentNames={bkash:"বিকাশ",nagad:"নগদ",rocket:"রকেট"};
+  const paymentOptions=()=>Object.keys(paymentNames).filter(k=>D.payment?.[k]);
+  const paymentModeOf=()=>lines().some(l=>l.b.preorder)?(paymentOptions().includes(form.paymentMode)?form.paymentMode:paymentOptions()[0]||"bkash"):form.paymentMode;
   const orderLabel=()=>lines().some(l=>l.b.preorder)?"প্রি-অর্ডার":"অর্ডার";
   const ship = () => (form.pickup && D.ship.pickup ? 0 : !form.district ? null : form.district === D.ship.home ? D.ship.inside : D.ship.outside);
 
@@ -55,7 +58,7 @@
   function cartHtml() {
     const L = lines(), sub = L.reduce((a, l) => a + l.qty * l.b.price, 0), sh = ship();
     if (!L.length) return `<aside class="bk-cart empty" id="cart"><h2>🛒 আপনার কার্ট</h2><p>কার্ট খালি — উপর থেকে বই বা শিট বেছে "কার্টে যোগ করুন" চাপুন।</p></aside>`;
-    const preorder=L.some(l=>l.b.preorder), paymentMode=preorder?"bkash":form.paymentMode;
+    const preorder=L.some(l=>l.b.preorder), paymentMode=paymentModeOf(), paymentName=paymentNames[paymentMode]||"পেমেন্ট";
     const geo = D.geo, dists = form.division ? geo[form.division] || [] : [];
     return `<aside class="bk-cart" id="cart"><h2>🛒 আপনার কার্ট <small>${bn(L.reduce((a, l) => a + l.qty, 0))}টি</small></h2>
       <ul class="bk-lines">${L.map((l) => `<li><span class="bk-line-info"><strong>${esc(l.b.title)}</strong><small>পরিমাণ: ${bn(l.qty)}টি</small></span><b>${money(l.qty * l.b.price)}</b><button type="button" data-rm="${l.b.id}" aria-label="বাদ দিন">✕</button></li>`).join("")}</ul>
@@ -72,7 +75,7 @@
         <label>নোট <small>(ঐচ্ছিক)</small><input name="note" value="${esc(form.note)}" placeholder="যেমন: বিকালে ফোন দেবেন"></label>
         <input name="website" class="bk-trap" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="bk-total"><span>বই / শিট <b>${money(sub)}</b></span><span>ডেলিভারি চার্জ <b>${sh === null ? "জেলা বাছলে দেখাবে" : sh ? money(sh) : "ফ্রি"}</b></span><span class="grand">মোট <b>${money(sub + (sh || 0))}</b></span></div>
-        <section class="bk-online-payment"><h3>পেমেন্ট</h3>${preorder?'<p class="bk-payment-note">প্রি-অর্ডারে সম্পূর্ণ টাকা অগ্রিম বিকাশে পরিশোধ করতে হবে।</p>':`<label>পেমেন্টের মাধ্যম<select name="paymentMode"><option value="cod"${paymentMode==="cod"?" selected":""}>ক্যাশ অন ডেলিভারি / হাতে নিয়ে টাকা দেব</option>${D.payment?.bkash?`<option value="bkash"${paymentMode==="bkash"?" selected":""}>বিকাশে অগ্রিম পেমেন্ট</option>`:""}</select></label>`}${paymentMode==="bkash"?D.payment?.bkash?`<div class="bk-bkash-instructions"><strong class="bk-payment-instruction-title">বুকিং নিশ্চিত করতে নিচের বিকাশ নম্বরে <span class="bk-send-money">Send Money</span> করুন।</strong><p class="bk-payment-detail"><span>বিকাশ নম্বর:</span><strong>${esc(D.payment.bkash)}</strong></p><p class="bk-payment-detail"><span>পরিশোধযোগ্য টাকা:</span><strong>${sh===null?"আগে জেলা বেছে নিন":money(sub+sh)}</strong></p></div><label>যে বিকাশ নম্বর থেকে পাঠিয়েছেন *<input name="paymentSender" inputmode="tel" value="${esc(form.paymentSender)}" placeholder="01XXXXXXXXX"></label><label>বিকাশ TrxID *<input name="paymentTrxId" value="${esc(form.paymentTrxId)}" placeholder="টাকা পাঠানোর পর পাওয়া TrxID" autocomplete="off"></label><p class="bk-payment-note">টাকা মিলিয়ে অফিস অনুমোদন করলে পেমেন্ট নিশ্চিত হবে।</p>`:'<p class="bk-err">বিকাশ নম্বর এখনো দেওয়া হয়নি। প্রি-অর্ডারের জন্য অফিসে যোগাযোগ করুন।</p>':'<p class="bk-cod">পণ্য হাতে পেয়ে টাকা দেবেন।</p>'}</section>
+        <section class="bk-online-payment"><h3>পেমেন্ট</h3>${preorder?'<p class="bk-payment-note">প্রি-অর্ডারে সম্পূর্ণ টাকা অগ্রিম পরিশোধ করতে হবে।</p>':''}<label>পেমেন্টের মাধ্যম<select name="paymentMode">${!preorder?`<option value="cod"${paymentMode==='cod'?' selected':''}>ক্যাশ অন ডেলিভারি / হাতে নিয়ে টাকা দেব</option>`:''}${paymentOptions().map(k=>`<option value="${k}"${paymentMode===k?' selected':''}>${paymentNames[k]} — অগ্রিম পেমেন্ট</option>`).join('')}</select></label>${paymentMode!=="cod"?D.payment?.[paymentMode]?`<div class="bk-bkash-instructions"><strong class="bk-payment-instruction-title">বুকিং নিশ্চিত করতে নিচের ${paymentName} নম্বরে <span class="bk-send-money">Send Money</span> করুন।</strong><p class="bk-payment-detail"><span>${paymentName} নম্বর:</span><strong>${esc(D.payment[paymentMode])}</strong></p><p class="bk-payment-detail"><span>পরিশোধযোগ্য টাকা:</span><strong>${sh===null?'আগে জেলা বেছে নিন':money(sub+sh)}</strong></p></div><label>যে ${paymentName} নম্বর থেকে পাঠিয়েছেন *<input name="paymentSender" inputmode="tel" value="${esc(form.paymentSender)}" placeholder="01XXXXXXXXX"></label><label>${paymentName} TrxID *<input name="paymentTrxId" value="${esc(form.paymentTrxId)}" placeholder="টাকা পাঠানোর পর পাওয়া TrxID" autocomplete="off"></label><p class="bk-payment-note">টাকা মিলিয়ে অফিস অনুমোদন করলে পেমেন্ট নিশ্চিত হবে।</p>`:'<p class="bk-err">পেমেন্টের নম্বর এখনো দেওয়া হয়নি। অফিসে যোগাযোগ করুন।</p>':'<p class="bk-cod">পণ্য হাতে পেয়ে টাকা দেবেন।</p>'}</section>
         <p class="bk-err" id="orderErr"></p>
         <button class="btn gold bk-go" type="submit"${busy ? " disabled" : ""}>${busy ? "অর্ডার হচ্ছে…" : "✓ "+orderLabel()+" নিশ্চিত করুন"}</button>
       </form></aside>`;
@@ -90,7 +93,7 @@
   }
   function render() {
     const scroll=scrollY;
-    main.innerHTML=`<section class="dl-hero bks-hero"><div class="wrap"><span class="dl-free">🚚 সারা দেশে হোম ডেলিভারি · বিকাশ ও ক্যাশ অন ডেলিভারি</span><h1>${checkout?'অর্ডার সম্পন্ন করুন':'বই ও লেকচার শিট'} <small>Books &amp; Sheets</small></h1><p>${checkout?'ডেলিভারি ও পেমেন্টের তথ্য দিন।':'বই ও পরিমাণ বেছে নিচের অর্ডার করুন বাটনে চাপুন।'}</p></div></section>
+    main.innerHTML=`<section class="dl-hero bks-hero"><div class="wrap"><span class="dl-free">🚚 সারা দেশে হোম ডেলিভারি · বিকাশ / নগদ / রকেট ও ক্যাশ অন ডেলিভারি</span><h1>${checkout?'অর্ডার সম্পন্ন করুন':'বই ও লেকচার শিট'} <small>Books &amp; Sheets</small></h1><p>${checkout?'ডেলিভারি ও পেমেন্টের তথ্য দিন।':'বই ও পরিমাণ বেছে নিচের অর্ডার করুন বাটনে চাপুন।'}</p></div></section>
     ${checkout?`<div class="wrap bk-checkout-page"><button type="button" class="btn ghost bk-back-books" data-back-books>← বইয়ের তালিকায় ফিরুন</button>${cartHtml()}</div>`:`<div class="wrap bk-catalogue-page"><div class="bk-grid">${D.items.map(card).join('')||'<p class="bks-load">এখন কোনো বই নেই।</p>'}</div>${selectionHtml()}</div>`}
     <div class="wrap">${trackHtml()}</div>`;
     scrollTo(0,scroll);
@@ -112,7 +115,7 @@
   main.addEventListener("input", (e) => { const f = e.target.form; if (f && f.id === "orderForm" && e.target.name in form && e.target.type !== "radio" && e.target.tagName !== "SELECT") form[e.target.name] = e.target.value; });
   main.addEventListener("change", (e) => {
     const n = e.target.name; if (!e.target.form || e.target.form.id !== "orderForm") return;
-    if (n === "paymentMode") { form.paymentMode=e.target.value;return reCart(); }
+    if (n === "paymentMode") { form.paymentMode=e.target.value;form.paymentTrxId="";return reCart(); }
     if (n === "pickup") { form.pickup = e.target.value === "1"; return reCart(); }
     if (n === "division") { form.division = e.target.value; form.district = ""; return reCart(); }
     if (n === "district") { form.district = e.target.value; return reCart(); }
@@ -124,17 +127,17 @@
       const out = $("#trackOut");
       try {
         const r = await U.api(`/api/books/track?${new URLSearchParams({ no: f.no.value, phone: f.phone.value })}`);
-        out.innerHTML = `<div class="bk-tr"><b>${r.preorder?"প্রি-অর্ডার":"অর্ডার"} #${bn(r.orderNo)}</b> <span class="bk-st st-${esc(r.status)}">${esc(r.statusName)}</span><ul>${r.lines.map((l) => `<li>${esc(l.title)} × ${bn(l.qty)} <span>${money(l.qty * l.price)}</span></li>`).join("")}<li>ডেলিভারি <span>${money(r.delivery)}</span></li><li class="g">মোট <span>${money(r.total)}</span></li></ul>${r.paymentMode==="bkash"?`<p class="bk-payment-note">বিকাশ পেমেন্ট: ${r.paymentStatus==="paid"?"যাচাই করে অনুমোদিত":r.paymentStatus==="rejected"?"তথ্য মেলেনি—নিচে সঠিক তথ্য দিন":r.paymentStatus==="refunded"?"টাকা ফেরত দেওয়া হয়েছে":"যাচাইয়ের অপেক্ষায়"}</p>`:""}${r.status==="new" && r.paymentStatus!=="paid" && D.payment?.bkash?`<details><summary>বিকাশ পেমেন্টের তথ্য দিন / সংশোধন করুন</summary><p>বিকাশ নম্বর: ${esc(D.payment.bkash)} · মোট টাকা: ${money(r.total)}</p><form id="bookPaymentForm"><input type="hidden" name="orderNo" value="${r.orderNo}"><input type="hidden" name="phone" value="${esc(f.phone.value)}"><label>টাকা পাঠানো বিকাশ নম্বর<input name="paymentSender" inputmode="tel" required></label><label>TrxID<input name="paymentTrxId" required></label><button type="submit" class="btn gold">পেমেন্টের তথ্য জমা দিন</button><p class="bk-pay-result" role="status"></p></form></details>`:""}</div>`;
+        out.innerHTML = `<div class="bk-tr"><b>${r.preorder?"প্রি-অর্ডার":"অর্ডার"} #${bn(r.orderNo)}</b> <span class="bk-st st-${esc(r.status)}">${esc(r.statusName)}</span><ul>${r.lines.map((l) => `<li>${esc(l.title)} × ${bn(l.qty)} <span>${money(l.qty * l.price)}</span></li>`).join("")}<li>ডেলিভারি <span>${money(r.delivery)}</span></li><li class="g">মোট <span>${money(r.total)}</span></li></ul>${r.paymentMode!=="cod"?`<p class="bk-payment-note">${paymentNames[r.paymentMode]||"পেমেন্ট"} পেমেন্ট: ${r.paymentStatus==="paid"?"যাচাই করে অনুমোদিত":r.paymentStatus==="rejected"?"তথ্য মেলেনি—নিচে সঠিক তথ্য দিন":r.paymentStatus==="refunded"?"টাকা ফেরত দেওয়া হয়েছে":"যাচাইয়ের অপেক্ষায়"}</p>`:""}${r.status==="new" && r.paymentStatus!=="paid" && D.payment?.[r.paymentMode] ?`<details><summary>পেমেন্টের তথ্য দিন / সংশোধন করুন</summary><p>${paymentNames[r.paymentMode]} নম্বর: ${esc(D.payment[r.paymentMode])} · মোট টাকা: ${money(r.total)}</p><form id="bookPaymentForm"><input type="hidden" name="paymentMode" value="${esc(r.paymentMode)}"><input type="hidden" name="orderNo" value="${r.orderNo}"><input type="hidden" name="phone" value="${esc(f.phone.value)}"><label>টাকা পাঠানো মোবাইল নম্বর<input name="paymentSender" inputmode="tel" required></label><label>TrxID<input name="paymentTrxId" required></label><button type="submit" class="btn gold">পেমেন্টের তথ্য জমা দিন</button><p class="bk-pay-result" role="status"></p></form></details>`:""}</div>`;
       } catch (er) { out.innerHTML = `<p class="bk-err">${esc(er.message)}</p>`; }
       return;
     }
     if(f.id==="bookPaymentForm"){
       const button=f.querySelector('button[type="submit"]'), status=f.querySelector('.bk-pay-result');button.disabled=true;
-      try{await U.api('/api/books/payment',{body:{orderNo:f.orderNo.value,phone:f.phone.value,paymentSender:f.paymentSender.value,paymentTrxId:f.paymentTrxId.value}});status.textContent='পেমেন্টের তথ্য জমা হয়েছে। অফিস যাচাই করবে।';}catch(error){status.textContent=error.message;}finally{button.disabled=false;}return;
+      try{await U.api('/api/books/payment',{body:{orderNo:f.orderNo.value,phone:f.phone.value,paymentMode:f.paymentMode.value,paymentSender:f.paymentSender.value,paymentTrxId:f.paymentTrxId.value}});status.textContent='পেমেন্টের তথ্য জমা হয়েছে। অফিস যাচাই করবে।';}catch(error){status.textContent=error.message;}finally{button.disabled=false;}return;
     }
     if (f.id !== "orderForm" || busy) return;
     const err = $("#orderErr"); err.textContent = "";
-    const body = { ...form, phone: form.phone.trim(), paymentMode:lines().some(l=>l.b.preorder)?"bkash":form.paymentMode,expectedTotal:lines().reduce((n,l)=>n+l.qty*l.b.price,0)+(ship()||0), items: lines().map((l) => ({ id: l.b.id, qty: l.qty, expectedPrice:l.b.price })), website: f.website.value };
+    const body = { ...form, phone: form.phone.trim(), paymentMode:paymentModeOf(),expectedTotal:lines().reduce((n,l)=>n+l.qty*l.b.price,0)+(ship()||0), items: lines().map((l) => ({ id: l.b.id, qty: l.qty, expectedPrice:l.b.price })), website: f.website.value };
     if (form.name.trim().length < 2) return (err.textContent = "আপনার নাম লিখুন");
     if (!/^01\d{9}$/.test(body.phone.replace(/[০-৯]/g, (d) => "০১২৩৪৫৬৭৮৯".indexOf(d)).replace(/\D/g, "").replace(/^88/, ""))) return (err.textContent = "সঠিক মোবাইল নম্বর দিন (০১ দিয়ে শুরু, ১১ সংখ্যা)");
     if (!(form.pickup && D.ship.pickup)) {
@@ -149,7 +152,7 @@
       D = await U.api("/api/books").catch(() => D);
       render();
       $("#cart").outerHTML = `<aside class="bk-cart done" id="cart"><div class="bk-ok">✓</div><h2>${r.preorder?"প্রি-অর্ডার":"অর্ডার"} হয়েছে!</h2>
-        <p>আপনার ${r.preorder?"প্রি-অর্ডার":"অর্ডার"} নম্বর <b class="bk-no">#${bn(r.orderNo)}</b></p><p>মোট ${money(r.total)}${r.delivery ? ` (ডেলিভারি ${money(r.delivery)} সহ)` : ""}${r.paymentMode==="bkash"?" — বিকাশের পেমেন্ট যাচাইয়ের অপেক্ষায়।":" — পণ্য হাতে পেয়ে দেবেন।"}</p>
+        <p>আপনার ${r.preorder?"প্রি-অর্ডার":"অর্ডার"} নম্বর <b class="bk-no">#${bn(r.orderNo)}</b></p><p>মোট ${money(r.total)}${r.delivery ? ` (ডেলিভারি ${money(r.delivery)} সহ)` : ""}${r.paymentMode!=="cod"?" — পেমেন্ট যাচাইয়ের অপেক্ষায়।":" — পণ্য হাতে পেয়ে দেবেন।"}</p>
         <p>আমরা শিগগিরই ${esc(body.phone)} নম্বরে ফোন করে নিশ্চিত করব। নম্বরটা লিখে রাখুন — নিচে "অর্ডারের অবস্থা" থেকে দেখতে পারবেন।</p>
         <button type="button" class="btn ghost" onclick="location.reload()">আরও অর্ডার করুন</button></aside>`;
       $("#cart").scrollIntoView({ behavior: "smooth", block: "center" });

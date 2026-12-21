@@ -310,7 +310,8 @@ window.SICBooks = function (X) {
   // ---------- অনলাইন অর্ডার ----------
   function onlinePaymentInfo(o){
     if(!o.pay)return '<div class="bk-online-pay"><b>ক্যাশ অন ডেলিভারি</b><small>পণ্য হাতে পেয়ে টাকা দেবেন</small></div>';
-    const label={submitted:"বিকাশ যাচাইয়ের অপেক্ষায়",paid:"বিকাশ পেমেন্ট অনুমোদিত",rejected:"বিকাশের তথ্য মেলেনি",refunded:"বিকাশের টাকা ফেরত দেওয়া হয়েছে"}[o.pay.status] || "বিকাশ";
+    const method={bkash:"বিকাশ",nagad:"নগদ",rocket:"রকেট"}[o.pay.method]||"বিকাশ";
+    const label=method+" · "+({submitted:"যাচাইয়ের অপেক্ষায়",paid:"পেমেন্ট অনুমোদিত",rejected:"তথ্য মেলেনি",refunded:"টাকা ফেরত দেওয়া হয়েছে"}[o.pay.status]||"পেমেন্ট");
     return `<div class="bk-online-pay"><b>${label} · ${money(o.pay.amount)}</b><small>পাঠানো নম্বর: ${esc(o.pay.sender)} · TrxID: ${esc(o.pay.trxId)}</small></div>`;
   }
   function ordersHtml() {
@@ -319,14 +320,14 @@ window.SICBooks = function (X) {
     const chips = [["open", "চলমান"], ["new", "নতুন"], ["confirmed", "নিশ্চিত"], ["shipped", "পাঠানো হয়েছে"], ["delivered", "পৌঁছেছে"], ["cancelled", "বাতিল"], ["all", "সব"]];
     const cnt = (k) => orders().filter((o) => (k === "all" ? true : k === "open" ? ["new", "confirmed", "shipped"].includes(o.status) : o.status === k)).length;
     return `<section class="card"><div class="bk-head bk-online-head"><h3>ওয়েবসাইট থেকে আসা অর্ডার</h3><button type="button" class="btn line" data-shipset>⚙ ডেলিভারি চার্জ</button></div>
-      <p class="bp-hint">ডেলিভারি চার্জ: ${esc(sh.home)} জেলায় ${money(sh.inside)}, অন্য জেলায় ${money(sh.outside)}${sh.pickup ? " · অফিস থেকে নিজে নিলে ফ্রি" : ""}। নিয়মিত অর্ডারে বিকাশ বা ক্যাশ অন ডেলিভারি; প্রি-অর্ডারে সম্পূর্ণ টাকা অগ্রিম। "নিশ্চিত" করলে বিক্রির খাতায় ওঠে আর স্টক কমে; "পৌঁছেছে" চাপলে বাকি টাকা জমা ধরা হয়।</p>
+      <p class="bp-hint">ডেলিভারি চার্জ: ${esc(sh.home)} জেলায় ${money(sh.inside)}, অন্য জেলায় ${money(sh.outside)}${sh.pickup ? " · অফিস থেকে নিজে নিলে ফ্রি" : ""}। নিয়মিত অর্ডারে বিকাশ / নগদ / রকেট বা ক্যাশ অন ডেলিভারি; প্রি-অর্ডারে সম্পূর্ণ টাকা অগ্রিম। "নিশ্চিত" করলে বিক্রির খাতায় ওঠে আর স্টক কমে; "পৌঁছেছে" চাপলে বাকি টাকা জমা ধরা হয়।</p>
       <div class="gl-chips bk-order-filters">${chips.map(([k, t]) => `<button type="button" data-of="${k}" class="${S.orderFilter === k ? "on" : ""}">${t} <i>${bn(cnt(k))}</i></button>`).join("")}</div>
       ${L.length ? `<div class="bk-orders">${L.map((o) => `<article class="bk-order st-${o.status}">
         <header><b>${o.preorder?"প্রি-অর্ডার ":""}#${bn(o.orderNo)}</b><span class="chip ${ST_CLS[o.status] || ""}">${esc(ST[o.status] || o.status)}</span><small>${when(o.createdAt)}</small></header>
         <div class="bk-ob"><div class="bk-order-customer"><b class="bk-order-customer-name">${esc(o.name)}</b> · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a>${o.studentId ? ` · শিক্ষার্থী ${esc(o.studentId)}` : ""}
           </div><div class="bk-order-details"><small class="bk-order-fulfilment ${o.pickup ? "is-pickup" : "is-delivery"}">${o.pickup ? '<span class="bk-fulfilment-icon" aria-hidden="true">🏢</span><span><b>অফিস থেকে নিজে নেবেন</b><em>ডেলিভারি চার্জ নেই</em></span>' : `📍 ${esc([o.address, o.area, o.district, o.division].filter(Boolean).join(", "))}`}</small>${o.note ? `<small class="bk-order-note">💬 ${esc(o.note)}</small>` : ""}
           ${onlinePaymentInfo(o)}</div><ul class="bk-order-lines"><li class="bk-order-line-head"><span>বই / শিট</span><span>পরিমাণ</span><span>মোট টাকা</span></li>${o.lines.map((l) => `<li><span>${esc(l.title)}</span><span>${bn(l.qty)}টি</span><span>${money(l.qty * l.price)}</span></li>`).join("")}<li><span>ডেলিভারি</span><span>—</span><span>${money(o.delivery)}</span></li><li class="bk-ot"><span>মোট</span><span>${bn(o.lines.reduce((n,l)=>n+l.qty,0))}টি</span><span>${money(o.total)}</span></li></ul></div>
-        <footer>${o.pay?.status==="submitted" && o.status==="new"?`<button type="button" class="btn sm gold" data-oa="verifyPayment" data-o="${o.id}">✓ বিকাশ যাচাই করে অনুমোদন</button><button type="button" class="btn sm line danger" data-oa="rejectPayment" data-o="${o.id}">পেমেন্টের তথ্য মেলেনি</button>`:""}${o.pay?.status==="paid" && o.status!=="delivered" && o.status!=="cancelled"?`<button type="button" class="btn sm line" data-oa="refundPayment" data-o="${o.id}">টাকা ফেরত দিয়েছি</button>`:""}${o.status === "new" ? `<button type="button" class="btn sm gold" data-oa="confirm" data-o="${o.id}">✓ নিশ্চিত করুন</button>` : ""}
+        <footer>${o.pay?.status==="submitted" && o.status==="new"?`<button type="button" class="btn sm gold" data-oa="verifyPayment" data-o="${o.id}">✓ পেমেন্ট যাচাই করে অনুমোদন</button><button type="button" class="btn sm line danger" data-oa="rejectPayment" data-o="${o.id}">পেমেন্টের তথ্য মেলেনি</button>`:""}${o.pay?.status==="paid" && o.status!=="delivered" && o.status!=="cancelled"?`<button type="button" class="btn sm line" data-oa="refundPayment" data-o="${o.id}">টাকা ফেরত দিয়েছি</button>`:""}${o.status === "new" ? `<button type="button" class="btn sm gold" data-oa="confirm" data-o="${o.id}">✓ নিশ্চিত করুন</button>` : ""}
           ${["new", "confirmed"].includes(o.status) ? `<button type="button" class="btn sm line" data-oa="ship" data-o="${o.id}">🚚 পাঠানো হয়েছে</button>` : ""}
           ${["new", "confirmed", "shipped"].includes(o.status) ? `<button type="button" class="btn sm line" data-oa="deliver" data-o="${o.id}">📦 পৌঁছেছে, টাকা পেয়েছি</button><button type="button" class="btn sm line danger" data-oa="cancel" data-o="${o.id}">বাতিল</button>` : ""}
           ${["delivered", "cancelled"].includes(o.status) ? `<button type="button" class="btn sm line" data-oa="reopen" data-o="${o.id}">আবার খুলুন</button>` : ""}
@@ -336,7 +337,7 @@ window.SICBooks = function (X) {
   }
   async function orderAct(id, action) {
     const o = orders().find((x) => x.id === id); if (!o) return;
-    const ask = {verifyPayment:`#${o.orderNo} — বিকাশ নম্বর ${o.pay?.sender}, TrxID ${o.pay?.trxId}, টাকা ${money(o.pay?.amount)}। নিজের বিকাশ হিসাবে টাকা পেয়েছেন এবং মিলিয়েছেন—নিশ্চিত?`,rejectPayment:`#${o.orderNo} — পেমেন্টের তথ্য মেলেনি হিসেবে রাখবেন?`,refundPayment:`#${o.orderNo} — ${money(o.pay?.amount)} ক্রেতাকে ফেরত দিয়েছেন—নিশ্চিত? অর্ডার বাতিল হবে এবং স্টক ফেরত আসবে।`, confirm: `#${o.orderNo} নিশ্চিত করবেন? বিক্রির খাতায় উঠবে আর স্টক কমবে।`, deliver: `#${o.orderNo} পৌঁছে গেছে আর ${money(o.total)} পেয়েছেন?`, cancel: `#${o.orderNo} বাতিল করবেন?${o.saleId ? " বিক্রিও বাতিল হবে, স্টক ফেরত আসবে।" : ""}` }[action];
+    const ask = {verifyPayment:`#${o.orderNo} — পেমেন্ট নম্বর ${o.pay?.sender}, TrxID ${o.pay?.trxId}, টাকা ${money(o.pay?.amount)}। নিজের নির্বাচিত পেমেন্ট হিসাবে টাকা পেয়েছেন এবং মিলিয়েছেন—নিশ্চিত?`,rejectPayment:`#${o.orderNo} — পেমেন্টের তথ্য মেলেনি হিসেবে রাখবেন?`,refundPayment:`#${o.orderNo} — ${money(o.pay?.amount)} ক্রেতাকে ফেরত দিয়েছেন—নিশ্চিত? অর্ডার বাতিল হবে এবং স্টক ফেরত আসবে।`, confirm: `#${o.orderNo} নিশ্চিত করবেন? বিক্রির খাতায় উঠবে আর স্টক কমবে।`, deliver: `#${o.orderNo} পৌঁছে গেছে আর ${money(o.total)} পেয়েছেন?`, cancel: `#${o.orderNo} বাতিল করবেন?${o.saleId ? " বিক্রিও বাতিল হবে, স্টক ফেরত আসবে।" : ""}` }[action];
     if (ask && !confirm(ask)) return;
     try { await api(`/api/admin/books/orders/${id}`, { body: { action } }); await X.load(); render(); toast("অর্ডার আপডেট হয়েছে"); }
     catch (e) { toast(e.message, true); }
@@ -346,6 +347,8 @@ window.SICBooks = function (X) {
     X.openForm({
       title: "ডেলিভারি চার্জ",
       fields: [
+        { name: "payNagad", label: "নগদ পেমেন্ট গ্রহণের নম্বর" },
+        { name: "payRocket", label: "রকেট পেমেন্ট গ্রহণের নম্বর" },
         { name: "payBkash", label: "বিকাশ পেমেন্ট গ্রহণের নম্বর", placeholder:"নম্বর ও প্রয়োজনে অ্যাকাউন্টের ধরন" },
         { name: "homeDiv", label: "আপনার বিভাগ", type: "select", options: Object.keys(geo).map((d) => [d, d]) },
         { name: "home", label: "আপনার জেলা", type: "select", options: Object.values(geo).flat().map((d) => [d, d]) },
@@ -354,7 +357,7 @@ window.SICBooks = function (X) {
         { name: "pickup", label: "অফিস থেকে নিজে নেওয়া যাবে (চার্জ ০)", type: "check" },
         { name: "note", label: "অর্ডার পাতায় নোট (ঐচ্ছিক)", type: "textarea", wide: true, placeholder: "যেমন: অর্ডারের ২–৪ দিনের মধ্যে কুরিয়ারে পাঠানো হয়।" },
       ],
-      values: { ...sh, payBkash: DB().settings.payBkash || "" },
+      values: { ...sh, payBkash: DB().settings.payBkash || "", payNagad: DB().settings.payNagad || "", payRocket: DB().settings.payRocket || "" },
       onSave: async (d) => {
         if (!(geo[d.homeDiv] || []).includes(d.home)) throw new Error("জেলাটা ঐ বিভাগের নয় — ঠিক করে বাছুন");
         await api("/api/admin/books/settings", { body: d }); await X.load(); render(); toast("সেভ হয়েছে");
