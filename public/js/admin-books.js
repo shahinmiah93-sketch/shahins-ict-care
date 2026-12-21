@@ -70,8 +70,9 @@ window.SICBooks = function (X) {
     const query=$('#modalBody [name="bookingQuery"]'), name=$('#modalBody [name="name"]'), phone=$('#modalBody [name="phone"]'), box=$("#bookingStudentMatches");
     const selectStudent=student=>{
       selectedStudentId=student.id;name.value=student.name || "";phone.value=student.phone || student.guardianPhone || "";
+      const batchText=student.batchId && X.batchName ? X.batchName(student.batchId) : "";
       name.readOnly=true;phone.readOnly=true;
-      box.innerHTML=`<div class="bk-booking-selected">✓ <b>${esc(student.name)}</b> · ${esc(student.id)}${student.nameEn?`<small>${esc(student.nameEn)}</small>`:""}</div>`;
+      box.innerHTML=`<div class="bk-booking-selected">✓ <b>${esc(student.name)}</b> · ${esc(student.id)}${batchText?` <span class="bk-booking-batch">· ব্যাচ: ${esc(batchText)}</span>`:""}${student.nameEn?`<small>${esc(student.nameEn)}</small>`:""}</div>`;
     };
     if(existing?.studentId){const student=DB().students.find(s=>s.id===existing.studentId);if(student)selectStudent(student);}
     query.closest("label")?.classList.add("wide", "bk-booking-search");
