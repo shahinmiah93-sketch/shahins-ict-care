@@ -130,3 +130,5 @@
 }
 
 @media(max-width:650px){#attSum>article:nth-child(2){grid-column:1/-1;width:100%;box-sizing:border-box}}
+
+@media(max-width:760px){.at-reg-head .at-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;box-sizing:border-box}.at-reg-head .at-search{grid-column:1/-1;width:100%;min-width:0;box-sizing:border-box}.at-reg-head .at-all{display:flex;align-items:center;justify-content:center;min-width:0;width:100%;height:auto;min-height:46px;margin:0;padding:10px 5px;box-sizing:border-box;border-radius:11px;font-size:14px;line-height:1.4;white-space:nowrap}.at-reg-head{align-items:stretch}.att-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.att-row button{min-width:0;min-height:44px;height:auto;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:9px 4px;line-height:1.4}}

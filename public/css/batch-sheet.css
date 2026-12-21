@@ -60,3 +60,5 @@
   #attOne .at-one-footer [data-one-save]{background:#0f5c4f;border-color:#0f5c4f;color:#fff;box-shadow:0 4px 12px rgba(15,92,79,.28)}
   #attOne .at-one-footer [data-one-save]:disabled{box-shadow:none}
 }
+
+@media(max-width:700px){.bs-item .bs-body{grid-template-columns:minmax(0,1fr) 104px;gap:4px 8px}.bs-body .bs-days{min-width:0;line-height:1.5}.bs-body .bs-time{grid-column:2;justify-self:stretch;text-align:center;white-space:nowrap;box-sizing:border-box;padding:4px 5px}.bs-body .bs-note{grid-column:1/-1}.bs-item{gap:10px}}@media(max-width:360px){.bs-item{grid-template-columns:52px minmax(0,1fr) 24px;gap:7px;padding:10px 8px}.bs-item .bs-body{grid-template-columns:minmax(0,1fr) 90px;gap:4px 5px}.bs-body .bs-days{font-size:13px}.bs-body .bs-time{font-size:12px}}
