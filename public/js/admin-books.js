@@ -60,9 +60,13 @@ window.SICBooks = function (X) {
       {type:"html",html:'<div id="bookingStudentMatches" class="wide bk-booking-matches"></div>'},
       {name:"name",label:"ক্রেতার নাম — শিক্ষার্থী বাছলে স্বয়ংক্রিয়"},{name:"phone",label:"ক্রেতার মোবাইল",type:"tel"},
       {name:"bookId",label:"বই / শিট",type:"select",required:true,options:[["","বেছে নিন"],...books().map(b=>[b.id,b.title])]},
-      {name:"qty",label:"পরিমাণ",type:"number",min:1,required:true},{name:"price",label:"প্রতি কপির দাম — খালি রাখলে বইয়ের দাম",type:"text"},
+      {name:"qty",label:"পরিমাণ",type:"number",min:1,required:true},{name:"price",label:"প্রতি কপির দাম",type:"text"},
       {name:"advance",label:"অগ্রিম টাকা",type:"number",min:0},{name:"method",label:"মাধ্যম",type:"select",options:META().methods.map(m=>[m,m])},{name:"date",label:"বুকিংয়ের তারিখ",type:"date"},{name:"note",label:"নোট"},...(existing?[{name:"reason",label:"সংশোধনের কারণ",required:true}]:[])
     ],values:existing?{...existing,bookingQuery:existing.studentId || "",bookId:existing.lines[0].bookId,qty:existing.lines[0].qty,price:existing.lines[0].price}:{qty:1,advance:0,date:U.today(),method:META().methods[0]},onSave:async d=>{if(d.bookingQuery && !selectedStudentId)throw Error("তালিকা থেকে শিক্ষার্থী বেছে নিন; বাইরের ক্রেতা হলে সার্চ খালি রাখুন");d.studentId=selectedStudentId;delete d.bookingQuery;const r=await api("/api/admin/books/bookings"+(existing?"/"+existing.id:""),{body:{...d,...(existing?{action:"edit",revision:existing.revision || 0}:{}),items:[{bookId:d.bookId,qty:d.qty,price:d.price}]}});await X.load();render();toast(existing?"বুকিং সংশোধন হয়েছে":"বুকিং সেভ হয়েছে");bookingPrint(r.item);}});
+    const bookSelect=$('#modalBody [name="bookId"]'), priceInput=$('#modalBody [name="price"]');
+    const fillBookPrice=()=>{const book=bookById(bookSelect.value);priceInput.value=book?String(book.price || 0):"";};
+    bookSelect.addEventListener("change",fillBookPrice);
+    if(!existing)fillBookPrice();
     const query=$('#modalBody [name="bookingQuery"]'), name=$('#modalBody [name="name"]'), phone=$('#modalBody [name="phone"]'), box=$("#bookingStudentMatches");
     const selectStudent=student=>{
       selectedStudentId=student.id;name.value=student.name || "";phone.value=student.phone || student.guardianPhone || "";
