@@ -130,3 +130,5 @@ body.books-page{background:#07070a;color:#e9e9ef}
 .bk-lines li button{font-size:12px;line-height:1}
 
 .bk-bkash-instructions .bk-payment-instruction-title{text-align:center}
+
+.bk-bkash-instructions .bk-payment-instruction-title{display:block;box-sizing:border-box;width:100%;margin:0 0 14px;padding:13px 15px;border:1px solid #e4adc5;border-radius:12px;background:#fff8fc;box-shadow:0 2px 5px #8d20500b;color:#862449;text-align:center;font-size:16px;font-weight:600;line-height:1.85}.bk-payment-instruction-title .bk-send-money{display:inline-block;padding:0 7px;margin:1px 2px;border-radius:6px;background:#ad1457;color:#fff;font-size:.95em;font-weight:700;line-height:1.6;white-space:nowrap}@media(max-width:560px){.bk-bkash-instructions .bk-payment-instruction-title{padding:11px 12px;font-size:15px;line-height:1.9;border-radius:10px}}
