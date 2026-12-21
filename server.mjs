@@ -1314,6 +1314,16 @@ function studentBookAccount(studentId) {
     subtotal: num(s.subtotal), discount: num(s.discount), delivery: num(s.delivery), total: num(s.total), paid: salePaid(s), due: saleDue(s),
     payments: (s.payments || []).map(p => ({ date: p.date, amount: num(p.amount), method: p.method })),
   })).sort((a,b) => String(b.date).localeCompare(String(a.date)) || num(b.saleNo)-num(a.saleNo));
+  const linkedSales=new Set(db.bookSales.map(s=>s.id));
+  const addPending=(b,type)=>{
+    if(b.studentId!==studentId || b.status==="cancelled" || (b.saleId && linkedSales.has(b.saleId)))return;
+    const paid=type==="booking"?num(b.advance):b.pay?.status==="paid"?num(b.pay.amount):0;
+    const subtotal=(b.lines||[]).reduce((n,l)=>n+num(l.qty)*num(l.price),0);
+    items.push({id:b.id,type,reference:(type==="booking"?"B":"#")+(b.bookingNo||b.orderNo),statusName:type==="booking"?({booked:"প্রি-বুকিং হয়েছে",ready:"বই প্রস্তুত",delivered:"ডেলিভারি হয়েছে"}[b.status]||"প্রি-বুকিং"):({new:"অর্ডার গ্রহণ হয়েছে",confirmed:"অর্ডার নিশ্চিত",shipped:"পাঠানো হয়েছে",delivered:"ডেলিভারি হয়েছে"}[b.status]||"অর্ডার"),paymentPending:type==="order"&&b.pay?.status==="submitted",date:b.date||String(b.createdAt||"").slice(0,10),free:false,lines:(b.lines||[]).map(l=>({title:l.title,kind:l.kind,qty:num(l.qty),price:num(l.price)})),subtotal,discount:0,delivery:num(b.delivery),total:num(b.total),paid,due:Math.max(0,num(b.total)-paid),payments:paid?[{date:b.date||b.pay?.date||String(b.createdAt||"").slice(0,10),amount:paid,method:b.method||"বিকাশ"}]:[]});
+  };
+  (db.bookBookings||[]).forEach(b=>addPending(b,"booking"));
+  (db.bookOrders||[]).forEach(b=>addPending(b,"order"));
+  items.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   return { items, total: items.reduce((sum,s)=>sum+s.total,0), paid: items.reduce((sum,s)=>sum+s.paid,0), balance: items.reduce((sum,s)=>sum+s.due,0) };
 }
 const nextNo = (list, key, start) => list.reduce((m, x) => Math.max(m, x[key] || 0), start) + 1;
