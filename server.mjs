@@ -1329,7 +1329,7 @@ function bookLines(items, { listPrice = false, onlineOnly = false, allowOutOfSto
     if (onlineOnly && !(b.online && b.active !== false)) return { error: `"${b.title}" এখন অনলাইনে অর্ডার করা যায় না` };
     const price = listPrice || it.price === undefined || it.price === "" ? b.price : Math.max(0, Math.round(num(it.price)));
     const old = map.get(b.id);
-    map.set(b.id, { bookId: b.id, title: b.title, kind: b.kind, qty: (old ? old.qty : 0) + qty, price: old ? old.price : price });
+    map.set(b.id, { bookId: b.id, title: b.title, titleEn: b.titleEn || "", kind: b.kind, qty: (old ? old.qty : 0) + qty, price: old ? old.price : price });
   }
   const lines = [...map.values()];
   if (!lines.length) return { error: "অন্তত একটা বই / শিট আর পরিমাণ দিন" };
@@ -1385,7 +1385,7 @@ async function smsBookBooking(item,key,sale=null) {
  const record={at:new Date().toISOString(),phone:phone || "",status:"sending"};
  item.smsNotifications[key]=record;
  const paid=sale?(sale.payments || []).reduce((n,p)=>n+Number(p.amount || 0),0):item.advance;
- const vars={"নাম":item.name,"আইডি":item.studentId || "","বুকিং":"B"+item.bookingNo,"বই":item.lines.map(l=>l.title+" x "+l.qty).join(", "),"পরিমাণ":item.lines.reduce((n,l)=>n+l.qty,0),"মোট":item.total,"জমা":paid,"বাকি":Math.max(0,item.total-paid),"তারিখ":item.date};
+ const vars={"নাম":item.name,"আইডি":item.studentId || "","বুকিং":"B"+item.bookingNo,"বই":item.lines.map(l=>(l.titleEn || (db.books || []).find(b=>b.id===l.bookId)?.titleEn || l.title)+" x "+l.qty).join(", "),"পরিমাণ":item.lines.reduce((n,l)=>n+l.qty,0),"মোট":item.total,"জমা":paid,"বাকি":Math.max(0,item.total-paid),"তারিখ":item.date};
  try {
   saveDb();
   if(!phone){record.status="failed";record.error="সঠিক মোবাইল নম্বর নেই";}
@@ -1865,7 +1865,7 @@ const CLEAN = {
     }).filter((q) => q.q && q.options.length >= 2),
   }),
   // ছাপা বই / শিট — স্টক এখানে বদলায় না (শুধু "স্টক যোগ" আর বিক্রি থেকে)
-  books: (b) => ({ kind: b.kind === "sheet" ? "sheet" : "book", title: str(b.title, 200), author: str(b.author, 120), short: str(b.short, 600),
+  books: (b) => ({ kind: b.kind === "sheet" ? "sheet" : "book", title: str(b.title, 200), titleEn: str(b.titleEn, 200), author: str(b.author, 120), short: str(b.short, 600),
     price: Math.max(0, Math.round(num(b.price))), oldPrice: Math.max(0, Math.round(num(b.oldPrice))), cost: Math.max(0, Math.round(num(b.cost))),
     lowStock: Math.max(0, Math.floor(num(b.lowStock))), online: !!b.online, active: b.active !== false, order: Math.floor(num(b.order)) || 0 }),
   ebooks: (b) => ({ validityDays: Math.max(0, Math.min(3650, Math.floor(num(b.validityDays)) || 0)), title: str(b.title, 200), short: str(b.short, 600), category: str(b.category, 40), pinned: !!b.pinned, kind: ["premium", "students"].includes(b.kind) ? b.kind : "free", price: Math.max(0, Math.round(num(b.price))), oldPrice: Math.max(0, Math.round(num(b.oldPrice))), active: b.active !== false, order: Math.floor(num(b.order)) || 0,

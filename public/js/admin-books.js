@@ -91,10 +91,10 @@ window.SICBooks = function (X) {
   function deliverBooking(b){X.openForm({title:"বই দিন — B"+b.bookingNo,fields:[{type:"html",html:`<p>${esc(b.name)} · অগ্রিম ${money(b.advance)} · বাকি ${money(b.total-b.advance)}</p>`},{name:"amount",label:"এখন জমা — বাকি রাখলে ০",type:"number",min:0,max:b.total-b.advance},{name:"method",label:"মাধ্যম",type:"select",options:META().methods.map(m=>[m,m])}],values:{amount:b.total-b.advance,method:META().methods[0]},onSave:async d=>{const r=await api("/api/admin/books/bookings/"+b.id,{body:{action:"deliver",...d}});await X.load();render();toast("বই দেওয়া ও বিক্রি সেভ হয়েছে");receipt(r.sale);}});}
   // ---------- বই ও শিট ----------
   function itemsHtml() {
-    const q = S.q.trim().toLowerCase(), L = books().filter((b) => !q || `${b.title} ${b.author}`.toLowerCase().includes(q));
+    const q = S.q.trim().toLowerCase(), L = books().filter((b) => !q || `${b.title} ${b.titleEn || ""} ${b.author}`.toLowerCase().includes(q));
     return `<section class="card"><div class="bk-head"><h3>বই ও শিটের তালিকা</h3><input type="search" data-q value="${esc(S.q)}" placeholder="নাম দিয়ে খুঁজুন"><button type="button" class="btn gold" data-new>＋ নতুন বই / শিট</button></div>
       ${L.length ? `<div class="tbl-wrap"><table class="exam-entry-table bk-tbl bk-items"><thead><tr><th>বই / শিট</th><th class="num">দাম</th><th class="num">স্টকে</th><th class="num">বিক্রি</th><th>ওয়েবসাইটে</th><th></th></tr></thead><tbody>
-      ${L.map((b) => `<tr class="${b.active === false ? "bk-off" : ""}"><td><div class="bk-item">${cover(b) ? `<img src="${cover(b)}" alt="">` : `<span class="bk-ph">${b.kind === "sheet" ? "📄" : "📘"}</span>`}<span><b>${esc(b.title)}</b><small>${KIND[b.kind] || "বই"}${b.author ? " · " + esc(b.author) : ""}${b.active === false ? " · বন্ধ" : ""}</small></span></div></td>
+      ${L.map((b) => `<tr class="${b.active === false ? "bk-off" : ""}"><td><div class="bk-item">${cover(b) ? `<img src="${cover(b)}" alt="">` : `<span class="bk-ph">${b.kind === "sheet" ? "📄" : "📘"}</span>`}<span><b>${esc(b.title)}</b>${b.titleEn?`<small lang="en">${esc(b.titleEn)}</small>`:""}<small>${KIND[b.kind] || "বই"}${b.author ? " · " + esc(b.author) : ""}${b.active === false ? " · বন্ধ" : ""}</small></span></div></td>
         <td class="num"><div class="bk-cell-value">${money(b.price)}${b.oldPrice > b.price ? `<small><s>${money(b.oldPrice)}</s></small>` : ""}</div></td>
         <td class="num"><div class="bk-cell-value"><b class="${Number(b.stock || 0) <= 0 || low(b) ? "bk-low" : "bk-stock-ok"}">${bn(b.stock || 0)}</b>${Number(b.stock || 0) <= 0 ? '<small class="bk-low">স্টক শেষ</small>' : low(b) ? '<small class="bk-low">কম আছে</small>' : '<small class="bk-stock-ok">স্টক আছে</small>'}</div></td><td class="num">${bn(soldQty(b.id))}</td>
         <td>${b.online && b.active !== false ? '<span class="chip ok">অর্ডার চালু</span>' : '<span class="chip">বন্ধ</span>'}</td>
@@ -107,7 +107,8 @@ window.SICBooks = function (X) {
       title: b ? "বই / শিট বদলান" : "নতুন বই / শিট",
       fields: [
         { name: "kind", label: "ধরন", type: "select", options: [["book", "বই"], ["sheet", "লেকচার শিট"]] },
-        { name: "title", label: "নাম", required: true, placeholder: "যেমন: HSC ICT সম্পূর্ণ গাইড" },
+        { name: "title", label: "নাম (বাংলা)", required: true, placeholder: "যেমন: HSC ICT সম্পূর্ণ গাইড" },
+        { name: "titleEn", label: "ইংরেজি নাম — ঐচ্ছিক", placeholder: "যেমন: HSC ICT MCQ Final Suggestion" },
         { name: "author", label: "লেখক / বিষয়", placeholder: "যেমন: Shahin Sir · অধ্যায় ১–৬" },
         { name: "price", label: "বিক্রির দাম (৳)", type: "number", min: 0, required: true },
         { name: "oldPrice", label: "আগের দাম (৳) — কাটা দাম দেখাতে", type: "number", min: 0 },
