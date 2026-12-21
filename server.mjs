@@ -1048,12 +1048,14 @@ const regPublic = (r) => ({ roll: r.roll, name: r.name, klass: r.klass, college:
 const SMS_FILE = path.join(DATA, "sms.json");
 let smsCfg = readJson(SMS_FILE, null) || { apiKey: "", senderId: "", enabled: false };
 const smsOn = () => !!(smsCfg.enabled && smsCfg.apiKey && smsCfg.senderId);
-const AUTO_SMS_KEYS = ["admission", "onlineLogin", "payment", "bookOrder", "birthday", "absence", "progress", "dues"];
+const AUTO_SMS_KEYS = ["admission", "onlineLogin", "payment", "bookOrder", "bookBooking", "bookDelivery", "birthday", "absence", "progress", "dues"];
 const AUTO_SMS_DEFS = {
  admission:{title:"ভর্তির ID ও PIN",event:"ভর্তি নিশ্চিত হলে",scoped:true,to:"original",tags:["প্রতিষ্ঠান","নাম","আইডি","PIN"],template:"{প্রতিষ্ঠান}: Admission complete. Student ID: {আইডি}, PIN: {PIN}. Use these to log in to the Student Panel. Do not share.",filter:"ID/PIN"},
  onlineLogin:{title:"অনলাইন কোর্সের লগইন",event:"নতুন অনলাইন লগইন PIN তৈরি হলে",scoped:false,to:"student",tags:["প্রতিষ্ঠান","নাম","মোবাইল","PIN"],template:"{প্রতিষ্ঠান}: Online course login - Mobile: {মোবাইল}, PIN: {PIN}. Do not share.",filter:"ID/PIN"},
  payment:{title:"পেমেন্টের রসিদ",event:"পেমেন্ট সেভ হলে",scoped:true,to:"both",tags:["প্রতিষ্ঠান","নাম","আইডি","টাকা","রসিদ","লিংক"],template:"{প্রতিষ্ঠান}\nWe received Tk {টাকা} for {নাম}'s fees.\nReceipt No. {রসিদ}\nDownload your receipt: {লিংক}",filter:"Payment"},
  bookOrder:{title:"বইয়ের অর্ডার",event:"ওয়েবসাইটে অর্ডার জমা হলে",scoped:false,to:"student",tags:["প্রতিষ্ঠান","নাম","অর্ডার","টাকা"],template:"{প্রতিষ্ঠান}: Order #{অর্ডার} received. Total Tk {টাকা}. We will call you to confirm.",filter:"Book"},
+ bookBooking:{title:"বই প্রি-বুকিং নিশ্চিতকরণ",event:"অ্যাডমিন প্রি-বুকিং সেভ করলে",scoped:false,to:"student",tags:["প্রতিষ্ঠান","নাম","আইডি","বুকিং","বই","পরিমাণ","মোট","জমা","বাকি","তারিখ"],template:"{প্রতিষ্ঠান}: {নাম}, book booking {বুকিং} confirmed. Books: {বই}. Total Tk {মোট}, paid Tk {জমা}, due Tk {বাকি}.",filter:"BookBooking"},
+ bookDelivery:{title:"বুকিংয়ের বই ডেলিভারি",event:"বুকিংয়ের বই দেওয়া / বিক্রি সম্পন্ন হলে",scoped:false,to:"student",tags:["প্রতিষ্ঠান","নাম","আইডি","বুকিং","বই","পরিমাণ","মোট","জমা","বাকি","তারিখ"],template:"{প্রতিষ্ঠান}: {নাম}, books for booking {বুকিং} delivered. Books: {বই}. Total Tk {মোট}, paid Tk {জমা}, due Tk {বাকি}.",filter:"BookDelivery"},
  birthday:{title:"জন্মদিনের শুভেচ্ছা",event:"জন্মদিনে একবার",scoped:true,to:"original",from:0,until:24,tags:["প্রতিষ্ঠান","নাম","আইডি"],template:"Happy Birthday, {নাম}!\n\nWishing you happiness, success, and a wonderful year ahead. Keep learning, keep smiling, and keep moving toward your dreams.\n\nBest wishes,\nMd Shahin Miah (Mentor-ICT)",filter:"Birthday"},
  absence:{title:"অনুপস্থিতির বার্তা",event:"হাজিরায় অনুপস্থিত থাকলে, প্রতিদিন",scoped:true,to:"guardian",from:19,until:22,tags:["প্রতিষ্ঠান","নাম","আইডি","তারিখ"],template:"সম্মানিত অভিভাবক, {নাম} আজ {তারিখ} ক্লাসে অনুপস্থিত ছিল। — Shahin Sir",filter:"Absent"},
  progress:{title:"মাসের অগ্রগতি",event:"মাসের শেষ দিন",scoped:true,to:"guardian",from:20,until:22,tags:["প্রতিষ্ঠান","নাম","আইডি","মোটক্লাস","উপস্থিত","অনুপস্থিত","মোটপড়া","পেরেছে","মোটকাজ","কাজকরেছে"],hiddenTags:["বাড়িরকাজ"],template:"সম্মানিত অভিভাবক, {নাম} এ মাসে মোট {মোটক্লাস}টি ক্লাসের মধ্যে {উপস্থিত}টিতে উপস্থিত ছিল, {মোটপড়া} দিনের মধ্যে {পেরেছে} দিন পড়া পেরেছে এবং {মোটকাজ}টি বাড়ির কাজের মধ্যে {কাজকরেছে}টি সম্পন্ন করেছে। — Shahin Sir",filter:"Monthly"},
@@ -1373,6 +1375,23 @@ function createBookBooking(b, persist = true) {
  const item={id:uid("bbk"),bookingNo:nextNo(db.bookBookings,"bookingNo",1000),studentId:student?.id || "",buyerType:student?"student":"outside",name,phone,lines:result.lines,total,advance,method:BOOK_METHODS.includes(b.method)?b.method:BOOK_METHODS[0],date:today(),note:str(b.note,300),status:"booked",createdAt:new Date().toISOString()};
  if(b.date){if(!/^\d{4}-\d{2}-\d{2}$/.test(b.date)||Number.isNaN(Date.parse(b.date)))return {error:"সঠিক তারিখ দিন"};item.date=b.date;}
  if(persist) db.bookBookings.push(item);return {item};
+}
+async function smsBookBooking(item,key,sale=null) {
+ if(!smsOn() || !autoSmsAllowed(key,null))return;
+ item.smsNotifications ||= {};
+ if(item.smsNotifications[key])return;
+ const student=item.studentId && db.students.find(s=>s.id===item.studentId);
+ const phone=[student?.phone,student?.guardianPhone,item.phone].map(phoneOf).find(n=>/^01\d{9}$/.test(n));
+ const record={at:new Date().toISOString(),phone:phone || "",status:"sending"};
+ item.smsNotifications[key]=record;
+ const paid=sale?(sale.payments || []).reduce((n,p)=>n+Number(p.amount || 0),0):item.advance;
+ const vars={"নাম":item.name,"আইডি":item.studentId || "","বুকিং":"B"+item.bookingNo,"বই":item.lines.map(l=>l.title+" x "+l.qty).join(", "),"পরিমাণ":item.lines.reduce((n,l)=>n+l.qty,0),"মোট":item.total,"জমা":paid,"বাকি":Math.max(0,item.total-paid),"তারিখ":item.date};
+ try {
+  saveDb();
+  if(!phone){record.status="failed";record.error="সঠিক মোবাইল নম্বর নেই";}
+  else {const result=await sendSms(phone,autoSmsText(key,student || item,vars),"বুকিং B"+item.bookingNo,key==="bookBooking"?"BookBooking":"BookDelivery",()=>autoSmsAllowed(key,null));record.status=result.status;record.ok=result.status==="submitted";}
+ }catch(error){record.status=error.smsStatus || "failed";record.error=error.message;}
+ try{saveDb();}catch(error){console.error("Booking SMS status:",error.message);}
 }
 function updateBookBooking(item,b) {
  const action=b.action;
@@ -4147,13 +4166,17 @@ async function api(req, res, url) {
   const bookingRoute=p.match(/^\/api\/admin\/books\/bookings(?:\/([\w-]+))?$/);
   if(bookingRoute && m==="POST") {
     const body=await readBody(req), backup=JSON.stringify({books:db.books,bookBookings:db.bookBookings,bookSales:db.bookSales});
+    let result;
     try {
       const item=bookingRoute[1] && db.bookBookings.find(x=>x.id===bookingRoute[1]);
       if(bookingRoute[1]&&!item)return send(res,404,{error:"বুকিং পাওয়া যায়নি"});
-      const result=item?updateBookBooking(item,body):createBookBooking(body);
+      result=item?updateBookBooking(item,body):createBookBooking(body);
       if(result.error)return send(res,400,result);
-      saveDb();return send(res,200,{ok:true,...result});
+      saveDb();
     } catch(error){Object.assign(db,JSON.parse(backup));throw error;}
+    if(!bookingRoute[1]) await smsBookBooking(result.item,"bookBooking");
+    else if(body.action==="deliver") await smsBookBooking(result.item,"bookDelivery",result.sale);
+    return send(res,200,{ok:true,...result});
   }
   if (p === "/api/admin/books/sale" && m === "POST") {
     const r = makeSale(await readBody(req));
