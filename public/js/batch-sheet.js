@@ -86,7 +86,8 @@
       return `<button type="button" class="bs-item bs-plain${selected ? " bs-on" : ""}" data-bs-value="">${esc(option.textContent)}${selected ? '<span class="bs-tick">✓</span>' : ""}</button>`;
     }
     const info = parse(option.textContent);
-    return `<button type="button" class="bs-item${selected ? " bs-on" : ""}${info.current ? " bs-cur" : ""}" data-bs-value="${esc(option.value)}"${option.disabled ? " disabled" : ""}>
+    const dayShade=/(?:শনি|শনিবার|Saturday|\bSat\b)/i.test(info.days)?" bs-saturday":/(?:রবি|রবিবার|Sunday|\bSun\b)/i.test(info.days)?" bs-sunday":"";
+    return `<button type="button" class="bs-item${dayShade}${selected ? " bs-on" : ""}${info.current ? " bs-cur" : ""}" data-bs-value="${esc(option.value)}"${option.disabled ? " disabled" : ""}>
       <span class="bs-code"><b>${esc(info.name)}</b>${info.current ? "<small>বর্তমান</small>" : ""}</span>
       <span class="bs-body">
         ${info.days ? `<span class="bs-days">${esc(info.days)}</span>` : ""}
