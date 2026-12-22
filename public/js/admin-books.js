@@ -9,7 +9,7 @@ window.SICBooks = function (X) {
   const KIND = { book: "বই", sheet: "শিট" };
   const ST_CLS = { new: "warn", confirmed: "", shipped: "gold", delivered: "ok", cancelled: "bad" };
   const blankSale = () => ({ buyerType: "student", studentId: "", name: "", phone: "", items: [{ bookId: "", qty: 1, price: "" }], discount: 0, free: false, paid: "", method: META().methods[0], date: U.today(), note: "" });
-  const S = { tab: "items", q: "", saleFilter: "all", saleQ: "", month: "", orderFilter: "open", sale: null, studentSession: "", studentBatch: "", studentQ: "" };
+  const S = { tab: "items", q: "", saleFilter: "all", saleQ: "", month: "", orderFilter: "open", bookingQ: "", sale: null, studentSession: "", studentBatch: "", studentQ: "" };
   let C = null, coverFile = null;
 
   const books = () => [...(DB().books || [])].sort((a, b) => Number(b.active !== false) - Number(a.active !== false) || (a.order || 0) - (b.order || 0) || String(a.title).localeCompare(String(b.title)));
@@ -41,6 +41,7 @@ window.SICBooks = function (X) {
       <div id="bkBody">${({ items: itemsHtml, sell: sellHtml, sales: salesHtml, orders: ordersHtml, stock: stockHtml, bookings: bookingsHtml }[S.tab] || itemsHtml)()}</div></div>`;
     C.querySelectorAll("table").forEach(table=>{const headers=[...table.querySelectorAll("thead th")].map(th=>th.textContent.trim());table.querySelectorAll("tbody tr").forEach(row=>[...row.cells].forEach((td,i)=>{if(td.colSpan===1 && headers[i])td.dataset.label=headers[i];}));});
     if (S.tab === "sell") { sumSale(); drawStudentSearch(); }
+    if (S.tab === "bookings") drawBookingSearch();
   }
 
 
@@ -60,9 +61,22 @@ window.SICBooks = function (X) {
       return sum;
     },{count:0,total:0,paid:0,due:0,open:0,delivered:0,cancelled:0,refundDue:0});
   }
+  function bookingMatches(b,query,student){
+    const search=window.SICStudentSearch;
+    const extra=["B"+b.bookingNo,String(b.bookingNo),b.studentId,...(b.lines||[]).map(l=>l.title)];
+    return search.match({...b,id:b.studentId||"",nameEn:student?.nameEn},query,extra)||!!student&&search.match(student,query,extra);
+  }
+  function drawBookingSearch(){
+    if(!C)return;const students=new Map((DB().students||[]).map(s=>[s.id,s]));
+    const matches=new Set((DB().bookBookings||[]).filter(b=>bookingMatches(b,S.bookingQ,students.get(b.studentId))).map(b=>b.id));
+    C.querySelectorAll('[data-booking-row]').forEach(row=>row.hidden=!matches.has(row.dataset.bookingRow));
+    const count=$("[data-booking-count]",C),empty=$("[data-booking-empty]",C);
+    if(count)count.textContent=bn(matches.size)+"টি বুকিং পাওয়া গেছে";
+    if(empty)empty.hidden=matches.size>0;
+  }
   function bookingsHtml(){
     const rows=[...(DB().bookBookings || [])].reverse(), totals=bookingTotals();
-    return `<section class="card bk-bookings"><div class="bk-head bk-booking-head"><h3>প্রি-বুকিং</h3><button type="button" class="btn gold bk-booking-new" data-new-booking><span aria-hidden="true">＋</span> নতুন বুকিং নিন</button></div><div class="bk-booking-totals"><div><small>মোট বুকিং মূল্য</small><b>${money(totals.total)}</b><span>${bn(totals.count)}টি বুকিং</span></div><div class="paid"><small>মোট জমা</small><b>${money(totals.paid)}</b><span>অগ্রিম ও ডেলিভারির জমাসহ</span></div><div class="due"><small>মোট বাকি</small><b>${money(totals.due)}</b><span>বাতিল বুকিং বাদে</span></div></div><p class="bk-booking-counts">চলমান ${bn(totals.open)}টি · দেওয়া হয়েছে ${bn(totals.delivered)}টি · বাতিল ${bn(totals.cancelled)}টি${totals.refundDue?` · অগ্রিম ফেরত বাকি ${money(totals.refundDue)}`:""}</p><p class="muted">বুকিংয়ে স্টক কমবে না। বই দেওয়ার সময় বিক্রি ও অগ্রিম সমন্বয় হবে।</p>${rows.length?rows.map(b=>`<article class="card" style="margin-top:12px;padding:16px"><div class="bk-head bk-booking-title"><h3>B${bn(b.bookingNo)} · ${esc(b.name)}</h3><span class="chip">${bookingStatus[b.status]}</span></div>${bookingInfo(b)}${b.note?`<p>${esc(b.note)}</p>`:""}<div class="toolbar bk-booking-actions"><button type="button" class="btn line" data-booking-print="${b.id}">বুকিং স্লিপ</button>${b.status!=="cancelled"?`<button type="button" class="btn line" data-booking-sms="${b.id}">SMS পাঠান</button>`:""}${!["delivered","cancelled"].includes(b.status)?`<button type="button" class="btn line" data-booking-edit="${b.id}">✎ সম্পাদনা</button>${b.status!=="ready"?`<button type="button" class="btn line" data-booking-action="ready" data-booking-id="${b.id}">বই প্রস্তুত</button>`:""}<button type="button" class="btn gold" data-booking-deliver="${b.id}">বই দিন / বিক্রি করুন</button><button type="button" class="btn line danger" data-booking-action="cancel" data-booking-id="${b.id}">বাতিল</button>`:b.status==="cancelled"&&b.advance&&!b.refundedAt?`<button type="button" class="btn line" data-booking-action="refund" data-booking-id="${b.id}">অগ্রিম ফেরত দিয়েছি</button>`:""}</div>${b.editHistory?.length?`<details style="margin-top:12px"><summary>সংশোধনের ইতিহাস (${bn(b.editHistory.length)})</summary>${b.editHistory.map(h=>`<p>${esc(when(h.at))} · ${esc(h.reason)}<br>আগে: ${esc(linesText(h.before.lines))} · মোট ${money(h.before.total)} · জমা ${money(h.before.advance)}<br>পরে: ${esc(linesText(h.after.lines))} · মোট ${money(h.after.total)} · জমা ${money(h.after.advance)}</p>`).join("")}</details>`:""}</article>`).join(""):"<p class='empty'>কোনো প্রি-বুকিং নেই।</p>"}</section>`;
+    return `<section class="card bk-bookings"><div class="bk-head bk-booking-head"><h3>প্রি-বুকিং</h3><button type="button" class="btn gold bk-booking-new" data-new-booking><span aria-hidden="true">＋</span> নতুন বুকিং নিন</button></div><div class="bk-booking-list-search"><label>বুকিং খুঁজুন<input type="search" data-booking-query value="${esc(S.bookingQ)}" placeholder="আইডি, নাম, মোবাইল বা বুকিং নম্বর" autocomplete="off"></label><button type="button" class="btn line" data-booking-clear>সার্চ মুছুন</button><small data-booking-count role="status"></small></div><p class="empty" data-booking-empty hidden>কোনো বুকিং পাওয়া যায়নি।</p><div class="bk-booking-totals"><div><small>মোট বুকিং মূল্য</small><b>${money(totals.total)}</b><span>${bn(totals.count)}টি বুকিং</span></div><div class="paid"><small>মোট জমা</small><b>${money(totals.paid)}</b><span>অগ্রিম ও ডেলিভারির জমাসহ</span></div><div class="due"><small>মোট বাকি</small><b>${money(totals.due)}</b><span>বাতিল বুকিং বাদে</span></div></div><p class="bk-booking-counts">চলমান ${bn(totals.open)}টি · দেওয়া হয়েছে ${bn(totals.delivered)}টি · বাতিল ${bn(totals.cancelled)}টি${totals.refundDue?` · অগ্রিম ফেরত বাকি ${money(totals.refundDue)}`:""}</p><p class="muted">বুকিংয়ে স্টক কমবে না। বই দেওয়ার সময় বিক্রি ও অগ্রিম সমন্বয় হবে।</p>${rows.length?rows.map(b=>`<article class="card bk-booking-row" data-booking-row="${esc(b.id)}" style="margin-top:12px;padding:16px"><div class="bk-head bk-booking-title"><h3>B${bn(b.bookingNo)} · ${esc(b.name)}</h3><span class="chip">${bookingStatus[b.status]}</span></div>${bookingInfo(b)}${b.note?`<p>${esc(b.note)}</p>`:""}<div class="toolbar bk-booking-actions"><button type="button" class="btn line" data-booking-print="${b.id}">বুকিং স্লিপ</button>${b.status!=="cancelled"?`<button type="button" class="btn line" data-booking-sms="${b.id}">SMS পাঠান</button>`:""}${!["delivered","cancelled"].includes(b.status)?`<button type="button" class="btn line" data-booking-edit="${b.id}">✎ সম্পাদনা</button>${b.status!=="ready"?`<button type="button" class="btn line" data-booking-action="ready" data-booking-id="${b.id}">বই প্রস্তুত</button>`:""}<button type="button" class="btn gold" data-booking-deliver="${b.id}">বই দিন / বিক্রি করুন</button><button type="button" class="btn line danger" data-booking-action="cancel" data-booking-id="${b.id}">বাতিল</button>`:b.status==="cancelled"&&b.advance&&!b.refundedAt?`<button type="button" class="btn line" data-booking-action="refund" data-booking-id="${b.id}">অগ্রিম ফেরত দিয়েছি</button>`:""}</div>${b.editHistory?.length?`<details style="margin-top:12px"><summary>সংশোধনের ইতিহাস (${bn(b.editHistory.length)})</summary>${b.editHistory.map(h=>`<p>${esc(when(h.at))} · ${esc(h.reason)}<br>আগে: ${esc(linesText(h.before.lines))} · মোট ${money(h.before.total)} · জমা ${money(h.before.advance)}<br>পরে: ${esc(linesText(h.after.lines))} · মোট ${money(h.after.total)} · জমা ${money(h.after.advance)}</p>`).join("")}</details>`:""}</article>`).join(""):"<p class='empty'>কোনো প্রি-বুকিং নেই।</p>"}</section>`;
   }
   function previousBookOrders(studentId,bookId,excludeId=""){
     if(!studentId || !bookId)return [];
@@ -387,6 +401,7 @@ window.SICBooks = function (X) {
       return api("/api/admin/books/bookings/"+b.id,{body:{action:"resendSms"}}).then(async r=>{await X.load();render();const info=r.item.smsNotifications?.[b.status==="delivered"?"bookDelivery":"bookBooking"];toast(info?.ok?"SMS গেটওয়ে গ্রহণ করেছে":info?.error || "SMS পাঠানোর ফল নিশ্চিত নয়",!info?.ok);}).catch(error=>{el.disabled=false;toast(error.message,true);});
     }
     if (t("[data-new-booking]")) return bookingForm();
+    if(t("[data-booking-clear]")){S.bookingQ="";const input=$("[data-booking-query]",C);if(input){input.value="";input.focus();}drawBookingSearch();return;}
     if ((el=t("[data-booking-edit]"))) return bookingForm((DB().bookBookings || []).find(b=>b.id===el.dataset.bookingEdit));
     if ((el=t("[data-booking-print]"))) return bookingPrint((DB().bookBookings || []).find(b=>b.id===el.dataset.bookingPrint));
     if ((el=t("[data-booking-deliver]"))) return deliverBooking((DB().bookBookings || []).find(b=>b.id===el.dataset.bookingDeliver));
