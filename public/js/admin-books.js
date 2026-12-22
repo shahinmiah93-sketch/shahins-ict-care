@@ -143,7 +143,7 @@ window.SICBooks = function (X) {
   // ---------- বই ও শিট ----------
   function itemsHtml() {
     const q = S.q.trim().toLowerCase(), L = books().filter((b) => !q || `${b.title} ${b.titleEn || ""} ${b.author}`.toLowerCase().includes(q));
-    return `<section class="card"><div class="bk-head"><h3>বই ও শিটের তালিকা</h3><input type="search" data-q value="${esc(S.q)}" placeholder="নাম দিয়ে খুঁজুন"><button type="button" class="btn gold" data-new>＋ নতুন বই / শিট</button></div>
+    return `<section class="card"><div class="bk-head bk-catalogue-toolbar"><h3>বই ও শিটের তালিকা</h3><input type="search" data-q value="${esc(S.q)}" placeholder="নাম দিয়ে খুঁজুন"><button type="button" class="btn gold" data-new>＋ নতুন বই / শিট</button></div>
       ${L.length ? `<div class="tbl-wrap"><table class="exam-entry-table bk-tbl bk-items"><thead><tr><th>বই / শিট</th><th class="num">দাম</th><th class="num">স্টকে</th><th class="num">বিক্রি</th><th>ওয়েবসাইটে</th><th></th></tr></thead><tbody>
       ${L.map((b) => `<tr class="${b.active === false ? "bk-off" : ""}"><td><div class="bk-item">${cover(b) ? `<img src="${cover(b)}" alt="">` : `<span class="bk-ph">${b.kind === "sheet" ? "📄" : "📘"}</span>`}<span><b>${esc(b.title)}</b>${b.titleEn?`<small lang="en">${esc(b.titleEn)}</small>`:""}<small>${KIND[b.kind] || "বই"}${b.author ? " · " + esc(b.author) : ""}${b.active === false ? " · বন্ধ" : ""}</small></span></div></td>
         <td class="num"><div class="bk-cell-value">${money(offerPrice(b))}${b.orderStage==="preorder"?`<small>প্রি-অর্ডার · নিয়মিত ${money(b.price)}</small>`:""}${b.oldPrice > b.price ? `<small><s>${money(b.oldPrice)}</s></small>` : ""}</div></td>
