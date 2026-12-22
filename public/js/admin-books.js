@@ -435,6 +435,7 @@ window.SICBooks = function (X) {
   }
   function onInput(e) {
     const d = e.target.dataset;
+    if ("bookingQuery" in d) {S.bookingQ=e.target.value;drawBookingSearch();return;}
     if ("q" in d) { S.q = e.target.value; const pos = e.target.selectionStart; render(); const i = $("[data-q]", C); i.focus(); i.selectionStart = i.selectionEnd = pos; return; }
     if ("saleq" in d) { S.saleQ = e.target.value; const pos = e.target.selectionStart; render(); const i = $("[data-saleq]", C); i.focus(); i.selectionStart = i.selectionEnd = pos; return; }
     if (!S.sale) return;
