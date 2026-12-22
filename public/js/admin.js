@@ -1935,7 +1935,7 @@ ${list.map(receiptHtml).join("")}
         <a class="btn gold" id="sdNewAdmission" href="${mode === "online" ? "#onlineApps" : "#admission"}">＋ ${mode === "online" ? "অনলাইন " : "নতুন "}ভর্তি</a>
         <button type="button" class="btn line" id="reviewStudentPhotos"${DB.students.some(s => scopeIds.has(s.id) && s.pendingPhoto) ? "" : " hidden"}>ছবি অনুমোদন (${bn(DB.students.filter(s => scopeIds.has(s.id) && s.pendingPhoto).length)})</button>
         <button type="button" class="btn line" id="reviewStudentProfiles">তথ্য সংশোধন (${bn(DB.students.filter(s => scopeIds.has(s.id) && s.pendingProfile).length)})</button>
-        <button class="btn line" id="csv">↓ Excel</button>
+        <button type="button" class="btn line" id="pauseUnattended"${mode!=="offline"?" hidden":""}>হাজিরাহীন শিক্ষার্থী নিষ্ক্রিয়</button><button class="btn line" id="csv">↓ Excel</button>
         <button class="btn line" id="cards">আইডি কার্ড</button>
         <button class="btn line" id="loginSlips" title="A4 পাতায় ১০টি করে নাম, রোল ও PIN-এর স্লিপ">↓ লগইন স্লিপ PDF</button>
         <button class="btn line" id="smsAll">📩 সবাইকে আইডি ও PIN পাঠান</button>
@@ -1987,6 +1987,12 @@ ${list.map(receiptHtml).join("")}
       draw();
     };
     drawBatchSel(preBatch); rememberAndDraw();
+    $("#pauseUnattended").onclick=async()=>{
+      const session=$("#fse").value,courseId=$("#fm").value,date=new Date(U.today()+"T12:00:00");date.setDate(date.getDate()-1);const cutoff=date.toLocaleDateString("en-CA");
+      try{const preview=await api("/api/admin/students/pause-unattended",{body:{action:"preview",session,courseId,cutoff}});if(!preview.items.length)return toast("নিষ্ক্রিয় করার মতো হাজিরাহীন শিক্ষার্থী নেই");
+        openForm({title:"হাজিরাহীন শিক্ষার্থী নিষ্ক্রিয়",saveText:"নিষ্ক্রিয় করুন",fields:[{type:"html",html:`<div class="wide"><p><b>${bn(preview.items.length)} জন</b> · ${esc(session)} · ${U.date(cutoff)} পর্যন্ত একদিনও উপস্থিতি নেই। আজ থেকে পড়া বন্ধ থাকবে; পরে আবার চালু করা যাবে।</p><ul style="max-height:260px;overflow:auto">${preview.items.map(s=>`<li>${esc(s.id)} · ${esc(s.name)}</li>`).join('')}</ul></div>`},{name:"reason",label:"কারণ",wide:true}],values:{reason:"একদিনও উপস্থিতির রেকর্ড নেই — "+cutoff+" পর্যন্ত যাচাই"},onSave:async d=>{const r=await api("/api/admin/students/pause-unattended",{body:{action:"apply",session,courseId,cutoff,studentIds:preview.items.map(s=>s.id),reason:d.reason}});await load();route();toast(bn(r.count)+" জন শিক্ষার্থী নিষ্ক্রিয় করা হয়েছে");}});
+      }catch(error){toast(error.message,true);}
+    };
     $("#fse").onchange = () => { drawBatchSel(); rememberAndDraw(); };
     $("#q").addEventListener("input", () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { if (!c.isConnected) return; visibleLimit = 50; draw(); }, 160); });
     ["fm", "fs"].forEach((id) => $("#" + id).addEventListener("input", () => { visibleLimit = 50; draw(); }));

@@ -890,6 +890,15 @@ function batchPublicTag(batch, date = today()) {
   if (days >= 0 && days < 45) return "নতুন ব্যাচ";
   return /নতুন/.test(batch.tag || "") ? "" : batch.tag || "";
 }
+function unattendedRegularStudents(session,courseId,cutoff){
+ const course=db.courses.find(c=>c.id===courseId);
+ if(!course || course.feeType!=="monthly" || !/রেগুলার/.test(course.name||""))throw Error("রেগুলার ব্যাচ মডিউল বেছে নিন");
+ if(!db.sessions.some(s=>s.name===session))throw Error("সেশন বেছে নিন");
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(cutoff)||cutoff>=today())throw Error("গতকাল বা আগের তারিখ দিন");
+ const present=new Set(Object.values(db.attendance||{}).flatMap(m=>Object.entries(m).filter(([,v])=>v==="P").map(([id])=>id)));
+ const enrolled=new Set(db.enrollments.filter(e=>e.courseId===courseId&&e.status==="active"&&(!e.endDate||e.endDate>=today())&&(!e.startDate||e.startDate<=cutoff)).map(e=>e.studentId));
+ return db.students.filter(s=>s.session===session&&s.status!=="inactive"&&enrolled.has(s.id)&&!present.has(s.id)&&!(s.pauses||[]).some(p=>!p.to));
+}
 function attendanceFor(sid) {
   const list = [];
   for (const [key, marks] of Object.entries(db.attendance)) if (marks[sid]) list.push({ date: key.split("|")[0], status: marks[sid] });
@@ -4345,6 +4354,16 @@ async function api(req, res, url) {
   // ট্যালেন্ট হান্ট: অফলাইন ব্যাচের শিক্ষার্থীদের এক ক্লিকে রেজিস্ট্রেশন (আগে থেকে থাকলে বাদ)
   // শিক্ষার্থীর পড়া বন্ধ রাখা / আবার চালু — কবে থেকে, কেন (ইতিহাস থাকে), বন্ধের মাসগুলোতে মাসিক ফি ধরা হয় না
   // আজ নিষ্ক্রিয় করলে মোট বকেয়া কত থেকে কত হবে (পেমেন্ট ফর্মে সেভের আগে দেখানোর জন্য; ডেটা বদলায় না)
+  if(p==="/api/admin/students/pause-unattended" && m==="POST"){
+    const b=await readBody(req);let list;try{list=unattendedRegularStudents(str(b.session,40),str(b.courseId,80),str(b.cutoff,10));}catch(error){return send(res,400,{error:error.message});}
+    if(b.action==="preview")return send(res,200,{items:list.map(s=>({id:s.id,name:s.name,batchId:s.batchId})),date:today()});
+    if(b.action!=="apply"||!Array.isArray(b.studentIds)||!b.studentIds.length)return send(res,400,{error:"আগে তালিকা যাচাই করুন"});
+    const ids=[...new Set(b.studentIds.map(String))],eligible=new Set(list.map(s=>s.id));
+    if(ids.some(id=>!eligible.has(id)))return send(res,409,{error:"তালিকা বদলেছে। আবার যাচাই করুন"});
+    const reason=str(b.reason,300)||"একদিনও উপস্থিতির রেকর্ড নেই — "+str(b.cutoff,10)+" পর্যন্ত যাচাই";
+    for(const id of ids){const s=db.students.find(s=>s.id===id);s.pauses ||= [];s.pauses.push({from:today(),to:"",reason});s.status="inactive";s.updatedAt=new Date().toISOString();}
+    saveDb();return send(res,200,{ok:true,count:ids.length,studentIds:ids,date:today()});
+  }
   const spp = p.match(/^\/api\/admin\/students\/([\w-]+)\/pause-preview$/);
   if (spp && m === "GET") {
     const i = db.students.findIndex((x) => x.id === spp[1]);
