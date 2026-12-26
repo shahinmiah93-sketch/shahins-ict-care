@@ -259,8 +259,8 @@ window.SICBooks = function (X) {
       <div class="bk-pay">
         <label class="sms-check"><input type="checkbox" data-s="free"${s.free ? " checked" : ""}> 🎁 ফ্রি দিন (টাকা লাগবে না, স্টক কমবে)</label>
         <div class="bk-row">
+          <label class="sms-f">এখন জমা (৳)<input type="number" min="0" data-s="paid" value="${esc(s.paid === "" ? calc().paid : s.paid)}" placeholder="জমার পরিমাণ"${s.free ? " disabled" : ""}></label>
           <label class="sms-f">ছাড় (৳)<input type="number" min="0" data-s="discount" value="${esc(s.discount)}"${s.free ? " disabled" : ""}></label>
-          <label class="sms-f">এখন জমা (৳)<input type="number" min="0" data-s="paid" value="${esc(s.paid)}" placeholder="পুরোটা"${s.free ? " disabled" : ""}></label>
           <label class="sms-f">মাধ্যম<select data-s="method">${X.opt(META().methods.map((m) => [m, m]), s.method)}</select></label>
           <label class="sms-f">তারিখ<input type="date" data-s="date" value="${esc(s.date)}"></label>
         </div>
@@ -279,6 +279,8 @@ window.SICBooks = function (X) {
   function sumSale() {
     const el = $("#bkSum", C); if (!el || !S.sale) return;
     const c = calc();
+    const paidInput = $('[data-s="paid"]', C);
+    if (paidInput && S.sale.paid === "" && document.activeElement !== paidInput) paidInput.value = c.paid;
     c.lines.forEach((l, i) => { const td = $("#bkLt" + i, C); if (td) td.textContent = l.b ? money(l.qty * l.price) : "—"; });
     el.innerHTML = `<span>মোট <b>${money(c.subtotal)}</b></span>${c.discount ? `<span>ছাড় <b>− ${money(c.discount)}</b></span>` : ""}<span class="bk-total">দিতে হবে <b>${money(c.total)}</b></span><span>জমা <b>${money(c.paid)}</b></span><span class="${c.due ? "bk-low" : ""}">বাকি <b>${money(c.due)}</b></span>${S.sale.free ? '<span class="chip ok">🎁 ফ্রি</span>' : ""}`;
   }
