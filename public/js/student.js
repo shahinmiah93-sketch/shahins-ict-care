@@ -431,7 +431,7 @@ ${inner}
     att() {
       const now = new Date();
       const closures = D.attendanceClosures || [];
-      const closedOn = date => closures.find(c => c.from <= date && date <= c.to);
+      const closedOn = date => closures.find(c => c.dates ? c.dates.includes(date) : c.from <= date && date <= c.to);
       const months = [...new Set([now.toLocaleDateString("en-CA").slice(0, 7), ...D.attendance.map((a) => a.date.slice(0, 7)), ...closures.flatMap(c => [c.from.slice(0,7), c.to.slice(0,7)])])].sort().reverse();
       const m = TABS._month || months[0];
       const [y, mo] = m.split("-").map(Number);
@@ -446,7 +446,7 @@ ${inner}
         <div class="cal">${["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র", "শনি"].map((d) => `<div class="h">${d}</div>`).join("")}
           ${"<div></div>".repeat(first)}
           ${Array.from({ length: days }, (_, i) => { const d = i + 1, ds = `${m}-${String(d).padStart(2, "0")}`; const closed = !map[d] && closedOn(ds); return `<div class="d ${map[d] || (closed ? "closed" : "")}${ds === todayStr ? " today" : ""}" title="${esc(closed ? "বন্ধ" + (closed.reason ? " — " + closed.reason : "") : map[d] ? STATUS[map[d]] : "")}">${bn(d)}${closed ? '<small>বন্ধ</small>' : ""}</div>`; }).join("")}
-        </div>${closures.filter(c => c.from <= m + "-31" && c.to >= m + "-01").map(c => `<p class="cal-closure-note"><b>বন্ধ: ${U.date(c.from)}${c.to !== c.from ? " – " + U.date(c.to) : ""}</b>${c.reason ? " · " + esc(c.reason) : ""}</p>`).join("")}</div>`;
+        </div>${closures.filter(c => c.from <= m + "-31" && c.to >= m + "-01").map(c => `<p class="cal-closure-note"><b>বন্ধ: ${c.dates ? c.dates.filter(d=>d.startsWith(m)).map(d=>U.date(d)).join(" · ") : U.date(c.from)+(c.to!==c.from?" – "+U.date(c.to):"")}</b>${c.reason ? " · " + esc(c.reason) : ""}</p>`).join("")}</div>`;
     },
     books() {
       const account = D.books || { total:0, paid:0, balance:0, items:[] };
@@ -581,7 +581,7 @@ ${AS && EMBED ? '<button type="button" class="btn fee-action-print" data-as-prev
   function closureNotices() {
     const today = U.today();
     return (D.closures || []).filter((c) => c.to >= today).map((c) => {
-      const date = c.from === c.to
+      const date = c.dates ? c.dates.map(d=>U.dateWithWeekday(d)).join(" · ") : c.from === c.to
         ? U.dateWithWeekday(c.from)
         : `${U.dateWithWeekday(c.from)} থেকে ${U.dateWithWeekday(c.to)}`;
       const active = c.from <= today;

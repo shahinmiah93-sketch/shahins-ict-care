@@ -650,6 +650,16 @@ const monthsBetween = (from, to) => {
 // ব্যাচের দিন ("শনি, সোম, বুধ") → সপ্তাহের দিন নম্বর (রবি=0 … শনি=6)
 const WEEKDAYS = [[0, /রবি|sun/i], [1, /সোম|mon/i], [2, /মঙ্গল|tue/i], [3, /বুধ|wed/i], [4, /বৃহস্পতি|thu/i], [5, /শুক্র|fri/i], [6, /শনি|sat/i]];
 const classWeekdays = (days) => WEEKDAYS.filter(([, re]) => re.test(String(days || ""))).map(([d]) => d);
+function studentBatchClosures(student){
+  const batch=db.batches.find(b=>b.id===student.batchId),weekdays=classWeekdays(batch?.days);
+  if(!weekdays.length)return [];
+  return db.closures.filter(c=>(c.batchIds||[]).includes(student.batchId)&&(!c.noticeFrom||c.noticeFrom<=today())).flatMap(c=>{
+    const dates=[];const end=new Date(c.to+"T12:00:00"),day=new Date(c.from+"T12:00:00");
+    if(!Number.isFinite(+end)||!Number.isFinite(+day))return [];
+    for(;day<=end;day.setDate(day.getDate()+1))if(weekdays.includes(day.getDay()))dates.push(day.toLocaleDateString("en-CA"));
+    return dates.length?[{from:dates[0],to:dates[dates.length-1],dates,reason:c.reason}]:[];
+  }).sort((a,b)=>a.from.localeCompare(b.from));
+}
 // ভর্তির মাসে ব্যাচের মোট ক্লাস কয়টা, আর শুরুর তারিখ থেকে মাস শেষ পর্যন্ত কয়টা পাবে
 function firstMonthClasses(days, startDate) {
   const wd = classWeekdays(days);
@@ -3412,9 +3422,9 @@ async function api(req, res, url) {
       homework: db.homework.filter((h) => !(h.disabledBatches || []).includes(s.batchId) && h.session === s.session && (!(h.batchIds || []).length || h.batchIds.includes(s.batchId)))
         .map(({ id, kind, title, details, subject, chapter, givenDate, dueDate, checks }) => ({ id, kind, title, details, subject, chapter, givenDate, dueDate, status: (checks || {})[s.id] || "" }))
         .sort((a, b) => (b.dueDate || b.givenDate).localeCompare(a.dueDate || a.givenDate)).slice(0, 60),
-      attendanceClosures: db.closures.filter((c) => (c.batchIds || []).includes(s.batchId) && (!c.noticeFrom || c.noticeFrom <= today())).map(({ from, to, reason }) => ({ from, to, reason })),
+      attendanceClosures: studentBatchClosures(s),
       // নিজের ব্যাচের চলমান / সামনের বন্ধ (ছুটি)
-      closures: db.closures.filter((c) => (c.batchIds || []).includes(s.batchId) && c.to >= today() && (!c.noticeFrom || c.noticeFrom <= today())).map(({ from, to, reason }) => ({ from, to, reason })).sort((a, b) => a.from.localeCompare(b.from)),
+      closures: studentBatchClosures(s).filter(c=>c.to>=today()),
       myRating: (({ stars, comment } = {}) => (stars ? { stars, comment } : null))(db.ratings.find((r) => r.studentId === s.id)),
       // ভর্তি থাকা মডিউলের রেকর্ড ক্লাস (ক্রম অনুযায়ী) — YouTube আইডি বা নিজের সার্ভারের ভিডিও
       // মেয়াদ শেষ হলে সেই মডিউলের ক্লাসের তালিকা পাঠানো হয় না (locked) — শুধু মেয়াদের তথ্য
