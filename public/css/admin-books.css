@@ -94,3 +94,11 @@
 
 /* Keep sale line values directly below their column headings. */
 @media(min-width:701px){.bk-page .bk-lines{width:100%;table-layout:fixed}.bk-page .bk-lines th,.bk-page .bk-lines td{vertical-align:middle;padding:12px 10px;text-align:center}.bk-page .bk-lines th:first-child,.bk-page .bk-lines td:first-child{width:46%;text-align:left}.bk-page .bk-lines th:last-child,.bk-page .bk-lines td:last-child{width:42px;padding-left:4px;padding-right:4px}.bk-page .bk-lines .bk-num{display:block;width:90px;max-width:100%;min-width:0;height:44px;margin:0 auto;text-align:center}.bk-page .bk-lines select{height:46px;min-width:0}.bk-page .bk-lines td.num{font-variant-numeric:tabular-nums}}
+
+/* Consistent type and spacing in the sale payment summary. */
+.bk-page #bkSum{display:flex;align-items:stretch;flex-wrap:wrap;gap:0;padding:14px 8px;background:#f2f9f5;border-color:#d1e4db;border-radius:12px}
+.bk-page #bkSum>span{display:flex;align-items:center;justify-content:center;gap:8px;flex:1 1 130px;min-width:0;padding:8px 14px;font-size:14px;line-height:1.6;color:#526b61}
+.bk-page #bkSum>span+span{border-left:1px solid #d7e7de}
+.bk-page #bkSum b,.bk-page #bkSum .bk-total b{display:inline;margin:0;font-size:18px;line-height:1.6;font-weight:700;color:#145744;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bk-page #bkSum .bk-low b{color:#b63246}
+@media(max-width:700px){.bk-page #bkSum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px;gap:0}.bk-page #bkSum>span{flex-direction:column;gap:3px;padding:10px 6px;font-size:14px;border:0}.bk-page #bkSum>span+span{border-left:0}.bk-page #bkSum>span:last-child:nth-child(odd){grid-column:1/-1}.bk-page #bkSum b{font-size:18px}}
