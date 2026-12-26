@@ -380,7 +380,7 @@ window.U = {
       .pg{max-width:200mm;margin:14px auto;background:#fff;padding:8mm;box-shadow:0 4px 18px rgba(0,0,0,.08)}
       h1,h2{font-family:"Hind Siliguri","Nirmala UI",sans-serif;margin:0;color:#0b2e28}h1{font-size:20px}h3{color:#0b2e28}
       table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12.5px}th,td{border:1px solid #d6e3de;padding:6px 9px;text-align:left}
-      th{background:#1f6b52;color:#fff;font-weight:700}tbody tr:nth-child(even) td{background:#f5f9f7}thead{display:table-header-group}tr{break-inside:avoid}
+      th{background:#1f6b52;color:#fff;font-weight:700;text-align:center;vertical-align:middle}tbody tr:nth-child(even) td{background:#f5f9f7}thead{display:table-header-group}tr{break-inside:avoid}
       .r{text-align:right}.big{font-size:22px;font-weight:700}
       .sign{display:flex;justify-content:space-between;gap:12mm;margin-top:16mm}.sign span{flex:0 0 52mm;border-top:1.2px solid #1d2b28;padding-top:1.5mm;text-align:center;font-weight:600}
       .card{width:54mm;height:85.6mm;border:1px solid #ccc;border-radius:10px;overflow:hidden;text-align:center;display:inline-block;vertical-align:top;margin:6px;font-size:11px}
@@ -414,7 +414,7 @@ window.U = {
       .dh-l{justify-self:end;width:36mm;max-height:24mm;object-fit:contain}.dh-s{margin:-1mm 0 4mm;font-weight:600;color:#33433f}
       .dft{text-align:center;font-size:10px;color:#7b8884;margin-top:6mm;border-top:1px dashed #d4dcd8;padding-top:2mm}`;
   },
-  PRINT_BAR_CSS: `.pbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px;background:#0b3b36;box-shadow:0 4px 14px rgba(0,0,0,.3);font-family:'Hind Siliguri','Nirmala UI',sans-serif}
+  PRINT_BAR_CSS: `table th{text-align:center!important;vertical-align:middle!important}.pbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px;background:#0b3b36;box-shadow:0 4px 14px rgba(0,0,0,.3);font-family:'Hind Siliguri','Nirmala UI',sans-serif}
     .pbar b{color:#f3c55d;margin-right:10px}.pbar button{font:700 15px 'Hind Siliguri','Nirmala UI',sans-serif;padding:8px 22px;border-radius:999px;border:0;cursor:pointer;background:linear-gradient(180deg,#ffe6a8,#d9a441);color:#2b1c00}
     .pbar button.x{background:rgba(255,255,255,.12);color:#fff}
     @media print{.pbar{display:none!important}}`,
