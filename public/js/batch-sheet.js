@@ -31,6 +31,11 @@
     const key = (option ? option.value + "|" + option.textContent : "") + select.disabled;
     if (button._key === key) return;
     button._key = key;
+    if (select.hasAttribute("data-book-picker")) {
+      button.classList.add("bs-book-field");
+      button.innerHTML = `<span>${esc(option ? option.textContent : "বই বেছে নিন")}</span><i aria-hidden="true">⌄</i>`;
+      return;
+    }
     button.innerHTML = info
       ? `<span class="bs-main"><b>${esc(info.name)}</b>${info.current ? '<em class="bs-now">বর্তমান</em>' : ""}</span>
          <small>${esc([info.days, info.time].filter(Boolean).join(" · "))}</small><i aria-hidden="true">⌄</i>`
@@ -56,7 +61,7 @@
       } else rows.push(item(node, select));
     }
     const overlay = document.createElement("div");
-    overlay.className = "bs-overlay";
+    overlay.className = "bs-overlay" + (select.hasAttribute("data-book-picker") ? " bs-book-picker" : "");
     overlay._select = select;
     overlay.innerHTML = `<div class="bs-sheet" role="dialog" aria-modal="true" aria-label="${esc(titleOf(select))}">
       <div class="bs-head"><span class="bs-grip"></span><h3>${esc(titleOf(select))}</h3><button type="button" class="bs-x" aria-label="বন্ধ করুন">✕</button></div>
@@ -82,6 +87,10 @@
 
   const item = (option, select) => {
     const selected = option.value === select.value;
+    if (select.hasAttribute("data-book-picker") && option.value) {
+      const text=option.textContent.replace(/\s*\((?:বই|শিট)\)/, "").replace(/\s*—\s*স্টক নেই$/, "");
+      return `<button type="button" class="bs-item bs-book-item${selected ? " bs-on" : ""}" data-bs-value="${esc(option.value)}"${option.disabled ? " disabled" : ""}><span><b>${esc(text)}</b><small>${option.disabled ? "স্টক নেই" : "স্টকে আছে"}</small></span><span class="bs-tick">${selected ? "✓" : ""}</span></button>`;
+    }
     if (!option.value) {
       return `<button type="button" class="bs-item bs-plain${selected ? " bs-on" : ""}" data-bs-value="">${esc(option.textContent)}${selected ? '<span class="bs-tick">✓</span>' : ""}</button>`;
     }
