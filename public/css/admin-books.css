@@ -91,3 +91,6 @@
 .bk-page .bk-sales-filters button.on{background:#15634f;color:#fff;border-color:#15634f;box-shadow:0 3px 8px #15634f24}
 .bk-page .bk-sales-filters button:focus-visible{outline:3px solid #9ed5be;outline-offset:2px}
 @media(max-width:700px){.bk-page .bk-sales-toolbar{grid-template-columns:minmax(0,1fr);gap:12px}.bk-page .bk-sales-toolbar input{font-size:16px}.bk-page .bk-sales-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bk-page .bk-sales-filters button{width:100%;min-width:0;min-height:44px}.bk-page .bk-sales-filters button:first-child{grid-column:1/-1}.bk-page .bk-sales-filters button:last-child:nth-child(odd){grid-column:auto}}
+
+/* Keep sale line values directly below their column headings. */
+@media(min-width:701px){.bk-page .bk-lines{width:100%;table-layout:fixed}.bk-page .bk-lines th,.bk-page .bk-lines td{vertical-align:middle;padding:12px 10px;text-align:center}.bk-page .bk-lines th:first-child,.bk-page .bk-lines td:first-child{width:46%;text-align:left}.bk-page .bk-lines th:last-child,.bk-page .bk-lines td:last-child{width:42px;padding-left:4px;padding-right:4px}.bk-page .bk-lines .bk-num{display:block;width:90px;max-width:100%;min-width:0;height:44px;margin:0 auto;text-align:center}.bk-page .bk-lines select{height:46px;min-width:0}.bk-page .bk-lines td.num{font-variant-numeric:tabular-nums}}
