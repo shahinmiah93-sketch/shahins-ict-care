@@ -1170,3 +1170,5 @@ body.home{--muted:#a1a1aa;--line:rgba(255,255,255,.1);background:#070707;color:#
 #achievers{scroll-margin-top:84px}
 
 #batches .bt-tile{position:relative}#batches .bt-top-badge{position:absolute;top:9px;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding:4px 12px;border-radius:999px;background:linear-gradient(135deg,#fff3bf,#ffd66b);border:1px solid #ffe7a3;color:#513106;font:700 11px/1.2 var(--sans);box-shadow:0 3px 10px #11264c30}#batches .bt-tile:has(.bt-top-badge)>b{transform:translateY(7px)}#batches .bt-tile:has(.bt-top-badge)>small{transform:translateY(7px)}
+
+.hero-site-name{margin:14px 0 8px;font-family:var(--sans);font-size:18px;font-weight:700;line-height:1.5;color:#f4d58b}.hero-site-name span{display:block;font-size:14px;font-weight:500;color:#c5ddd7}@media(max-width:600px){.hero-site-name{font-size:17px}.hero-site-name span{font-size:13px}}

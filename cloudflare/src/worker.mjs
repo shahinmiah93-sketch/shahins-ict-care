@@ -1,6 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import crypto from "node:crypto";
-import { sitemap, seoResponse } from "./seo.mjs";
+import { sitemap, seoResponse, publicRedirect } from "./seo.mjs";
 import { SQLiteFS, MAX_UPLOAD, MAX_EBOOK_UPLOAD } from "./sqlite-fs.mjs";
 import { createApplication } from "./application.mjs";
 import { nodeRequest, nodeResponse } from "./node-bridge.mjs";
@@ -17,6 +17,7 @@ function secure(response) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if(["GET","HEAD"].includes(request.method)){const destination=publicRedirect(url);if(destination)return secure(Response.redirect(destination,301));}
     if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/__migration/")) {
       const headers = new Headers(request.headers);
       // Authenticate against the current Worker deployment's secret, rather than an

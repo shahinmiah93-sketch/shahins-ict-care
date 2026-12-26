@@ -13,6 +13,13 @@ export function canonical(url){
  for(const key of p==='/module'?['c']:p==='/course'?['id']:[])if(u.searchParams.has(key))out.searchParams.set(key,u.searchParams.get(key));
  return out.href;
 }
+export function publicRedirect(input){
+ const u=new URL(input);if(!['shahinictcare.com','www.shahinictcare.com'].includes(u.hostname))return null;
+ const path=u.pathname==='/index.html'?'/':u.pathname;
+ if(!PUBLIC_PATHS.includes(path)&&!['/module','/course'].includes(path))return null;
+ if(u.protocol==='https:'&&u.hostname==='shahinictcare.com'&&u.pathname===path)return null;
+ u.protocol='https:';u.hostname='shahinictcare.com';u.pathname=path;return u.href;
+}
 export async function seoResponse(request,env,assets){
  const u=new URL(request.url),p=u.pathname;
  const privatePage=/^\/(admin|student|login|offline)(\.html)?\/?$/.test(p);
@@ -35,10 +42,12 @@ export async function seoResponse(request,env,assets){
  let rewrite=new HTMLRewriter().on('link[rel="canonical"]',{element:e=>e.setAttribute('href',link)}).on('meta[property="og:url"]',{element:e=>e.setAttribute('content',link)});
  if(title)rewrite=rewrite.on('title',{element:e=>e.setInnerContent(title)}).on('meta[property="og:title"],meta[name="twitter:title"]',{element:e=>e.setAttribute('content',title)}).on('meta[name="description"],meta[property="og:description"],meta[name="twitter:description"]',{element:e=>e.setAttribute('content',description)});
  if(path==='/module')rewrite=rewrite.on('head',{element:e=>e.append('<link rel="canonical" href="'+xml(link)+'">',{html:true})});
- if(path==='/'&&data?.settings){
-  const s=data.settings,org={'@type':'EducationalOrganization','@id':ORIGIN+'/#organization',name:s.name||"Shahin's ICT Care",url:ORIGIN+'/',logo:ORIGIN+'/images/logo-receipt.png',telephone:s.phone,address:{'@type':'PostalAddress',streetAddress:s.address,addressLocality:'মাদারীপুর',addressCountry:'BD'}};
+ if(path==='/'){
+  const s=data?.settings||{},org={'@type':'EducationalOrganization','@id':ORIGIN+'/#organization',name:s.name||"Shahin's ICT Care",alternateName:['Shahin ICT',"Shahin ICT Care",'শাহিন’স আইসিটি কেয়ার','শাহিনস আইসিটি কেয়ার'],url:ORIGIN+'/',logo:ORIGIN+'/images/logo-receipt.png',telephone:s.phone,address:{'@type':'PostalAddress',streetAddress:s.address,addressLocality:'মাদারীপুর',addressCountry:'BD'}};
+  const hero={location:s.location,tagline:s.tagline,taglineAccent:s.taglineAccent,intro:s.intro,mentorName:s.mentorName,mentorRole:s.mentorRole};
+  rewrite=rewrite.on('[data-s]',{element:e=>{const value=hero[e.getAttribute('data-s')];if(typeof value==='string'&&value.trim())e.setInnerContent(value);}});
   if(s.facebook&&/^https?:\/\//.test(s.facebook))org.sameAs=[s.facebook];
-  const graph={'@context':'https://schema.org','@graph':[org,{'@type':'WebSite','@id':ORIGIN+'/#website',url:ORIGIN+'/',name:org.name,inLanguage:'bn-BD',publisher:{'@id':org['@id']}}]};
+  const graph={'@context':'https://schema.org','@graph':[org,{'@type':'WebSite','@id':ORIGIN+'/#website',url:ORIGIN+'/',name:org.name,alternateName:['Shahin ICT','Shahin ICT Care','শাহিন’স আইসিটি কেয়ার'],inLanguage:'bn-BD',publisher:{'@id':org['@id']}}]};
   rewrite=rewrite.on('head',{element:e=>e.append('<script type="application/ld+json">'+JSON.stringify(graph).replace(/</g,'\\u003c')+'</script>',{html:true})});
  }
  const r=rewrite.transform(assets);if(missing)r.headers.set('X-Robots-Tag','noindex');
