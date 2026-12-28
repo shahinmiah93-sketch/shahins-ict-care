@@ -1,0 +1,34 @@
+/* Student panel: teal, mint and warm gold. Screen-only so printed reports keep their layout. */
+@media screen{
+html body.student-palette{background:linear-gradient(180deg,#e8f4ef 0%,#f4f8f5 65%,#fbfcf9);color:#183d34}
+#panel .stu-top{background:radial-gradient(ellipse at 90% 0%,#42ad9940,transparent 60%),linear-gradient(125deg,#103c36 0%,#185e52 55%,#28796a 100%);border-bottom:1px solid #a8cdbd;box-shadow:0 10px 30px #183f3512}
+#panel .stu-hero{background:linear-gradient(110deg,#ffffff12,#ffffff08);border-color:#ffffff30;box-shadow:inset 0 1px 0 #ffffff0d}
+#panel .stu-top .brand b{color:#fff9e8}
+#panel .stu-hero .student-welcome{background:none;animation:none}
+#panel .stu-hero .student-welcome p.student-greeting{background:none;color:#ead49a;-webkit-text-fill-color:#ead49a;font-weight:500}
+#panel .stu-hero .student-welcome #sName{background:none;color:#fffdf5;-webkit-text-fill-color:#fffdf5}
+#panel #sMeta .student-info-item{background:#ffffff0d;border-color:#ffffff30;color:#f0faf5;box-shadow:none}
+#panel #sMeta .student-info-item small{color:#d4e9df}
+#panel #sMeta .student-info-item strong,#panel #sMeta .student-schedule>span{color:#f7fff9}
+#panel #sMeta .student-roll{background:#fff8e7;border-color:#e9d8a8;color:#174b3e;box-shadow:0 5px 16px #082d2520}
+#panel #sMeta .student-roll small{color:#6f674b}
+#panel #sMeta .student-roll strong{color:#175443}
+#panel .stu-hero #av.avatar{box-shadow:0 0 0 6px #e8d59b40,0 10px 28px #092c2940!important}
+#panel .stu-hero #av.avatar::after{background:radial-gradient(circle,#94d5bd66,transparent 70%);opacity:.55}
+#panel .stu-hero #av.avatar::before{background:conic-gradient(from 40deg,#e8d59b,#6cc5a5,#eff9e9,#e8d59b)}
+#panel .tabs{background:#fcfdf9;border-color:#cfdfd5;box-shadow:0 8px 24px #184a3920}
+#panel .tabs :is(button,a){color:#365e50}
+#panel .tabs :is(button,a):hover{background:#e9f2eb;color:#174a39}
+#panel .tabs :is(button,a).on{background:linear-gradient(145deg,#f6df9b,#e8c36c);color:#483609;box-shadow:0 3px 9px #ad873527}
+#panel .stu-top .btn.line{background:#ffffff12;border-color:#ffffff45;color:#f4fff8}
+#panel .stu-top .bar>.stu-admin-actions{background:#0b342e35;border-color:#ffffff25}
+#panel .stu-top .student-admin-toggle{background:#ffffff12;color:#fff;border-color:#ffffff40}
+#panel .tile,#panel .card{box-shadow:0 7px 22px #1e4c3610}
+#panel .tile.dark{background:linear-gradient(135deg,#326b61,#245246)!important;border-color:#326b61;box-shadow:0 10px 24px #153f3026}
+#panel .tile.dark b{color:#ffe5a0}#panel .tile.dark small{color:#e3f4e9}
+#panel .tiles .tile:nth-child(2){--tc:#6b8f83;--tb:#f0f5ee;--tl:#d2e0d1}
+#panel .tiles .tile:nth-child(2) .ring{--c:#668f7a!important}
+#panel .card h2::before{background:linear-gradient(#2a8569,#9abda6)}
+#panel .student-profile-prompt{border-color:#d1b975;background:#fff8df;color:#4f461c}
+#panel .tabs :is(button,a):focus-visible{outline:3px solid #5a9e82;outline-offset:2px}
+}
