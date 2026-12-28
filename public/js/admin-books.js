@@ -18,7 +18,8 @@ window.SICBooks = function (X) {
   const paidOf = (s) => (s.payments || []).reduce((a, p) => a + Number(p.amount || 0), 0);
   const dueOf = (s) => Math.max(0, Number(s.total || 0) - paidOf(s));
   const sales = () => [...(DB().bookSales || [])].sort((a, b) => String(b.date + b.createdAt).localeCompare(String(a.date + a.createdAt)));
-  const orders = () => [...(DB().bookOrders || [])].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  const orderTime = o => {const value=o.status==="delivered"?(o.deliveredAt||o.createdAt):o.createdAt;const time=Date.parse(value||"");return Number.isFinite(time)?time:0;};
+  const orders = () => [...(DB().bookOrders || [])].sort((a,b)=>orderTime(b)-orderTime(a)||(Number(b.orderNo)||0)-(Number(a.orderNo)||0));
   const soldQty = (id) => (DB().bookSales || []).reduce((n, s) => n + s.lines.filter((l) => l.bookId === id).reduce((a, l) => a + l.qty, 0), 0);
   const low = (b) => b.active !== false && Number(b.stock || 0) > 0 && Number(b.stock || 0) <= Number(b.lowStock || 0);
   const cover = (b) => (b && b.image ? `/api/bookimg/${b.id}/image?v=${b.image.v}` : "");
