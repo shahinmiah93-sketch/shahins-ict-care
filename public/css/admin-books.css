@@ -113,8 +113,8 @@
 .bk-page .bk-order footer{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:16px;background:#fbfdfc;border-top:1px solid #dce8e1}
 .bk-page .bk-order footer .btn{min-height:46px;min-width:110px;padding:11px 17px;border-radius:10px;font:600 14px/1.5 var(--sans);border:1px solid #c9dbd1;background:#fff;color:#2b5748;text-decoration:none;transition:background .15s,box-shadow .15s,border-color .15s}
 .bk-page .bk-order footer .btn:hover{background:#eef6f1;border-color:#81b49b;box-shadow:0 3px 9px #214e3b12}
-.bk-page .bk-order footer .btn[data-oa="deliver"]{order:-1;min-width:190px;background:#17694f;border-color:#17694f;color:#fff;font-weight:700;box-shadow:0 3px 9px #17694f28}
-.bk-page .bk-order footer .btn[data-oa="deliver"]:hover{background:#11553e}
+.bk-page .bk-order footer .btn[data-oa="deliver"]{order:-1;min-width:190px;background:#f8ce69;border-color:#e5b74c;color:#50380b;font-weight:700;box-shadow:0 3px 9px #b9871720}
+.bk-page .bk-order footer .btn[data-oa="deliver"]:hover{background:#f3c24f;border-color:#d6a12d}
 .bk-page .bk-order footer .btn[data-oa="refundPayment"]{background:#fff8ec;border-color:#e6cea3;color:#81591a}
 .bk-page .bk-order footer .btn.danger{background:#fff5f5;border-color:#efc8ce;color:#b33549}
 .bk-page .bk-order footer a[href*="wa.me"]{background:#edf9f2;border-color:#b9dfc9;color:#167447}
