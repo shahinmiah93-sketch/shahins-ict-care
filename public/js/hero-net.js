@@ -10,7 +10,10 @@
 
   function size() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
+    const oldW=w,oldH=h;
     w = cv.clientWidth; h = cv.clientHeight;
+    if (!w || !h) return;
+    if(oldW && oldH)nodes.forEach(n=>{n.x=n.x/oldW*w;n.y=n.y/oldH*h;});
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const want = Math.max(24, Math.min(90, Math.round((w * h) / 15000)));
