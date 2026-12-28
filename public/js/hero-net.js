@@ -5,6 +5,8 @@
   if (!cv || !cv.getContext) return;
   const ctx = cv.getContext("2d");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let themeKey='',nodeColor='147,197,253',goldColor='243,197,93';
+  const readTheme=()=>{if(!cv.classList.contains('student-network'))return;const key=document.documentElement.dataset.studentTime||'night';if(key===themeKey)return;themeKey=key;const colors={morning:['255,227,173','255,216,137'],day:['168,229,244','243,215,133'],evening:['214,186,250','255,204,140'],night:['147,197,253','243,197,93']};[nodeColor,goldColor]=colors[key]||colors.night;};
   const LINK = 140; // এর চেয়ে কাছে থাকলে দুই বিন্দু জোড়া লাগে (px)
   let w = 0, h = 0, nodes = [], mouse = null, visible = true, raf = 0, last = 0;
 
@@ -22,6 +24,7 @@
   }
 
   function draw(dt) {
+    readTheme();
     ctx.clearRect(0, 0, w, h);
     const k = dt / 16;
     for (const n of nodes) {
@@ -34,7 +37,7 @@
       const a = nodes[i];
       for (let j = i + 1; j < nodes.length; j++) {
         const b = nodes[j], d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (d < LINK) { ctx.strokeStyle = `rgba(110,160,255,${(1 - d / LINK) * 0.35})`; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+        if (d < LINK) { ctx.strokeStyle = `rgba(${nodeColor},${(1 - d / LINK) * 0.35})`; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
       }
       if (mouse) {
         const d = Math.hypot(a.x - mouse.x, a.y - mouse.y);
@@ -42,7 +45,7 @@
       }
     }
     for (const n of nodes) {
-      ctx.fillStyle = n.gold ? "rgba(243,197,93,.85)" : "rgba(147,197,253,.8)";
+      ctx.fillStyle = n.gold ? `rgba(${goldColor},.85)` : `rgba(${nodeColor},.8)`;
       ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fill();
     }
   }

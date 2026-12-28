@@ -35,3 +35,18 @@ html body.student-palette{background:linear-gradient(180deg,#eaf0f7 0%,#f4f6fa 6
 
 @media screen{#panel .stu-top{position:relative;isolation:isolate}#panel .student-network{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.75}#panel .stu-top>.wrap{position:relative;z-index:1}#panel .stu-hero{backdrop-filter:blur(2px)}#panel .tabs{position:relative;z-index:2}}
 @media print{.student-network{display:none!important}}
+
+/* Bangladesh time: morning 05–11, day 11–17, evening 17–20, night 20–05. */
+@media screen{
+html{--st-start:#0a1324;--st-mid:#142438;--st-end:#183b4a;--st-glow:#285f7950;--st-body:#eaf0f7;--st-glass:#101e30ba;--st-tile:#24445b;--st-network:#93c5fd;--st-gold:#f3c55d}
+html[data-student-time="morning"]{--st-start:#263f53;--st-mid:#3a5a63;--st-end:#70634b;--st-glow:#ffd39455;--st-body:#fcf5e8;--st-glass:#243e4ba6;--st-tile:#4b635e;--st-network:#ffe3ad;--st-gold:#ffd889}
+html[data-student-time="day"]{--st-start:#18344f;--st-mid:#20516d;--st-end:#296b7a;--st-glow:#93e5ef40;--st-body:#edf6fa;--st-glass:#153a52ad;--st-tile:#2b6176;--st-network:#a8e5f4;--st-gold:#f3d785}
+html[data-student-time="evening"]{--st-start:#27243e;--st-mid:#49334f;--st-end:#69464f;--st-glow:#edab7950;--st-body:#f3edf4;--st-glass:#30283eaa;--st-tile:#51415f;--st-network:#d6bafa;--st-gold:#ffcc8c}
+html body.student-palette{background:linear-gradient(180deg,var(--st-body),#f5f7fa 70%,#fafbfc)}
+#panel .stu-top{background:radial-gradient(ellipse at 88% 5%,var(--st-glow),transparent 58%),linear-gradient(125deg,var(--st-start),var(--st-mid) 55%,var(--st-end));border-bottom-color:var(--st-end)}
+#panel .stu-hero{background:linear-gradient(110deg,var(--st-glass),#ffffff08)}
+#panel .tile.dark{background:linear-gradient(135deg,var(--st-tile),var(--st-start))!important;border-color:var(--st-tile)}
+#panel .stu-hero .student-welcome p.student-greeting{color:var(--st-gold);-webkit-text-fill-color:var(--st-gold)}
+#panel .stu-top,#panel .stu-hero,#panel .tabs{transition:border-color 1.5s,color 1.5s}
+@media(prefers-reduced-motion:reduce){#panel .stu-top,#panel .stu-hero,#panel .tabs{transition:none}}
+}
