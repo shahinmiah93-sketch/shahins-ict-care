@@ -4294,11 +4294,12 @@ async function api(req, res, url) {
       o.saleId = sale.id; return "";
     };
     if(["verifyPayment","rejectPayment"].includes(act)){const result=reviewBookOrderPayment(o,act);if(result.error)return send(res,400,result);}
-    else if (act === "confirm" || act === "ship") { const e = ensureSale(); if (e) return send(res, 400, { error: e }); o.status = act === "ship" ? "shipped" : "confirmed"; }
+    else if (act === "confirm" || act === "ship") { const e = ensureSale(); if (e) return send(res, 400, { error: e }); o.status = act === "ship" ? "shipped" : "confirmed"; if(act==="ship")o.shippedAt=new Date().toISOString(); }
     else if (act === "deliver") {
       const e = ensureSale(); if (e) return send(res, 400, { error: e });
       const due = saleDue(sale);
       if (due && b.paid !== false) sale.payments.push({ id: uid("bpy"), date: today(), amount: due, method: BOOK_METHODS.includes(b.method) ? b.method : "ক্যাশ অন ডেলিভারি" });
+      if(o.status!=="delivered")o.deliveredAt=new Date().toISOString();
       o.status = "delivered";
     } else if(act==="refundPayment"){
       if(o.pay?.status!=="paid" || o.status==="delivered")return send(res,400,{error:"এই পেমেন্ট ফেরতের হিসাব করা যাবে না"});
