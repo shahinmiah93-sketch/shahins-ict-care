@@ -367,7 +367,7 @@ window.SICBooks = function (X) {
   function ordersHtml() {
     const ST = META().status, sh = META().ship;
     const L = orders().filter((o) => S.orderFilter === "all" || (S.orderFilter === "open" ? ["new", "confirmed", "shipped"].includes(o.status) : o.status === S.orderFilter));
-    const chips = [["open", "চলমান"], ["new", "নতুন"], ["confirmed", "নিশ্চিত"], ["shipped", "পাঠানো হয়েছে"], ["delivered", "বই দেওয়া সম্পন্ন"], ["cancelled", "বাতিল"], ["all", "সব"]];
+    const chips = [["open", "চলমান"], ["new", "নতুন"], ["shipped", "পাঠানো হয়েছে"], ["delivered", "বই দেওয়া সম্পন্ন"], ["cancelled", "বাতিল"], ["all", "সব"]];
     const cnt = (k) => orders().filter((o) => (k === "all" ? true : k === "open" ? ["new", "confirmed", "shipped"].includes(o.status) : o.status === k)).length;
     return `<section class="card"><div class="bk-head bk-online-head"><h3>ওয়েবসাইট থেকে আসা অর্ডার</h3><button type="button" class="btn line" data-shipset>⚙ ডেলিভারি চার্জ</button></div>
       <p class="bp-hint">ডেলিভারি চার্জ: ${esc(sh.home)} জেলায় ${money(sh.inside)}, অন্য জেলায় ${money(sh.outside)}${sh.pickup ? " · অফিস থেকে নিজে নিলে ফ্রি" : ""}। নিয়মিত অর্ডারে বিকাশ / নগদ / রকেট বা ক্যাশ অন ডেলিভারি; প্রি-অর্ডারে সম্পূর্ণ টাকা অগ্রিম। "নিশ্চিত" করলে বিক্রির খাতায় ওঠে আর স্টক কমে; বই দেওয়ার বাটনে নিশ্চিত করলে ডেলিভারি সম্পন্ন হয় এবং বাকি টাকা থাকলে জমা ধরা হয়।</p>
