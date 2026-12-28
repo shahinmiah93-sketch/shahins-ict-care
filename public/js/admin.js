@@ -2156,7 +2156,7 @@ ${list.map(receiptHtml).join("")}
         <div class="at-reg-head"><div><h3>শিক্ষার্থীর হাজিরা</h3><small id="attMeta"></small></div>
           <div class="at-tools"><label class="at-search">⌕ <input id="attQ" placeholder="নাম, আইডি বা মোবাইল নম্বর" aria-label="নাম, আইডি বা মোবাইল নম্বর দিয়ে শিক্ষার্থী খুঁজুন"></label>
             <button type="button" class="at-all p" data-all="P">✓ উপস্থিত</button><button type="button" class="at-all a" data-all="A">× অনুপস্থিত</button><button type="button" class="at-all l" data-all="L">○ ছুটি</button></div></div>
-        <div id="attWorkLocks" style="display:flex;flex-wrap:wrap;gap:10px;padding:12px 16px;background:#f3f7f6"></div><div class="at-cols"><span>শিক্ষার্থী</span><span class="at-nbh">নতুন ব্যাচ</span><span>হাজিরা</span><span>বাড়ির কাজ</span><span>পড়া পারা</span><span>পয়েন্ট</span><span>অবস্থা</span></div>
+        <div class="at-progress" id="attProgress"><strong id="attProgressText"></strong><button type="button" id="attPendingOnly" aria-pressed="false">শুধু বাকি দেখুন</button></div><div class="at-pending-notice" id="attPendingNotice" role="status" hidden></div><p class="at-pending-empty" id="attPendingEmpty" hidden></p><div id="attWorkLocks" style="display:flex;flex-wrap:wrap;gap:10px;padding:12px 16px;background:#f3f7f6"></div><div class="at-cols"><span>শিক্ষার্থী</span><span class="at-nbh">নতুন ব্যাচ</span><span>হাজিরা</span><span>বাড়ির কাজ</span><span>পড়া পারা</span><span>পয়েন্ট</span><span>অবস্থা</span></div>
         <div id="arows"></div>
         <p class="at-note">পয়েন্ট: উপস্থিত ১ + বাড়ির কাজ ১ + পড়া পারা ১ = দিনে সর্বোচ্চ ৩ · ছুটি উপস্থিতির হিসাবে ধরা হয় না · একই বোতামে আবার চাপলে চিহ্ন উঠে যায়</p>
         <div class="at-save-foot"><button type="button" class="btn gold" id="saveAtt">✓ হাজিরা সংরক্ষণ</button></div>
@@ -2361,6 +2361,7 @@ ${list.map(receiptHtml).join("")}
     const batchDirty = () => !!selected?.batch && attendanceSnapshot() !== baseline;
     attendanceUnsaved = () => batchDirty() || !!(draft && original && (draft.status !== original.status || taskFields.some(([key]) => draft[key] !== original[key])));
     let marks = {}, ticks = {}, workEnabled = { hw:false, lesson:false };
+    let pendingOnly = false, pendingSaveAttempt = false;
     let bulkUndo = null; // { status, before } — ওপরের "সবাই" বোতাম আবার চাপলে আগের অবস্থায় ফেরাতে
     // ওই দিনে ওই ব্যাচের বাড়ির কাজ / পড়ার রেকর্ড (সার্ভারও একই নিয়মে খোঁজে)
     const hwRec = (kind, date, b) => { const bt = DB.batches.find((x) => x.id === b); return bt && (DB.homework || []).find((h) => h.kind === kind && h.session === bt.session && h.dueDate === date && !(h.disabledBatches || []).includes(b) && (!(h.batchIds || []).length || h.batchIds.includes(b))); };
@@ -2372,11 +2373,23 @@ ${list.map(receiptHtml).join("")}
       $$("input[data-tk]", r).forEach((i) => { i.disabled = marks[sid] !== "P" || !workEnabled[i.dataset.tk]; i.checked = marks[sid] === "P" && !!ticks[sid]?.[i.dataset.tk]; i.closest(".at-tk").classList.toggle("on", i.checked); i.closest(".at-tk").classList.toggle("off", i.disabled); });
       $("[data-pts]", r).textContent = marks[sid] ? bn(pts(sid)) : "—";
     };
+    const filterAttendanceRows = () => {
+      const query=$("#attQ").value;
+      $$("#arows .at-person").forEach(row=>{row.hidden=(pendingOnly&&(row.classList.contains("at-off")||!!marks[row.dataset.sid]))||!window.SICStudentSearch.match(studentById(row.dataset.sid),query);});
+      const empty=$("#attPendingEmpty");
+      empty.hidden=!pendingOnly||rows().some(row=>!row.hidden);
+      empty.textContent=rows().every(row=>!!marks[row.dataset.sid])?"সবার হাজিরা দেওয়া হয়েছে। ‘সব শিক্ষার্থী দেখুন’ চাপলে পুরো তালিকা দেখবেন।":"এই সার্চে হাজিরা বাকি এমন শিক্ষার্থী পাওয়া যায়নি।";
+    };
     const summary = () => {
+      filterAttendanceRows();
       const ids = rows().map((r) => r.dataset.sid), n = (f) => ids.filter(f).length;
       const shown = rows().filter((r) => !r.hidden).map((r) => r.dataset.sid);
       $$("[data-all]", c).forEach((btn) => { const on = !!shown.length && shown.every((i) => marks[i] === btn.dataset.all); btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", String(on)); btn.title = on ? "আবার চাপলে উঠে যাবে" : "দেখানো সবাইকে বসান"; });
       const p = n((i) => marks[i] === "P"), a = n((i) => marks[i] === "A"), l = n((i) => marks[i] === "L"), left = ids.length - p - a - l;
+      $("#attProgressText").textContent="হাজিরা দেওয়া: "+bn(p+a+l)+" / "+bn(ids.length)+" · বাকি: "+bn(left)+" জন";
+      const pendingButton=$("#attPendingOnly");pendingButton.textContent=pendingOnly?"সব শিক্ষার্থী দেখুন":"বাকি "+bn(left)+" জন দেখুন";pendingButton.setAttribute("aria-pressed",String(pendingOnly));
+      const notice=$("#attPendingNotice");notice.hidden=!pendingSaveAttempt||!left;
+      if(!notice.hidden)notice.innerHTML='<b>'+bn(left)+' জনের হাজিরা বাকি—উপস্থিত, অনুপস্থিত বা ছুটি বেছে দিন।</b><span>'+ids.filter(id=>!marks[id]).map(id=>{const student=studentById(id);return esc(student?.name||id)+' · '+esc(id);}).join(' · ')+'</span>';
       const pct = p + a ? Math.round((p / (p + a)) * 100) : 0;
       const box = (cls, t, v, sub) => `<article><span class="at-dot ${cls}"></span><div><small>${t}</small><b>${v}</b>${sub ? `<i>${sub}</i>` : ""}</div></article>`;
       $("#attSum").innerHTML = `<article class="at-rate"><div class="at-ring" style="--p:${pct}%"><b>${bn(pct)}%</b></div><div><span>আজকের উপস্থিতি</span><small>${bn(ids.length)} জনের মধ্যে ${bn(p + a + l)} জনের হাজিরা দেওয়া</small></div></article>
@@ -2421,6 +2434,7 @@ ${list.map(receiptHtml).join("")}
         $("#attOffDay").hidden = true;
         return;
       }
+      pendingOnly=false;pendingSaveAttempt=false;$("#attPendingNotice").hidden=true;
       marks = { ...(DB.attendance[`${date}|${b}`] || {}) };
       bulkUndo = null;
       const rh = hwRec("homework", date, b), rl = hwRec("lesson", date, b);
@@ -2497,7 +2511,8 @@ ${list.map(receiptHtml).join("")}
       paintRow(sid); summary();
     };
     // খোঁজা: শুধু দেখা যাওয়া সারিতেই "সবাইকে একসাথে" কাজ করে
-    $("#attQ").oninput = e => { $$("#arows .at-person").forEach(row => { row.hidden = !window.SICStudentSearch.match(studentById(row.dataset.sid), e.target.value); }); };
+    $("#attQ").oninput = summary;
+    $("#attPendingOnly").onclick=()=>{pendingOnly=!pendingOnly;$("#attQ").value="";summary();};
     // এক চাপে দেখানো সবাই; একই বোতাম আবার চাপলে আগের অবস্থায় ফেরে (আগে কিছু না থাকলে চিহ্ন উঠে যায়)
     $$("[data-all]", c).forEach((b) => (b.onclick = () => {
       const status = b.dataset.all, shown = rows().filter((r) => !r.hidden).map((r) => r.dataset.sid);
@@ -2518,11 +2533,13 @@ ${list.map(receiptHtml).join("")}
       if (!$("#abSel").value) return toast("ব্যাচ বেছে নিন", true);
       const offNote = offDayInfo(); if (offNote && Object.values(marks).some(Boolean) && !confirm(`⚠ ${offNote}\n\nতবুও এই দিনের হাজিরা সেভ করবেন?`)) return;
       const clean = Object.fromEntries(Object.entries(marks).filter(([, v]) => v));
-      // কারো হাজিরা বাকি থাকলে আগে জিজ্ঞেস — চিহ্ন না দেওয়া মানে উপস্থিত নয়, তার কোনো হাজিরাই সেভ হয় না
+      // Missing marks must be reviewed explicitly; never silently mark present.
       const left = [...new Set(rows().map((r) => r.dataset.sid))].filter((sid) => !clean[sid]);
       if (left.length && Object.keys(clean).length) {
-        if (!confirm(`${bn(left.length)} জনের হাজিরা এখনো দেওয়া হয়নি।\n\nOK = বাকি ${bn(left.length)} জনকে উপস্থিত ধরে সেভ\nCancel = ফিরে গিয়ে নিজে চিহ্ন দিন`)) return;
-        left.forEach((sid) => { marks[sid] = clean[sid] = "P"; paintRow(sid); }); summary();
+        pendingOnly=true;pendingSaveAttempt=true;$("#attQ").value="";summary();
+        $("#attProgress").scrollIntoView({behavior:"smooth",block:"start"});
+        $("#attPendingOnly").focus({preventScroll:true});
+        return;
       }
       const tks = Object.fromEntries(Object.entries(ticks).filter(([sid]) => clean[sid] === "P"));
       const batchSelect = $("#abSel"), saveButton = $("#saveAtt");
