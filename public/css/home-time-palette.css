@@ -5,25 +5,18 @@ html[data-student-time="morning"] .home{--home-base:#030c11;--home-mid:#0c1a26;-
 html[data-student-time="day"] .home{--home-base:#080d1d;--home-mid:#151631;--home-glow:#7664d340;--home-accent:#f3c55d;--home-title:#b8d6ff;--home-panel:#15203c}
 .home .hero{background:linear-gradient(120deg,var(--home-base),var(--home-mid))}
 .home .hero::before{background:radial-gradient(ellipse at 80% 35%,var(--home-glow),transparent 65%),linear-gradient(180deg,transparent,#00000025)}
-.home .hero h1 [data-s="tagline"]{background-image:linear-gradient(100deg,#fff,var(--home-title) 45%,var(--home-accent) 85%,#fff);color:transparent}
-.home .hero h1::after{background:linear-gradient(90deg,var(--home-accent),var(--home-title))}
-.home .hero .lead{color:#e3e5e4}
-.home .hero-name{background:linear-gradient(130deg,var(--home-panel),var(--home-base));border-color:#ffffff30}.home .hero-name small{color:var(--home-accent)}.home .hero-name span{color:#d3dce1}
 .home .nav-bar{background:linear-gradient(120deg,var(--home-base),var(--home-panel));border-color:#ffffff29}
-.home .hero-cta .btn.ghost,.home .hero-cta .btn.quiz{background:var(--home-panel);border-color:#ffffff50;box-shadow:0 5px 15px #00000030;color:#fff}
-.home .hero-cta .btn.gold{background:linear-gradient(135deg,#ffe4ae,var(--home-accent));border-color:var(--home-accent);color:#392a11;box-shadow:0 5px 20px #e9cb8b30}
 .home .hero-photo{background:linear-gradient(var(--home-panel),var(--home-panel)) padding-box,linear-gradient(140deg,var(--home-title),var(--home-accent)) border-box}
 .home .hero-photo::after{background:conic-gradient(from 0deg,transparent 0 45%,var(--home-title) 65%,var(--home-accent) 85%,transparent 100%)}
-.home .stats div{background:linear-gradient(145deg,#ffffff10,#ffffff05);border-color:#ffffff24}.home .stats dt{color:var(--home-accent)}
-html[data-student-time="morning"] .home .hero-cta .btn.gold{background:linear-gradient(120deg,#54d3ee,#386af0);border-color:#72d6ff;color:#fff;box-shadow:0 5px 20px #248ddd30}
-html[data-student-time="evening"] .home .hero-cta .btn.gold{background:#b3edb2;border-color:#c9f6c8;color:#172a1b;box-shadow:0 5px 20px #b3edb225}
 html[data-student-time="day"] .home .hero{background:radial-gradient(ellipse at 80% 35%,#7664d330,transparent 65%),linear-gradient(120deg,#111f40,#070c19 60%,#17152f)}
 
 html[data-student-time="night"] .home{--home-base:#030305;--home-mid:#090611;--home-glow:#9d39ef30;--home-accent:#d16bfa;--home-title:#c6bbff;--home-panel:#100b1d}
 html[data-student-time="night"] .home .hero{background:radial-gradient(ellipse at 78% 45%,#6a25ac28,transparent 58%),linear-gradient(120deg,#020304,#0b0712)}
-html[data-student-time="night"] .home .hero h1 [data-s="tagline"]{background-image:linear-gradient(100deg,#fff 10%,#f0eaff 55%,#c6bbff)}
 html[data-student-time="night"] .home .hero-photo{background:linear-gradient(#100b1d,#100b1d) padding-box,linear-gradient(135deg,#ed60cb,#9255ff,#4d99ff) border-box;box-shadow:0 0 24px #ad48f340,0 0 70px #4b59f32b}
 html[data-student-time="night"] .home .hero-photo::after{background:conic-gradient(from 0deg,transparent 0 35%,#e35ed0 50%,#9660fc 70%,#4b9cff 85%,transparent 100%)}
-html[data-student-time="night"] .home .hero-cta .btn.gold{background:linear-gradient(120deg,#7134b5,#4731a3);border-color:#bb79ef;color:#fff;box-shadow:0 0 18px #ab4beb45}
-html[data-student-time="night"] .home .hero-cta .btn.ghost,html[data-student-time="night"] .home .hero-cta .btn.quiz{border-color:#9162bb;box-shadow:0 0 14px #8642c522}
+/* Keep the original content colors in every time-based atmosphere. */
+.home .hero-name{background:linear-gradient(130deg,var(--home-panel),var(--home-base));border-color:#ffffff30}
+.home .hero-cta .btn.gold{background:linear-gradient(180deg,#ffe6a8,#f3c55d 50%,#d9a441);border-color:#f3c55d;color:#2b1c00;text-shadow:none;--neon:243,197,93}
+.home .hero-cta .btn.gold:hover{background:linear-gradient(180deg,#fff0c5,#ffd76a);color:#2b1c00}
+.home .stats dt{background:linear-gradient(180deg,#fff1c9,#f3c55d 55%,#d9a441);background-clip:text;-webkit-background-clip:text;color:transparent}
 }
