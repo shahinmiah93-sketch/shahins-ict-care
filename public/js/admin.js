@@ -3588,12 +3588,12 @@ ${list.map(receiptHtml).join("")}
         { type: "html", html: `<section id="monthlyFeeEditor"><h3>মাসভিত্তিক ফি</h3><p class="muted">নির্ধারিত মাসে এই ফি, অন্য মাসে মূল ফি। পুরোনো ভর্তির বকেয়াও পুনর্গণনা হবে; জমা টাকা বদলাবে না।</p><div id="monthlyFeeRows"></div><button type="button" class="btn sm line" id="addMonthlyFee">+ মাসভিত্তিক ফি</button></section>` },
         { type: "html", html: chapterBox(co) },
         { name: "features", label: "কী কী থাকবে (প্রতি লাইনে একটি)", type: "textarea", wide: true, rows: 3 },
-        { name: "duration", label: "মেয়াদ (ওয়েবসাইটে লেখা হিসেবে দেখায়)", placeholder: "যেমন: ৬ মাস / ১৫টি পরীক্ষা" },
+        { name: "duration", wide: true, label: "মেয়াদ (ওয়েবসাইটে লেখা হিসেবে দেখায়)", placeholder: "যেমন: ৬ মাস / ১৫টি পরীক্ষা" },
         ...((co ? modeOf(co) : mode) === "online" ? [{ name: "validityText", label: "রেকর্ড ক্লাস কত দিন খোলা থাকবে (ভর্তির দিন থেকে)", placeholder: "আজীবন, অথবা দিনের সংখ্যা — যেমন ৪৫" }] : []), // অফলাইন মডিউলে লাগে না
         { name: "popular", label: "\"জনপ্রিয়\" ব্যাজ দেখান", type: "check" },
         { name: "active", label: "ওয়েবসাইটে দেখান ও ভর্তি চালু", type: "check", value: true },
-        { name: "teacherId", label: "কোর্স ইন্সট্রাক্টর (বিস্তারিত পাতায় দেখাবে)", type: "select", options: [["", "প্রথম শিক্ষক (ডিফল্ট)"], ...DB.teachers.map((t) => [t.id, t.name + (t.subject ? " — " + t.subject : "")])] },
-        { type: "html", html: `<div class="fgrid" style="margin:0">
+        { name: "teacherId", wide: true, label: "কোর্স ইন্সট্রাক্টর (বিস্তারিত পাতায় দেখাবে)", type: "select", options: [["", "প্রথম শিক্ষক (ডিফল্ট)"], ...DB.teachers.map((t) => [t.id, t.name + (t.subject ? " — " + t.subject : "")])] },
+        { type: "html", html: `<div class="fgrid module-uploads" style="margin:0">
           <label>কভার ছবি (কার্ডে দেখাবে — বর্গাকার, যেমন ১০৮০×১০৮০; বাছার পর ফ্রেমে বসিয়ে নিন)<input type="file" id="cImg" accept="image/jpeg,image/png,image/webp"></label>
           <label>ক্লাসের রুটিন PDF (ঐচ্ছিক — ১৫ MB পর্যন্ত)<input type="file" id="cPdf" accept="application/pdf,.pdf"></label>
           ${co && co.image ? `<p style="margin:0"><img src="/api/cimage/${co.id}/image?v=${co.image.v}" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:12px;vertical-align:middle"> এখন এই ছবি · নতুন দিলে বদলাবে</p>` : '<p style="margin:0;color:var(--muted)">ছবি না দিলে মডিউল নম্বর দিয়ে রঙিন কভার তৈরি হবে</p>'}
@@ -3795,7 +3795,7 @@ ${list.map(receiptHtml).join("")}
         ${DB.courses.filter((m) => modeOf(m) === md).map((m) => `<tr><td>${m.image ? `<img class="cm-thumb" src="/api/cimage/${m.id}/image?v=${m.image.v}" alt="">` : ""}<b>${esc(m.code)} — ${esc(m.name)}</b>${m.routine ? ' <span class="chip">রুটিন</span>' : ""} ${m.popular ? '<span class="chip gold">জনপ্রিয়</span>' : ""}<small>${esc(m.short)}</small>${m.feeType === "chapter" ? `<small>${(m.chapters || []).map((x) => `${esc(x.id)}: ${money(x.fee)}`).join(" · ")}</small>` : ""}</td>
           <td>${feeText(m)}</td><td class="num">${bn(DB.enrollments.filter((e) => e.courseId === m.id && e.status === "active").length)}</td><td>${m.active !== false ? '<span class="chip ok">চালু</span>' : '<span class="chip">লুকানো</span>'}</td>
           <td class="num" style="white-space:nowrap">${modeOf(m) === "online" ? `<button class="btn sm line" data-les="${m.id}">ভিডিও ক্লাস (${bn((m.lessons || []).length)})</button> ` : `<span class="acc-dd"><button class="btn sm line${grantsOf(m.id).length ? " on" : ""}" data-accmenu="${m.id}" title="এই মডিউলের সব শিক্ষার্থীর অনলাইন অ্যাক্সেস">অনলাইন অ্যাক্সেস ▾</button>
-            <span class="acc-menu" hidden><button type="button" class="acc-on" data-grant="${m.id}">● অনলাইন অ্যাক্সেস চালু</button><button type="button" class="acc-off" data-revoke="${m.id}">● অনলাইন অ্যাক্সেস বন্ধ</button></span></span> `}<button class="icon-btn" data-ec="${m.id}">✎</button><button class="icon-btn" data-dc="${m.id}">✕</button></td></tr>`).join("") || `<tr><td colspan="5" class="empty">কোনো মডিউল নেই — "+ নতুন মডিউল" চাপুন</td></tr>`}
+            <span class="acc-menu" hidden><button type="button" class="acc-on" data-grant="${m.id}">● অনলাইন অ্যাক্সেস চালু</button><button type="button" class="acc-off" data-revoke="${m.id}">● অনলাইন অ্যাক্সেস বন্ধ</button></span></span> `}<button class="icon-btn" data-ec="${m.id}">✎ সম্পাদনা</button><button class="icon-btn" data-dc="${m.id}">✕ মুছুন</button></td></tr>`).join("") || `<tr><td colspan="5" class="empty">কোনো মডিউল নেই — "+ নতুন মডিউল" চাপুন</td></tr>`}
         </tbody></table></div></div>`).join("")}
       ${closuresCard()}
       <div class="card cm-panel t-sess"><div class="card-head">${panelHead("", "অফলাইন সেশন ও ব্যাচসমূহ", `${bn(DB.sessions.length)}টি সেশন · ${bn(DB.batches.length)}টি ব্যাচ`)}<button class="btn gold" id="addS">+ নতুন সেশন খুলুন</button></div>
@@ -3803,12 +3803,12 @@ ${list.map(receiptHtml).join("")}
           const list = DB.batches.filter((b) => b.session === se.name);
           return `<div class="sess-block${se.active === false ? " off" : ""}">
             <div class="sess-head"><h3><span class="sess-name">${esc(se.name)}</span> <small>${se.active === false ? "বন্ধ · " : ""}${bn(act.filter((s) => s.session === se.name).length)} জন শিক্ষার্থী</small></h3>
-              <div><button class="btn sm gold" data-addb="${esc(se.name)}">+ ব্যাচ যোগ</button> <button class="btn sm line" data-es="${esc(se.id)}">✎ সেশন</button> <button class="icon-btn" title="সেশন মুছুন" data-ds="${esc(se.id)}">✕</button></div></div>
+              <div><button class="btn sm gold" data-addb="${esc(se.name)}">+ ব্যাচ যোগ</button> <button class="btn sm line" data-es="${esc(se.id)}">✎ সেশন</button> <button class="icon-btn" title="সেশন মুছুন" data-ds="${esc(se.id)}">✕ মুছুন</button></div></div>
             <div class="tbl-wrap"><table><thead><tr><th>ব্যাচ</th><th>দিন</th><th>সময়</th><th class="num">শিক্ষার্থী / সিট</th><th>অবস্থা</th><th></th></tr></thead><tbody>
             ${list.map((b) => { const n = act.filter((s) => s.batchId === b.id).length; const cl = U.closureOn(DB.closures, b.id, U.today()); const next = !cl && (DB.closures || []).filter((x) => x.batchIds.includes(b.id) && x.from > U.today()).sort((x, y) => x.from.localeCompare(y.from))[0];
               return `<tr><td><b>${esc(U.batchLabel(b))}</b>${cl ? `<small><span class="chip bad">❚❚ বন্ধ: ${U.date(cl.to)} পর্যন্ত</span></small>` : next ? `<small><span class="chip gold">${U.date(next.from)} থেকে বন্ধ</span></small>` : ""}</td><td>${esc(b.days || "—")}</td><td>${esc(b.time || "—")}</td><td class="num">${n >= b.capacity ? '<span class="chip bad">পূর্ণ</span> ' : ""}${bn(n)} / ${bn(b.capacity)}</td>
               <td><button type="button" class="st-toggle ${b.active === false ? "off" : "on"}" data-btoggle="${b.id}" title="${b.active === false ? "চাপ দিয়ে সক্রিয় করুন" : "চাপ দিয়ে নিষ্ক্রিয় করুন — নতুন ভর্তি ও ওয়েবসাইটে আর দেখাবে না"}"><i></i>${b.active === false ? "নিষ্ক্রিয়" : "সক্রিয়"}</button></td>
-              <td class="num"><button class="icon-btn" data-eb="${b.id}">✎</button><button class="icon-btn" data-db="${b.id}">✕</button></td></tr>`; }).join("") || '<tr><td colspan="6" class="empty">কোনো ব্যাচ নেই — "+ ব্যাচ যোগ" চাপুন</td></tr>'}
+              <td class="num"><button class="icon-btn" data-eb="${b.id}">✎ সম্পাদনা</button><button class="icon-btn" data-db="${b.id}">✕ মুছুন</button></td></tr>`; }).join("") || '<tr><td colspan="6" class="empty">কোনো ব্যাচ নেই — "+ ব্যাচ যোগ" চাপুন</td></tr>'}
             </tbody></table></div></div>`;
         }).join("") || '<p class="empty">কোনো সেশন নেই — "নতুন সেশন খুলুন" চাপুন</p>'}
       </div></div>`;

@@ -1,0 +1,29 @@
+/* Shared admin dialogs and module/session/batch controls. */
+#modal .fgrid{gap:18px 16px;align-items:start}
+#modal .fgrid>label:not(.check){display:flex;flex-direction:column;gap:7px;min-width:0;font-size:14px;line-height:1.6;font-weight:600}
+#modal .fgrid>label>small{font-size:12px;line-height:1.5}
+#modal .fgrid :is(input:not([type=checkbox]):not([type=radio]),select,textarea){box-sizing:border-box;width:100%;max-width:100%;min-width:0;border:1px solid #ccdcd5;border-radius:9px;background:#fff;color:#25483d;font:400 14px/1.5 var(--sans)}
+#modal .fgrid :is(input:not([type=checkbox]):not([type=radio]),select){min-height:44px;padding:10px 12px}
+#modal .fgrid textarea{min-height:100px;padding:11px 12px;resize:vertical}
+#modal .fgrid>label.check{box-sizing:border-box;display:flex;align-items:center;gap:10px;margin:0;padding:12px;min-height:48px;border:1px solid #d6e5dc;background:#f4f9f6;border-radius:9px;font-size:14px;line-height:1.5;cursor:pointer}
+#modal .fgrid>label.check input{width:18px;height:18px;min-height:0;padding:0;margin:0;flex:none;accent-color:#187152}
+#modal .fgrid :is(input,select,textarea):focus-visible{outline:2px solid #90c4ad;outline-offset:2px}
+#modal .module-uploads{padding:16px;border:1px solid #dbe5df;border-radius:12px;background:#f8fbf9}
+#modal .module-uploads>label{justify-content:space-between}
+#modal input[type=file]{min-height:48px;padding:6px!important;font-size:12px!important;overflow:hidden;background:#fff}
+#modal input[type=file]::file-selector-button{margin-right:9px;padding:8px 12px;border:1px solid #b9d7c7;border-radius:7px;background:#eaf5ee;color:#255f47;font:600 13px var(--sans);cursor:pointer}
+#modal .modal-foot{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px;padding:16px 20px;background:#f8faf9;border-top:1px solid #dbe5df}
+#modal .modal-foot .err:not(:empty){flex:1 0 100%;margin:0}
+#modal .modal-foot .err:empty{display:none}
+#modal .modal-foot .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:110px;padding:10px 20px;border-radius:10px;font:600 15px/1.5 var(--sans);margin:0;box-shadow:none}
+.courses-page .card-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.courses-page .card-head :is(h3,p){margin:0}.courses-page .card-head p{margin-top:4px}
+.courses-page :is(.btn,.icon-btn){display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 13px;border-radius:9px;font:600 13px/1.4 var(--sans);white-space:nowrap;margin:3px;border:1px solid #ccdbd3}
+.courses-page .icon-btn{background:#f1f7f3;color:#2b604b;gap:5px;min-width:90px}
+.courses-page .icon-btn:is([data-dc],[data-db],[data-ds]){background:#fff5f5;border-color:#edcdd2;color:#ad3648}
+.courses-page .btn.gold{border-color:#e5bd59;background:#f7cf73;color:#503b0d}
+.courses-page td{vertical-align:middle}.courses-page td:last-child{min-width:300px}
+.courses-page td:nth-child(3),.courses-page td:nth-child(4),.courses-page th:nth-child(3),.courses-page th:nth-child(4){text-align:center}
+.courses-page .cm-thumb{width:44px;height:58px;object-fit:cover;border-radius:7px;margin-right:12px}
+.courses-page .acc-dd{display:inline-block;vertical-align:middle}
+@media(max-width:700px){#modal .modal-body{padding:16px}#modal .fgrid{grid-template-columns:minmax(0,1fr);gap:15px}#modal .fgrid>label.check{min-height:48px}#modal .module-uploads{padding:12px}#modal .modal-foot{padding:12px 16px;gap:9px}#modal .modal-foot .btn{flex:1;min-width:0;min-height:46px}#modal .fgrid :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px}.courses-page .card-head{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.courses-page .card-head>.btn{width:100%;margin:0}.courses-page td:last-child{min-width:0;width:100%;grid-column:1/-1;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:8px;padding-top:12px;border-top:1px solid #e2eae5!important}.courses-page td:last-child::before{display:none}.courses-page td:last-child :is(.btn,.icon-btn){margin:0;min-height:44px;flex:1;min-width:90px}.courses-page td:last-child .acc-dd{flex:1 0 100%;width:100%}.courses-page td:last-child .acc-dd>.btn{width:100%}.courses-page td:nth-child(3),.courses-page td:nth-child(4){text-align:left}}
