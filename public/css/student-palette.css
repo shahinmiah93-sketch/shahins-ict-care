@@ -50,3 +50,5 @@ html body.student-palette{background:linear-gradient(180deg,var(--st-body),#f5f7
 #panel .stu-top,#panel .stu-hero,#panel .tabs{transition:border-color 1.5s,color 1.5s}
 @media(prefers-reduced-motion:reduce){#panel .stu-top,#panel .stu-hero,#panel .tabs{transition:none}}
 }
+
+.book-change-credit{margin:14px;padding:13px;border:1px solid #e7c78b;border-radius:10px;background:#fff6e4;color:#81500f;font-size:14px;line-height:1.7}

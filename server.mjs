@@ -1331,6 +1331,7 @@ function studentBookAccount(studentId) {
     id: s.id, saleNo: s.saleNo, date: s.date, free: !!s.free,
     lines: (s.lines || []).map(l => ({ title: l.title, kind: l.kind, qty: num(l.qty), price: num(l.price) })),
     subtotal: num(s.subtotal), discount: num(s.discount), delivery: num(s.delivery), total: num(s.total), paid: salePaid(s), due: saleDue(s),
+    changeHeld:num(s.changeHeld),changeDue:Math.max(0,num(s.changeHeld)-(s.changeReturns||[]).reduce((n,r)=>n+num(r.amount),0)),changeReturns:(s.changeReturns||[]).map(r=>({date:r.date,amount:num(r.amount),method:r.method})),
     payments: (s.payments || []).map(p => ({ date: p.date, amount: num(p.amount), method: p.method })),
   })).sort((a,b) => String(b.date).localeCompare(String(a.date)) || num(b.saleNo)-num(a.saleNo));
   const linkedSales=new Set(db.bookSales.map(s=>s.id));
@@ -1402,10 +1403,12 @@ function makeSale(b, extra = {}) {
   if (L.error) return L;
   const free = !!b.free, subtotal = L.lines.reduce((a, l) => a + l.qty * l.price, 0), delivery = Math.max(0, Math.round(num(b.delivery)));
   const discount = free ? subtotal : Math.min(subtotal, Math.max(0, Math.round(num(b.discount))));
-  const total = free ? 0 : subtotal - discount + delivery, paid = free ? 0 : Math.min(total, Math.max(0, Math.round(num(b.paid))));
+  if(b.paid!==undefined && b.paid!=="" && (!Number.isFinite(Number(b.paid))||Number(b.paid)<0))return {error:"জমার পরিমাণ সঠিকভাবে দিন"};
+  const total = free ? 0 : subtotal - discount + delivery, received=free?0:Math.max(0,Math.round(num(b.paid))),paid=Math.min(total,received);
   const date = /^\d{4}-\d{2}-\d{2}$/.test(str(b.date, 10)) ? str(b.date, 10) : today(), method = BOOK_METHODS.includes(b.method) ? b.method : BOOK_METHODS[0];
   const sale = { id: uid("bsl"), saleNo: nextNo(db.bookSales, "saleNo", 1000), date, buyerType, studentId: st ? st.id : "", name, phone, address: str(b.address, 300),
     lines: L.lines, subtotal, discount, delivery, total, free, method, note: str(b.note, 300), payments: paid ? [{ id: uid("bpy"), date, amount: paid, method }] : [], createdAt: new Date().toISOString(), ...extra.fields };
+  if(received>paid){sale.changeHeld=received-paid;sale.changeReturns=[];}
   moveStock(L.lines, -1);
   db.bookSales.push(sale);
   return { sale };
@@ -4255,11 +4258,17 @@ async function api(req, res, url) {
     saveDb();
     return send(res, 200, { ok: true, item: r.sale });
   }
-  const bsm = p.match(/^\/api\/admin\/books\/sales\/([\w-]+)(\/pay)?$/);
+  const bsm = p.match(/^\/api\/admin\/books\/sales\/([\w-]+)(\/(?:pay|change-return))?$/);
   if (bsm) {
     const sale = db.bookSales.find((x) => x.id === bsm[1]);
     if (!sale) return send(res, 404, { error: "বিক্রি পাওয়া যায়নি" });
-    if (bsm[2] && m === "POST") { // বাকি টাকা জমা
+    if(bsm[2]==="/change-return" && m==="POST"){
+      const body=await readBody(req),remaining=Math.max(0,num(sale.changeHeld)-(sale.changeReturns||[]).reduce((n,r)=>n+num(r.amount),0)),amount=Math.round(Number(body.amount));
+      if(!Number.isFinite(amount)||amount<=0||amount>remaining)return send(res,400,{error:"ফেরতের পরিমাণ সঠিক নয়; ফেরত বাকি ৳"+remaining});
+      if(Number(body.expectedDue)!==remaining)return send(res,409,{error:"ফেরতের হিসাব বদলেছে। নতুন করে খুলুন"});
+      (sale.changeReturns||=[]).push({id:uid("bcr"),amount,date:/^\d{4}-\d{2}-\d{2}$/.test(str(body.date,10))?body.date:today(),method:BOOK_METHODS.includes(body.method)?body.method:BOOK_METHODS[0],at:new Date().toISOString()});saveDb();return send(res,200,{ok:true,item:sale});
+    }
+    if (bsm[2]==="/pay" && m === "POST") { // বাকি টাকা জমা
       const b = await readBody(req), amount = Math.round(num(b.amount)), due = saleDue(sale);
       if (amount <= 0) return send(res, 400, { error: "টাকার পরিমাণ দিন" });
       if (amount > due) return send(res, 400, { error: `বাকি আছে ৳${due} — এর বেশি জমা নেওয়া যাবে না` });
@@ -4268,6 +4277,7 @@ async function api(req, res, url) {
       return send(res, 200, { ok: true, item: sale });
     }
     if (!bsm[2] && m === "DELETE") { // বিক্রি বাতিল: স্টক ফেরত; অনলাইন অর্ডারের হলে অর্ডার আবার "নতুন"
+      if(num(sale.changeHeld)>(sale.changeReturns||[]).reduce((n,r)=>n+num(r.amount),0))return send(res,400,{error:"ক্রেতার ফেরত টাকা বাকি আছে। আগে ফেরতের হিসাব সম্পন্ন করুন"});
       if (sale.bookingId) return send(res,400,{error:"প্রি-বুকিং থেকে দেওয়া বইয়ের বিক্রি মুছতে পারবেন না; বুকিংয়ের হিসাব সংরক্ষিত থাকবে"});
       dropSale(sale);
       const o = sale.orderId && db.bookOrders.find((x) => x.id === sale.orderId);

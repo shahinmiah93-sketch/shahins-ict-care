@@ -16,6 +16,7 @@ window.SICBooks = function (X) {
   const offerPrice = b => b?.orderStage === "preorder" ? Number(b.preorderPrice || 0) : Number(b?.price || 0);
   const bookById = (id) => (DB().books || []).find((b) => b.id === id);
   const paidOf = (s) => (s.payments || []).reduce((a, p) => a + Number(p.amount || 0), 0);
+  const changeDueOf=s=>Math.max(0,Number(s.changeHeld||0)-(s.changeReturns||[]).reduce((n,r)=>n+Number(r.amount||0),0));
   const dueOf = (s) => Math.max(0, Number(s.total || 0) - paidOf(s));
   const sales = () => [...(DB().bookSales || [])].sort((a, b) => String(b.date + b.createdAt).localeCompare(String(a.date + a.createdAt)));
   const orderTime = o => {const value=o.status==="delivered"?(o.deliveredAt||o.createdAt):o.createdAt;const time=Date.parse(value||"");return Number.isFinite(time)?time:0;};
@@ -287,8 +288,8 @@ window.SICBooks = function (X) {
   function calc() {
     const s = S.sale, lines = s.items.map((it) => { const b = bookById(it.bookId); return { b, qty: Math.max(0, Math.floor(Number(it.qty) || 0)), price: it.price === "" ? (b ? offerPrice(b) : 0) : Math.max(0, Number(it.price) || 0) }; });
     const subtotal = lines.reduce((a, l) => a + (l.b ? l.qty * l.price : 0), 0), discount = s.free ? subtotal : Math.min(subtotal, Math.max(0, Number(s.discount) || 0));
-    const total = s.free ? 0 : subtotal - discount, paid = s.free ? 0 : s.paid === "" ? total : Math.min(total, Math.max(0, Number(s.paid) || 0));
-    return { lines, subtotal, discount, total, paid, due: total - paid };
+    const total = s.free ? 0 : subtotal - discount, received = s.free ? 0 : s.paid === "" ? total : Math.max(0, Math.round(Number(s.paid) || 0)), paid=Math.min(total,received);
+    return { lines, subtotal, discount, total, paid, received, changeDue:Math.max(0,received-total), due: total - paid };
   }
   function sumSale() {
     const el = $("#bkSum", C); if (!el || !S.sale) return;
@@ -296,7 +297,7 @@ window.SICBooks = function (X) {
     const paidInput = $('[data-s="paid"]', C);
     if (paidInput && S.sale.paid === "" && document.activeElement !== paidInput) paidInput.value = c.paid;
     c.lines.forEach((l, i) => { const td = $("#bkLt" + i, C); if (td) td.textContent = l.b ? money(l.qty * l.price) : "—"; });
-    el.innerHTML = `<span>মোট <b>${money(c.subtotal)}</b></span>${c.discount ? `<span>ছাড় <b>− ${money(c.discount)}</b></span>` : ""}<span class="bk-total">দিতে হবে <b>${money(c.total)}</b></span><span>জমা <b>${money(c.paid)}</b></span><span class="${c.due ? "bk-low" : ""}">বাকি <b>${money(c.due)}</b></span>${S.sale.free ? '<span class="chip ok">🎁 ফ্রি</span>' : ""}`;
+    el.innerHTML = `<span>মোট <b>${money(c.subtotal)}</b></span>${c.discount ? `<span>ছাড় <b>− ${money(c.discount)}</b></span>` : ""}<span class="bk-total">দিতে হবে <b>${money(c.total)}</b></span><span>হাতে নিলেন <b>${money(c.received)}</b></span>${c.changeDue?`<span class="bk-change-due">ক্রেতা ফেরত পাবেন <b>${money(c.changeDue)}</b></span>`:""}<span class="${c.due ? "bk-low" : ""}">বাকি <b>${money(c.due)}</b></span>${S.sale.free ? '<span class="chip ok">🎁 ফ্রি</span>' : ""}`;
   }
   async function doSale() {
     const s = S.sale, c = calc();
@@ -305,7 +306,7 @@ window.SICBooks = function (X) {
     if (!items.length) return toast("অন্তত একটা বই / শিট বেছে নিন", true);
     if (c.due && s.buyerType === "outside" && !s.phone && !confirm("বাকি রাখছেন কিন্তু ক্রেতার মোবাইল নেই। তবুও সেভ করবেন?")) return;
     try {
-      const r = await api("/api/admin/books/sale", { body: { ...s, studentId: s.studentId.trim(), items, paid: c.paid } });
+      const r = await api("/api/admin/books/sale", { body: { ...s, studentId: s.studentId.trim(), items, paid: c.received } });
       S.sale = blankSale(); S.studentQ=""; await X.load(); render();
       toast(`বিক্রি সেভ হয়েছে — রসিদ নং S${bn(r.item.saleNo)}`);
       if (confirm("রসিদ প্রিন্ট করবেন?")) receipt(r.item);
@@ -315,19 +316,20 @@ window.SICBooks = function (X) {
   // ---------- বিক্রির খাতা ----------
   function salesHtml() {
     const q = S.saleQ.trim().toLowerCase();
-    const L = sales().filter((s) => (S.saleFilter === "due" ? dueOf(s) > 0 : S.saleFilter === "free" ? s.free : S.saleFilter === "student" ? s.buyerType === "student" : S.saleFilter === "outside" ? s.buyerType === "outside" : true)
+    const L = sales().filter((s) => (S.saleFilter === "change" ? changeDueOf(s)>0 : S.saleFilter === "due" ? dueOf(s) > 0 : S.saleFilter === "free" ? s.free : S.saleFilter === "student" ? s.buyerType === "student" : S.saleFilter === "outside" ? s.buyerType === "outside" : true)
       && (!S.month || String(s.date).startsWith(S.month)) && (!q || (window.SICStudentSearch.match(s, q, ["S" + s.saleNo, linesText(s.lines)]) || window.SICStudentSearch.match(DB().students.find(student => student.id === s.studentId), q))));
-    const tot = L.reduce((a, s) => a + Number(s.total || 0), 0), got = L.reduce((a, s) => a + paidOf(s), 0), due = L.reduce((a, s) => a + dueOf(s), 0), copies = L.reduce((a, s) => a + s.lines.reduce((n, l) => n + l.qty, 0), 0);
-    const chips = [["all", "সব"], ["due", "বাকি আছে"], ["free", "ফ্রি দেওয়া"], ["student", "শিক্ষার্থী"], ["outside", "বাইরের ক্রেতা"]];
+    const tot = L.reduce((a, s) => a + Number(s.total || 0), 0), got = L.reduce((a, s) => a + paidOf(s), 0), due = L.reduce((a, s) => a + dueOf(s), 0), changeDue=L.reduce((n,s)=>n+changeDueOf(s),0), copies = L.reduce((a, s) => a + s.lines.reduce((n, l) => n + l.qty, 0), 0);
+    const chips = [["all", "সব"], ["due", "বাকি আছে"], ["change", "ক্রেতার ফেরত বাকি"], ["free", "ফ্রি দেওয়া"], ["student", "শিক্ষার্থী"], ["outside", "বাইরের ক্রেতা"]];
     return `<section class="card"><div class="bk-head bk-sales-toolbar"><h3>বিক্রির খাতা</h3><input type="search" data-saleq value="${esc(S.saleQ)}" placeholder="নাম, আইডি, মোবাইল, রসিদ নং"><input type="month" data-month value="${esc(S.month)}" title="মাস (খালি = সব)"></div>
       <div class="gl-chips bk-sales-filters">${chips.map(([k, t]) => `<button type="button" data-sf="${k}" class="${S.saleFilter === k ? "on" : ""}">${t}</button>`).join("")}</div>
-      <div class="bk-sum bk-sum-top"><span><small>বিক্রি / কপি</small><b>${bn(L.length)}টি · ${bn(copies)} কপি</b></span><span>মোট দাম <b>${money(tot)}</b></span><span>জমা <b>${money(got)}</b></span><span class="${due ? "bk-low" : ""}">বাকি <b>${money(due)}</b></span></div>
+      <div class="bk-sum bk-sum-top"><span><small>বিক্রি / কপি</small><b>${bn(L.length)}টি · ${bn(copies)} কপি</b></span><span>মোট দাম <b>${money(tot)}</b></span><span>বিলে জমা <b>${money(got)}</b></span>${changeDue?`<span class="bk-change-due">ক্রেতাদের ফেরত বাকি <b>${money(changeDue)}</b></span>`:""}<span class="${due ? "bk-low" : ""}">বাকি <b>${money(due)}</b></span></div>
       ${L.length ? `<div class="tbl-wrap"><table class="exam-entry-table bk-tbl"><thead><tr><th>রসিদ · তারিখ</th><th>ক্রেতা</th><th>কী কী</th><th class="num">মোট</th><th class="num">জমা</th><th class="num">বাকি</th><th></th></tr></thead><tbody>
       ${L.map((s) => `<tr><td><b>S${bn(s.saleNo)}</b><small>${U.date(s.date)}${s.orderId ? " · অনলাইন" : ""}</small></td><td class="bk-buyer">${buyer(s)}</td><td class="bk-what">${esc(linesText(s.lines))}${s.discount && !s.free ? `<small>ছাড় ${money(s.discount)}</small>` : ""}${s.delivery ? `<small>ডেলিভারি ${money(s.delivery)}</small>` : ""}</td>
-        <td class="num">${s.free ? '<span class="chip ok">ফ্রি</span>' : money(s.total)}</td><td class="num">${money(paidOf(s))}</td><td class="num">${dueOf(s) ? `<b class="bk-low">${money(dueOf(s))}</b>` : "—"}</td>
-        <td class="num bk-acts">${dueOf(s) ? `<button type="button" class="btn sm gold" data-pay="${s.id}">টাকা জমা</button>` : ""}<button type="button" class="btn sm line" data-rcpt="${s.id}">রসিদ</button><button type="button" class="btn sm line danger" data-cancel="${s.id}" title="বিক্রি বাতিল — স্টক ফেরত আসবে">বাতিল</button></td></tr>`).join("")}</tbody></table></div>`
+        <td class="num">${s.free ? '<span class="chip ok">ফ্রি</span>' : money(s.total)}</td><td class="num">${money(paidOf(s))}${Number(s.changeHeld||0)?`<small class="bk-change-due">${changeDueOf(s)?"ফেরত বাকি "+money(changeDueOf(s)):"অতিরিক্ত টাকা ফেরত দেওয়া হয়েছে"}</small>`:""}</td><td class="num">${dueOf(s) ? `<b class="bk-low">${money(dueOf(s))}</b>` : "—"}</td>
+        <td class="num bk-acts">${changeDueOf(s)?`<button type="button" class="btn sm line" data-change-return="${s.id}">ফেরত দিন ${money(changeDueOf(s))}</button>`:""}${dueOf(s) ? `<button type="button" class="btn sm gold" data-pay="${s.id}">টাকা জমা</button>` : ""}<button type="button" class="btn sm line" data-rcpt="${s.id}">রসিদ</button><button type="button" class="btn sm line danger" data-cancel="${s.id}" title="বিক্রি বাতিল — স্টক ফেরত আসবে">বাতিল</button></td></tr>`).join("")}</tbody></table></div>`
       : '<p class="empty">এই ফিল্টারে কোনো বিক্রি নেই।</p>'}</section>`;
   }
+  function changeReturnForm(s){const due=changeDueOf(s);X.openForm({title:"ক্রেতার টাকা ফেরত — S"+s.saleNo,saveText:"টাকা ফেরত দিয়েছি",fields:[{type:"html",html:`<p class="wide">${esc(s.name)} · ফেরত বাকি <b>${money(due)}</b></p>`},{name:"amount",label:"কত টাকা ফেরত দিয়েছেন",type:"number",min:1,max:due,required:true},{name:"method",label:"মাধ্যম",type:"select",options:META().methods.map(m=>[m,m])},{name:"date",label:"তারিখ",type:"date"}],values:{amount:due,method:META().methods[0],date:U.today()},onSave:async d=>{await api("/api/admin/books/sales/"+s.id+"/change-return",{body:{...d,expectedDue:due}});await X.load();render();toast("ফেরতের হিসাব সেভ হয়েছে");}});}
   function payForm(s) {
     X.openForm({
       title: `বাকি জমা — S${bn(s.saleNo)} · ${s.name}`,
@@ -352,7 +354,8 @@ window.SICBooks = function (X) {
       ${s.discount ? `<tr><td colspan="4" class="r">${s.free ? "ফ্রি" : "ছাড়"}</td><td class="r">− ${money(s.discount)}</td></tr>` : ""}
       ${s.delivery ? `<tr><td colspan="4" class="r">ডেলিভারি চার্জ</td><td class="r">${money(s.delivery)}</td></tr>` : ""}
       <tr><td colspan="4" class="r"><b>দিতে হবে</b></td><td class="r"><b>${money(s.total)}</b></td></tr>
-      <tr><td colspan="4" class="r">জমা</td><td class="r">${money(paidOf(s))}</td></tr>
+      ${Number(s.changeHeld||0)?`<tr><td colspan="4" class="r">হাতে নেওয়া মোট টাকা</td><td class="r">${money(paidOf(s)+Number(s.changeHeld))}</td></tr><tr><td colspan="4" class="r">ক্রেতাকে ফেরত দেওয়া</td><td class="r">${money((s.changeReturns||[]).reduce((n,r)=>n+Number(r.amount||0),0))}</td></tr><tr><td colspan="4" class="r"><b>ক্রেতা ফেরত পাবেন</b></td><td class="r"><b>${money(changeDueOf(s))}</b></td></tr>`:""}
+      <tr><td colspan="4" class="r">বিলে জমা</td><td class="r">${money(paidOf(s))}</td></tr>
       <tr><td colspan="4" class="r"><b>বাকি</b></td><td class="r"><b>${money(dueOf(s))}</b></td></tr></tbody></table>
       ${(s.payments || []).length > 1 ? `<p style="margin-top:8px">জমার ইতিহাস: ${s.payments.map((p) => `${U.date(p.date)} — ${money(p.amount)} (${esc(p.method)})`).join(" · ")}</p>` : ""}
       <div class="sign" style="position:relative;margin-top:25mm">${bookPaidSeal(s.total,paidOf(s))}<span>ক্রেতার স্বাক্ষর</span>${U.sig("গ্রহণকারীর স্বাক্ষর")}</div>`);
@@ -467,6 +470,7 @@ window.SICBooks = function (X) {
     if (t("[data-dosale]")) return doSale();
     if (t("[data-resetsale]")) { S.sale = blankSale(); S.studentQ=""; return render(); }
     if ((el = t("[data-sf]"))) { S.saleFilter = el.dataset.sf; return render(); }
+    if((el=t("[data-change-return]")))return changeReturnForm(sales().find(s=>s.id===el.dataset.changeReturn));
     if ((el = t("[data-pay]"))) return payForm(sales().find((s) => s.id === el.dataset.pay));
     if ((el = t("[data-rcpt]"))) return receipt(sales().find((s) => s.id === el.dataset.rcpt));
     if ((el = t("[data-cancel]"))) {
