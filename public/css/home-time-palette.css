@@ -1,6 +1,6 @@
 /* Homepage color atmosphere follows Bangladesh time; networking stays visible. */
 @media screen{
-.home{--home-base:#21102d;--home-mid:#41264b;--home-glow:#ce82eb30;--home-accent:#d991f1;--home-title:#efc8ff;--home-panel:#301b3b}
+.home{--home-base:#003867;--home-mid:#126e86;--home-glow:#3ffaf83d;--home-accent:#3ffaf8;--home-title:#c5ffff;--home-panel:#073b59}
 html[data-student-time="morning"] .home{--home-base:#030c11;--home-mid:#0c1a26;--home-glow:#248ddd30;--home-accent:#54c9f4;--home-title:#d5efff;--home-panel:#101e2c}
 html[data-student-time="day"] .home{--home-base:#080d1d;--home-mid:#151631;--home-glow:#7664d340;--home-accent:#f3c55d;--home-title:#b8d6ff;--home-panel:#15203c}
 .home .hero{background:linear-gradient(120deg,var(--home-base),var(--home-mid))}
@@ -19,4 +19,6 @@ html[data-student-time="night"] .home .hero-photo::after{background:conic-gradie
 .home .hero-cta .btn.gold{background:linear-gradient(180deg,#ffe6a8,#f3c55d 50%,#d9a441);border-color:#f3c55d;color:#2b1c00;text-shadow:none;--neon:243,197,93}
 .home .hero-cta .btn.gold:hover{background:linear-gradient(180deg,#fff0c5,#ffd76a);color:#2b1c00}
 .home .stats dt{background:linear-gradient(180deg,#fff1c9,#f3c55d 55%,#d9a441);background-clip:text;-webkit-background-clip:text;color:transparent}
+html[data-student-time="evening"] .home .hero{background:linear-gradient(165deg,#003867 0%,#064e73 52%,#138fa0 82%,#20c8ce 100%)}
+html[data-student-time="evening"] .home .hero::before{background:radial-gradient(ellipse at 80% 35%,#3ffaf825,transparent 65%)}
 }
