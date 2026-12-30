@@ -61,3 +61,5 @@
 
 /* Subtle dividers make notice columns easier to follow. */
 @media(min-width:701px){.notice-table th+th,.notice-table td+td{border-left:1px solid #e0e7e3}.notice-table th{border-bottom:1px solid #d8e2dc}.notice-table td{padding-left:16px;padding-right:16px}}
+
+@media(min-width:701px){.ratings-table th+th,.ratings-table td+td{border-left:1px solid #e0e7e3}.ratings-table th{border-bottom:1px solid #d8e2dc}.ratings-table td{padding-left:16px;padding-right:16px}}

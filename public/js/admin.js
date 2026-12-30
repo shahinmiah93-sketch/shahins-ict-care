@@ -913,7 +913,7 @@ ${list.map(receiptHtml).join("")}
     c.innerHTML = `<div class="card"><div class="card-head"><h2>★ শিক্ষার্থীদের মতামত <small style="color:var(--muted);font-weight:400">গড় ${bn(avg.toFixed(1))} · ${bn(L.length)}টি</small></h2>
         <a class="btn line" href="/#reviews" target="_blank">→ ওয়েবসাইটে দেখুন</a></div>
       <p style="margin:0 0 12px;color:var(--muted)">ওয়েবসাইটের ফর্ম থেকে আসা মতামত আগে যাচাই করুন। প্রকাশ করতে “দেখান” চাপুন।</p>
-      <div class="tbl-wrap"><table><thead><tr><th>শিক্ষার্থী</th><th>রেটিং</th><th>মন্তব্য</th><th>তারিখ</th><th>ওয়েবসাইটে</th><th></th></tr></thead><tbody>
+      <div class="tbl-wrap"><table class="ratings-table"><thead><tr><th>শিক্ষার্থী</th><th>রেটিং</th><th>মন্তব্য</th><th>তারিখ</th><th>ওয়েবসাইটে</th><th></th></tr></thead><tbody>
       ${L.map((r) => { const s = DB.students.find((x) => x.id === r.studentId) || {}; return `<tr${r.hidden ? ' class="muted-row"' : ""}>
         <td><b>${esc(r.publicSubmission ? r.name : s.name || "—")}</b><small>${esc(r.publicSubmission ? [r.affiliation === "alumni" ? "সাবেক শিক্ষার্থী" : "বর্তমান শিক্ষার্থী", r.batch].filter(Boolean).join(" · ") : r.studentId)}${s.session ? " · " + esc(s.session) : ""}</small></td><td>${st(r.stars)}</td>
         <td style="max-width:420px">${esc(r.comment || "—")}</td><td>${U.date(r.at)}</td>
