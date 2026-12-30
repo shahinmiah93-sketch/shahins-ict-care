@@ -1,0 +1,19 @@
+/* Homepage color atmosphere follows Bangladesh time; networking stays visible. */
+@media screen{
+.home{--home-base:#11151e;--home-mid:#1d2931;--home-glow:#6e8c9d33;--home-accent:#e9cb8b;--home-title:#d4e5ee;--home-panel:#14212c}
+html[data-student-time="morning"] .home{--home-base:#292a2a;--home-mid:#5b5145;--home-glow:#efc89040;--home-accent:#f0cd8b;--home-title:#fff2d5;--home-panel:#353a38}
+html[data-student-time="day"] .home{--home-base:#102a32;--home-mid:#285965;--home-glow:#8acdd738;--home-accent:#e9d19c;--home-title:#d1f0f2;--home-panel:#153a43}
+html[data-student-time="evening"] .home{--home-base:#251c30;--home-mid:#58394b;--home-glow:#dca27340;--home-accent:#f2bb8d;--home-title:#f6d9e8;--home-panel:#34263c}
+.home .hero{background:linear-gradient(120deg,var(--home-base),var(--home-mid))}
+.home .hero::before{background:radial-gradient(ellipse at 80% 35%,var(--home-glow),transparent 65%),linear-gradient(180deg,transparent,#00000025)}
+.home .hero h1 [data-s="tagline"]{background-image:linear-gradient(100deg,#fff,var(--home-title) 45%,var(--home-accent) 85%,#fff);color:transparent}
+.home .hero h1::after{background:linear-gradient(90deg,var(--home-accent),var(--home-title))}
+.home .hero .lead{color:#e3e5e4}
+.home .hero-name{background:linear-gradient(130deg,var(--home-panel),var(--home-base));border-color:#ffffff30}.home .hero-name small{color:var(--home-accent)}.home .hero-name span{color:#d3dce1}
+.home .nav-bar{background:linear-gradient(120deg,var(--home-base),var(--home-panel));border-color:#ffffff29}
+.home .hero-cta .btn.ghost,.home .hero-cta .btn.quiz{background:var(--home-panel);border-color:#ffffff50;box-shadow:0 5px 15px #00000030;color:#fff}
+.home .hero-cta .btn.gold{background:linear-gradient(135deg,#ffe4ae,var(--home-accent));border-color:var(--home-accent);color:#392a11;box-shadow:0 5px 20px #e9cb8b30}
+.home .hero-photo{background:linear-gradient(var(--home-panel),var(--home-panel)) padding-box,linear-gradient(140deg,var(--home-title),var(--home-accent)) border-box}
+.home .hero-photo::after{background:conic-gradient(from 0deg,transparent 0 45%,var(--home-title) 65%,var(--home-accent) 85%,transparent 100%)}
+.home .stats div{background:linear-gradient(145deg,#ffffff10,#ffffff05);border-color:#ffffff24}.home .stats dt{color:var(--home-accent)}
+}
