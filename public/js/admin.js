@@ -3596,7 +3596,7 @@ ${list.map(receiptHtml).join("")}
         { type: "html", html: `<div class="fgrid module-uploads" style="margin:0">
           <label>কভার ছবি (কার্ডে দেখাবে — বর্গাকার, যেমন ১০৮০×১০৮০; বাছার পর ফ্রেমে বসিয়ে নিন)<input type="file" id="cImg" accept="image/jpeg,image/png,image/webp"></label>
           <label>ক্লাসের রুটিন PDF (ঐচ্ছিক — ১৫ MB পর্যন্ত)<input type="file" id="cPdf" accept="application/pdf,.pdf"></label>
-          ${co && co.image ? `<p style="margin:0"><img src="/api/cimage/${co.id}/image?v=${co.image.v}" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:12px;vertical-align:middle"> এখন এই ছবি · নতুন দিলে বদলাবে</p>` : '<p style="margin:0;color:var(--muted)">ছবি না দিলে মডিউল নম্বর দিয়ে রঙিন কভার তৈরি হবে</p>'}
+          ${co && co.image ? `<div class="module-current-cover"><img src="/api/cimage/${co.id}/image?v=${co.image.v}" alt="বর্তমান কভার"><span><b>বর্তমান কভার</b><small>নতুন ছবি বাছলে এটি বদলাবে</small></span></div>` : '<p style="margin:0;color:var(--muted)">ছবি না দিলে মডিউল নম্বর দিয়ে রঙিন কভার তৈরি হবে</p>'}
           ${co && co.routine ? `<p style="margin:0"><a href="/api/module/${co.id}/routine?v=${co.routine.v}" target="_blank" rel="noopener">${esc(co.routine.name)}</a>
             <label class="check" style="display:inline-flex;margin-left:10px"><input type="checkbox" id="cPdfDel"> রুটিন সরিয়ে দিন</label></p>` : ""}
         </div>
@@ -3792,7 +3792,7 @@ ${list.map(receiptHtml).join("")}
       <div class="card"><div class="card-head"><div><h3>সেশনভিত্তিক কোর্স ফি</h3><p>সেশন অনুযায়ী মাসিক ব্যাচ ও এককালীন কোর্সের ফি নির্ধারণ করুন।</p></div><button type="button" class="btn gold" id="sessionCourseFee">সেশনভিত্তিক কোর্স ফি</button></div></div>
       ${[["offline", "", "কোচিংয়ে সরাসরি ক্লাস"], ["online", "", "অনলাইনে ক্লাস"]].map(([md, ic, sub]) => `<div class="card cm-panel ${md === "online" ? "t-on" : "t-off"}"><div class="card-head">${panelHead(ic, (md === "online" ? "অনলাইন" : "অফলাইন") + " কোর্স মডিউল", `${sub} · ${bn(DB.courses.filter((m) => modeOf(m) === md).length)}টি মডিউল`)}<button class="btn gold" data-addc="${md}">+ নতুন মডিউল</button></div>
         <div class="tbl-wrap"><table><thead><tr><th>মডিউল</th><th>ফি</th><th class="num">ভর্তি আছে</th><th>ওয়েবসাইটে</th><th></th></tr></thead><tbody>
-        ${DB.courses.filter((m) => modeOf(m) === md).map((m) => `<tr><td>${m.image ? `<img class="cm-thumb" src="/api/cimage/${m.id}/image?v=${m.image.v}" alt="">` : ""}<b>${esc(m.code)} — ${esc(m.name)}</b>${m.routine ? ' <span class="chip">রুটিন</span>' : ""} ${m.popular ? '<span class="chip gold">জনপ্রিয়</span>' : ""}<small>${esc(m.short)}</small>${m.feeType === "chapter" ? `<small>${(m.chapters || []).map((x) => `${esc(x.id)}: ${money(x.fee)}`).join(" · ")}</small>` : ""}</td>
+        ${DB.courses.filter((m) => modeOf(m) === md).map((m) => `<tr><td>${m.image ? `<button type="button" class="cm-cover-preview" data-course-cover="${m.id}" aria-label="${esc(m.name)} — ছবি বড় করে দেখুন"><img class="cm-thumb" src="/api/cimage/${m.id}/image?v=${m.image.v}" alt="${esc(m.name)}"></button>` : ""}<b>${esc(m.code)} — ${esc(m.name)}</b>${m.routine ? ' <span class="chip">রুটিন</span>' : ""} ${m.popular ? '<span class="chip gold">জনপ্রিয়</span>' : ""}<small>${esc(m.short)}</small>${m.feeType === "chapter" ? `<small>${(m.chapters || []).map((x) => `${esc(x.id)}: ${money(x.fee)}`).join(" · ")}</small>` : ""}</td>
           <td>${feeText(m)}</td><td class="num">${bn(DB.enrollments.filter((e) => e.courseId === m.id && e.status === "active").length)}</td><td>${m.active !== false ? '<span class="chip ok">চালু</span>' : '<span class="chip">লুকানো</span>'}</td>
           <td class="num" style="white-space:nowrap">${modeOf(m) === "online" ? `<button class="btn sm line" data-les="${m.id}">ভিডিও ক্লাস (${bn((m.lessons || []).length)})</button> ` : `<span class="acc-dd"><button class="btn sm line${grantsOf(m.id).length ? " on" : ""}" data-accmenu="${m.id}" title="এই মডিউলের সব শিক্ষার্থীর অনলাইন অ্যাক্সেস">অনলাইন অ্যাক্সেস ▾</button>
             <span class="acc-menu" hidden><button type="button" class="acc-on" data-grant="${m.id}">● অনলাইন অ্যাক্সেস চালু</button><button type="button" class="acc-off" data-revoke="${m.id}">● অনলাইন অ্যাক্সেস বন্ধ</button></span></span> `}<button class="icon-btn" data-ec="${m.id}">✎ সম্পাদনা</button><button class="icon-btn" data-dc="${m.id}">✕ মুছুন</button></td></tr>`).join("") || `<tr><td colspan="5" class="empty">কোনো মডিউল নেই — "+ নতুন মডিউল" চাপুন</td></tr>`}
@@ -3817,6 +3817,8 @@ ${list.map(receiptHtml).join("")}
     $("#addS").onclick = () => sessionForm();
     $("#addCl").onclick = () => closureForm();
     c.onclick = async (e) => {
+      const coverButton=e.target.closest("[data-course-cover]");
+      if(coverButton){const course=courseById(coverButton.dataset.courseCover);if(course?.image)openModal({title:course.name,body:`<div class="module-cover-large"><img src="/api/cimage/${course.id}/image?v=${course.image.v}" alt="${esc(course.name)}"></div>`});return;}
       const bt = e.target.closest("[data-btoggle]");
       if (bt) {
         const b = batchById(bt.dataset.btoggle), off = b.active === false, n = DB.students.filter((s) => s.batchId === b.id && s.status !== "inactive").length;
