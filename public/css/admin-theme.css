@@ -562,3 +562,14 @@ body.dash-dark .side a.nav-item[href="#bloodbank"] i{color:#ff7a7a}
 
 /* Section navigation matches the full width of the panel below it. */
 body.dash-dark .content .sec-tabs{width:100%;max-width:100%;box-sizing:border-box;margin-left:0;margin-right:0}
+
+/* Website controls use equal columns and share the content panel edges. */
+body.dash-dark #content>.sec-tabs:has(a[href="#banners"]){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:10px;margin-bottom:0;align-items:stretch}
+body.dash-dark #content>.sec-tabs:has(a[href="#banners"]) .sec-name{grid-column:1/-1;border:0;margin:0;padding:1px 5px 5px;font-size:12px}
+body.dash-dark #content>.sec-tabs:has(a[href="#banners"]) .sec-b{width:100%;min-width:0;min-height:42px;margin:0;justify-content:center;text-align:center;white-space:normal;padding:9px 8px;box-sizing:border-box;border:1px solid #ffffff14;border-radius:8px;background:#ffffff05;font-size:14px;line-height:1.5}
+body.dash-dark #content>.sec-tabs:has(a[href="#banners"]) .sec-b.on{background:#ffffff22;border-color:#f3c55d88;box-shadow:inset 0 -2px 0 var(--ac)}
+body.dash-dark .bn-page .ln-banner{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:end;box-sizing:border-box}
+body.dash-dark .bn-page .ln-banner .rs-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin:0}
+body.dash-dark .bn-page .ln-banner .rs-btns .btn{min-height:42px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;margin:0}
+@media(max-width:1100px){body.dash-dark .bn-page .ln-banner{grid-template-columns:minmax(0,1fr)}body.dash-dark .bn-page .ln-banner .rs-btns{justify-content:flex-start}}
+@media(max-width:650px){body.dash-dark #content>.sec-tabs:has(a[href="#banners"]){grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:8px}body.dash-dark #content>.sec-tabs:has(a[href="#banners"]) .sec-b{min-height:44px;font-size:13px}body.dash-dark .bn-page .ln-banner .rs-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}body.dash-dark .bn-page .ln-banner .rs-btns .btn{width:100%;min-width:0;padding:10px 7px}}
