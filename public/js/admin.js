@@ -3594,8 +3594,8 @@ ${list.map(receiptHtml).join("")}
         { name: "active", label: "ওয়েবসাইটে দেখান ও ভর্তি চালু", type: "check", value: true },
         { name: "teacherId", wide: true, label: "কোর্স ইন্সট্রাক্টর (বিস্তারিত পাতায় দেখাবে)", type: "select", options: [["", "প্রথম শিক্ষক (ডিফল্ট)"], ...DB.teachers.map((t) => [t.id, t.name + (t.subject ? " — " + t.subject : "")])] },
         { type: "html", html: `<div class="fgrid module-uploads" style="margin:0">
-          <label>কভার ছবি (কার্ডে দেখাবে — বর্গাকার, যেমন ১০৮০×১০৮০; বাছার পর ফ্রেমে বসিয়ে নিন)<input type="file" id="cImg" accept="image/jpeg,image/png,image/webp"></label>
-          <label>ক্লাসের রুটিন PDF (ঐচ্ছিক — ১৫ MB পর্যন্ত)<input type="file" id="cPdf" accept="application/pdf,.pdf"></label>
+          <label><span class="module-upload-title">কভার ছবি<small>বর্গাকার · ১০৮০×১০৮০ · বাছার পর ফ্রেমে বসান</small></span><input type="file" id="cImg" accept="image/jpeg,image/png,image/webp"></label>
+          <label><span class="module-upload-title">ক্লাসের রুটিন PDF<small>ঐচ্ছিক · সর্বোচ্চ ১৫ MB</small></span><input type="file" id="cPdf" accept="application/pdf,.pdf"></label>
           ${co && co.image ? `<div class="module-current-cover"><img src="/api/cimage/${co.id}/image?v=${co.image.v}" alt="বর্তমান কভার"><span><b>বর্তমান কভার</b><small>নতুন ছবি বাছলে এটি বদলাবে</small></span></div>` : '<p style="margin:0;color:var(--muted)">ছবি না দিলে মডিউল নম্বর দিয়ে রঙিন কভার তৈরি হবে</p>'}
           ${co && co.routine ? `<p style="margin:0"><a href="/api/module/${co.id}/routine?v=${co.routine.v}" target="_blank" rel="noopener">${esc(co.routine.name)}</a>
             <label class="check" style="display:inline-flex;margin-left:10px"><input type="checkbox" id="cPdfDel"> রুটিন সরিয়ে দিন</label></p>` : ""}
