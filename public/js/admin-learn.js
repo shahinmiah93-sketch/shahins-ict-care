@@ -55,7 +55,7 @@ window.SICLearn = function (X) {
       <label>ভিডিও কোথা থেকে<select data-f="source">${X.opt([["youtube", "YouTube লিংক"], ["file", "ভিডিও ফাইল আপলোড"]], F.source)}</select></label>
       ${F.source === "file" ? `<label class="span2">ভিডিও ফাইল (MP4, ২ GB পর্যন্ত)${F.file ? ` <small class="ex-sub">— আগের ফাইল আছে; নতুন দিলে বদলাবে</small>` : ""}<input type="file" accept="video/*" data-fc-file></label>`
         : `<label class="span2">YouTube লিংক<input data-f="ytUrl" value="${esc(F.ytUrl || (F.yt ? "https://youtu.be/" + F.yt : ""))}" placeholder="https://youtu.be/…"></label>`}
-      <label class="span2">থাম্বনেইল ছবি (ঐচ্ছিক${F.source !== "file" ? " — না দিলে YouTube-এর ছবি" : ""})<input type="file" accept="image/*" data-fc-thumb></label>
+      <label class="span2">থাম্বনেইল ছবি (ঐচ্ছিক${F.source !== "file" ? " — না দিলে YouTube-এর ছবি" : ""})<input type="file" accept="image/*" data-fc-thumb><small class="thumbnail-size-hint">প্রস্তাবিত মাপ: ১২৮০ × ৭২০ পিক্সেল · অনুপাত ১৬:৯</small></label>
       <label class="ld-chk"><input type="checkbox" data-f="active"${F.active !== false ? " checked" : ""}> ওয়েবসাইটে দেখাবে</label></div>
       <div class="rs-act" style="margin-top:12px"><button type="button" class="btn gold" data-fc-save>✓ সংরক্ষণ করুন</button><button type="button" class="btn line" data-fc-cancel>বাতিল</button></div></section>`;
   }
