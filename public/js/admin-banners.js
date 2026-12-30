@@ -17,8 +17,8 @@ window.SICBanners = function (X) {
     const img = preview || (f.id ? imgOf(DB().banners.find((b) => b.id === f.id) || {}) : "");
     return `<section class="card bn-form"><h3>${f.id ? "✎ বিজ্ঞাপন বদলান" : "＋ নতুন বিজ্ঞাপন"}</h3>
       <div class="bn-grid">
-        <label class="bn-pick">${img ? `<img src="${esc(img)}" alt="">` : '<span><b>ছবি বেছে নিন</b><small>চওড়া (১৬:৯) ছবি সবচেয়ে ভালো দেখায় — যেমন ১৬০০×৯০০<br>অন্য মাপের ছবিও চলবে, দুই পাশে ঝাপসা ভরাট হবে<br>JPG, PNG, WEBP বা GIF · ৮ MB পর্যন্ত</small></span>'}
-          <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-bn-file hidden></label>
+        <div class="bn-upload"><label class="bn-pick">${img ? `<img src="${esc(img)}" alt="">` : '<span><b>ছবি বেছে নিন</b><small>চওড়া (১৬:৯) ছবি সবচেয়ে ভালো দেখায় — যেমন ১৬০০×৯০০<br>অন্য মাপের ছবিও চলবে, দুই পাশে ঝাপসা ভরাট হবে<br>JPG, PNG, WEBP বা GIF · ৮ MB পর্যন্ত</small></span>'}
+          <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-bn-file hidden></label><p class="bn-image-spec"><b>প্রস্তাবিত মাপ: ১৬০০ × ৯০০ পিক্সেল</b><span>অনুপাত ১৬:৯ · JPG, PNG, WEBP বা GIF · সর্বোচ্চ ৮ MB</span><small>ছবিতে চাপলে নতুন ছবি বাছতে পারবেন।</small></p></div>
         <div class="bn-fields">
           <label>নাম (নিজের চেনার জন্য — যেমন "HSC-28 ভর্তি")<input data-k="title" value="${esc(f.title)}" maxlength="120"></label>
           <label>চাপ দিলে কোথায় যাবে<select data-k="linkSel">${LINKS.map(([v, t]) => `<option value="${esc(v)}"${sel === v ? " selected" : ""}>${esc(t)}</option>`).join("")}<option value="__custom"${sel === "__custom" ? " selected" : ""}>অন্য লিংক (Facebook, YouTube…)</option></select></label>

@@ -49,3 +49,5 @@
 #modal .module-uploads>label:has(#cPdf){grid-column:1/-1;grid-row:2;border-top:1px solid #dce8e1;padding-top:14px}
 #modal .module-uploads>label:has(#cPdf) .module-upload-title{min-height:0}
 @media(max-width:700px){#modal .module-uploads>.module-current-cover{flex-direction:column;align-items:flex-start;gap:8px;padding-left:12px}#modal .module-current-cover img{width:64px;height:64px}#modal .module-current-cover b{font-size:13px}#modal .module-current-cover small{font-size:12px}#modal .module-uploads>label:has(#cImg) .module-upload-title{min-height:64px}#modal .module-uploads input[type=file]::file-selector-button{padding:8px 7px;margin-right:5px;font-size:12px}}
+
+.bn-upload{min-width:0}.bn-upload .bn-pick{width:100%;box-sizing:border-box}.bn-image-spec{margin:10px 0 0;padding:11px 12px;border:1px solid #d7e4dc;border-radius:9px;background:#f3f8f5;color:#355c49;font-size:13px;line-height:1.7}.bn-image-spec b,.bn-image-spec span,.bn-image-spec small{display:block}.bn-image-spec b{font-size:14px;color:#23543e}.bn-image-spec small{margin-top:4px;color:#6b7c72;font-size:12px}
