@@ -3776,15 +3776,12 @@ ${list.map(receiptHtml).join("")}
   // কোর্স মডিউল পাতার প্যানেল-শিরোনাম (রং: t-off / t-on / t-close / t-sess)
   const panelHead = (ic, title, sub) => `<h2 class="panel-title"><i>${ic}</i><span>${title}<small>${sub}</small></span></h2>`;
   function closuresCard() {
-    const list = [...(DB.closures || [])].sort((a, b) => b.from.localeCompare(a.from));
-    const now = list.filter((cl) => closureStatus(cl) !== "শেষ").length;
-    return `<div class="card cm-panel t-close"><div class="card-head">${panelHead("❚❚", "অফলাইন ব্যাচ বন্ধ / ছুটি", `কোন ব্যাচ কবে বন্ধ, ফি কমবে কিনা · ${now ? bn(now) + "টি চলছে / সামনে" : "এখন কোনো বন্ধ নেই"}`)}<button class="btn gold" id="addCl">❚❚ ব্যাচ বন্ধ রাখুন</button></div>
-      <div class="tbl-wrap"><table><thead><tr><th>সময়</th><th>ব্যাচ</th><th>কারণ</th><th>ফি</th><th></th></tr></thead><tbody>
-      ${list.map((cl) => { const st = closureStatus(cl); return `<tr${st === "শেষ" ? ' class="muted-row"' : ""}><td><b>${U.date(cl.from)} – ${U.date(cl.to)}</b><small>${bn(U.closureDays(cl))} দিন · <span class="chip ${st === "চলছে" ? "bad" : st === "সামনে" ? "gold" : ""}">${st}</span></small></td>
-        <td>${cl.batchIds.map((id) => esc(batchName(id))).join(", ")}</td><td>${esc(cl.reason || "—")}</td>
-        <td>${U.closureCutsFee(cl) ? '<span class="chip ok">টাকা কমবে</span>' : `<span class="chip">${esc(closureFeeText(cl))}</span>`}</td>
-        <td class="num"><button class="icon-btn" data-ecl="${cl.id}">✎</button><button class="icon-btn" data-dcl="${cl.id}">✕</button></td></tr>`; }).join("") || '<tr><td colspan="5" class="empty">কোনো বন্ধ নেই। ছুটি বা বন্ধ থাকলে "❚❚ ব্যাচ বন্ধ রাখুন" চাপুন।</td></tr>'}
-      </tbody></table></div></div>`;
+    const list=[...(DB.closures||[])].sort((a,b)=>b.from.localeCompare(a.from));
+    const now=list.filter(cl=>closureStatus(cl)!=="শেষ").length;
+    return `<div class="card cm-panel t-close"><div class="card-head">${panelHead("❚❚","অফলাইন ব্যাচ বন্ধ / ছুটি",`কোন ব্যাচ কবে বন্ধ, ফি কমবে কিনা · ${now?bn(now)+"টি চলছে / সামনে":"এখন কোনো বন্ধ নেই"}`)}<button type="button" class="btn gold" id="addCl">＋ নতুন বন্ধ / ছুটি</button></div><div class="closure-list">${list.map(cl=>{
+      const status=closureStatus(cl),tags=(cl.batchIds||[]).map(id=>{const batch=batchById(id);return `<span class="closure-batch" title="${esc(batchName(id))}">${esc(batch?.name||id)}</span>`;});
+      return `<article class="closure-item"><header><div class="closure-date"><small>বন্ধের সময়</small><b>${U.date(cl.from)}${cl.from===cl.to?"":" — "+U.date(cl.to)}</b></div><div class="closure-status"><span>${bn(U.closureDays(cl))} দিন</span><span class="closure-state ${status==="চলছে"?"current":status==="সামনে"?"upcoming":"ended"}">${status}</span></div></header><div class="closure-body"><section><small>ব্যাচ · ${bn(tags.length)}টি</small><div class="closure-batches">${tags.slice(0,8).join("")}</div>${tags.length>8?`<details class="closure-more"><summary>আরও ${bn(tags.length-8)}টি ব্যাচ দেখুন</summary><div class="closure-batches">${tags.slice(8).join("")}</div></details>`:""}</section><section class="closure-reason"><small>কারণ</small><p>${esc(cl.reason||"কারণ দেওয়া হয়নি")}</p></section><section class="closure-fee"><small>ফি-এর নিয়ম</small><span class="${U.closureCutsFee(cl)?"reduced":"unchanged"}">${esc(closureFeeText(cl))}</span></section></div><footer><button type="button" class="icon-btn" data-ecl="${cl.id}">✎ সম্পাদনা</button><button type="button" class="icon-btn closure-delete" data-dcl="${cl.id}">× মুছুন</button></footer></article>`;
+    }).join("")||'<p class="empty">কোনো বন্ধ নেই। নতুন বন্ধ / ছুটি যোগ করুন।</p>'}</div></div>`;
   }
   function courses(c) {
     const act = activeStudents();
