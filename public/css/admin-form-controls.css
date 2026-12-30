@@ -41,3 +41,11 @@
 @media(max-width:700px){#modal .module-uploads{grid-template-columns:minmax(0,1fr)}#modal .module-uploads>label{display:flex;flex-direction:column;gap:8px}#modal .module-current-cover{align-items:center}.courses-page .cm-cover-preview{float:none;width:64px;height:64px;margin:0 0 8px}}
 
 #modal .fgrid.module-uploads>label{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:8px}#modal .module-upload-title{display:block;min-height:54px;line-height:1.6;font-size:14px;font-weight:600}#modal .module-upload-title small{display:block;margin-top:3px;font-size:12px;line-height:1.5;color:#687b71;font-weight:400}#modal .fgrid.module-uploads>label input[type=file]{flex:none;margin:0;height:48px;min-height:48px}@media(max-width:700px){#modal .module-upload-title{min-height:0}}
+
+/* Cover upload and current cover preview share the first row. */
+#modal .fgrid.module-uploads{grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}
+#modal .module-uploads>label:has(#cImg){grid-column:1;grid-row:1}
+#modal .module-uploads>.module-current-cover{grid-column:2;grid-row:1;align-self:center;border-top:0;border-left:1px solid #dce8e1;padding:8px 0 8px 16px;margin:0}
+#modal .module-uploads>label:has(#cPdf){grid-column:1/-1;grid-row:2;border-top:1px solid #dce8e1;padding-top:14px}
+#modal .module-uploads>label:has(#cPdf) .module-upload-title{min-height:0}
+@media(max-width:700px){#modal .module-uploads>.module-current-cover{flex-direction:column;align-items:flex-start;gap:8px;padding-left:12px}#modal .module-current-cover img{width:64px;height:64px}#modal .module-current-cover b{font-size:13px}#modal .module-current-cover small{font-size:12px}#modal .module-uploads>label:has(#cImg) .module-upload-title{min-height:64px}#modal .module-uploads input[type=file]::file-selector-button{padding:8px 7px;margin-right:5px;font-size:12px}}
