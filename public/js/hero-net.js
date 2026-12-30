@@ -6,7 +6,7 @@
   const ctx = cv.getContext("2d");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let themeKey='',nodeColor='147,197,253',goldColor='243,197,93';
-  const readTheme=()=>{if(!cv.classList.contains('student-network')&&!cv.classList.contains('home-network'))return;const key=document.documentElement.dataset.studentTime||'night';if(key===themeKey)return;themeKey=key;const colors={morning:['255,227,173','255,216,137'],day:['168,229,244','243,215,133'],evening:['214,186,250','255,204,140'],night:['147,197,253','243,197,93']};const homeColors={morning:['84,201,244','72,118,245'],day:['147,197,253','243,197,93'],evening:['217,145,241','179,237,178']};[nodeColor,goldColor]=(cv.classList.contains('home-network')?homeColors[key]:colors[key])||colors.night;};
+  const readTheme=()=>{if(!cv.classList.contains('student-network')&&!cv.classList.contains('home-network'))return;const key=document.documentElement.dataset.studentTime||'night';if(key===themeKey)return;themeKey=key;const colors={morning:['255,227,173','255,216,137'],day:['168,229,244','243,215,133'],evening:['214,186,250','255,204,140'],night:['147,197,253','243,197,93']};const homeColors={morning:['84,201,244','72,118,245'],day:['147,197,253','243,197,93'],evening:['217,145,241','179,237,178'],night:['142,112,250','233,96,204']};[nodeColor,goldColor]=(cv.classList.contains('home-network')?homeColors[key]:colors[key])||colors.night;};
   const LINK = 140; // এর চেয়ে কাছে থাকলে দুই বিন্দু জোড়া লাগে (px)
   let w = 0, h = 0, nodes = [], mouse = null, visible = true, raf = 0, last = 0;
 

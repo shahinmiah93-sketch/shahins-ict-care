@@ -18,4 +18,12 @@ html[data-student-time="day"] .home{--home-base:#080d1d;--home-mid:#151631;--hom
 html[data-student-time="morning"] .home .hero-cta .btn.gold{background:linear-gradient(120deg,#54d3ee,#386af0);border-color:#72d6ff;color:#fff;box-shadow:0 5px 20px #248ddd30}
 html[data-student-time="evening"] .home .hero-cta .btn.gold{background:#b3edb2;border-color:#c9f6c8;color:#172a1b;box-shadow:0 5px 20px #b3edb225}
 html[data-student-time="day"] .home .hero{background:radial-gradient(ellipse at 80% 35%,#7664d330,transparent 65%),linear-gradient(120deg,#111f40,#070c19 60%,#17152f)}
+
+html[data-student-time="night"] .home{--home-base:#030305;--home-mid:#090611;--home-glow:#9d39ef30;--home-accent:#d16bfa;--home-title:#c6bbff;--home-panel:#100b1d}
+html[data-student-time="night"] .home .hero{background:radial-gradient(ellipse at 78% 45%,#6a25ac28,transparent 58%),linear-gradient(120deg,#020304,#0b0712)}
+html[data-student-time="night"] .home .hero h1 [data-s="tagline"]{background-image:linear-gradient(100deg,#fff 10%,#f0eaff 55%,#c6bbff)}
+html[data-student-time="night"] .home .hero-photo{background:linear-gradient(#100b1d,#100b1d) padding-box,linear-gradient(135deg,#ed60cb,#9255ff,#4d99ff) border-box;box-shadow:0 0 24px #ad48f340,0 0 70px #4b59f32b}
+html[data-student-time="night"] .home .hero-photo::after{background:conic-gradient(from 0deg,transparent 0 35%,#e35ed0 50%,#9660fc 70%,#4b9cff 85%,transparent 100%)}
+html[data-student-time="night"] .home .hero-cta .btn.gold{background:linear-gradient(120deg,#7134b5,#4731a3);border-color:#bb79ef;color:#fff;box-shadow:0 0 18px #ab4beb45}
+html[data-student-time="night"] .home .hero-cta .btn.ghost,html[data-student-time="night"] .home .hero-cta .btn.quiz{border-color:#9162bb;box-shadow:0 0 14px #8642c522}
 }
