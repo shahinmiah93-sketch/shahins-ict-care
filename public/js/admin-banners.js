@@ -9,7 +9,10 @@ window.SICBanners = function (X) {
 
   const list = () => [...(DB().banners || [])].sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.createdAt).localeCompare(String(b.createdAt)));
   const imgOf = (b) => (b.image ? `/api/banner/${b.id}/image?v=${b.image.v}` : "");
-  const blank = () => ({ id: "", title: "", link: "/apply", linkSel: "/apply", active: true });
+  const expired = b => !!b.expiresAt && Date.parse(b.expiresAt)<=Date.now();
+  const localExpiry = iso => iso ? new Date(Date.parse(iso)+6*3600000).toISOString().slice(0,16) : "";
+  const expiryText = b => b.expiresAt ? new Date(b.expiresAt).toLocaleString('bn-BD',{timeZone:'Asia/Dhaka',dateStyle:'medium',timeStyle:'short'}) : "";
+  const blank = () => ({ id: "", title: "", link: "/apply", linkSel: "/apply", active: true, expiresAt: "" });
   const isCustom = (l) => l && !LINKS.some(([v]) => v === l);
 
   function formHtml() {
@@ -23,6 +26,8 @@ window.SICBanners = function (X) {
           <label>নাম (নিজের চেনার জন্য — যেমন "HSC-28 ভর্তি")<input data-k="title" value="${esc(f.title)}" maxlength="120"></label>
           <label>চাপ দিলে কোথায় যাবে<select data-k="linkSel">${LINKS.map(([v, t]) => `<option value="${esc(v)}"${sel === v ? " selected" : ""}>${esc(t)}</option>`).join("")}<option value="__custom"${sel === "__custom" ? " selected" : ""}>অন্য লিংক (Facebook, YouTube…)</option></select></label>
           ${sel === "__custom" ? `<label>লিংক<input data-k="link" value="${esc(isCustom(f.link) ? f.link : "")}" placeholder="https://…"></label>` : ""}
+          <label>বিজ্ঞাপনের মেয়াদ <small>বাংলাদেশ সময় · খালি রাখলে মেয়াদ নেই</small><input type="datetime-local" data-k="expiryLocal" value="${esc(localExpiry(f.expiresAt))}"></label>
+          <div class="rs-act"><button type="button" class="btn line" data-bn-two-days>২ দিন চলবে</button><button type="button" class="btn line" data-bn-no-expiry>মেয়াদ নেই</button></div>
           <label class="bn-chk"><input type="checkbox" data-k="active"${f.active ? " checked" : ""}> <b>ওয়েবসাইটে দেখাবে</b></label>
           <div class="rs-act"><button type="button" class="btn gold" data-bn-save>${f.id ? "✓ সংরক্ষণ করুন" : "✓ বিজ্ঞাপন যোগ করুন"}</button><button type="button" class="btn line" data-bn-cancel>বাতিল</button></div>
         </div></div></section>`;
@@ -32,14 +37,14 @@ window.SICBanners = function (X) {
     return `<section class="card"><h3>সব বিজ্ঞাপন <small class="ln-count">${bn(l.length)}টি · উপর থেকে নিচের ক্রমে ঘোরে</small></h3>
       ${l.length ? `<div class="bn-list">${l.map((b, i) => `<div class="bn-item${b.active ? "" : " off"}">
         <div class="bn-thumb">${b.image ? `<img src="${esc(imgOf(b))}" alt="">` : "<span>ছবি নেই</span>"}</div>
-        <div class="bn-info"><span class="chip ${b.active && b.image ? "ok" : ""}">${b.active ? (b.image ? "দেখাচ্ছে" : "ছবি নেই") : "❚❚ বন্ধ"}</span><b>${esc(b.title || `বিজ্ঞাপন ${bn(i + 1)}`)}</b><small>${esc(b.link || "লিংক নেই")}</small></div>
+        <div class="bn-info"><span class="chip ${b.active && b.image && !expired(b) ? "ok" : ""}">${expired(b) ? "মেয়াদ শেষ" : b.active ? (b.image ? "দেখাচ্ছে" : "ছবি নেই") : "❚❚ বন্ধ"}</span><b>${esc(b.title || `বিজ্ঞাপন ${bn(i + 1)}`)}</b><small>${esc(b.link || "লিংক নেই")}</small>${b.expiresAt ? `<small>মেয়াদ: ${esc(expiryText(b))}</small>` : ""}</div>
         <div class="bn-acts"><button type="button" class="icon-btn" data-bn-up="${b.id}" title="আগে"${i ? "" : " disabled"}>↑</button><button type="button" class="icon-btn" data-bn-down="${b.id}" title="পরে"${i < l.length - 1 ? "" : " disabled"}>↓</button>
-          <button type="button" class="btn line sm" data-bn-toggle="${b.id}">${b.active ? "❚❚ বন্ধ করুন" : "► চালু করুন"}</button><button type="button" class="btn gold sm" data-bn-edit="${b.id}">✎ বদলান</button><button type="button" class="icon-btn" data-bn-del="${b.id}" title="মুছুন">✕</button></div></div>`).join("")}</div>`
+          <button type="button" class="btn line sm" data-bn-toggle="${b.id}">${expired(b) ? "মেয়াদ বাড়ান" : b.active ? "❚❚ বন্ধ করুন" : "► চালু করুন"}</button><button type="button" class="btn gold sm" data-bn-edit="${b.id}">✎ বদলান</button><button type="button" class="icon-btn" data-bn-del="${b.id}" title="মুছুন">✕</button></div></div>`).join("")}</div>`
       : '<div class="ln-empty">এখনো কোনো বিজ্ঞাপন নেই — "＋ নতুন বিজ্ঞাপন" চাপুন। বিজ্ঞাপন না থাকলে ওয়েবসাইটে এই অংশটা দেখায় না।</div>'}</section>`;
   }
   function render() {
     if (!C) return;
-    const l = list(), live = l.filter((b) => b.active && b.image), secs = Number(DB().settings.bannerSeconds) || 5;
+    const l = list(), live = l.filter((b) => b.active && b.image && !expired(b)), secs = Number(DB().settings.bannerSeconds) || 5;
     C.innerHTML = `<div class="ex-page bn-page">
       <section class="ln-banner"><div><span class="eyebrow">ওয়েবসাইটের মূল পাতা</span><h2>বিজ্ঞাপন স্লাইডার</h2>
         <p>নোটিশের নিচের বড় স্লাইডারে যে ছবিগুলো ঘুরবে। মাঝে একটা বড় দেখায়, দুই পাশে আগের ও পরের ছবি উঁকি দেয়, নিজে থেকে লুপে ঘোরে।</p>
@@ -51,6 +56,7 @@ window.SICBanners = function (X) {
   function read() {
     if (!F) return;
     $$("[data-k]", C).forEach((el) => { F[el.dataset.k] = el.type === "checkbox" ? el.checked : el.value; });
+    F.expiresAt = F.expiryLocal ? new Date(F.expiryLocal+":00+06:00").toISOString() : "";
     if (F.linkSel !== "__custom") F.link = F.linkSel || "";
   }
   async function upload(id) {
@@ -64,10 +70,11 @@ window.SICBanners = function (X) {
     read();
     if (!F.id && !file) return toast("আগে ছবি বেছে নিন", true);
     if (F.linkSel === "__custom" && !/^https?:\/\//i.test(F.link || "")) return toast("লিংক http:// বা https:// দিয়ে শুরু করুন", true);
+    if (F.expiresAt && Date.parse(F.expiresAt)<=Date.now()) return toast("মেয়াদের জন্য ভবিষ্যতের সময় বেছে নিন",true);
     busy = true;
     try {
       const order = F.id ? (DB().banners.find((b) => b.id === F.id) || {}).order : list().reduce((m, b) => Math.max(m, b.order || 0), 0) + 10;
-      const r = await X.save("banners", { title: F.title.trim(), link: F.link, active: !!F.active, order }, F.id || undefined);
+      const r = await X.save("banners", { title: F.title.trim(), link: F.link, active: !!F.active, expiresAt: F.expiresAt, order }, F.id || undefined);
       if (file) await upload(r.item.id);
       F = null; file = null; preview = "";
       await X.load(); render(); toast("বিজ্ঞাপন সংরক্ষণ হয়েছে");
@@ -84,10 +91,12 @@ window.SICBanners = function (X) {
     if (t("[data-bn-new]")) { F = blank(); file = null; preview = ""; render(); return window.scrollTo({ top: 0, behavior: "smooth" }); }
     if ((el = t("[data-bn-edit]"))) { const b = DB().banners.find((x) => x.id === el.dataset.bnEdit); F = { ...blank(), ...b, linkSel: undefined }; file = null; preview = ""; render(); return window.scrollTo({ top: 0, behavior: "smooth" }); }
     if (t("[data-bn-cancel]")) { F = null; file = null; preview = ""; return render(); }
+    if (t("[data-bn-two-days]")) { read(); F.expiresAt=new Date(Date.now()+2*86400000).toISOString(); return render(); }
+    if (t("[data-bn-no-expiry]")) { read(); F.expiresAt=""; return render(); }
     if (t("[data-bn-save]")) return save();
     if ((el = t("[data-bn-up]"))) return move(el.dataset.bnUp, -1);
     if ((el = t("[data-bn-down]"))) return move(el.dataset.bnDown, 1);
-    if ((el = t("[data-bn-toggle]"))) { const b = DB().banners.find((x) => x.id === el.dataset.bnToggle); return X.save("banners", { ...b, active: !b.active }, b.id).then(() => X.load()).then(() => { render(); toast(b.active ? "বিজ্ঞাপন বন্ধ করা হয়েছে" : "বিজ্ঞাপন চালু হয়েছে"); }).catch((er) => toast(er.message, true)); }
+    if ((el = t("[data-bn-toggle]"))) { const b = DB().banners.find((x) => x.id === el.dataset.bnToggle); if(expired(b)){ F={...blank(),...b,linkSel:undefined};file=null;preview="";render();return window.scrollTo({top:0,behavior:"smooth"}); } return X.save("banners", { ...b, active: !b.active, expiresAt: b.expiresAt }, b.id).then(() => X.load()).then(() => { render(); toast(b.active ? "বিজ্ঞাপন বন্ধ করা হয়েছে" : "বিজ্ঞাপন চালু হয়েছে"); }).catch((er) => toast(er.message, true)); }
     if ((el = t("[data-bn-del]"))) { if (F && F.id === el.dataset.bnDel) F = null; return X.remove("banners", el.dataset.bnDel, "এই বিজ্ঞাপন আর এর ছবি"); }
     if (t("[data-bn-secs-save]")) {
       const v = Math.max(2, Math.min(60, Number(String($("[data-bn-secs]", C).value).replace(/[০-৯]/g, (d) => "০১২৩৪৫৬৭৮৯".indexOf(d))) || 5));

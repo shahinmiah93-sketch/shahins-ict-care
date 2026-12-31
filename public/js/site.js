@@ -78,7 +78,14 @@
   const sessionsOf = () => (data.sessions || []).filter((s) => data.batches.some((b) => b.session === s.name));
 
   // ব্যানার স্লাইডার — মাঝের ছবি বড়, দুই পাশে আগের ও পরের ছবি ছোট আর একটু অন্ধকার হয়ে উঁকি দেয়; লুপে ঘোরে
-  const banners = data.banners || [];
+  const allBanners = data.banners || [];
+  let bannerTimer, bannerKey;
+  function renderBanners(){
+    const banners=allBanners.filter(b=>!b.expiresAt || Date.parse(b.expiresAt)>Date.now());
+    const key=banners.map(b=>b.id).join(',');if(key===bannerKey)return;bannerKey=key;
+    clearInterval(bannerTimer);
+    const oldStage=$("#bnrStage");oldStage.replaceWith(oldStage.cloneNode(false));
+    $("#banners").hidden=!banners.length;
   if (banners.length) {
     const sec = $("#banners"), stage = $("#bnrStage"), n = banners.length, secs = Math.max(2, Number(S.bannerSeconds) || 5) * 1000;
     sec.hidden = false;
@@ -88,7 +95,7 @@
     }).join("") + (n > 1 ? `<button type="button" class="bnr-arrow prev" aria-label="আগের ছবি">←</button><button type="button" class="bnr-arrow next" aria-label="পরের ছবি">→</button>
       <div class="bnr-dots">${banners.map((_, i) => `<button type="button" data-go="${i}" aria-label="ছবি ${bn(i + 1)}"></button>`).join("")}</div>` : "");
     const slides = $$(".bnr-slide", stage), dots = $$(".bnr-dots button", stage);
-    let cur = 0, prevOff = [], timer;
+    let cur = 0, prevOff = [];
     const offOf = (i) => { let d = (((i - cur) % n) + n) % n; if (d > n / 2) d -= n; return d; };
     const draw = () => {
       slides.forEach((s, i) => {
@@ -103,7 +110,7 @@
       dots.forEach((b, i) => b.classList.toggle("on", i === cur));
     };
     const go = (k) => { cur = ((k % n) + n) % n; draw(); };
-    const play = () => { clearInterval(timer); if (n > 1) timer = setInterval(() => go(cur + 1), secs); };
+    const play = () => { clearInterval(bannerTimer); if (n > 1) bannerTimer = setInterval(() => go(cur + 1), secs); };
     stage.addEventListener("click", (e) => {
       const t = e.target.closest("button, .bnr-slide");
       if (!t) return;
@@ -113,13 +120,16 @@
       // পাশের ছবিতে চাপ দিলে সেটা মাঝে আসে (লিংকে যায় না)
       if (t.classList.contains("bnr-slide") && t.dataset.pos !== "c") { e.preventDefault(); go(Number(t.dataset.i)); play(); }
     });
-    stage.addEventListener("mouseenter", () => clearInterval(timer)); stage.addEventListener("mouseleave", play);
+    stage.addEventListener("mouseenter", () => clearInterval(bannerTimer)); stage.addEventListener("mouseleave", play);
     // মোবাইলে আঙুল দিয়ে টেনে বদলানো
     let sx = null;
-    stage.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; clearInterval(timer); }, { passive: true });
+    stage.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; clearInterval(bannerTimer); }, { passive: true });
     stage.addEventListener("touchend", (e) => { if (sx !== null) { const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) go(cur + (dx < 0 ? 1 : -1)); } sx = null; play(); });
     draw(); play();
   }
+
+  }
+  renderBanners();setInterval(renderBanners,1000);
 
   // দিনলিপি (ফটো গ্যালারি) — অ্যালবাম ধরে ফিল্টার, বেন্টো গ্রিডে ছবি নিজে বদলায়, ছবিতে চাপ দিলে বড় করে দেখা (আগে / পরে, কিবোর্ড, সোয়াইপ)
   const gal = data.gallery || [];
