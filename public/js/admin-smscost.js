@@ -75,7 +75,7 @@ window.SICSmsCost = function (X) {
   const $$all = (s, r) => [...r.querySelectorAll(s)];
 
   function rechargeForm(item){
-    X.openForm({title:item?'রিচার্জের তথ্য বদলান':'SMS রিচার্জ যোগ করুন',fields:[{name:'date',label:'রিচার্জের তারিখ',type:'date',required:true,value:U.today()},{name:'amount',label:'রিচার্জের টাকা (৳)',type:'number',required:true,min:0.01,step:0.01},{name:'method',label:'মাধ্যম',type:'select',options:[['','বেছে নিন'],['বিকাশ','বিকাশ'],['নগদ','নগদ'],['রকেট','রকেট'],['উপায়','উপায়'],['ব্যাংক','ব্যাংক'],['অন্যান্য','অন্যান্য']]},{name:'note',label:'নোট / লেনদেন নম্বর (ঐচ্ছিক)',wide:true}],values:item||{date:U.today()},saveText:'সংরক্ষণ করুন',onSave:async data=>{await api('/api/admin/c/smsRecharges'+(item?'/'+encodeURIComponent(item.id):''),{body:data});await X.load();draw();toast('রিচার্জের হিসাব সংরক্ষণ হয়েছে');}});
+    X.openForm({title:item?'রিচার্জের তথ্য বদলান':'SMS রিচার্জ যোগ করুন',fields:[{name:'date',label:'রিচার্জের তারিখ',type:'date',required:true,wide:true,value:U.today()},{name:'amount',label:'রিচার্জের টাকা (৳)',type:'number',required:true,min:0.01,step:0.01},{name:'method',label:'মাধ্যম',type:'select',options:[['','বেছে নিন'],['বিকাশ','বিকাশ'],['নগদ','নগদ'],['রকেট','রকেট'],['উপায়','উপায়'],['ব্যাংক','ব্যাংক'],['অন্যান্য','অন্যান্য']]},{name:'note',label:'নোট / লেনদেন নম্বর (ঐচ্ছিক)',wide:true}],values:item||{date:U.today()},saveText:'সংরক্ষণ করুন',onSave:async data=>{await api('/api/admin/c/smsRecharges'+(item?'/'+encodeURIComponent(item.id):''),{body:data});await X.load();draw();toast('রিচার্জের হিসাব সংরক্ষণ হয়েছে');}});
   }
   async function mount(el) {
     box = el;
