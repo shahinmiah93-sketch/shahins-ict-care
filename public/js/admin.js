@@ -2853,10 +2853,10 @@ ${list.map(receiptHtml).join("")}
         <label>কোন মাসের ফি<input type="month" id="bpM" value="${thisMonth()}"></label>
         <label>মাধ্যম<select id="bpMt">${opt(METHODS, METHODS[0][0])}</select></label>
         <label>তারিখ<input type="date" id="bpD" value="${U.today()}"></label>
-        <button type="button" class="btn line bp-pdf" id="bpPdf" title="এই ব্যাচের পুরো পেমেন্ট শিট — প্রিন্ট বা PDF">পেমেন্ট শিট (PDF)</button>
+        <div class="bp-actions"><button type="button" class="btn line bp-pdf" id="bpPdf" title="এই ব্যাচের পুরো পেমেন্ট শিট — প্রিন্ট বা PDF">পেমেন্ট শিট (PDF)</button>
         <button type="button" class="btn line bp-pdf" id="bpCard" title="প্রত্যেকের বেতন কার্ড — A4-এ ৩টি করে, কেটে রসিদের মতো দেওয়ার জন্য">বেতন কার্ড (PDF)</button>
         <button type="button" class="btn gold bp-pdf" id="bpDues">ব্যাচের বকেয়া দেখুন</button>
-        <button type="button" class="btn line bp-pdf" id="bpRemind" title="বকেয়া আছে যাদের — WhatsApp বা Bulk SMS (Excel)">বকেয়ার তাগাদা</button>
+        <button type="button" class="btn line bp-pdf" id="bpRemind" title="বকেয়া আছে যাদের — WhatsApp বা Bulk SMS (Excel)">বকেয়ার তাগাদা</button></div>
       </div>
       <p class="bp-due-summary" id="bpDueSummary" aria-live="polite"></p>
       <p class="bp-hint">যে টাকা দিচ্ছে তার Pay ঘরে টাকা লিখুন — শুধু তাদেরই পেমেন্ট সেভ হবে। Due = মোট বকেয়া থেকে Pay বাদে বাকি।</p>
