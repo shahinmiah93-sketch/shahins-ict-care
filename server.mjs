@@ -910,9 +910,14 @@ function unattendedRegularStudents(session,courseId,cutoff){
  return db.students.filter(s=>s.session===session&&s.status!=="inactive"&&enrolled.has(s.id)&&!present.has(s.id)&&!(s.pauses||[]).some(p=>!p.to));
 }
 function attendanceFor(sid) {
-  const list = [];
-  for (const [key, marks] of Object.entries(db.attendance)) if (marks[sid]) list.push({ date: key.split("|")[0], status: marks[sid] });
-  return list.sort((a, b) => a.date.localeCompare(b.date));
+  const days=new Map(),student=db.students.find(s=>s.id===sid);
+  for(const [key,marks] of Object.entries(db.attendance||{})){
+    if(!marks[sid])continue;
+    const [date,batchId]=key.split('|'),previous=days.get(date);
+    // One calendar day is one class; the current batch wins conflicting copies.
+    if(!previous||batchId===student?.batchId||previous.batchId!==student?.batchId)days.set(date,{date,status:marks[sid],batchId});
+  }
+  return [...days.values()].map(({date,status})=>({date,status})).sort((a,b)=>a.date.localeCompare(b.date));
 }
 // শিক্ষার্থীর নিজের পরীক্ষা: সময়সূচি, নিজের প্রতিবারের নম্বর, গড়, পাস-ফেল, মেধাক্রম, প্রশ্ন/উত্তরপত্র/নিজের খাতা
 // (অন্যদের নম্বর পাঠানো হয় না — শুধু সর্বোচ্চ, গড় আর কতজন অংশ নিয়েছে)
@@ -5027,7 +5032,7 @@ const MONTHLY_FROM = 20, MONTHLY_UNTIL = 22;
 const bnNum = (n) => Number(n).toLocaleString("bn-BD", { useGrouping: false });
 function monthProgress(s, month) {
   let classes = 0, present = 0, absent = 0;
-  for (const [key, marks] of Object.entries(db.attendance)) if (key.startsWith(month) && (marks[s.id] === "P" || marks[s.id] === "A")) { classes++; if (marks[s.id] === "P") present++; else absent++; }
+  for(const row of attendanceFor(s.id))if(row.date.startsWith(month)&&(row.status==="P"||row.status==="A")){classes++;if(row.status==="P")present++;else absent++;}
   const tally = (kind) => { let done = 0, total = 0; for (const h of db.homework) if (h.kind === kind && String(h.dueDate || h.givenDate).startsWith(month)) { const c = (h.checks || {})[s.id]; if (c === "done") { done++; total++; } else if (c === "not") total++; } return { done, total }; };
   return { classes, present, absent, lesson: tally("lesson"), homework: tally("homework") };
 }
