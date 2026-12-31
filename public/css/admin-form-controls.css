@@ -161,3 +161,10 @@ body.dash-dark #content .sec-tabs:has(a[href="#settings"]) .sec-b.on{background:
 .setup-settings-heading{padding:0 4px 16px}.setup-settings-heading h2{font-size:22px;line-height:1.5;margin:0 0 5px;color:#203c53}.setup-settings-heading p{margin:0;color:#637b8b;font-size:14px;line-height:1.7}
 @media(max-width:900px){.setup-settings-nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.setup-settings-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px}.setup-settings-nav [role=tab]{font-size:13px;min-height:46px}.setup-settings-nav [role=tab]:last-child{grid-column:1/-1}.setup-settings-heading h2{font-size:20px}}
+/* Teacher biographies retain justified paragraphs across zoom and narrow screens. */
+#content .setup-teachers td:nth-child(3){text-align:justify;text-align-last:start;text-justify:inter-word;white-space:pre-line;overflow-wrap:break-word;word-break:normal;line-height:1.9}
+#content .setup-teachers td:last-child .icon-btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;margin:4px;padding:9px 12px;border:1px solid #d5e0da;border-radius:9px;background:#f6f9f7;white-space:nowrap;box-sizing:border-box;font-size:14px}
+#content .setup-teachers td:last-child [data-dt]{color:#b52e45;border-color:#edcbd2;background:#fff7f8}
+#content #sForm>label:has([name="mentorName"]){grid-column:1/-1}
+@media(min-width:701px){#content .setup-teachers table{width:100%;table-layout:fixed}#content .setup-teachers th:nth-child(1){width:18%}#content .setup-teachers th:nth-child(2){width:17%}#content .setup-teachers th:nth-child(3){width:43%}#content .setup-teachers th:nth-child(4){width:22%}#content .setup-teachers td{vertical-align:top;padding:16px;overflow-wrap:break-word}#content .setup-teachers td:last-child{white-space:normal;text-align:center}}
+@media(max-width:700px){#content .setup-teachers td:nth-child(3){display:block}#content .setup-teachers td:nth-child(3)::before{display:block;text-align:left}#content .setup-teachers td:last-child .icon-btn{margin:0;width:100%;white-space:normal}}
