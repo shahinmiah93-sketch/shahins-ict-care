@@ -77,8 +77,12 @@ window.SICBanners = function (X) {
       const order = F.id ? (DB().banners.find((b) => b.id === F.id) || {}).order : list().reduce((m, b) => Math.max(m, b.order || 0), 0) + 10;
       const r = await X.save("banners", { title: F.title.trim(), link: F.link, active: true, startDate: F.startDate, endDate: F.endDate, order }, F.id || undefined);
       if (file) await upload(r.item.id);
-      F = null; file = null; preview = "";
-      await X.load(); render(); toast("বিজ্ঞাপন সংরক্ষণ হয়েছে");
+      const saved=DB().banners.find(b=>b.id===r.item.id);
+      if(saved)Object.assign(saved,r.item);else DB().banners.push(r.item);
+      F = null; file = null; if(preview)URL.revokeObjectURL(preview);preview = "";
+      render();toast("বিজ্ঞাপন সংরক্ষণ হয়েছে");
+      window.scrollTo({top:0,behavior:"smooth"});
+      try{await X.load();render();}catch{toast("বিজ্ঞাপন সেভ হয়েছে। তালিকা নতুন করে দেখতে পাতা রিফ্রেশ করুন।",true);}
     } catch (e) { toast(e.message, true); } finally { busy = false; }
   }
   async function move(id, dir) {
