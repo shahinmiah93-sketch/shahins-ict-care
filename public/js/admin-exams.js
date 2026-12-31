@@ -92,7 +92,7 @@ window.SICExams = function (X) {
       <div class="ln-filter"><label>সেশন<select data-f="session">${X.opt([["", "সব সেশন"], ...DB().sessions.map((s) => [s.name, s.name])], f.session)}</select></label>
         <label>ব্যাচ<select data-f="batch">${X.opt([["", "সব ব্যাচ"], ...batches.map((b) => [b.id, U.batchLabel(b)])], f.batch)}</select></label>
         <label>পরীক্ষার ধরন<select data-f="type">${X.opt([["", "সব ধরন"], ...TYPES_HERE()], f.type)}</select></label></div>
-      <div class="ln-tabs">${tabs.map(([k, t, n]) => `<button type="button" data-tab="${k}" class="${S.tab === k ? "on" : ""}">${t}${n !== undefined ? ` <i>${bn(n)}</i>` : ""}</button>`).join("")}</div>`;
+      <div class="ln-tabs exam-work-tabs">${tabs.map(([k, t, n]) => `<button type="button" data-tab="${k}" class="${S.tab === k ? "on" : ""}">${t}${n !== undefined ? ` <i>${bn(n)}</i>` : ""}</button>`).join("")}</div>`;
   }
   function body(all) {
     if (S.tab === "entry") return entryTab();
