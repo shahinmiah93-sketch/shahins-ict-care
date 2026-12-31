@@ -64,6 +64,7 @@ window.SICTalent = function (X) {
         <div class="ln-nums"><span><b>${bn(R.length)}</b>মোট রেজিস্ট্রেশন</span><span><b>${bn(R.filter((r) => r.source === "online").length)}</b>অনলাইনে</span><span><b>${bn(R.filter((r) => r.source === "batch").length)}</b>ব্যাচের</span><span><b>${bn(R.filter(hasMarks).length)}</b>নম্বর দেওয়া</span></div></div>
         <div class="th-switches"><button type="button" class="btn ${h.live ? "gold" : "line"}" data-live="${h.id}">${h.live ? "রেজিস্ট্রেশন চালু আছে" : "❚❚ রেজিস্ট্রেশন বন্ধ"}</button><button type="button" class="btn ${h.resultPublished ? "gold" : "line"}" data-pub="${h.id}">${h.resultPublished ? "ফলাফল প্রকাশিত" : "ফলাফল প্রকাশ করুন"}</button></div></section>
       <div class="ln-tabs">${tabs.map(([k, t, n]) => `<button type="button" data-tab="${k}" class="${S.tab === k ? "on" : ""}">${t}${n !== undefined ? ` <i>${bn(n)}</i>` : ""}</button>`).join("")}</div>
+      <section class="th-admit-access"><div><h3>অ্যাডমিট কার্ড / প্রবেশপত্র</h3><p>সবার কার্ড একসঙ্গে খুলুন। একজনের জন্য নিচের তালিকায় নাম খুঁজে তার পাশের প্রিন্ট চাপুন।</p></div><button type="button" class="btn gold" data-admits-all>অ্যাডমিট কার্ড খুলুন (${bn(R.length)} জন)</button></section>
       ${({ regs: regsTab, marks: marksTab, result: resultTab, setup: () => setupForm(h) })[S.tab](h)}`;
   }
 
@@ -228,6 +229,7 @@ window.SICTalent = function (X) {
     if ((el = t("[data-edit]"))) return regForm(DB().thRegs.find((r) => r.id === el.dataset.edit));
     if ((el = t("[data-del]"))) { const r = DB().thRegs.find((x) => x.id === el.dataset.del); return X.remove("thRegs", r.id, `${r.roll} ${r.name}-এর রেজিস্ট্রেশন`); }
     if ((el = t("[data-admit1]"))) return U.talentAdmit(admitRegs([DB().thRegs.find((r) => r.id === el.dataset.admit1)],hunt()), info(hunt()), site());
+    if(t("[data-admits-all]")){const R=regs(hunt().id);return R.length?U.talentAdmit(admitRegs(R,hunt()),info(hunt()),site()):toast("আগে শিক্ষার্থী রেজিস্ট্রেশন করুন",true);}
     if (t("[data-admits]")) { const R = filteredRegs(hunt()); return R.length ? U.talentAdmit(admitRegs(R,hunt()), info(hunt()), site()) : toast("কেউ নেই", true); }
     if (t("[data-excel]")) { const h = hunt(); return U.xlsx(`talent-${h.code}-registrations.xlsx`, ["রোল", "নাম", "মোবাইল", "শ্রেণি", "প্রতিষ্ঠান", "আগ্রহী প্রোগ্রাম", "কীভাবে", "তারিখ"], filteredRegs(h).map((r) => [r.roll, r.name, r.phone, r.klass, r.college, r.course, (SRC[r.source] || [r.source])[0], (r.createdAt || "").slice(0, 10)])); }
     if (t("[data-save-marks]")) return saveMarks();
