@@ -146,7 +146,7 @@ window.SICTalent = function (X) {
     const F = S.form; if (!F) return;
     $$("[data-t]", C).forEach((el) => { F[el.dataset.t] = el.type === "checkbox" ? el.checked : el.value; });
     F.sessions=F.sessionScope==='both'?DB().sessions.map(session=>session.name):[F.sessionScope].filter(Boolean);
-    const slots=$("[data-th-time-slot]",C);if(slots.length)slots.forEach(input=>{F.timeSlots[Number(input.dataset.thTimeSlot)]=input.value;});
+    const slots=$$("[data-th-time-slot]",C);if(slots.length)slots.forEach(input=>{F.timeSlots[Number(input.dataset.thTimeSlot)]=input.value;});
     F.subjects = $$(".th-subs > div[data-si]", C).map((d) => ({ name: $("[data-sn]", d).value.trim(), cq: $("[data-scq]", d).value, mcq: $("[data-smcq]", d).value }));
   }
   async function saveHunt() {
