@@ -1147,7 +1147,7 @@ async function sendSms(phone, message, logText, filter = "OTP", canSend = () => 
 // Retry only explicit gateway rejections; uncertain acknowledgements never qualify.
 const smsRetryKey = l => JSON.stringify([l.phone,l.filter,l.text]);
 function smsRetryMessage(log){
- if(log.retryMessage)return {message:log.retryMessage,rebuilt:false};
+ if(log.retryMessage&&!['Monthly','Absent'].includes(log.filter))return {message:log.retryMessage,rebuilt:false};
  const match=String(log.text||'').match(/—\s*([\w-]+),\s*(\d{4}-\d{2}(?:-\d{2})?)/),student=match&&db.students.find(s=>s.id===match[1]);
  if(!student)return null;
  if(log.filter==='Monthly'&&/^\d{4}-\d{2}$/.test(match[2])){const p=monthProgress(student,match[2]);const work=p.homework.total?` এবং ${bnNum(p.homework.total)}টি বাড়ির কাজের মধ্যে ${bnNum(p.homework.done)}টি সম্পন্ন করেছে`:'';return {message:autoSmsText('progress',student,{'মোটক্লাস':bnNum(p.classes),'উপস্থিত':bnNum(p.present),'অনুপস্থিত':bnNum(p.absent),'মোটপড়া':bnNum(p.lesson.total),'পেরেছে':bnNum(p.lesson.done),'মোটকাজ':bnNum(p.homework.total),'কাজকরেছে':bnNum(p.homework.done),'বাড়িরকাজ':work}),rebuilt:true};}
