@@ -63,8 +63,8 @@ body.student-palette .panel-occasion .bday-art{background:var(--occasion-accent)
 body.student-palette .panel-occasion .bday-kicker{color:var(--occasion-accent);border-color:currentColor;background:#ffffffc9}
 body.student-palette .bday.occasion-02-21{--occasion-accent:#a5202d;--occasion-ink:#282b2e;background:linear-gradient(125deg,#fff,#f0f1f2);border-color:#d4d6d8}
 body.student-palette .occasion-02-21 .bday-art{background:#24282b;border-bottom:5px solid #b32130;font-weight:700}
-body.student-palette .bday.occasion-03-26{--occasion-accent:#096143;--occasion-ink:#214437;background:linear-gradient(125deg,#f4fff9,#e0f2e7);border-color:#b4d6c5}
-body.student-palette .bday.occasion-03-26::before{background:linear-gradient(#086443 0 42%,#bd2434 42% 58%,#086443 58%)}
+body.student-palette .bday.occasion-03-26,body.student-palette .bday.occasion-12-16{--occasion-accent:#096143;--occasion-ink:#214437;background:linear-gradient(125deg,#f4fff9,#e0f2e7);border-color:#b4d6c5}
+body.student-palette .bday.occasion-03-26::before,body.student-palette .bday.occasion-12-16::before{background:linear-gradient(#086443 0 42%,#bd2434 42% 58%,#086443 58%)}
 @media(max-width:600px){body.student-palette .panel-occasion{gap:12px;padding:18px 16px 18px 20px}body.student-palette .panel-occasion .bday-art{width:48px;height:48px;min-width:48px;font-size:26px}body.student-palette .panel-occasion p{font-size:15px}}
 
 body.student-palette .bday.occasion-04-14{--occasion-accent:#b62232;--occasion-ink:#57352f;background:linear-gradient(125deg,#fffdf7,#fff0e6);border-color:#edc7b7}body.student-palette .bday.occasion-04-14::before{background:linear-gradient(#b62232,#dc7936)}
