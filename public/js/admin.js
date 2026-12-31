@@ -3074,8 +3074,17 @@ ${list.map(receiptHtml).join("")}
         .mono .tt b{border:1px solid #000;background:#fff!important;color:#000!important}
         .mono .cd img{filter:grayscale(1) contrast(1.3)}.mono .cd th,.mono .cd td,.mono .info,.mono .info span,.mono .card-totals,.mono .card-totals>div,.mono .nt,.mono .nt-m,.mono .pw em,.mono .pw span{border-color:#a3a3a3}
         .mono .sg::before{border-color:#000}.mono .cd+.cd::before{color:#555;border-color:#999}
+
+        @font-face{font-family:'Salary Bornomala';src:url('${location.origin}/fonts/Bornomala-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+        @font-face{font-family:'Salary Bornomala';src:url('${location.origin}/fonts/Bornomala-Bold.ttf') format('truetype');font-weight:700;font-style:normal;font-display:swap}
+        .cd .info,.cd .card-totals,.cd .nt,.cd .mg{font-family:'Salary Bornomala','Hind Siliguri','Nirmala UI',sans-serif;text-align:left}
+        .cd .info i,.cd .card-totals i,.cd .nt i{font-family:'Salary Bornomala','Hind Siliguri',sans-serif;font-size:10px;font-weight:400;line-height:1.4;text-align:left}
+        .cd .info b,.cd .info .nm,.cd .info .cl,.cd .card-totals b{font-family:'Salary Bornomala','Hind Siliguri',sans-serif;font-size:12px!important;font-weight:700;line-height:1.35;text-align:left}
+        .cd .info b *{font-family:inherit;font-size:inherit!important;font-weight:inherit}
+        .cd .nt-m b{font-size:12px;font-weight:700;text-align:left}.cd .pw{font-size:11.5px;text-align:left;font-weight:400}.cd .pw em,.cd .pw b{font-weight:700}
+        .cd .mg th{font-size:10px;font-weight:400;text-align:left!important}.cd .mg td{font-size:11.5px;font-weight:700;text-align:left!important}.cd .mg .tt2.one{text-align:left!important}
         @media print{body{background:#fff}.pb{display:none}.pg{margin:0 auto;box-shadow:none;break-after:page}.pg:last-child{break-after:auto}}</style></head><body class="${monochrome?"mono":"color"}">
-        <div class="pb"><b style="margin-right:10px">বেতন কার্ড — ${bn(cards.length)} জন · ${bn(pages.length)} পাতা (প্রতি পাতায় ৩টি)</b><button onclick="print()">প্রিন্ট / PDF</button> <button onclick="window.close()" style="background:rgba(255,255,255,.18);color:#fff">✕ বন্ধ করুন</button></div>
+        <div class="pb"><b style="margin-right:10px">বেতন কার্ড — ${bn(cards.length)} জন · ${bn(pages.length)} পাতা (প্রতি পাতায় ৩টি)</b><button onclick="if(document.fonts){document.fonts.ready.then(function(){window.print()})}else{window.print()}">প্রিন্ট / PDF</button> <button onclick="window.close()" style="background:rgba(255,255,255,.18);color:#fff">✕ বন্ধ করুন</button></div>
         ${pages.map((pg) => `<div class="pg">${pg.join("")}</div>`).join("")}
 
         </body></html>`);
