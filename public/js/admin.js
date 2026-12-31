@@ -3022,8 +3022,8 @@ ${list.map(receiptHtml).join("")}
         return `<section class="cd">
           <div class="hd"><img src="${location.origin}/images/logo-receipt.png" alt=""><div class="org"><b>${esc(org)}</b><small>${esc(st.address || "")}${st.phone ? " · " + esc(st.phone) : ""}</small></div>
             <div class="tt"><b>বেতন কার্ড</b><small>${esc(new Date(mo + "-01T00:00:00").toLocaleString("en-US", { month: "long" }) + "-" + mo.slice(2, 4))}</small></div></div>
-          <div class="info"><span><i>নাম</i><b class="nm">${esc(s.name)}</b></span><span><i>আইডি</i><b>${esc(s.id)}</b></span><span><i>ভর্তির তারিখ</i><b>${s.admissionDate ? U.date(s.admissionDate) : "—"}</b></span><span><i>সেশন</i><b>${esc(s.session || "—")}</b></span><span><i>ব্যাচ</i><b>${(() => { const bt = DB.batches.find((x) => x.id === s.batchId); return esc(bt ? [bt.days, bt.time ? bt.time.replace(/s*টা$/, "") + " টা" : ""].filter(Boolean).join(": ") || bt.name : "—"); })()}</b></span>
-            <span><i>মডিউল</i><b class="cl">${esc(it ? it.course : "সাধারণ")}</b></span><span><i>${monthly ? "মাসিক ফি" : "কোর্স ফি"}</i><b>${it ? (monthly ? feeCell(it) : money(it.net)) : "—"}</b></span></div>
+          <div class="info"><span><i>নাম</i><b class="nm">${esc(s.name)}</b></span><span><i>আইডি</i><b>${esc(s.id)}</b></span><span><i>ভর্তির তারিখ</i><b>${s.admissionDate ? U.date(s.admissionDate) : "—"}</b></span><span><i>সেশন</i><b>${esc(s.session || "—")}</b></span><span><i>ব্যাচ</i><b class="card-one-line">${(() => { const bt = DB.batches.find((x) => x.id === s.batchId); return esc(bt ? [bt.days, bt.time ? bt.time.replace(/s*টা$/, "") + " টা" : ""].filter(Boolean).join(": ") || bt.name : "—"); })()}</b></span>
+            <span><i>মডিউল</i><b class="cl card-one-line">${esc(it ? it.course : "সাধারণ")}</b></span><span><i>${monthly ? "মাসিক ফি" : "কোর্স ফি"}</i><b>${it ? (monthly ? feeCell(it) : money(it.net)) : "—"}</b></span></div>
           <div class="body">${paymentSummary}${grid}${mo > thisMonth() ? '<p style="font-size:10px;margin:4px 0">আগের মাসের উপস্থিতি সমন্বয় ও নির্বাচিত মাসের পুরো ফি।</p>' : ""}<div class="nt"><div class="nt-m"><i>শিক্ষকের বার্তা</i><b>${esc(message)}</b></div><div class="nt-p"><i>ফি দেওয়ার নিয়ম</i>${payWays}</div></div></div>
           <div class="ft"><div class="sg">${isPaid ? `<img class="card-signature" src="${location.origin}/images/signature.png" alt="শাহিন স্যারের স্বাক্ষর">` : ""}গ্রহণকারীর স্বাক্ষর</div></div>
         </section>`;
@@ -3045,7 +3045,7 @@ ${list.map(receiptHtml).join("")}
         .tt{margin-left:auto;text-align:center}.tt b{display:block;font:700 15px/1.1 'Hind Siliguri',sans-serif;color:#fff;background:#0b3b36;padding:1mm 3mm;border-radius:1.2mm}.tt small{display:block;margin-top:1mm;color:#0f766e;font:700 12px/1.1 'Hind Siliguri',sans-serif;letter-spacing:.3px} /* মাস-বছর (যেমন November-26) বেতন কার্ডের নিচে, মাঝ বরাবর, গাঢ় সবুজ */
         .card-totals{display:flex;flex:none;border:1px solid #bccbc7;border-radius:1.2mm;margin:0;overflow:hidden}.card-totals>div{flex:1;padding:.8mm 2mm;border-right:1px solid #bccbc7}.card-totals>div:last-child{border-right:0}.card-totals i{display:block;font-style:normal;font-size:10px}.card-totals b{display:block;font-size:11px;color:#000}
         .mg .pv{background:#f3f5f4}.mg .tt2{background:#eef2f0;font-weight:700}.mg .tt2.one{font-size:15px;color:#b4233c;text-align:center;vertical-align:middle}.mg .tt2.one.paid{color:#15803d}
-        .info{flex:none;display:grid;grid-template-columns:2.35fr .85fr 1.35fr .75fr 2fr 1.35fr 1fr;gap:0;border:1px solid #cfd8d4;border-radius:1.2mm;overflow:hidden} /* নামের ঘর ৫০ মিমি (এর বেশি লম্বা নাম ছোট হয়ে এক লাইনে), বাকি জায়গা ডানের ঘরগুলোয় ভাগ হয় */
+        .info{flex:none;display:grid;grid-template-columns:2.1fr .8fr 1.35fr .75fr 2.3fr 1.65fr .9fr;gap:0;border:1px solid #cfd8d4;border-radius:1.2mm;overflow:hidden} /* নামের ঘর ৫০ মিমি (এর বেশি লম্বা নাম ছোট হয়ে এক লাইনে), বাকি জায়গা ডানের ঘরগুলোয় ভাগ হয় */
         .info span{padding:1.2mm 1.5mm;border-right:1px solid #e3e9e6;white-space:nowrap;min-width:0}.info .nm,.info .cl{display:block;overflow:hidden;text-overflow:ellipsis}.info .cl{max-width:34mm}.info span:last-child{border-right:0}.info i{display:block;font-style:normal;color:#000;font-weight:700;font-size:8.5px}.info b{font-size:11px}
         .body{display:flex;flex-direction:column;gap:1.6mm;flex:0 0 auto;min-height:0}
         .nt{display:grid;grid-template-columns:.85fr 1.35fr;flex:none;border:1px solid #cfd8d4;border-radius:1.2mm;overflow:hidden}
@@ -3083,10 +3083,16 @@ ${list.map(receiptHtml).join("")}
         .cd .info b *{font-family:inherit;font-size:inherit!important;font-weight:inherit}
         .cd .nt-m b{font-size:12px;font-weight:700;text-align:left}.cd .pw{font-size:11.5px;text-align:left;font-weight:400}.cd .pw em,.cd .pw b{font-weight:700}
         .cd .mg th{font-size:10px;font-weight:400;text-align:left!important}.cd .mg td{font-size:11.5px;font-weight:700;text-align:left!important}.cd .mg .tt2.one{text-align:left!important}
+        .cd .info .card-one-line{white-space:nowrap;overflow-wrap:normal;word-break:normal;max-width:100%;overflow:hidden;text-overflow:clip}
         @media print{body{background:#fff}.pb{display:none}.pg{margin:0 auto;box-shadow:none;break-after:page}.pg:last-child{break-after:auto}}</style></head><body class="${monochrome?"mono":"color"}">
-        <div class="pb"><b style="margin-right:10px">বেতন কার্ড — ${bn(cards.length)} জন · ${bn(pages.length)} পাতা (প্রতি পাতায় ৩টি)</b><button onclick="if(document.fonts){document.fonts.ready.then(function(){window.print()})}else{window.print()}">প্রিন্ট / PDF</button> <button onclick="window.close()" style="background:rgba(255,255,255,.18);color:#fff">✕ বন্ধ করুন</button></div>
+        <div class="pb"><b style="margin-right:10px">বেতন কার্ড — ${bn(cards.length)} জন · ${bn(pages.length)} পাতা (প্রতি পাতায় ৩টি)</b><button onclick="printSalaryCardDocument()">প্রিন্ট / PDF</button> <button onclick="window.close()" style="background:rgba(255,255,255,.18);color:#fff">✕ বন্ধ করুন</button></div>
         ${pages.map((pg) => `<div class="pg">${pg.join("")}</div>`).join("")}
 
+        <script>
+        function fitSalaryCardLines(){document.querySelectorAll('.card-one-line').forEach(function(el){el.style.removeProperty('font-size');var size=parseFloat(getComputedStyle(el).fontSize)||12;while(el.scrollWidth>el.clientWidth+1&&size>6){size-=.2;el.style.setProperty('font-size',size+'px','important')}})}
+        function printSalaryCardDocument(){Promise.resolve(document.fonts?document.fonts.ready:null).then(function(){fitSalaryCardLines();requestAnimationFrame(function(){window.print()})})}
+        Promise.resolve(document.fonts?document.fonts.ready:null).then(fitSalaryCardLines);window.addEventListener('resize',fitSalaryCardLines);window.addEventListener('beforeprint',fitSalaryCardLines);
+        </script>
         </body></html>`);
       w.document.close();
     };
