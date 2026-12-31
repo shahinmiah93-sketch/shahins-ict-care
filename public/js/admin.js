@@ -4301,10 +4301,10 @@ ${list.map(receiptHtml).join("")}
       <div class="card"><div class="card-head"><h2>অনলাইন পেমেন্ট</h2><button type="button" class="btn gold" id="paySet2">পেমেন্ট সেটিংস</button></div>
         <p style="margin:0;color:var(--muted)">অনলাইন কোর্সে ভর্তির পর শিক্ষার্থী যেভাবে টাকা দেবে: বিকাশ / নগদ / রকেট নম্বর, ব্যাংক অ্যাকাউন্ট আর অনলাইন গেটওয়ে (SSLCommerz)।
           এখন চালু: <b>${[DB.settings.payBkash && "বিকাশ", DB.settings.payNagad && "নগদ", DB.settings.payRocket && "রকেট", DB.settings.payUpay && "উপায়", DB.settings.payBank && "ব্যাংক"].filter(Boolean).join(", ") || "কিছুই দেওয়া হয়নি"}</b></p></div>
-      <div class="card"><div class="card-head"><h2>SMS সার্ভিস (BulkSMSBD)</h2><button type="button" class="btn gold" id="smsSet">SMS সেটিংস</button></div>
+      <div class="card sms-service-card"><div class="card-head"><h2>SMS সার্ভিস (BulkSMSBD)</h2></div>
         <p style="margin:0 0 10px;color:var(--muted)">অতিথি অ্যাকাউন্ট খোলার সময় আর PIN ভুলে গেলে মোবাইলে যাচাই কোড (OTP) যায়। BulkSMSBD-র প্যানেল থেকে API key আর Sender ID এনে এখানে বসান।
-          এখন: <b id="smsState">দেখা হচ্ছে…</b></p>
-        <div class="toolbar" style="margin:0"><button type="button" class="btn line" id="smsBal">ব্যালেন্স দেখুন</button><button type="button" class="btn line" id="smsTest">পরীক্ষার SMS পাঠান</button></div></div>
+          </p><div class="sms-connection-state"><span>সংযোগের অবস্থা</span><b id="smsState">দেখা হচ্ছে…</b></div>
+        <div class="toolbar sms-service-actions" style="margin:0"><button type="button" class="btn gold" id="smsSet">SMS সেটিংস</button><button type="button" class="btn line" id="smsBal">ব্যালেন্স দেখুন</button><button type="button" class="btn line" id="smsTest">পরীক্ষার SMS পাঠান</button></div></div>
       <div class="card" id="smsCost"></div>
       <div class="card"><div class="card-head"><h2>মেন্টরের ছবি (ওয়েবসাইটের উপরের বড় গোল ছবি)</h2></div>
         <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
