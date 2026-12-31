@@ -1,5 +1,5 @@
 // অ্যাডমিন → ফলাফল ব্যবস্থাপনা (পরীক্ষা পেজের মতো গাঢ় প্যানেল, ৭টা ট্যাব)
-//   ✓ Review & Publish · Result Sheets · Merit Lists · Performance · Individual Result · Online Quiz · Reports & PDF
+//   ✓ যাচাই ও প্রকাশ · Result Sheets · মেধাতালিকা · Performance · একক ফলাফল · অনলাইন কুইজ · রিপোর্ট ও PDF
 // পরীক্ষা তৈরি আর নম্বর এন্ট্রি "পরীক্ষা" পেজে; এখানে সেই নম্বর দিয়ে যাচাই, প্রকাশ, শিট, মেধাতালিকা আর রিপোর্ট।
 // নিয়ম:
 //   • শিক্ষার্থী শুধু নিজের ব্যাচের "প্রকাশিত" ফলাফল দেখে। প্রত্যাহার (Unpublish) করলেও নম্বর বা ইতিহাস মুছে না।
@@ -109,7 +109,7 @@ window.SICResults = function (X) {
   function render() {
     if (!C) return;
     cache = new Map();
-    const tabs = [["review", "Review & Publish"], ["sheets", "Overall Result Sheet"], ["profile", "Individual Result"], ["merit", "Merit Lists"], ["quiz", "Online Quiz"], ["talent", "Talent Hunt"], ["reports", "Reports & PDF"]];
+    const tabs = [["review", "যাচাই ও প্রকাশ"], ["sheets", "সামগ্রিক ফলাফল"], ["profile", "একক ফলাফল"], ["merit", "মেধাতালিকা"], ["quiz", "অনলাইন কুইজ"], ["talent", "ট্যালেন্ট হান্ট"], ["reports", "রিপোর্ট ও PDF"]];
     if (AREA === "eval") { S.tab = "eval"; C.innerHTML = `<div class="ex-page rs-page">${evalTab()}</div>`; if (S.emode === "one") fillEval(); return; }
     const all = exams({ anyType: true, batch: "" }), st = all.map((ex) => pubState(ex, reviewBatches(ex)));
     C.innerHTML = `<div class="ex-page rs-page">
@@ -134,7 +134,7 @@ window.SICResults = function (X) {
   }
   const filterBar = (keys) => `<div class="rs-bar">${filtersHtml(keys)}</div>`;
 
-  // ================= ✓ Review & Publish =================
+  // ================= ✓ যাচাই ও প্রকাশ =================
   function review() {
     const list = exams();
     if (!list.length) return `<section class="card">${filterBar()}${empty('এই সেশন / ব্যাচ / ধরনে কোনো পরীক্ষা নেই। পরীক্ষা তৈরি করুন <a href="#exams">পরীক্ষা</a> পেজে।')}</section>`;
@@ -299,7 +299,7 @@ window.SICResults = function (X) {
   // সেশন → ব্যাচ → Merit Category → পরীক্ষা নির্বাচন (সব / নির্দিষ্ট একটা)
   // • একটা পরীক্ষা: শুধু পাস করা শিক্ষার্থী, নম্বরের শতাংশ ধরে  • "সব": ঐ ধরনের সব পরীক্ষার গড় শতাংশ (অনুপস্থিত = ০%)
   // • কুইজ: প্রতিটা কুইজে সবচেয়ে ভালো চেষ্টা  • Combined Academic Merit: শুধু Weekly + Monthly + Chapter Final + Model (ভার অনুযায়ী)
-  const MCATS = [["weekly", "Weekly Test Merit"], ["monthly", "Monthly Test Merit"], ["chapter", "Chapter Final Merit"], ["model", "Model Test Merit"], ["class", "Class Assessment Merit"], ["gk", "Weekly GK Test Merit"], ["special", "Special Exam Merit"], ["quiz", "Online Quiz Merit"], ["combined", "Combined Academic Merit"]];
+  const MCATS = [["weekly", "Weekly Test Merit"], ["monthly", "Monthly Test Merit"], ["chapter", "Chapter Final Merit"], ["model", "Model Test Merit"], ["class", "Class Assessment Merit"], ["gk", "Weekly GK Test Merit"], ["special", "Special Exam Merit"], ["quiz", "অনলাইন কুইজ Merit"], ["combined", "Combined Academic Merit"]];
   const ALL_LABEL = { weekly: "All Weekly Tests", monthly: "All Monthly Tests", chapter: "All Chapter Finals", model: "All Model Tests", class: "All Class Assessments", gk: "All GK Tests", special: "All Special Exams", quiz: "All Quizzes" };
   const quizzesIn = () => (DB().quizzes || []).filter((q) => (!q.session || inSession(q.session)) && (!S.f.batch || !(q.batchIds || []).length || q.batchIds.includes(S.f.batch)));
   const quizEligible = (q, s) => (!q.session || q.session === s.session) && (!(q.batchIds || []).length || q.batchIds.includes(s.batchId));
@@ -467,7 +467,7 @@ h1{margin:3mm 0 0;font:700 46px 'Hind Siliguri','Nirmala UI',sans-serif;color:#0
       <p class="ex-rule">উন্নতি = শেষ ৩টি পরীক্ষার গড় − আগের পরীক্ষাগুলোর গড়। দুর্বল অধ্যায় দেখাতে পরীক্ষা তৈরির সময় "অধ্যায় / সিলেবাস" ঘরটা পূরণ করুন। বাড়ির কাজ / পড়া = করেছে ÷ (করেছে + করেনি), অনুপস্থিত দিন বাদে — <a href="#homework">বাড়ির কাজ / পড়া</a> পেজ থেকে আসে; পরীক্ষার মেধায় মেশে না।</p></section>`;
   }
 
-  // ================= Individual Result =================
+  // ================= একক ফলাফল =================
   function profileData(sid) {
     const s = X.studentById(sid); if (!s) return null;
     const list = DB().exams.filter((e) => (e.studentIds || []).includes(sid)).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
@@ -544,7 +544,7 @@ h1{margin:3mm 0 0;font:700 46px 'Hind Siliguri','Nirmala UI',sans-serif;color:#0
       ${d ? `<div style="margin-top:14px">${profileHtml(d, true)}</div>` : `<section class="card" style="margin-top:14px">${empty("একজন শিক্ষার্থী বেছে নিন।")}</section>`}`;
   }
 
-  // ================= Online Quiz =================
+  // ================= অনলাইন কুইজ =================
   // কুইজের ফলাফল আলাদা — মূল সব ধরনের পরীক্ষার মেধায় মেশে না
   // ব্যাচের ঘরে "অনলাইন শিক্ষার্থী" — ব্যাচের বাইরে থেকে /quiz পেজে যারা কুইজ দিয়েছে (শুধু এই ট্যাবে)
   const quizBar = () => `<div class="rs-bar">${filtersHtml(["session"])}<label>ব্যাচ<select data-qwho>${X.opt([["", "সব ব্যাচ"], ...DB().batches.filter((b) => inSession(b.session)).map((b) => [b.id, U.batchLabel(b)]), ["online", "অনলাইন শিক্ষার্থী (ব্যাচের বাইরে)"]], S.qOnline ? "online" : S.f.batch)}</select></label></div>`;
@@ -571,7 +571,7 @@ h1{margin:3mm 0 0;font:700 46px 'Hind Siliguri','Nirmala UI',sans-serif;color:#0
     const studs = students(S.f.batch);
     const rows = studs.map((s) => { const got = list.map((q) => best(q, s.id)).filter(Boolean); return { s, n: got.length, pct: got.length ? (got.reduce((t, a) => t + (a.full ? a.score / a.full : 0), 0) / got.length) * 100 : null }; });
     const ranked = rankBy(rows.map((r) => ({ ...r, v: r.pct })), "v"), rk = new Map(ranked.map((r) => [r.s.id, r.vRank]));
-    return `<section class="card">${quizBar()}<h3>Online Quiz Results <small class="ln-count">${bn(list.length)}টি কুইজ · মূল পরীক্ষার মেধায় মেশে না · বিস্তারিত: <a href="#quiz">অনলাইন কুইজ → ফলাফল</a></small></h3>
+    return `<section class="card">${quizBar()}<h3>অনলাইন কুইজ Results <small class="ln-count">${bn(list.length)}টি কুইজ · মূল পরীক্ষার মেধায় মেশে না · বিস্তারিত: <a href="#quiz">অনলাইন কুইজ → ফলাফল</a></small></h3>
       <div class="tbl-wrap"><table class="exam-entry-table"><thead><tr><th>কুইজ</th><th class="num">প্রশ্ন</th><th>নেগেটিভ</th><th class="num">দিয়েছে</th><th class="num">গড়</th><th class="num">সর্বোচ্চ</th></tr></thead><tbody>
       ${list.map((q) => { const sc = studs.map((s) => best(q, s.id)).filter(Boolean).map((a) => a.score), full = q.questions.length * q.mark; return `<tr><td><b>${esc(q.title)}</b><small>${esc([q.subject, q.chapter].filter(Boolean).join(" · "))}</small></td><td class="num">${bn(q.questions.length)}</td><td>${q.negative ? `−${num2(q.negValue)}` : "নেই"}</td><td class="num">${bn(sc.length)}/${bn(studs.filter((s) => !(q.batchIds || []).length || q.batchIds.includes(s.batchId)).length)}</td><td class="num">${sc.length ? num2(sc.reduce((a, b) => a + b, 0) / sc.length) + "/" + num2(full) : "—"}</td><td class="num">${sc.length ? num2(Math.max(...sc)) : "—"}</td></tr>`; }).join("")}</tbody></table></div></section>
       <section class="card" style="margin-top:14px"><h3>Quiz Merit — সব কুইজ মিলিয়ে <small class="ln-count">প্রতিটা কুইজে সবচেয়ে ভালো চেষ্টার শতাংশের গড়</small></h3>
@@ -579,7 +579,7 @@ h1{margin:3mm 0 0;font:700 46px 'Hind Siliguri','Nirmala UI',sans-serif;color:#0
       ${rows.slice().sort((a, b) => (rk.get(a.s.id) || 1e9) - (rk.get(b.s.id) || 1e9)).map((r) => `<tr><td><b>${rk.has(r.s.id) ? bn(rk.get(r.s.id)) : "—"}</b></td><td>${esc(r.s.id)}</td><td>${esc(r.s.name)}</td><td>${esc(X.batchName(r.s.batchId))}</td><td class="num">${bn(r.n)}/${bn(list.length)}</td><td class="num">${pct(r.pct)}</td></tr>`).join("")}</tbody></table></div></section>`;
   }
 
-  // ================= Talent Hunt — একদম আলাদা ফলাফল (কোনো পরীক্ষার মেধায় মেশে না) =================
+  // ================= ট্যালেন্ট হান্ট — একদম আলাদা ফলাফল (কোনো পরীক্ষার মেধায় মেশে না) =================
   function talent() {
     const hunts = [...(DB().talentHunts || [])].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
     if (!hunts.length) return `<section class="card">${empty('এখনো কোনো ট্যালেন্ট হান্ট নেই — <a href="#talent">ট্যালেন্ট হান্ট</a> থেকে তৈরি করুন।')}</section>`;
@@ -595,7 +595,7 @@ h1{margin:3mm 0 0;font:700 46px 'Hind Siliguri','Nirmala UI',sans-serif;color:#0
       ${M.length > 10 ? `<p class="ex-sub" style="margin:8px 0 0">প্রথম ১০ জন দেখানো হলো — পুরো তালিকা <a href="#talent/${h.id}">ট্যালেন্ট হান্ট পেজে</a>।</p>` : ""}</section>`; }).join("");
   }
 
-  // ================= Reports & PDF =================
+  // ================= রিপোর্ট ও PDF =================
   function reports() {
     const list = withMarks(exams()), batches = DB().batches.filter((b) => inSession(b.session));
     const card = (t, d, controls, btn) => `<div class="rs-rep"><b>${t}</b><small>${d}</small><div class="rs-rep-ctl">${controls}</div><button type="button" class="btn gold sm" data-rep="${btn}">Print / PDF</button></div>`;
@@ -604,7 +604,7 @@ h1{margin:3mm 0 0;font:700 46px 'Hind Siliguri','Nirmala UI',sans-serif;color:#0
         ${card("Individual Exam Result", "একটি পরীক্ষার পূর্ণ রেজাল্ট", `<select data-rep-exam>${[...list].sort(EC.byTitle).map((e) => `<option value="${e.id}"${e.id === S.sheetExam ? " selected" : ""}>${esc(U.examLabel(e))}</option>`).join("")}</select>`, "exam")}
         ${card("Batch Result Sheet", "একটি ব্যাচের সম্মিলিত রেজাল্ট", `<select data-rep-batch>${X.opt(batches.map((b) => [b.id, U.batchLabel(b)]), S.f.batch || (batches[0] || {}).id)}</select>`, "batch")}
         ${card("Session Result Sheet", "পুরো সেশনের সম্মিলিত রেজাল্ট", `<div class="rs-rep-fix">${esc(sessionLabel())} — সব ব্যাচ</div>`, "session")}
-        ${card("Merit List Report", "মেধাক্রমসহ মেধাতালিকা", '<div class="rs-rep-fix">Merit Lists ট্যাবের ফিল্টার অনুযায়ী</div>', "merit")}
+        ${card("Merit List Report", "মেধাক্রমসহ মেধাতালিকা", '<div class="rs-rep-fix">মেধাতালিকা ট্যাবের ফিল্টার অনুযায়ী</div>', "merit")}
         ${card("Student's Progress Report", "একজন শিক্ষার্থীর পুরো অগ্রগতি — ফল, হাজিরা, বাড়ির কাজ, পরামর্শ", `<input data-rep-sid placeholder="আইডি, যেমন 270001" value="${esc(S.pid)}">`, "student")}
         ${card("Monthly Progress Report", "এক মাসে প্রত্যেকের পরীক্ষার গড় আর হাজিরা", `<input type="month" data-rep-month value="${esc(S.month)}">`, "monthly")}
       </div></section>`;
@@ -795,7 +795,7 @@ h1{margin:3mm 0 0;font:700 46px 'Hind Siliguri','Nirmala UI',sans-serif;color:#0
       if (kind === "exam") { const id = ($("[data-rep-exam]", C) || {}).value; if (!id) return toast("পরীক্ষা নেই", true); const sh = examSheet(exById(id)); return printReport(sh.title, sh.sub, plainTable(sh.head, sh.body)); }
       if (kind === "batch") { S.f.batch = ($("[data-rep-batch]", C) || {}).value; if (!S.f.batch) return toast("ব্যাচ নেই", true); const sh = combinedSheet("batch"); return printReport(sh.title, sh.sub, plainTable(sh.head, sh.body)); }
       if (kind === "session") { const sh = combinedSheet("session"); return printReport(sh.title, sh.sub, plainTable(sh.head, sh.body)); }
-      if (kind === "merit") { const d = meritData(); if (!d || d.need) return toast("Merit Lists ট্যাবে ফিল্টার ঠিক করুন", true); return printReport(`${d.title} — মেধাতালিকা`, `${d.where} · ${d.note}`, plainTable(d.head, d.body)); }
+      if (kind === "merit") { const d = meritData(); if (!d || d.need) return toast("মেধাতালিকা ট্যাবে ফিল্টার ঠিক করুন", true); return printReport(`${d.title} — মেধাতালিকা`, `${d.where} · ${d.note}`, plainTable(d.head, d.body)); }
       if (kind === "student") {
         const sid = enNum(($("[data-rep-sid]", C) || {}).value || ""); const d = profileData(sid); if (!d) return toast("এই আইডির কোনো শিক্ষার্থী নেই", true);
         const body = d.rows.map(({ e, r, p, abs }) => [U.date(e.date), e.title, EC.typeName(e.type), r.absent ? (abs ? "অনুপস্থিত" : "নম্বর বাকি") : `${num2(r.total)}/${bn(r.full)}`, p === null ? "—" : bn(Math.round(p)) + "%", r.absent ? "—" : r.pass ? "পাস" : "ফেল", r.rank ? bn(r.rank) : "—"]);

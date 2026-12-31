@@ -4012,7 +4012,7 @@ ${list.map(receiptHtml).join("")}
       title: d ? "পোস্ট বদলান" : "নতুন পোস্ট — প্রতিদিন শিখি",
       fields: [
         { name: "category", label: "ক্যাটাগরি", type: "select", options: DAILY_CATS },
-        { name: "date", label: "প্রকাশের তারিখ (সামনের তারিখ দিলে সেদিন নিজে থেকে দেখা দেবে)", type: "date", value: U.today() },
+        { name: "date", label: "প্রকাশের তারিখ", type: "date", value: U.today() },
         { name: "title", label: "শিরোনাম", required: true, wide: true, placeholder: "যেমন: আজকের শব্দ — Resilient" },
         { type: "html", html: SICRich.html("dBody", d ? (d.bodyHtml || SICRich.fromPlain(d.body)) : "", "বিস্তারিত (Description)") },
         { name: "status", label: "অবস্থা", type: "select", options: [["published", "প্রকাশিত"], ["draft", "খসড়া (ওয়েবসাইটে দেখাবে না)"]] },

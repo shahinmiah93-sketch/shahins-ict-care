@@ -1,5 +1,5 @@
 /* ব্যাচভিত্তিক হাজিরার তালিকা: প্রতি শিক্ষার্থী আলাদা রঙের কার্ড, গোছানো বোতাম। (#arows-এর বাইরে কিছু বদলায় না) */
-#arows{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:10px}
+#arows:not(tbody){display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:10px}
 
 #arows .at-person{--tint:#f1fbf6;--edge:#cfeadd;--acc:#14916f;background:var(--tint);border:1px solid var(--edge);border-left:5px solid var(--acc);border-radius:16px}
 #arows .at-person:nth-of-type(4n+2){--tint:#f1f6ff;--edge:#d3e2fb;--acc:#3b74d9}

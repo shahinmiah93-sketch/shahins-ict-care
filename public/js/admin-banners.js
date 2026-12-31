@@ -31,7 +31,6 @@ window.SICBanners = function (X) {
           ${sel === "__custom" ? `<label>লিংক<input data-k="link" value="${esc(isCustom(f.link) ? f.link : "")}" placeholder="https://…"></label>` : ""}
           <div class="bn-date-range"><label>শুরুর তারিখ<input type="date" data-k="startDate" value="${esc(f.startDate||'')}"></label><label>শেষ তারিখ<input type="date" data-k="endDate" value="${esc(f.endDate||'')}" min="${esc(f.startDate||'')}"></label></div>
           <small>শেষ তারিখের পুরো দিন দেখাবে। তারিখ খালি রাখলে ওই সীমা প্রযোজ্য হবে না।</small>
-          <label class="bn-chk"><input type="checkbox" data-k="active"${f.active ? " checked" : ""}> <b>ওয়েবসাইটে দেখাবে</b></label>
           <div class="rs-act"><button type="button" class="btn gold" data-bn-save>${f.id ? "✓ সংরক্ষণ করুন" : "✓ বিজ্ঞাপন যোগ করুন"}</button><button type="button" class="btn line" data-bn-cancel>বাতিল</button></div>
         </div></div></section>`;
   }
@@ -76,7 +75,7 @@ window.SICBanners = function (X) {
     busy = true;
     try {
       const order = F.id ? (DB().banners.find((b) => b.id === F.id) || {}).order : list().reduce((m, b) => Math.max(m, b.order || 0), 0) + 10;
-      const r = await X.save("banners", { title: F.title.trim(), link: F.link, active: !!F.active, startDate: F.startDate, endDate: F.endDate, order }, F.id || undefined);
+      const r = await X.save("banners", { title: F.title.trim(), link: F.link, active: true, startDate: F.startDate, endDate: F.endDate, order }, F.id || undefined);
       if (file) await upload(r.item.id);
       F = null; file = null; preview = "";
       await X.load(); render(); toast("বিজ্ঞাপন সংরক্ষণ হয়েছে");
