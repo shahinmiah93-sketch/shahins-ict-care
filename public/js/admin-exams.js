@@ -616,7 +616,7 @@ window.SICExams = function (X) {
   function drawTimeSlots(count,preserve=true){
     if(preserve)$$("[data-exam-slot]",dlg).forEach(input=>{B.timeSlots[Number(input.dataset.examSlot)]=input.value;});
     count=Math.max(2,Math.min(10,count||2));B.timeSlotCount=count;F().timeSlotCount.value=String(count);
-    $(".exam-time-slots",dlg).innerHTML=Array.from({length:count},(_,i)=>`<label>সময় ${bn(i+1)}<input data-exam-slot="${i}" value="${esc(B.timeSlots[i]||'')}" maxlength="40" placeholder="যেমন: সকাল ১০:০০"></label>`).join('');
+    $(".exam-time-slots",dlg).innerHTML=Array.from({length:count},(_,i)=>`<label><span class="exam-time-slot-label">সময় ${bn(i+1)}</span><input data-exam-slot="${i}" value="${esc(B.timeSlots[i]||'')}" maxlength="40" placeholder="যেমন: সকাল ১০:০০"></label>`).join('');
   }
   function syncTimeMode(){const multiple=F().timeMode.value==='multiple';F().time.hidden=F().timeMode.value!=='common';$(".exam-multiple-times",dlg).hidden=!multiple;}
   const activeIn = (session) => DB().students.filter((s) => s.status !== "inactive" && (!session || s.session === session));
