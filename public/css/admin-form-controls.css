@@ -234,3 +234,4 @@ body.dash-dark #content .sec-tabs:has(a[href="#settings"]) .sec-b.on{background:
 #modal .fgrid:has(input[name="senderId"]) input[name="senderId"]{height:46px;min-height:46px;box-sizing:border-box}
 #modal .fgrid:has(input[name="senderId"]) input[name="enabled"]{flex:none;width:17px;height:17px;margin:0}
 @media(max-width:700px){#modal .fgrid:has(input[name="senderId"])>label:has(input[name="enabled"]){height:auto;min-height:46px}}
+#smsCost .sc-views{margin-left:auto;margin-right:auto}
