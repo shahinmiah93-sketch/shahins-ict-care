@@ -6,3 +6,5 @@ test('color and monochrome cards keep the same student and fee information',()=>
 test('Bornomala fonts use regular labels and larger bold left-aligned values',()=>{const html=render()(true);assert.match(html,/https:\/\/example.com\/fonts\/Bornomala-Regular.ttf/);assert.match(html,/Bornomala-Bold.ttf/);assert.match(html,/font-size:10px;font-weight:400/);assert.match(html,/font-size:12px!important;font-weight:700/);assert.match(html,/document.fonts.ready/);});
 
 test('batch and module stay on one line after fonts load and before printing',()=>{const html=render()(false);assert.match(html,/<b class="card-one-line">/);assert.match(html,/<b class="cl card-one-line">/);assert.match(html,/white-space:nowrap;overflow-wrap:normal/);assert.match(html,/beforeprint',fitSalaryCardLines/);assert.match(html,/function printSalaryCardDocument/);});
+
+test('A4 PDF fixes three card slots and prevents splitting pages',()=>{const html=render()(true);assert.match(html,/@page\{size:A4 portrait;margin:6mm/);assert.match(html,/grid-template-rows:repeat\(3,94mm\)!important/);assert.match(html,/page-break-after:always/);assert.match(html,/page-break-inside:avoid/);});

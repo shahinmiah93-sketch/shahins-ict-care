@@ -3037,9 +3037,9 @@ ${list.map(receiptHtml).join("")}
         <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@700;900&display=swap" rel="stylesheet">
         <style>${U.TIRO_CSS}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4 portrait;margin:6mm}
         body{margin:0;background:#e9eeec;font-family:'Hind Siliguri','Nirmala UI',sans-serif;color:#1d2b28;font-size:11px}
-        .pg{width:198mm;height:282mm;margin:8mm auto;background:#fff;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));box-shadow:0 6px 24px rgba(0,0,0,.08)}
-        .cd{position:relative;padding:3mm 4mm 2mm;display:flex;flex-direction:column;gap:1mm;border:1.2px solid #0b3b36;border-radius:2mm;margin:3mm 2.5mm;min-height:0;box-sizing:border-box;break-inside:avoid;line-height:1.2}
-        .cd+.cd::before{content:"✂";position:absolute;left:-2.5mm;right:-2.5mm;top:-3.6mm;height:0;border-top:1.2px dashed #8a9a95;color:#5f6f6a;font-size:12px;line-height:0;text-indent:-1mm}
+        .pg{width:198mm;height:282mm;margin:8mm auto;background:#fff;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));grid-auto-flow:row;break-inside:avoid;page-break-inside:avoid;box-shadow:0 6px 24px rgba(0,0,0,.08)}
+        .cd{position:relative;padding:3mm 4mm 2mm;display:flex;flex-direction:column;gap:1mm;border:1.2px solid #0b3b36;border-radius:2mm;margin:2mm 2.5mm;min-height:0;max-height:90mm;page-break-inside:avoid;box-sizing:border-box;break-inside:avoid;line-height:1.2}
+        .cd+.cd::before{content:"✂";position:absolute;left:-2.5mm;right:-2.5mm;top:-2.6mm;height:0;border-top:1.2px dashed #8a9a95;color:#5f6f6a;font-size:12px;line-height:0;text-indent:-1mm}
         .hd{flex:none;display:flex;align-items:flex-start;gap:2.5mm;padding-bottom:1.6mm;border-bottom:1.4px solid #0b3b36}
         .hd img{flex:none;width:auto;height:10.5mm;max-width:26mm;object-fit:contain;margin-top:-2.7mm}.org{display:block;min-width:0}.org b{display:block;font:700 15px/1.2 'Hind Siliguri','Nirmala UI',sans-serif;color:#0b3b36}.org small{display:block;color:#000;font-size:10px;line-height:1.3}
         .tt{margin-left:auto;text-align:center}.tt b{display:block;font:700 15px/1.1 'Hind Siliguri',sans-serif;color:#fff;background:#0b3b36;padding:1mm 3mm;border-radius:1.2mm}.tt small{display:block;margin-top:1mm;color:#0f766e;font:700 12px/1.1 'Hind Siliguri',sans-serif;letter-spacing:.3px} /* মাস-বছর (যেমন November-26) বেতন কার্ডের নিচে, মাঝ বরাবর, গাঢ় সবুজ */
@@ -3084,7 +3084,7 @@ ${list.map(receiptHtml).join("")}
         .cd .nt-m b{font-size:12px;font-weight:700;text-align:left}.cd .pw{font-size:11.5px;text-align:left;font-weight:400}.cd .pw em,.cd .pw b{font-weight:700}
         .cd .mg th{font-size:10px;font-weight:400;text-align:left!important}.cd .mg td{font-size:11.5px;font-weight:700;text-align:left!important}.cd .mg .tt2.one{text-align:left!important}
         .cd .info .card-one-line{white-space:nowrap;overflow-wrap:normal;word-break:normal;max-width:100%;overflow:hidden;text-overflow:clip}
-        @media print{body{background:#fff}.pb{display:none}.pg{margin:0 auto;box-shadow:none;break-after:page}.pg:last-child{break-after:auto}}</style></head><body class="${monochrome?"mono":"color"}">
+        @media print{body{background:#fff}.pb{display:none}.pg{width:198mm!important;height:282mm!important;margin:0 auto!important;padding:0!important;box-shadow:none;grid-template-rows:repeat(3,94mm)!important;break-inside:avoid;page-break-inside:avoid;break-after:page;page-break-after:always}.pg:last-child{break-after:auto;page-break-after:auto}.cd{min-height:0;max-height:90mm;break-inside:avoid;page-break-inside:avoid}}</style></head><body class="${monochrome?"mono":"color"}">
         <div class="pb"><b style="margin-right:10px">বেতন কার্ড — ${bn(cards.length)} জন · ${bn(pages.length)} পাতা (প্রতি পাতায় ৩টি)</b><button onclick="printSalaryCardDocument()">প্রিন্ট / PDF</button> <button onclick="window.close()" style="background:rgba(255,255,255,.18);color:#fff">✕ বন্ধ করুন</button></div>
         ${pages.map((pg) => `<div class="pg">${pg.join("")}</div>`).join("")}
 
