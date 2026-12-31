@@ -81,7 +81,7 @@
   const allBanners = data.banners || [];
   let bannerTimer, bannerKey;
   function renderBanners(){
-    const banners=allBanners.filter(b=>!b.expiresAt || Date.parse(b.expiresAt)>Date.now());
+    const banners=allBanners.filter(b=>(!b.startsAt || Date.parse(b.startsAt)<=Date.now()) && (!b.expiresAt || Date.parse(b.expiresAt)>Date.now()));
     const key=banners.map(b=>b.id).join(',');if(key===bannerKey)return;bannerKey=key;
     clearInterval(bannerTimer);
     const oldStage=$("#bnrStage");oldStage.replaceWith(oldStage.cloneNode(false));

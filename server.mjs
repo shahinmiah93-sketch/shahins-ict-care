@@ -1758,8 +1758,8 @@ const IMG_URL2COL = Object.fromEntries(Object.entries(IMG_COLS).map(([col, v]) =
 const imgFile = (col, x) => (x && x.image ? path.join(IMG_COLS[col].dir, `${x.id.replace(/[^\w-]/g, "")}${x.image.ext}`) : "");
 const dropImg = (col, x) => { const f = imgFile(col, x); if (f) try { fs.unlinkSync(f); } catch {} };
 const byOrder = (a, b) => (a.order || 0) - (b.order || 0) || String(a.createdAt).localeCompare(String(b.createdAt));
-const liveBanners = () => db.banners.filter((b) => b.active && b.image && (!b.expiresAt || Date.parse(b.expiresAt)>Date.now())).sort(byOrder)
-  .map((b) => ({ id: b.id, title: b.title, link: b.link, expiresAt: b.expiresAt || "", img: `/api/banner/${b.id}/image?v=${b.image.v}` }));
+const liveBanners = () => db.banners.filter((b) => b.active && b.image && (!b.startsAt || Date.parse(b.startsAt)<=Date.now()) && (!b.expiresAt || Date.parse(b.expiresAt)>Date.now())).sort(byOrder)
+  .map((b) => ({ id: b.id, title: b.title, link: b.link, startsAt: b.startsAt || "", expiresAt: b.expiresAt || "", img: `/api/banner/${b.id}/image?v=${b.image.v}` }));
 // ---------- সফল শিক্ষার্থী (বিশ্ববিদ্যালয় / পেশা) — মূল পাতায় দুই কলামে পালা করে ----------
 // ---------- ফটো গ্যালারি — পাবলিক সাইটে অ্যালবাম অনুযায়ী ----------
 const liveGallery = (classMomentsOnly = false) => db.gallery.filter((g) => g.active && g.image && (classMomentsOnly ? ["student", "both"].includes(g.displayTarget || (g.studentOnly ? "both" : "website")) : (g.displayTarget || "website") !== "student")).sort(byOrder)
@@ -1942,7 +1942,7 @@ const CLEAN = {
     if (str(b.phone, 20) && !/^01\d{9}$/.test(phone)) throw Error("সঠিক মোবাইল নম্বর দিন।");
     return { ...(b.phone === undefined ? {} : { phone }), group: b.group === "career" ? "career" : "university", name: str(b.name, 120), detail: str(b.detail, 200), subject: str(b.subject, 120), ...(b.careerSubject === undefined ? {} : { careerSubject: str(b.careerSubject, 120) }), ...(b.careerUniversity === undefined ? {} : { careerUniversity: str(b.careerUniversity, 200) }), batch: str(b.batch, 40), active: b.active !== false, order: Math.floor(num(b.order)) || 0 };
   },
-  banners: (b) => { const link = str(b.link, 300); const expiresAt=b.expiresAt ? new Date(b.expiresAt).toISOString() : ""; return { title: str(b.title, 120), link: /^(https?:\/\/|\/|#)/i.test(link) ? link : "", active: b.active !== false, expiresAt, order: Math.floor(num(b.order)) || 0 }; },
+  banners: (b) => { const link=str(b.link,300); const dateOnly=v=>{const d=str(v,10);if(d && (!/^\d{4}-\d{2}-\d{2}$/.test(d)||new Date(d+'T00:00:00Z').toISOString().slice(0,10)!==d))throw Error("সঠিক তারিখ দিন");return d;};const startDate=dateOnly(b.startDate),endDate=dateOnly(b.endDate);if(startDate&&endDate&&endDate<startDate)throw Error("শেষ তারিখ শুরুর তারিখের আগে হতে পারবে না");const startsAt=startDate?new Date(startDate+'T00:00:00+06:00').toISOString():"";const expiresAt=endDate?new Date(Date.parse(endDate+'T00:00:00+06:00')+86400000).toISOString():b.endDate===undefined&&b.expiresAt?new Date(b.expiresAt).toISOString():"";return {title:str(b.title,120),link:/^(https?:\/\/|\/|#)/i.test(link)?link:"",active:b.active!==false,startDate,endDate,startsAt,expiresAt,order:Math.floor(num(b.order))||0}; },
   // ব্যাচ বন্ধ / ছুটি: কোন ব্যাচ, কবে থেকে কবে, কারণ; reduceFee = বন্ধের ক্লাসের টাকা কমবে কি না (ঈদের ছুটিতে সাধারণত না)
   closures: (b) => ({
     batchIds: (Array.isArray(b.batchIds) ? b.batchIds : []).map((x) => str(x, 60)).filter((x) => db.batches.some((bt) => bt.id === x)),
