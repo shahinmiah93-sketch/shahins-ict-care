@@ -1118,6 +1118,7 @@ async function sendSms(phone, message, logText, filter = "OTP", canSend = () => 
       r = await fetch(`${SMS_BASE}/smsapi`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "Cache-Control": "no-store" }, body: q.toString(), cache: "no-store", signal: AbortSignal.timeout(15000) });
       j = await r.json();
     } catch {
+      if(!["OTP","SECURITY","ID/PIN"].includes(filter))log.retryMessage=message;
       db.smsLog.push(log);
       const error = new Error("SMS গেটওয়ের উত্তর নিশ্চিত পাওয়া যায়নি। ফোনে না এলে আবার পাঠান");
       error.smsStatus = "unknown"; throw error;
@@ -1128,6 +1129,7 @@ async function sendSms(phone, message, logText, filter = "OTP", canSend = () => 
     log.status = log.ok ? "submitted" : Number.isFinite(code) && code !== 202 ? "rejected" : "unknown";
     const reference = j?.message_id ?? j?.sms_id ?? j?.request_id;
     if ((typeof reference === "string" || typeof reference === "number") && String(reference).length <= 160) log.messageId = String(reference);
+    if(!["OTP","SECURITY","ID/PIN"].includes(filter))log.retryMessage=message;
     db.smsLog.push(log);
     if (log.ok) return { status: "submitted", attempts: attempt, ...(log.messageId ? { messageId: log.messageId } : {}) };
     // Retry only an explicit Internal Error rejection, never an accepted SMS or an
@@ -1137,6 +1139,18 @@ async function sendSms(phone, message, logText, filter = "OTP", canSend = () => 
     error.smsStatus = log.status; throw error;
   }
 }
+// Retry only explicit gateway rejections; uncertain acknowledgements never qualify.
+const smsRetryKey = l => JSON.stringify([l.phone,l.filter,l.text]);
+function smsRetryMessage(log){
+ if(log.retryMessage)return {message:log.retryMessage,rebuilt:false};
+ const match=String(log.text||'').match(/—\s*([\w-]+),\s*(\d{4}-\d{2}(?:-\d{2})?)/),student=match&&db.students.find(s=>s.id===match[1]);
+ if(!student)return null;
+ if(log.filter==='Monthly'&&/^\d{4}-\d{2}$/.test(match[2])){const p=monthProgress(student,match[2]);const work=p.homework.total?` এবং ${bnNum(p.homework.total)}টি বাড়ির কাজের মধ্যে ${bnNum(p.homework.done)}টি সম্পন্ন করেছে`:'';return {message:autoSmsText('progress',student,{'মোটক্লাস':bnNum(p.classes),'উপস্থিত':bnNum(p.present),'অনুপস্থিত':bnNum(p.absent),'মোটপড়া':bnNum(p.lesson.total),'পেরেছে':bnNum(p.lesson.done),'মোটকাজ':bnNum(p.homework.total),'কাজকরেছে':bnNum(p.homework.done),'বাড়িরকাজ':work}),rebuilt:true};}
+ if(log.filter==='Absent'&&/^\d{4}-\d{2}-\d{2}$/.test(match[2]))return {message:autoSmsText('absence',student,{'তারিখ':new Date(match[2]+'T00:00').toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'})}),rebuilt:true};
+ return null;
+}
+function smsRetryRows(){const logs=db.smsLog||[];return logs.filter(log=>log.status==='rejected'&&!log.ok&&!['OTP','SECURITY','ID/PIN'].includes(log.filter)&&/^01\d{9}$/.test(log.phone||'')&&!log.retryAttemptedAt&&!log.retryOf&&!logs.some(other=>other.id!==log.id&&smsRetryKey(other)===smsRetryKey(log)&&((other.ok)||(String(other.at||other.date)>String(log.at||log.date)||String(other.at||other.date)===String(log.at||log.date)&&logs.indexOf(other)>logs.indexOf(log))))).map(log=>{const payload=smsRetryMessage(log);return {id:log.id,date:log.date,phone:log.phone,kind:log.filter,text:log.text,message:payload?.message||'',rebuilt:!!payload?.rebuilt,reason:SMS_CODES[log.code]||'গেটওয়ে প্রত্যাখ্যান করেছে',available:!!payload};});}
+const smsRetryBusy=new Set();
 // OTP: ৬ সংখ্যা, ৫ মিনিট, ৫ বার ভুল পর্যন্ত; একই নম্বরে ১ মিনিটে একবার, ঘণ্টায় ৫ বার; একই জায়গা থেকে ঘণ্টায় ১০ বার
 const otps = new Map(), otpSent = new Map();
 // SMS ইংরেজিতে (বাংলা অক্ষর থাকলে এক SMS-এ কম অক্ষর ধরে, খরচ বাড়ে) — প্রতিষ্ঠানের নাম ইংরেজি না হলে ডিফল্ট নাম
@@ -4226,6 +4240,17 @@ async function api(req, res, url) {
       rows.push({ id: s.id, name: s.name, batchId: s.batchId, batch: alumni ? s.batch : undefined, off: s.status === "inactive", ...item });
     }
     return send(res, 200, { ok: true, live: smsOn(), rows, notFound });
+  }
+  if(p==='/api/admin/sms/retry'&&m==='GET')return send(res,200,{rows:smsRetryRows()});
+  if(p==='/api/admin/sms/retry'&&m==='POST'){
+    const b=await readBody(req),id=str(b.id,60),row=smsRetryRows().find(r=>r.id===id);
+    if(!row?.available||smsRetryBusy.has(id))return send(res,409,{error:'এই SMS আবার পাঠানোর উপযুক্ত নয়। তালিকা রিফ্রেশ করুন।'});
+    if(!smsOn())return send(res,400,{error:'SMS সার্ভিস চালু নেই'});
+    const original=db.smsLog.find(l=>l.id===id);smsRetryBusy.add(id);original.retryAttemptedAt=new Date().toISOString();saveDb();
+    const start=db.smsLog.length;let error='';
+    try{await sendSms(row.phone,row.message,original.text,original.filter);}catch(e){error=e.message;}
+    finally{for(const log of db.smsLog.slice(start))if(log.phone===row.phone&&log.filter===row.kind){log.retryOf=id;if(log.status==='rejected')delete log.retryOf;}saveDb();smsRetryBusy.delete(id);}
+    return send(res,200,{ok:!error,error});
   }
   if (p === "/api/admin/sms/send" && m === "POST") {
     const b = await readBody(req), alumni = b.audience === "achievers";

@@ -10,7 +10,11 @@ window.SICSmsCost = function (X) {
   const EST = { Fee: 2, DueManual: 2, CallDue: 2, Absent: 2, CallAbsent: 2, Monthly: 3, Birthday: 2, Panel: 2, Result: 2 };
   const parts = (t) => { const n = [...String(t || "")].length, uni = /[^\x00-\x7f]/.test(t || ""); return !n ? 1 : uni ? (n <= 70 ? 1 : Math.ceil(n / 67)) : n <= 160 ? 1 : Math.ceil(n / 153); };
   const S = { from: "", to: "", view: "day", rate: null };
-  let box = null;
+  let box = null, retryRows=[], retryOpen=false, retrySending=false;
+  async function loadRetries(){try{retryRows=(await api('/api/admin/sms/retry')).rows||[];drawRetries();}catch(e){toast(e.message,true);}}
+  function drawRetries(){const el=box?.querySelector('#scRetry');if(!el)return;const rows=retryRows.filter(r=>(!S.from||r.date>=S.from)&&(!S.to||r.date<=S.to));el.innerHTML=`<div class="sc-recharge-head"><div><h3>ব্যর্থ SMS</h3><p>নিশ্চিতভাবে প্রত্যাখ্যাত বার্তা বেছে আবার পাঠান। অনিশ্চিত ফল ও OTP এখানে নেই।</p></div><button type="button" class="btn gold" data-sc-retry-open>ব্যর্থ SMS দেখুন (${num(rows.length)})</button></div>${retryOpen?`<div class="sc-retry-actions"><label><input type="checkbox" data-sc-retry-all> পাঠানো যায় এমন সব বাছুন</label><button type="button" class="btn gold" data-sc-retry-send ${retrySending?'disabled':''}>বাছাই করা SMS আবার পাঠান</button><span id="scRetryStatus" role="status"></span></div><div class="tbl-wrap"><table class="sc-retry-table"><thead><tr><th>বাছাই</th><th>তারিখ / নম্বর</th><th>বার্তা ও কারণ</th></tr></thead><tbody>${rows.map(r=>`<tr><td><input type="checkbox" data-sc-retry-id="${esc(r.id)}" ${r.available?'':'disabled'}></td><td>${esc(U.date(r.date))}<br>${esc(r.phone)}<br>${esc(KINDS[r.kind]||r.kind)}</td><td><b>${esc(r.reason)}</b><p>${esc(r.message||r.text)}</p><small>${r.rebuilt?'পুরোনো রেকর্ড: সংশ্লিষ্ট সময়ের হিসাব ও বর্তমান ফরম্যাট দিয়ে তৈরি। পাঠানোর আগে পড়ে নিন।':r.available?'সংরক্ষিত মূল বার্তা':'মূল বার্তা সংরক্ষিত নেই; এই তালিকা থেকে পাঠানো যাবে না।'}</small></td></tr>`).join('')||'<tr><td colspan="3">এই সময়ে আবার পাঠানোর মতো ব্যর্থ SMS নেই।</td></tr>'}</tbody></table></div>`:''}`;}
+  async function retrySelected(){if(retrySending)return;const ids=[...box.querySelectorAll('[data-sc-retry-id]:checked')].map(el=>el.dataset.scRetryId);if(!ids.length)return toast('আগে SMS বাছুন',true);if(!confirm(num(ids.length)+'টি SMS আবার পাঠাবেন? SMS চার্জ প্রযোজ্য হবে।'))return;retrySending=true;box.querySelector('[data-sc-retry-send]').disabled=true;let sent=0,failed=0;try{for(const id of ids){const status=box.querySelector('#scRetryStatus');if(status)status.textContent=num(sent+failed+1)+' / '+num(ids.length)+' পাঠানো হচ্ছে…';try{const result=await api('/api/admin/sms/retry',{body:{id}});if(result.ok)sent++;else {failed++;toast(result.error,true);break;}}catch(e){failed++;toast(e.message,true);break;}}await X.load();toast(num(sent)+'টি গেটওয়ে গ্রহণ করেছে'+(failed?' · '+num(failed)+'টি যায়নি':''));}finally{retrySending=false;await loadRetries();draw();}}
+
 
   const pad = (n) => String(n).padStart(2, "0"), ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const parse = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
@@ -55,6 +59,7 @@ window.SICSmsCost = function (X) {
 
   function draw() {
     if (!box) return;
+    drawRetries();
     const { sum, list } = compute(), rate = Number(S.rate) || 0, cost = sum.seg * rate, max = Math.max(1, ...list.map((g) => g.seg));
     const label = (g) => S.view === "month" ? monthName(g.k) : S.view === "type" ? KINDS[g.k] || g.k : U.date(g.k);
     $("#scTiles", box).innerHTML = `<div class="sc-t gold"><small>মোট খরচ</small><b>${rate ? taka(cost) : "—"}</b><span>${rate ? `${num(sum.seg)} অংশ × ${taka(rate)}` : "নিচে প্রতি SMS-এর দাম বসান"}</span></div>
@@ -92,8 +97,10 @@ window.SICSmsCost = function (X) {
         <label>প্রতি SMS-এর দাম (৳)<span class="sc-rate"><input type="number" id="scRate" min="0" step="0.01" inputmode="decimal" placeholder="যেমন: 0.35"><button type="button" class="btn sm gold" id="scRateSave">সেভ</button></span></label></div>
       <div class="sc-tiles" id="scTiles"></div><p class="sc-note" id="scNote"></p>
       <div class="sc-views">${[["day", "দিন অনুযায়ী"], ["month", "মাস অনুযায়ী"], ["type", "ধরন অনুযায়ী"]].map(([k, l]) => `<button type="button" class="sc-view" data-view="${k}">${l}</button>`).join("")}</div>
-      <div id="scTable"></div><section class="sc-recharge"><div class="sc-recharge-head"><div><h3>SMS রিচার্জের খাতা</h3><p>রিচার্জ করার পর এখানে লিখে রাখুন। এটি আপনার সংরক্ষিত হিসাব; গেটওয়ের ব্যালেন্স নয়।</p></div><button type="button" class="btn gold" data-sc-recharge-add>＋ রিচার্জ যোগ করুন</button></div><div id="scRechargeSummary" class="sc-recharge-summary"></div><div id="scRechargeTable"></div></section>`;
+      <section id="scRetry" class="sc-recharge"></section><div id="scTable"></div><section class="sc-recharge"><div class="sc-recharge-head"><div><h3>SMS রিচার্জের খাতা</h3><p>রিচার্জ করার পর এখানে লিখে রাখুন। এটি আপনার সংরক্ষিত হিসাব; গেটওয়ের ব্যালেন্স নয়।</p></div><button type="button" class="btn gold" data-sc-recharge-add>＋ রিচার্জ যোগ করুন</button></div><div id="scRechargeSummary" class="sc-recharge-summary"></div><div id="scRechargeTable"></div></section>`;
     box.onclick = (e) => {
+      if(e.target.closest('[data-sc-retry-open]')){retryOpen=!retryOpen;drawRetries();return;}
+      if(e.target.closest('[data-sc-retry-send]')){retrySelected();return;}
       if(e.target.closest('[data-sc-recharge-add]'))return rechargeForm();
       const edit=e.target.closest('[data-sc-recharge-edit]');if(edit)return rechargeForm((DB().smsRecharges||[]).find(r=>r.id===edit.dataset.scRechargeEdit));
       const p = e.target.closest(".sc-pre"), v = e.target.closest(".sc-view");
@@ -102,12 +109,14 @@ window.SICSmsCost = function (X) {
       else if (e.target.closest("#scRateSave")) saveRate();
     };
     box.onchange = (e) => {
+      if(e.target.matches('[data-sc-retry-all]'))box.querySelectorAll('[data-sc-retry-id]:not(:disabled)').forEach(el=>el.checked=e.target.checked);
       if (e.target.id === "scMonth") { [S.from,S.to]=e.target.value?monthRange(e.target.value):[reportingStart(),U.today()];draw(); }
       if (e.target.id === "scFrom") { S.from = e.target.value; if (S.to && S.from > S.to) S.to = S.from; draw(); }
       if (e.target.id === "scTo") { S.to = e.target.value; if (S.from && S.to < S.from) S.from = S.to; draw(); }
     };
     box.querySelector("#scRate").oninput = (e) => { S.rate = e.target.value; draw(); };
     draw();
+    loadRetries();
     try { const g = await api("/api/admin/sms-config"); if (g.rate) { S.rate = g.rate; const r = box.querySelector("#scRate"); if (r) r.value = g.rate; draw(); } } catch {}
   }
   async function saveRate() {
