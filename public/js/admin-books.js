@@ -364,7 +364,7 @@ window.SICBooks = function (X) {
   // ---------- অনলাইন অর্ডার ----------
   function onlinePaymentInfo(o){
     if(!o.pay)return '<div class="bk-online-pay"><b>ক্যাশ অন ডেলিভারি</b><small>পণ্য হাতে পেয়ে টাকা দেবেন</small></div>';
-    const method={bkash:"বিকাশ",nagad:"নগদ",rocket:"রকেট"}[o.pay.method]||"বিকাশ";
+    const method={bkash:"বিকাশ",nagad:"নগদ",rocket:"রকেট",upay:"উপায়"}[o.pay.method]||"বিকাশ";
     const label=method+" · "+({submitted:"যাচাইয়ের অপেক্ষায়",paid:"পেমেন্ট অনুমোদিত",rejected:"তথ্য মেলেনি",refunded:"টাকা ফেরত দেওয়া হয়েছে"}[o.pay.status]||"পেমেন্ট");
     return `<div class="bk-online-pay"><b>${label} · ${money(o.pay.amount)}</b><small>পাঠানো নম্বর: ${esc(o.pay.sender)} · TrxID: ${esc(o.pay.trxId)}</small></div>`;
   }
@@ -409,6 +409,7 @@ window.SICBooks = function (X) {
       fields: [
         { name: "payNagad", label: "নগদ পেমেন্ট গ্রহণের নম্বর" },
         { name: "payRocket", label: "রকেট পেমেন্ট গ্রহণের নম্বর" },
+        { name: "payUpay", label: "উপায় পেমেন্ট গ্রহণের নম্বর" },
         { name: "payBkash", label: "বিকাশ পেমেন্ট গ্রহণের নম্বর", placeholder:"নম্বর ও প্রয়োজনে অ্যাকাউন্টের ধরন" },
         { name: "homeDiv", label: "আপনার বিভাগ", type: "select", options: Object.keys(geo).map((d) => [d, d]) },
         { name: "home", label: "আপনার জেলা", type: "select", options: Object.values(geo).flat().map((d) => [d, d]) },
@@ -417,7 +418,7 @@ window.SICBooks = function (X) {
         { name: "pickup", label: "অফিস থেকে নিজে নেওয়া যাবে (চার্জ ০)", type: "check" },
         { name: "note", label: "অর্ডার পাতায় নোট (ঐচ্ছিক)", type: "textarea", wide: true, placeholder: "যেমন: অর্ডারের ২–৪ দিনের মধ্যে কুরিয়ারে পাঠানো হয়।" },
       ],
-      values: { ...sh, payBkash: DB().settings.payBkash || "", payNagad: DB().settings.payNagad || "", payRocket: DB().settings.payRocket || "" },
+      values: { ...sh, payBkash: DB().settings.payBkash || "", payNagad: DB().settings.payNagad || "", payRocket: DB().settings.payRocket || "", payUpay: DB().settings.payUpay || "" },
       onSave: async (d) => {
         if (!(geo[d.homeDiv] || []).includes(d.home)) throw new Error("জেলাটা ঐ বিভাগের নয় — ঠিক করে বাছুন");
         await api("/api/admin/books/settings", { body: d }); await X.load(); render(); toast("সেভ হয়েছে");

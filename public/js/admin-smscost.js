@@ -66,9 +66,17 @@ window.SICSmsCost = function (X) {
     $$all(".sc-pre", box).forEach((b) => { const p = PRESETS.find(([k]) => k === b.dataset.pre), [f, t] = p[2](U.today()); b.classList.toggle("on", f === S.from && t === S.to); });
     $$all(".sc-view", box).forEach((b) => b.classList.toggle("on", b.dataset.view === S.view));
     $("#scFrom", box).value = S.from; $("#scTo", box).value = S.to;
+    const recharges=[...(DB().smsRecharges||[])].sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.createdAt).localeCompare(String(a.createdAt)));
+    const selected=recharges.filter(r=>(!S.from||r.date>=S.from)&&(!S.to||r.date<=S.to));
+    $("#scRechargeSummary",box).innerHTML=`<div><small>সব সময়ের মোট রিচার্জ</small><b>${taka(recharges.reduce((n,r)=>n+Number(r.amount),0))}</b><span>${num(recharges.length)} বার রিচার্জ</span></div><div><small>বাছাই করা সময়ের রিচার্জ</small><b>${taka(selected.reduce((n,r)=>n+Number(r.amount),0))}</b><span>${num(selected.length)} বার রিচার্জ</span></div>`;
+    $("#scRechargeTable",box).innerHTML=selected.length?`<div class="tbl-wrap"><table class="sc-recharge-table"><thead><tr><th>তারিখ</th><th>রিচার্জ</th><th>মাধ্যম</th><th>নোট</th><th></th></tr></thead><tbody>${selected.map(r=>`<tr><td>${esc(U.date(r.date))}</td><td><b>${taka(r.amount)}</b></td><td>${esc(r.method||'—')}</td><td>${esc(r.note||'—')}</td><td><button type="button" class="btn line" data-sc-recharge-edit="${esc(r.id)}">সম্পাদনা</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">এই সময়ের রিচার্জের তথ্য এখনো যোগ করা হয়নি।</p>';
+
   }
   const $$all = (s, r) => [...r.querySelectorAll(s)];
 
+  function rechargeForm(item){
+    X.openForm({title:item?'রিচার্জের তথ্য বদলান':'SMS রিচার্জ যোগ করুন',fields:[{name:'date',label:'রিচার্জের তারিখ',type:'date',required:true,value:U.today()},{name:'amount',label:'রিচার্জের টাকা (৳)',type:'number',required:true,min:0.01,step:0.01},{name:'method',label:'মাধ্যম',type:'select',options:[['','বেছে নিন'],['বিকাশ','বিকাশ'],['নগদ','নগদ'],['রকেট','রকেট'],['উপায়','উপায়'],['ব্যাংক','ব্যাংক'],['অন্যান্য','অন্যান্য']]},{name:'note',label:'নোট / লেনদেন নম্বর (ঐচ্ছিক)',wide:true}],values:item||{date:U.today()},saveText:'সংরক্ষণ করুন',onSave:async data=>{await api('/api/admin/c/smsRecharges'+(item?'/'+encodeURIComponent(item.id):''),{body:data});await X.load();draw();toast('রিচার্জের হিসাব সংরক্ষণ হয়েছে');}});
+  }
   async function mount(el) {
     box = el;
     if (!S.from && !S.to && !box.dataset.init) { [S.from, S.to] = PRESETS[3][2](U.today()); } // শুরুতে এই মাস
@@ -80,8 +88,10 @@ window.SICSmsCost = function (X) {
         <label>প্রতি SMS-এর দাম (৳)<span class="sc-rate"><input type="number" id="scRate" min="0" step="0.01" inputmode="decimal" placeholder="যেমন: 0.35"><button type="button" class="btn sm gold" id="scRateSave">সেভ</button></span></label></div>
       <div class="sc-tiles" id="scTiles"></div><p class="sc-note" id="scNote"></p>
       <div class="sc-views">${[["day", "দিন অনুযায়ী"], ["month", "মাস অনুযায়ী"], ["type", "ধরন অনুযায়ী"]].map(([k, l]) => `<button type="button" class="sc-view" data-view="${k}">${l}</button>`).join("")}</div>
-      <div id="scTable"></div>`;
+      <div id="scTable"></div><section class="sc-recharge"><div class="sc-recharge-head"><div><h3>SMS রিচার্জের খাতা</h3><p>রিচার্জ করার পর এখানে লিখে রাখুন। এটি আপনার সংরক্ষিত হিসাব; গেটওয়ের ব্যালেন্স নয়।</p></div><button type="button" class="btn gold" data-sc-recharge-add>＋ রিচার্জ যোগ করুন</button></div><div id="scRechargeSummary" class="sc-recharge-summary"></div><div id="scRechargeTable"></div></section>`;
     box.onclick = (e) => {
+      if(e.target.closest('[data-sc-recharge-add]'))return rechargeForm();
+      const edit=e.target.closest('[data-sc-recharge-edit]');if(edit)return rechargeForm((DB().smsRecharges||[]).find(r=>r.id===edit.dataset.scRechargeEdit));
       const p = e.target.closest(".sc-pre"), v = e.target.closest(".sc-view");
       if (p) { [S.from, S.to] = PRESETS.find(([k]) => k === p.dataset.pre)[2](U.today()); draw(); }
       else if (v) { S.view = v.dataset.view; draw(); }

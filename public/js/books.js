@@ -20,7 +20,7 @@
 
   const byId = (id) => D.items.find((b) => b.id === id);
   const lines = () => Object.entries(cart).map(([id, qty]) => ({ b: byId(id), qty })).filter((l) => l.b);
-  const paymentNames={bkash:"বিকাশ",nagad:"নগদ",rocket:"রকেট"};
+  const paymentNames={bkash:"বিকাশ",nagad:"নগদ",rocket:"রকেট",upay:"উপায়"};
   const paymentOptions=()=>Object.keys(paymentNames).filter(k=>D.payment?.[k]);
   const paymentModeOf=()=>lines().some(l=>l.b.preorder)?(paymentOptions().includes(form.paymentMode)?form.paymentMode:paymentOptions()[0]||"bkash"):form.paymentMode;
   const orderLabel=()=>lines().some(l=>l.b.preorder)?"প্রি-অর্ডার":"অর্ডার";

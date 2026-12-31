@@ -163,7 +163,7 @@
 
   // ---------- পেমেন্ট: অনলাইন গেটওয়ে (বিকাশ/নগদ/রকেট/কার্ড/ব্যাংক) অথবা নিজে পাঠিয়ে TrxID ----------
   const PAY_KEY = "sic_online_pay"; // গেটওয়েতে যাওয়ার আগে আবেদন নম্বর + মোবাইল মনে রাখা, ফিরে এলে আবার পেমেন্টের অংশ দেখাতে
-  const MANUAL = [["bkash", "বিকাশ", S.payBkash, "#e2136e"], ["nagad", "নগদ", S.payNagad, "#f6921e"], ["rocket", "রকেট", S.payRocket, "#8c3494"], ["bank", "ব্যাংক", S.payBank, "#0b6b52"]].filter((m) => m[2]);
+  const MANUAL = [["bkash", "বিকাশ", S.payBkash, "#e2136e"], ["nagad", "নগদ", S.payNagad, "#f6921e"], ["rocket", "রকেট", S.payRocket, "#8c3494"], ["upay", "উপায়", S.payUpay, "#d1a819"], ["bank", "ব্যাংক", S.payBank, "#0b6b52"]].filter((m) => m[2]);
   const PAY_ST = { paid: ["✅ পেমেন্ট সম্পন্ন — ধন্যবাদ!", "ok"], verifying: ["⏳ পেমেন্ট যাচাই হচ্ছে — অফিস মিলিয়ে নিশ্চিত করবে", "mid"], rejected: ["⚠ পেমেন্ট মেলেনি — আবার পাঠান বা অফিসে ফোন করুন", "bad"],
     failed: ["⚠ পেমেন্ট হয়নি — আবার চেষ্টা করুন", "bad"], cancelled: ["পেমেন্ট বাতিল করেছেন — আবার চেষ্টা করুন", "bad"] };
   function payBox(app, msg = "") {
@@ -181,7 +181,7 @@
           <div class="pay-tabs">${MANUAL.map(([k, l, , c]) => `<button type="button" data-pt="${k}" class="${k === tab ? "on" : ""}" style="--pc:${c}">${l}</button>`).join("")}</div>
           <div class="pay-how" style="--pc:${m[3]}">${tab === "bank"
             ? `<p>নিচের অ্যাকাউন্টে <b>${money(app.fee)}</b> জমা / ট্রান্সফার করুন:</p><pre>${esc(m[2])}</pre>`
-            : `<p>${m[1]} অ্যাপ বা ${{ bkash: "*247#", nagad: "*167#", rocket: "*322#" }[tab]} ডায়াল করে নিচের নম্বরে <b>${money(app.fee)}</b> <b>সেন্ড মানি</b> করুন:</p><div class="pay-no"><b>${esc(m[2])}</b><button type="button" id="payCopy">কপি</button></div>`}
+            : `<p>${m[1]} অ্যাপ${tab === "upay" ? "" : ` বা ${{ bkash: "*247#", nagad: "*167#", rocket: "*322#" }[tab]} ডায়াল করে`} নিচের নম্বরে <b>${money(app.fee)}</b> <b>সেন্ড মানি</b> করুন:</p><div class="pay-no"><b>${esc(m[2])}</b><button type="button" id="payCopy">কপি</button></div>`}
             <p class="pay-ref">রেফারেন্সে লিখুন: <b>${esc(app.appNo)}</b></p></div>
           <form class="form" id="payForm" novalidate>
             <label><span>${tab === "bank" ? "যে অ্যাকাউন্ট / নাম থেকে পাঠিয়েছেন" : `যে ${m[1]} নম্বর থেকে পাঠিয়েছেন`} <span class="req">*</span></span><input name="sender"${tab === "bank" ? "" : ' inputmode="tel" placeholder="01XXXXXXXXX" maxlength="14"'}></label>

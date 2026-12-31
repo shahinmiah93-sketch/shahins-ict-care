@@ -930,7 +930,7 @@ ${list.map(receiptHtml).join("")}
   // ---------- অনলাইন কোর্সে ভর্তি (ওয়েবসাইটের /online-apply থেকে আসে) ----------
   const PAY_STATUS = [["unpaid", "বাকি"], ["verifying", "যাচাই বাকি"], ["paid", "পরিশোধিত"], ["rejected", "মেলেনি"]];
   const PAY_LABEL = { ...Object.fromEntries(PAY_STATUS), initiated: "গেটওয়েতে শুরু", failed: "ব্যর্থ", cancelled: "বাতিল" };
-  const PAY_VIA = { bkash: "বিকাশ", nagad: "নগদ", rocket: "রকেট", bank: "ব্যাংক", gateway: "অনলাইন গেটওয়ে" };
+  const PAY_VIA = { bkash: "বিকাশ", nagad: "নগদ", rocket: "রকেট", upay: "উপায়", bank: "ব্যাংক", gateway: "অনলাইন গেটওয়ে" };
   const payOf = (a) => (a.pay && a.pay.status) || "unpaid";
   const payChip = (a) => !(a.fee > 0) ? '<span class="chip">ফি নেই</span>'
     : `<span class="chip ${{ paid: "ok", verifying: "gold", rejected: "bad", failed: "bad" }[payOf(a)] || ""}">${esc(PAY_LABEL[payOf(a)] || payOf(a))}</span>${a.pay && a.pay.method ? `<small>${esc(PAY_VIA[a.pay.method] || a.pay.method)}${a.pay.trxId ? " · " + esc(a.pay.trxId) : a.pay.channel ? " · " + esc(a.pay.channel) : ""}</small>` : ""}`;
@@ -945,6 +945,7 @@ ${list.map(receiptHtml).join("")}
         { name: "payBkash", label: "বিকাশ নম্বর", placeholder: "01XXXXXXXXX (পার্সোনাল / মার্চেন্ট)" },
         { name: "payNagad", label: "নগদ নম্বর", placeholder: "01XXXXXXXXX" },
         { name: "payRocket", label: "রকেট নম্বর", placeholder: "01XXXXXXXXXX (১২ সংখ্যা)" },
+        { name: "payUpay", label: "উপায় নম্বর", placeholder: "01XXXXXXXXX" },
         { name: "payBank", label: "ব্যাংক অ্যাকাউন্ট (প্রতি লাইনে একটি তথ্য)", type: "textarea", wide: true, rows: 4, placeholder: "ব্যাংক: ডাচ-বাংলা ব্যাংক\nঅ্যাকাউন্টের নাম: Shahin's ICT Care\nঅ্যাকাউন্ট নম্বর: ...\nশাখা: মাদারীপুর" },
         { name: "cardNote", label: "বেতন কার্ডে শিক্ষকের বার্তা", wide: true, placeholder: "আগামী ১০ তারিখের মধ্যে বকেয়া পরিশোধ করুন।" },
         { name: "payNote", label: "পেমেন্টের নিচে ছোট বার্তা (ঐচ্ছিক)", type: "textarea", wide: true, rows: 2, placeholder: "যেমন: পেমেন্টের ২৪ ঘণ্টার মধ্যে অফিস থেকে ফোন করা হবে" },
@@ -955,10 +956,10 @@ ${list.map(receiptHtml).join("")}
         { name: "sslSandbox", label: "পরীক্ষামূলক (Sandbox) — আসল টাকা কাটবে না", type: "check" },
         { name: "sslEnabled", label: "ওয়েবসাইটে \"অনলাইনে পেমেন্ট করুন\" বোতাম চালু", type: "check" },
       ],
-      values: { cardNote: st.cardNote, payBkash: st.payBkash, payNagad: st.payNagad, payRocket: st.payRocket, payBank: st.payBank, payNote: st.payNote, sslStoreId: g.sslStoreId, sslSandbox: g.sslSandbox, sslEnabled: g.sslEnabled },
+      values: { cardNote: st.cardNote, payBkash: st.payBkash, payNagad: st.payNagad, payRocket: st.payRocket, payUpay: st.payUpay, payBank: st.payBank, payNote: st.payNote, sslStoreId: g.sslStoreId, sslSandbox: g.sslSandbox, sslEnabled: g.sslEnabled },
       onSave: async (d) => {
         if (d.sslEnabled && (!d.sslStoreId || (!d.sslStorePass && !g.hasPass))) throw new Error("গেটওয়ে চালু করতে Store ID আর Store Password দুটোই দিন");
-        await api("/api/admin/settings", { body: { cardNote: d.cardNote, payBkash: d.payBkash, payNagad: d.payNagad, payRocket: d.payRocket, payBank: d.payBank, payNote: d.payNote } });
+        await api("/api/admin/settings", { body: { cardNote: d.cardNote, payBkash: d.payBkash, payNagad: d.payNagad, payRocket: d.payRocket, payUpay: d.payUpay, payBank: d.payBank, payNote: d.payNote } });
         await api("/api/admin/payment-config", { body: { sslStoreId: d.sslStoreId, sslStorePass: d.sslStorePass, sslSandbox: d.sslSandbox, sslEnabled: d.sslEnabled } });
         await load(); route(); toast("পেমেন্ট সেটিংস সেভ হয়েছে");
       },
@@ -2973,7 +2974,7 @@ ${list.map(receiptHtml).join("")}
       // কার্ডের নিচের অংশ: বার্তা (সেটিংস → পেমেন্ট সেটিংস থেকে বদলানো যায়) আর বিকাশ / নগদ / রকেট নম্বর
       const cardNote = st.cardNote || "আগামী ১০ তারিখের মধ্যে বকেয়া পরিশোধ করুন।";
       // ফি দেওয়ার তিন পথ: অফিসে নগদ টাকায়, মোবাইল ব্যাংকিং (একই নম্বর হলে একবার), ব্যাংক (সেটিংসের ব্যাংক অ্যাকাউন্ট ঘরের প্রথম ৩ লাইনের মান; না থাকলে লাইনটা নেই)
-      const mob = [["বিকাশ", st.payBkash], ["নগদ", st.payNagad], ["রকেট", st.payRocket]].filter((x) => x[1]);
+      const mob = [["বিকাশ", st.payBkash], ["নগদ", st.payNagad], ["রকেট", st.payRocket], ["উপায়", st.payUpay]].filter((x) => x[1]);
       const mobTxt = mob.length && new Set(mob.map((x) => x[1])).size === 1 ? `${mob.map((x) => x[0]).join("/")}: <b>${esc(mob[0][1])}</b>` : mob.map(([n, v]) => `${n}: <b>${esc(v)}</b>`).join(" · ");
       const bankTxt = String(st.payBank || "").split(/\r?\n/).map((x) => x.replace(/^[^:]*:\s*/, "").trim()).filter(Boolean).slice(0, 3).map((x) => (/^[0-9 -]{6,}$/.test(x) ? `<b>${esc(x)}</b>` : esc(x))).join(" · ");
       const payWays = `<div class="pw"><em>অফিসে</em><span>নগদ টাকায় সরাসরি পরিশোধ</span>${mobTxt ? `<em>মোবাইল ব্যাংকিং</em><span>${mobTxt}</span>` : ""}${bankTxt ? `<em>ব্যাংক</em><span>${bankTxt}</span>` : ""}</div>`;
@@ -4299,7 +4300,7 @@ ${list.map(receiptHtml).join("")}
         <div class="wide"><button class="btn gold">তথ্য সেভ করুন</button></div></form></div>
       <div class="card"><div class="card-head"><h2>অনলাইন পেমেন্ট</h2><button type="button" class="btn gold" id="paySet2">পেমেন্ট সেটিংস</button></div>
         <p style="margin:0;color:var(--muted)">অনলাইন কোর্সে ভর্তির পর শিক্ষার্থী যেভাবে টাকা দেবে: বিকাশ / নগদ / রকেট নম্বর, ব্যাংক অ্যাকাউন্ট আর অনলাইন গেটওয়ে (SSLCommerz)।
-          এখন চালু: <b>${[DB.settings.payBkash && "বিকাশ", DB.settings.payNagad && "নগদ", DB.settings.payRocket && "রকেট", DB.settings.payBank && "ব্যাংক"].filter(Boolean).join(", ") || "কিছুই দেওয়া হয়নি"}</b></p></div>
+          এখন চালু: <b>${[DB.settings.payBkash && "বিকাশ", DB.settings.payNagad && "নগদ", DB.settings.payRocket && "রকেট", DB.settings.payUpay && "উপায়", DB.settings.payBank && "ব্যাংক"].filter(Boolean).join(", ") || "কিছুই দেওয়া হয়নি"}</b></p></div>
       <div class="card"><div class="card-head"><h2>SMS সার্ভিস (BulkSMSBD)</h2><button type="button" class="btn gold" id="smsSet">SMS সেটিংস</button></div>
         <p style="margin:0 0 10px;color:var(--muted)">অতিথি অ্যাকাউন্ট খোলার সময় আর PIN ভুলে গেলে মোবাইলে যাচাই কোড (OTP) যায়। BulkSMSBD-র প্যানেল থেকে API key আর Sender ID এনে এখানে বসান।
           এখন: <b id="smsState">দেখা হচ্ছে…</b></p>
@@ -4379,7 +4380,7 @@ ${list.map(receiptHtml).join("")}
         },
       });
     };
-    window.SICSmsCost({ get DB() { return DB; } }).mount($("#smsCost"));
+    window.SICSmsCost({ get DB() { return DB; }, openForm, load }).mount($("#smsCost"));
     $("#smsBal").onclick = async () => { try { const r = await api("/api/admin/sms-balance"); toast(`BulkSMSBD ব্যালেন্স: ${r.balance}`); } catch (e) { toast(e.message, true); } };
     $("#smsTest").onclick = () => openForm({
       title: "পরীক্ষার SMS",

@@ -101,7 +101,7 @@ if (!db) {
   writeJsonAtomic(DB_FILE, db);
   console.log(`ডেটাবেজ নতুন কাঠামোয় (v${DB_VERSION}) আপডেট হয়েছে।`);
 }
-const COLLECTIONS = ["sessions", "courses", "batches", "students", "enrollments", "payments", "exams", "enquiries", "notices", "teachers", "applications", "closures", "docs", "homework", "quizzes", "banners", "achievers", "leads", "smsLog", "talentHunts", "thRegs", "freeClasses", "onlineCourses", "learners", "ocEnrolls", "gallery", "ratings", "onlineApps", "faqs", "qna", "ebooks", "daily", "examRoutines", "books", "bookMoves", "bookSales", "bookOrders", "bookBookings"];
+const COLLECTIONS = ["sessions", "courses", "batches", "students", "enrollments", "payments", "exams", "enquiries", "notices", "teachers", "applications", "closures", "docs", "homework", "quizzes", "banners", "achievers", "leads", "smsLog", "talentHunts", "thRegs", "freeClasses", "onlineCourses", "learners", "ocEnrolls", "gallery", "ratings", "onlineApps", "faqs", "qna", "ebooks", "daily", "examRoutines", "books", "bookMoves", "bookSales", "bookOrders", "bookBookings", "smsRecharges"];
 for (const c of COLLECTIONS) db[c] ||= [];
 db.attendance ||= {};
 db.absentSent ||= {}; // আজ কার অভিভাবককে অনুপস্থিতির SMS গেছে: { তারিখ: [আইডি] }
@@ -518,7 +518,7 @@ function nextAppNo() {
 // হাতে পাঠানো (সেন্ড মানি / ব্যাংকে জমা): নম্বর ও অ্যাকাউন্ট সেটিংসে (payBkash …), শিক্ষার্থী TrxID দেয়, অ্যাডমিন মিলিয়ে নিশ্চিত করে
 const PAY_FILE = path.join(DATA, "payment.json");
 let payCfg = readJson(PAY_FILE, null) || { sslStoreId: "", sslStorePass: "", sslSandbox: true, sslEnabled: false };
-const PAY_METHODS = { bkash: "বিকাশ", nagad: "নগদ", rocket: "রকেট", bank: "ব্যাংক", gateway: "অনলাইন গেটওয়ে" };
+const PAY_METHODS = { bkash: "বিকাশ", nagad: "নগদ", rocket: "রকেট", upay: "উপায়", bank: "ব্যাংক", gateway: "অনলাইন গেটওয়ে" };
 const gatewayOn = () => !!(payCfg.sslEnabled && payCfg.sslStoreId && payCfg.sslStorePass);
 const sslBase = () => (payCfg.sslSandbox ? "https://sandbox.sslcommerz.com" : "https://securepay.sslcommerz.com");
 const siteBase = (req) => `${String(req.headers["x-forwarded-proto"] || "http").split(",")[0]}://${req.headers.host}`;
@@ -551,7 +551,7 @@ function admitOnline(a) {
     appNo: a.appNo, pin: newPin(), photo: false, createdAt: new Date().toISOString() };
   db.students.push(s);
   const enr = createEnrollment(s.id, v, today(), "");
-  if (a.pay && a.pay.status === "paid") createPayment(s.id, enr.id, { amount: a.pay.amount, method: { bkash: "বিকাশ", nagad: "নগদ", rocket: "রকেট", bank: "ব্যাংক", gateway: "অনলাইন গেটওয়ে" }[a.pay.method] || "অনলাইন" }, `অনলাইন ভর্তি — ${a.appNo}${a.pay.trxId ? " · TrxID " + a.pay.trxId : a.pay.bankTranId ? " · " + a.pay.bankTranId : ""}`);
+  if (a.pay && a.pay.status === "paid") createPayment(s.id, enr.id, { amount: a.pay.amount, method: { bkash: "বিকাশ", nagad: "নগদ", rocket: "রকেট", upay: "উপায়", bank: "ব্যাংক", gateway: "অনলাইন গেটওয়ে" }[a.pay.method] || "অনলাইন" }, `অনলাইন ভর্তি — ${a.appNo}${a.pay.trxId ? " · TrxID " + a.pay.trxId : a.pay.bankTranId ? " · " + a.pay.bankTranId : ""}`);
   Object.assign(a, { studentId: s.id, status: "approved", updatedAt: new Date().toISOString() });
   return s;
 }
@@ -1322,7 +1322,7 @@ const BD_GEO = {
   "রংপুর": ["রংপুর", "দিনাজপুর", "গাইবান্ধা", "কুড়িগ্রাম", "লালমনিরহাট", "নীলফামারী", "পঞ্চগড়", "ঠাকুরগাঁও"],
   "ময়মনসিংহ": ["ময়মনসিংহ", "জামালপুর", "নেত্রকোণা", "শেরপুর"],
 };
-const BOOK_METHODS = ["নগদ (Cash)", "বিকাশ", "নগদ (Nagad)", "রকেট", "ব্যাংক", "ক্যাশ অন ডেলিভারি"];
+const BOOK_METHODS = ["নগদ (Cash)", "বিকাশ", "নগদ (Nagad)", "রকেট", "উপায়", "ব্যাংক", "ক্যাশ অন ডেলিভারি"];
 const bookById = (id) => db.books.find((b) => b.id === id);
 const salePaid = (s) => (s.payments || []).reduce((a, p) => a + num(p.amount), 0);
 const saleDue = (s) => Math.max(0, num(s.total) - salePaid(s));
@@ -1339,7 +1339,7 @@ function studentBookAccount(studentId) {
     if(b.studentId!==studentId || b.status==="cancelled" || (b.saleId && linkedSales.has(b.saleId)))return;
     const paid=type==="booking"?num(b.advance):b.pay?.status==="paid"?num(b.pay.amount):0;
     const subtotal=(b.lines||[]).reduce((n,l)=>n+num(l.qty)*num(l.price),0);
-    items.push({id:b.id,type,reference:(type==="booking"?"B":"#")+(b.bookingNo||b.orderNo),statusName:type==="booking"?({booked:"প্রি-বুকিং হয়েছে",ready:"বই প্রস্তুত",delivered:"ডেলিভারি হয়েছে"}[b.status]||"প্রি-বুকিং"):({new:"অর্ডার গ্রহণ হয়েছে",confirmed:"অর্ডার নিশ্চিত",shipped:"পাঠানো হয়েছে",delivered:"ডেলিভারি হয়েছে"}[b.status]||"অর্ডার"),paymentPending:type==="order"&&b.pay?.status==="submitted",date:b.date||String(b.createdAt||"").slice(0,10),free:false,lines:(b.lines||[]).map(l=>({title:l.title,kind:l.kind,qty:num(l.qty),price:num(l.price)})),subtotal,discount:0,delivery:num(b.delivery),total:num(b.total),paid,due:Math.max(0,num(b.total)-paid),payments:paid?[{date:b.date||b.pay?.date||String(b.createdAt||"").slice(0,10),amount:paid,method:b.method||({bkash:"বিকাশ",nagad:"নগদ (Nagad)",rocket:"রকেট"}[b.pay?.method]||"বিকাশ")}]:[]});
+    items.push({id:b.id,type,reference:(type==="booking"?"B":"#")+(b.bookingNo||b.orderNo),statusName:type==="booking"?({booked:"প্রি-বুকিং হয়েছে",ready:"বই প্রস্তুত",delivered:"ডেলিভারি হয়েছে"}[b.status]||"প্রি-বুকিং"):({new:"অর্ডার গ্রহণ হয়েছে",confirmed:"অর্ডার নিশ্চিত",shipped:"পাঠানো হয়েছে",delivered:"ডেলিভারি হয়েছে"}[b.status]||"অর্ডার"),paymentPending:type==="order"&&b.pay?.status==="submitted",date:b.date||String(b.createdAt||"").slice(0,10),free:false,lines:(b.lines||[]).map(l=>({title:l.title,kind:l.kind,qty:num(l.qty),price:num(l.price)})),subtotal,discount:0,delivery:num(b.delivery),total:num(b.total),paid,due:Math.max(0,num(b.total)-paid),payments:paid?[{date:b.date||b.pay?.date||String(b.createdAt||"").slice(0,10),amount:paid,method:b.method||({bkash:"বিকাশ",nagad:"নগদ (Nagad)",rocket:"রকেট",upay:"উপায়"}[b.pay?.method]||"বিকাশ")}]:[]});
   };
   (db.bookBookings||[]).forEach(b=>addPending(b,"booking"));
   (db.bookOrders||[]).forEach(b=>addPending(b,"order"));
@@ -1352,11 +1352,11 @@ const bookShip = () => { const s = db.settings.bookShip || {}; return { home: BD
 const shipCharge = (district, pickup) => { const s = bookShip(); return pickup && s.pickup ? 0 : district === s.home ? s.inside : s.outside; };
 // জিনিসের তালিকা যাচাই: একই বই একবারই (পরিমাণ যোগ হয়), স্টকের বেশি নয়; দাম না দিলে বইয়ের দাম
 function bookPaymentInput(body,preorder,total,ignoreId=""){
- const mode=["bkash","nagad","rocket"].includes(body.paymentMode)?body.paymentMode:"cod";
- const label={bkash:"বিকাশ",nagad:"নগদ",rocket:"রকেট"}[mode];
+ const mode=["bkash","nagad","rocket","upay"].includes(body.paymentMode)?body.paymentMode:"cod";
+ const label={bkash:"বিকাশ",nagad:"নগদ",rocket:"রকেট",upay:"উপায়"}[mode];
  if(preorder && mode==="cod")return {error:"প্রি-অর্ডারে সম্পূর্ণ টাকা অগ্রিম দিন"};
  if(mode==="cod")return {paymentMode:mode,pay:null};
- if(!str(db.settings[{bkash:"payBkash",nagad:"payNagad",rocket:"payRocket"}[mode]],200))return {error:label+" পেমেন্ট এখনো চালু করা হয়নি। অফিসে যোগাযোগ করুন"};
+ if(!str(db.settings[{bkash:"payBkash",nagad:"payNagad",rocket:"payRocket",upay:"payUpay"}[mode]],200))return {error:label+" পেমেন্ট এখনো চালু করা হয়নি। অফিসে যোগাযোগ করুন"};
  const sender=phoneOf(body.paymentSender),trxId=str(body.paymentTrxId,40).toUpperCase().replace(/\s+/g,"");
  if(!(mode==="rocket"?/^01\d{9,10}$/:/^01\d{9}$/).test(sender))return {error:"টাকা পাঠানোর মোবাইল নম্বরটি দিন"};
  if(!/^[A-Z0-9-]{4,40}$/.test(trxId))return {error:"সঠিক TrxID দিন"};
@@ -1792,6 +1792,7 @@ const STUDENT_KEYS = (b) => ({
   permanentAddress: b.sameAddress === true || b.sameAddress === "true" || b.sameAddress === "on" ? str(b.address, 300) : str(b.permanentAddress, 300),
 });
 const CLEAN = {
+  smsRecharges: b => { const amount=Number(String(b.amount??'').replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)));const date=str(b.date,10);if(!Number.isFinite(amount)||amount<=0||amount>10000000)throw Error('সঠিক রিচার্জের টাকা লিখুন');if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date+'T00:00:00Z'))||new Date(date+'T00:00:00Z').toISOString().slice(0,10)!==date||date>today())throw Error('সঠিক রিচার্জের তারিখ দিন');return {date,amount:Math.round(amount*100)/100,method:str(b.method,60),note:str(b.note,500)}; },
   sessions: (b) => ({ name: str(b.name, 20).toUpperCase().replace(/\s+/g, ""), note: str(b.note, 60), active: b.active !== false }),
   courses: (b) => ({
     code: str(b.code, 4), name: str(b.name, 120), short: str(b.short, 300), desc: str(b.desc, 3000), icon: str(b.icon, 8),
@@ -1949,7 +1950,7 @@ const CLEAN = {
     from: str(b.from, 10), to: str(b.to, 10), noticeFrom: str(b.noticeFrom, 40), reason: str(b.reason, 120), reduceFee: !!b.reduceFee,
   }),
 };
-const SETTINGS_KEYS = ["name", "shortName", "tagline", "taglineAccent", "intro", "location", "phone", "phone2", "whatsapp", "email", "address", "facebook", "mapUrl", "hours", "motto", "bannerSeconds", "achieverSeconds", "aplus", "experience", "studentsTotal", "mentorName", "mentorRole", "payBkash", "payNagad", "payRocket", "payBank", "payNote", "cardNote"];
+const SETTINGS_KEYS = ["name", "shortName", "tagline", "taglineAccent", "intro", "location", "phone", "phone2", "whatsapp", "email", "address", "facebook", "mapUrl", "hours", "motto", "bannerSeconds", "achieverSeconds", "aplus", "experience", "studentsTotal", "mentorName", "mentorRole", "payBkash", "payNagad", "payRocket", "payUpay", "payBank", "payNote", "cardNote"];
 
 // ভর্তি: শিক্ষার্থী + মডিউলে ভর্তি + (থাকলে) প্রথম জমা — অ্যাডমিন ফর্ম ও অনলাইন আবেদন দুটোই এটা ব্যবহার করে
 function validateEnrollment(e, session = "") {
@@ -2713,7 +2714,7 @@ async function api(req, res, url) {
     const items = db.books.filter((b) => b.online && b.active !== false && b.title).sort(byOrder).map((b) => ({
       id: b.id, kind: b.kind, title: b.title, author: b.author, short: b.short, price: bookOffer(b).price, regularPrice: bookOffer(b).regularPrice, preorder: bookOffer(b).preorder, oldPrice: bookOffer(b).preorder ? bookOffer(b).regularPrice : b.oldPrice,
       inStock: bookOffer(b).preorder || num(b.stock) > 0, left: !bookOffer(b).preorder && num(b.stock) > 0 && num(b.stock) <= 5 ? num(b.stock) : 0, cover: b.image ? `/api/bookimg/${b.id}/image?v=${b.image.v}` : "" }));
-    return send(res, 200, { items, ship: bookShip(), geo: BD_GEO, phone: db.settings.phone || "", payment:{bkash:str(db.settings.payBkash,200),nagad:str(db.settings.payNagad,200),rocket:str(db.settings.payRocket,200)} });
+    return send(res, 200, { items, ship: bookShip(), geo: BD_GEO, phone: db.settings.phone || "", payment:{bkash:str(db.settings.payBkash,200),nagad:str(db.settings.payNagad,200),rocket:str(db.settings.payRocket,200),upay:str(db.settings.payUpay,200)} });
   }
   if (p === "/api/books/order" && m === "POST") {
     const b = await readBody(req, 20000);
@@ -3107,7 +3108,7 @@ async function api(req, res, url) {
     if (a.pay && a.pay.status === "paid") return send(res, 400, { error: "এই আবেদনের পেমেন্ট আগেই হয়ে গেছে" });
     if (ppm[1] === "manual") {
       const method = str(b.method, 10);
-      if (!["bkash", "nagad", "rocket", "bank"].includes(method)) return send(res, 400, { error: "পেমেন্টের মাধ্যম বেছে নিন" });
+      if (!["bkash", "nagad", "rocket", "upay", "bank"].includes(method)) return send(res, 400, { error: "পেমেন্টের মাধ্যম বেছে নিন" });
       const trxId = str(b.trxId, 40).toUpperCase().replace(/\s+/g, ""), sender = method === "bank" ? str(b.sender, 120) : phoneOf(b.sender);
       if (method !== "bank" && !/^01\d{9}$/.test(sender)) return send(res, 400, { error: "যে নম্বর থেকে টাকা পাঠিয়েছেন সেটা সঠিকভাবে দিন" });
       if (method === "bank" && sender.length < 2) return send(res, 400, { error: "যে অ্যাকাউন্ট / নাম থেকে টাকা পাঠিয়েছেন সেটা লিখুন" });
@@ -4294,13 +4295,13 @@ async function api(req, res, url) {
     let sale = o.saleId && db.bookSales.find((x) => x.id === o.saleId);
     const ensureSale = () => {
       if (sale) return "";
-      if((["bkash","nagad","rocket"].includes(o.paymentMode) || o.preorder) && o.pay?.status!=="paid")return "পেমেন্ট আগে যাচাই করে অনুমোদন করুন";
+      if((["bkash","nagad","rocket","upay"].includes(o.paymentMode) || o.preorder) && o.pay?.status!=="paid")return "পেমেন্ট আগে যাচাই করে অনুমোদন করুন";
       if(o.pay?.status==="paid" && Number(b.discount)>0)return "পরিশোধিত অর্ডারে এখন অতিরিক্ত ছাড় দেওয়া যাবে না";
       const r = makeSale({ buyerType: o.studentId ? "student" : "outside", studentId: o.studentId, name: o.name, phone: o.phone, address: o.pickup ? "অফিস থেকে নেবে" : [o.address, o.area, o.district, o.division].filter(Boolean).join(", "),
-        items: o.lines.map((l) => ({ bookId: l.bookId, qty: l.qty, price: l.price })), delivery: o.delivery, discount: Math.round(num(b.discount)), method: o.pay?.status==="paid"?({bkash:"বিকাশ",nagad:"নগদ (Nagad)",rocket:"রকেট"}[o.pay.method]||"বিকাশ"):"ক্যাশ অন ডেলিভারি", note: `অনলাইন অর্ডার #${o.orderNo}` }, { fields: { orderId: o.id } });
+        items: o.lines.map((l) => ({ bookId: l.bookId, qty: l.qty, price: l.price })), delivery: o.delivery, discount: Math.round(num(b.discount)), method: o.pay?.status==="paid"?({bkash:"বিকাশ",nagad:"নগদ (Nagad)",rocket:"রকেট",upay:"উপায়"}[o.pay.method]||"বিকাশ"):"ক্যাশ অন ডেলিভারি", note: `অনলাইন অর্ডার #${o.orderNo}` }, { fields: { orderId: o.id } });
       if (r.error) return r.error;
       sale = r.sale;
-      if(o.pay?.status==="paid")sale.payments.push({id:uid("bpy"),date:o.pay.date || o.pay.submittedAt.slice(0,10),amount:o.pay.amount,method:({bkash:"বিকাশ",nagad:"নগদ (Nagad)",rocket:"রকেট"}[o.pay.method]||"বিকাশ"),trxId:o.pay.trxId});
+      if(o.pay?.status==="paid")sale.payments.push({id:uid("bpy"),date:o.pay.date || o.pay.submittedAt.slice(0,10),amount:o.pay.amount,method:({bkash:"বিকাশ",nagad:"নগদ (Nagad)",rocket:"রকেট",upay:"উপায়"}[o.pay.method]||"বিকাশ"),trxId:o.pay.trxId});
       o.saleId = sale.id; return "";
     };
     if(["verifyPayment","rejectPayment"].includes(act)){const result=reviewBookOrderPayment(o,act);if(result.error)return send(res,400,result);}
@@ -4330,7 +4331,7 @@ async function api(req, res, url) {
   }
   if (p === "/api/admin/books/settings" && m === "POST") {
     const b = await readBody(req), div = BD_GEO[str(b.homeDiv, 30)] ? str(b.homeDiv, 30) : "ঢাকা";
-    for(const key of ["payBkash","payNagad","payRocket"])if(b[key]!==undefined)db.settings[key]=str(b[key],200);
+    for(const key of ["payBkash","payNagad","payRocket","payUpay"])if(b[key]!==undefined)db.settings[key]=str(b[key],200);
     db.settings.bookShip = { homeDiv: div, home: BD_GEO[div].includes(str(b.home, 40)) ? str(b.home, 40) : BD_GEO[div][0], inside: Math.max(0, Math.round(num(b.inside))), outside: Math.max(0, Math.round(num(b.outside))), pickup: b.pickup !== false, note: str(b.note, 300) };
     saveDb();
     return send(res, 200, { ok: true, ship: bookShip() });
