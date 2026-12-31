@@ -4325,11 +4325,11 @@ ${list.map(receiptHtml).join("")}
         <div class="card"><div class="card-head"><h2>ব্যাকআপ</h2></div>
           <p style="margin-top:0;color:var(--muted)">শিক্ষার্থী, পেমেন্ট, হাজিরা, ফলাফল, নোটিশ ও অন্যান্য সংরক্ষিত তথ্য একটি JSON ফাইলে নিজের কম্পিউটার বা মোবাইলে রাখুন। পরে এই ফাইল দিয়ে তথ্য ফেরানো যাবে।</p>
           <p class="muted">এই ফাইলে ছবি, ভিডিও, আপলোড করা PDF এবং লগইন / SMS-এর গোপন সেটিংস থাকে না।</p>
-          <div class="toolbar"><button type="button" class="btn line" id="photoBackup">↓ ছবির ব্যাকআপ ডাউনলোড</button><button type="button" class="btn gold" id="downloadBackup">↓ ব্যাকআপ ডাউনলোড করুন</button>
-          <label class="btn line">↑ ব্যাকআপ থেকে ফেরান<input type="file" id="restore" accept=".json" hidden></label></div>
+          <div class="toolbar backup-main-actions"><button type="button" class="btn line" id="photoBackup"><b>↓ ছবির ব্যাকআপ (ZIP)</b><small>শিক্ষার্থী, শিক্ষক, বইসহ আপলোড করা ছবিগুলো ক্যাটাগরি অনুযায়ী ডাউনলোড করুন</small></button><button type="button" class="btn gold" id="downloadBackup"><b>↓ তথ্যের ব্যাকআপ (JSON)</b><small>শিক্ষার্থী, ভর্তি, পেমেন্ট, হাজিরা, ফলাফল ও অন্যান্য সংরক্ষিত তথ্য ডাউনলোড করুন</small></button>
+          <label class="btn line"><b>↑ JSON ব্যাকআপ থেকে তথ্য ফেরান</b><small>আগে ডাউনলোড করা JSON ফাইল বেছে সংরক্ষিত তথ্য পুনরুদ্ধার করুন; ছবির ZIP এখানে প্রযোজ্য নয়</small><input type="file" id="restore" accept=".json" hidden></label></div>
           <div id="photoBackupFiles" aria-live="polite"></div>
           <p id="backupDownloadStatus" role="status" aria-live="polite" style="overflow-wrap:anywhere;margin:10px 0;color:var(--muted)">ডাউনলোড করা ফাইলটি নিরাপদ স্থানে রাখুন।</p>
-          <div class="toolbar"><a class="btn line" href="#students">শিক্ষার্থী Excel →</a><a class="btn line" href="#fees">পেমেন্ট Excel →</a></div>
+          <div class="toolbar backup-export-links"><a class="btn line" href="#students">শিক্ষার্থী Excel →</a><a class="btn line" href="#fees">পেমেন্ট Excel →</a></div>
         </div>
       </div>
       <div class="card owner-actions"><div class="card-head"><h2>নিরাপত্তা ও তথ্য ব্যবস্থাপনা</h2></div>
@@ -4433,7 +4433,7 @@ ${list.map(receiptHtml).join("")}
       finally { button.disabled = false; }
     };
     $("#downloadBackup").onclick = async () => {
-      const button = $("#downloadBackup"), status = $("#backupDownloadStatus");
+      const button = $("#downloadBackup"), status = $("#backupDownloadStatus"), originalLabel=button.innerHTML;
       button.disabled = true; button.textContent = "ব্যাকআপ তৈরি হচ্ছে…";
       status.textContent = "তথ্য সংগ্রহ হচ্ছে, একটু অপেক্ষা করুন।";
       try {
@@ -4450,7 +4450,7 @@ ${list.map(receiptHtml).join("")}
         toast("ব্যাকআপ প্রস্তুত — ডাউনলোড তালিকা দেখুন");
       } catch (error) {
         status.textContent = error.message; toast(error.message, true);
-      } finally { button.disabled = false; button.textContent = "↓ ব্যাকআপ ডাউনলোড করুন"; }
+      } finally { button.disabled = false; button.innerHTML = originalLabel; }
     };
     $("#restore").onchange = async (e) => {
       const f = e.target.files[0]; if (!f) return;
