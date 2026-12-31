@@ -46,6 +46,7 @@
       <form class="form qp-form" id="regForm" novalidate>
         <label class="wide"><span>শিক্ষার্থীর নাম <span class="req">*</span></span><input name="name" required autocomplete="name" placeholder="পুরো নাম"></label>
         <label><span>মোবাইল নম্বর <span class="req">*</span></span><input name="phone" required inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX"></label>
+        ${H.sessions?.length?`<label>HSC সেশন<select name="session" required>${H.sessions.map(session=>`<option value="${esc(session)}">${esc(session)}</option>`).join('')}</select></label>`:''}
         <label>শ্রেণি<select name="klass"><option value="">বেছে নাও</option>${KLASS.map((k) => `<option>${esc(k)}</option>`).join("")}</select></label>
         <label>আগ্রহী প্রোগ্রাম<select name="course"><option value="">বেছে নাও</option>${(D.courses || []).map((c) => `<option>${esc(c)}</option>`).join("")}</select></label>
         <label>প্রতিষ্ঠানের নাম<input name="college" placeholder="তোমার স্কুল / কলেজ"></label>
@@ -64,7 +65,7 @@
   function lookupHtml(kind) {
     return `<h2>${kind === "result" ? "নিজের ফলাফল দেখো" : "প্রবেশপত্র নাও"}</h2><p class="sub">${kind === "result" ? "রোল নম্বর আর রেজিস্ট্রেশনের মোবাইল নম্বর দাও।" : "রেজিস্ট্রেশনের মোবাইল নম্বর দাও — রোল আর প্রবেশপত্র দেখাবে।"}</p>
       <form class="form qp-form" id="lookForm" novalidate>
-        ${kind === "result" ? '<label><span>রোল নম্বর <span class="req">*</span></span><input name="roll" required placeholder="যেমন: TH26-0001" autocapitalize="characters"></label>' : ""}
+        ${kind === "result" ? '<label><span>রোল নম্বর <span class="req">*</span></span><input name="roll" required placeholder="যেমন: 271001" autocapitalize="characters"></label>' : ""}
         <label${kind === "result" ? "" : ' class="wide"'}><span>মোবাইল নম্বর <span class="req">*</span></span><input name="phone" required inputmode="tel" placeholder="01XXXXXXXXX"></label>
         <p class="form-msg bad" id="lookErr"></p>
         <div class="wide qp-acts"><button class="btn gold" type="submit">${kind === "result" ? "ফলাফল দেখো" : "খুঁজে দেখো"}</button></div>
@@ -95,7 +96,7 @@
     e.preventDefault();
     const f = e.target, btn = $('button[type="submit"]', f);
     if (f.id === "regForm") {
-      const err = $("#regErr"), body = { name: f.name.value.trim(), phone: cleanPhone(f.phone.value), klass: f.klass.value, course: f.course.value, college: f.college.value.trim(), website: f.website.value };
+      const err = $("#regErr"), body = { name: f.name.value.trim(), phone: cleanPhone(f.phone.value), klass: f.klass.value, course: f.course.value, college: f.college.value.trim(), session:f.session?.value||"", website: f.website.value };
       err.textContent = "";
       if (body.name.length < 2) return (err.textContent = "তোমার নাম লেখো");
       if (!/^01\d{9}$/.test(body.phone)) return (err.textContent = "সঠিক মোবাইল নম্বর দাও (০১ দিয়ে শুরু, ১১ সংখ্যা)");

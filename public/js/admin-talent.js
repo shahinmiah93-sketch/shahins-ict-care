@@ -70,8 +70,8 @@ window.SICTalent = function (X) {
   // ---------- রেজিস্ট্রেশন ----------
   function regsTab(h) {
     const R = filteredRegs(h), have = new Set(regs(h.id).map((r) => r.studentId).filter(Boolean));
-    const sessions = (DB().sessions || []).filter((s) => s.active !== false);
-    const act = (DB().students || []).filter((s) => s.status !== "inactive");
+    const sessions = (DB().sessions || []).filter((s) => s.active !== false && sessionAllowed(h,s.name));
+    const act = (DB().students || []).filter((s) => s.status !== "inactive" && sessionAllowed(h,s.session));
     return `<section class="card"><h3>অফলাইন ব্যাচের শিক্ষার্থীদের এক ক্লিকে রেজিস্ট্রেশন <small class="ln-count">যাদের আগে থেকে আছে তারা বাদ</small></h3>
       ${sessions.map((se) => `<div class="th-batches"><b>${esc(se.name)}</b>${DB().batches.filter((b) => b.session === se.name).map((b) => { const n = act.filter((s) => s.batchId === b.id).length, d = act.filter((s) => s.batchId === b.id && have.has(s.id)).length; return `<label class="cl-b"><input type="checkbox" name="thb" value="${b.id}"${n && d < n ? "" : " disabled"}><span><b>${esc(b.name)}</b><small>${bn(n)} জন${d ? ` · ${bn(d)} জনের হয়েছে` : ""}</small></span></label>`; }).join("")}</div>`).join("")}
       ${(() => { const shown = DB().batches.filter((b) => sessions.some((se) => se.name === b.session)).map((b) => b.id), left = act.filter((s) => shown.includes(s.batchId) && !have.has(s.id)).length; return `<div class="rs-act" style="margin-top:10px"><button type="button" class="btn gold sm" data-enroll${left ? "" : " disabled"}>✓ বাছাই করা ব্যাচের সবাইকে রেজিস্ট্রেশন করুন</button><button type="button" class="btn line sm" data-all-batches${left ? "" : " disabled"}>সব ব্যাচ বাছুন</button><span class="ex-sub">${left ? `${bn(left)} জনের রেজিস্ট্রেশন বাকি` : "ব্যাচের সবার রেজিস্ট্রেশন হয়ে গেছে, বাছাই করার মতো ব্যাচ নেই"}</span></div>`; })()}</section>
@@ -113,16 +113,22 @@ window.SICTalent = function (X) {
   const meritRows = (h) => merit(h).map((x) => [x.rank || "—", x.r.roll, x.r.name, x.r.college, ...cols(h).map((c) => Number(x.r.marks[c.key]) || 0), x.t, Math.round((x.t / full(h)) * 100) + "%", passed(h, x.r.marks) ? "পাস" : "ফেল"]);
   const meritHead = (h) => ["মেধা", "রোল", "নাম", "প্রতিষ্ঠান", ...cols(h).map((c) => c.label), "মোট", "%", "ফলাফল"];
   // ---------- সেটিংস (নতুন / বদল) ----------
-  function newCode() { const y = String(new Date().getFullYear()).slice(-2); let c = "TH" + y, i = 0; const used = new Set((DB().talentHunts || []).map((h) => h.code)); while (used.has(c)) c = "TH" + y + "ABCDEFGHIJ"[i++]; return c; }
+  const allowedSessions = h => Array.isArray(h?.sessions)?h.sessions:[];
+  const sessionAllowed = (h,name) => !allowedSessions(h).length||allowedSessions(h).includes(name);
+  function newCode(){return (DB().sessions.find(session=>session.active!==false)?.name.match(/\d{2}$/)||['27'])[0];}
+  function nextRollPreview(code){const prefix=String(code||'').replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));if(!/^\d{2}$/.test(prefix))return prefix+'-0001';const base=Number(prefix)*10000;let serial=Math.max(1000,Number(DB().meta?.talentRollCounters?.[prefix])||0,...(DB().thRegs||[]).filter(r=>!r.studentId&&new RegExp('^'+prefix+'\\d{4}$').test(String(r.roll))).map(r=>Number(r.roll)-base))+1;const used=new Set([...(DB().thRegs||[]).map(r=>String(r.roll)),...DB().students.map(s=>String(s.id))]);while(serial<=9999&&used.has(prefix+String(serial).padStart(4,'0')))serial++;return serial<=9999?prefix+String(serial).padStart(4,'0'):'এই কোডের রোল শেষ';}
+
   function setupForm(h) {
-    const F = (S.form ||= h ? JSON.parse(JSON.stringify(h)) : { id: "", title: `ট্যালেন্ট হান্ট ${bn(new Date().getFullYear())}`, code: newCode(), examDate: "", examTime: "সকাল ১০:০০", venue: "Shahin's ICT Care, মাস্টার কলোনি, মাদারীপুর", details: "", subjects: [{ name: "ICT", cq: 0, mcq: 50 }], live: false, resultPublished: false, meritShow: 0 });
+    const F = (S.form ||= h ? JSON.parse(JSON.stringify(h)) : { id: "", title: `ট্যালেন্ট হান্ট ${bn(new Date().getFullYear())}`, code: newCode(), sessions:[DB().sessions.find(session=>session.active!==false)?.name].filter(Boolean), examDate: "", examTime: "সকাল ১০:০০", venue: "Shahin's ICT Care, মাস্টার কলোনি, মাদারীপুর", details: "", subjects: [{ name: "ICT", cq: 0, mcq: 50 }], live: false, resultPublished: false, meritShow: 0 });
+    F.sessionScope ||= F.sessions?.length===1 ? F.sessions[0] : "both";
     F.timeMode ||= F.timeSlots?.length ? 'multiple' : 'common';
     F.timeSlotCount ||= F.timeSlots?.length || 2;F.timeSlots ||= [];
     const locked = h && regs(h.id).length;
     return `<section class="card qz-set"><h3>${F.id ? "সেটিংস" : "＋ নতুন ট্যালেন্ট হান্ট"}</h3>
       <div class="ld-grid">
+        <label class="th-session-field">কোন সেশনের জন্য<select data-t="sessionScope">${DB().sessions.map(session=>`<option value="${esc(session.name)}"${F.sessionScope===session.name?' selected':''}>${esc(session.name)}</option>`).join('')}<option value="both"${F.sessionScope==='both'?' selected':''}>${DB().sessions.length===2?'উভয় সেশন':'সব সেশন'}</option></select></label>
         <label class="span2">নাম *<input data-t="title" value="${esc(F.title)}"></label>
-        <label>কোড (রোলের শুরু)<input data-t="code" value="${esc(F.code)}"${locked ? " disabled" : ""} maxlength="12"><small class="ex-sub">রোল হবে ${esc(F.code)}-0001${locked ? " · রেজিস্ট্রেশন হয়ে গেছে, বদলানো যাবে না" : ""}</small></label>
+        <label>কোড (রোলের শুরু)<input data-t="code" value="${esc(F.code)}"${locked ? " disabled" : ""} maxlength="${locked ? 12 : 2}" inputmode="numeric"><small class="ex-sub" data-roll-preview>পরের বাইরের শিক্ষার্থীর রোল: ${esc(nextRollPreview(F.code))}${locked ? " · রেজিস্ট্রেশন হয়েছে, কোড বদলানো যাবে না" : ""}</small><small class="ex-sub">নিজেদের শিক্ষার্থীর স্টুডেন্ট আইডিই রোল হবে।</small></label>
         <label>পরীক্ষার তারিখ<input type="date" data-t="examDate" value="${esc(F.examDate)}"></label><div class="th-time-field"><label>সময়<select data-t="timeMode">${[['common','সবার একই সময়'],['batch','নিজ নিজ ব্যাচের সময়'],['multiple','একাধিক সময়']].map(([value,label])=>`<option value="${value}"${F.timeMode===value?' selected':''}>${label}</option>`).join('')}</select></label>${F.timeMode==='common'?`<input data-t="examTime" value="${esc(F.examTime||'')}" aria-label="সবার পরীক্ষার সময়" maxlength="40" placeholder="যেমন: সকাল ১০:০০">`:''}</div>
         <label>কেন্দ্র<input data-t="venue" value="${esc(F.venue)}"></label>
         ${F.timeMode==='multiple'?`<section class="th-multiple-times"><div class="th-time-count"><label>কয়টি সময় রাখবেন?<select data-t="timeSlotCount">${Array.from({length:9},(_,i)=>i+2).map(n=>`<option value="${n}"${Number(F.timeSlotCount)===n?' selected':''}>${bn(n)}টি সময়</option>`).join('')}</select></label></div><div class="th-time-slots">${Array.from({length:Number(F.timeSlotCount)},(_,i)=>`<label><span>সময় ${bn(i+1)}</span><input data-th-time-slot="${i}" maxlength="40" value="${esc(F.timeSlots[i]||'')}" placeholder="যেমন: সকাল ১০:০০"></label>`).join('')}</div></section>`:''}
@@ -139,7 +145,8 @@ window.SICTalent = function (X) {
   function readSetup() {
     const F = S.form; if (!F) return;
     $$("[data-t]", C).forEach((el) => { F[el.dataset.t] = el.type === "checkbox" ? el.checked : el.value; });
-    const slots=$$("[data-th-time-slot]",C);if(slots.length)slots.forEach(input=>{F.timeSlots[Number(input.dataset.thTimeSlot)]=input.value;});
+    F.sessions=F.sessionScope==='both'?DB().sessions.map(session=>session.name):[F.sessionScope].filter(Boolean);
+    const slots=$("[data-th-time-slot]",C);if(slots.length)slots.forEach(input=>{F.timeSlots[Number(input.dataset.thTimeSlot)]=input.value;});
     F.subjects = $$(".th-subs > div[data-si]", C).map((d) => ({ name: $("[data-sn]", d).value.trim(), cq: $("[data-scq]", d).value, mcq: $("[data-smcq]", d).value }));
   }
   async function saveHunt() {
@@ -148,6 +155,7 @@ window.SICTalent = function (X) {
     body.timeMode=F.timeMode||'common';body.timeSlots=body.timeMode==='multiple'?(F.timeSlots||[]).slice(0,Number(F.timeSlotCount)).map(v=>String(v||'').trim()):[];
     if(body.timeMode==='multiple'&&(body.timeSlots.length!==Number(F.timeSlotCount)||body.timeSlots.some(v=>!v)||new Set(body.timeSlots).size!==body.timeSlots.length))return toast('প্রতিটি ঘরে আলাদা সময় লিখুন',true);
     body.examTime=body.timeMode==='multiple'?body.timeSlots.join(' / '):body.timeMode==='batch'?'নিজ নিজ ব্যাচের সময়':F.examTime;
+    if (!F.id && !/^\d{2}$/.test(String(body.code).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)))) return toast("রোলের শুরুতে ২ সংখ্যার কোড দিন—যেমন 27 বা 28",true);
     if (!body.title.trim()) return toast("নাম লিখুন", true);
     body.passCq = num(F.passCq); body.passMcq = num(F.passMcq);
     if (![body.passCq, body.passMcq].every((p) => p > 0 && p <= 100)) return toast("CQ আর MCQ পাস মার্ক ১ থেকে ১০০-এর মধ্যে লিখুন (শতকরা হিসাবে)", true);
@@ -176,8 +184,8 @@ window.SICTalent = function (X) {
     const h = hunt();
     X.openForm({
       title: r ? `✎ ${r.roll}` : `＋ হাতে রেজিস্ট্রেশন — ${h.title}`,
-      fields: [{ name: "name", label: "নাম", required: true }, { name: "phone", label: "মোবাইল", placeholder: "01XXXXXXXXX" }, { name: "klass", label: "শ্রেণি / ব্যাচ" }, { name: "college", label: "প্রতিষ্ঠান" }, { name: "course", label: "আগ্রহী প্রোগ্রাম" }],
-      values: r || {},
+      fields: [{name:"session",label:"সেশন",type:"select",required:!!allowedSessions(h).length,options:(allowedSessions(h).length?allowedSessions(h):DB().sessions.map(s=>s.name)).map(name=>[name,name])}, { name: "name", label: "নাম", required: true }, { name: "phone", label: "মোবাইল", placeholder: "01XXXXXXXXX" }, { name: "klass", label: "শ্রেণি / ব্যাচ" }, { name: "college", label: "প্রতিষ্ঠান" }, { name: "course", label: "আগ্রহী প্রোগ্রাম" }],
+      values: r || {session:allowedSessions(h)[0]||DB().sessions[0]?.name||""},
       onSave: async (d) => { d.phone = String(d.phone || "").replace(/[০-৯]/g, (x) => "০১২৩৪৫৬৭৮৯".indexOf(x)).replace(/\D/g, "").replace(/^88/, ""); const res = await X.save("thRegs", { ...d, huntId: h.id }, r ? r.id : undefined); await X.load(); render(); toast(r ? "সংরক্ষণ হয়েছে" : `রেজিস্ট্রেশন হয়েছে — রোল ${res.item.roll}`); },
     });
   }
@@ -234,6 +242,7 @@ window.SICTalent = function (X) {
   }
   function onInput(e) {
     const el = e.target;
+    if(el.matches('[data-t="code"]')){S.form.code=el.value;const preview=$("[data-roll-preview]",C);if(preview)preview.textContent='পরের বাইরের শিক্ষার্থীর রোল: '+nextRollPreview(el.value);return;}
     if (el.matches("[data-q]")) { S.q = el.value; const pos = el.selectionStart; if (S.tab === "marks") $$("tr[data-r]", C).forEach((tr) => readMarksRow(tr)); render(); const i = $("[data-q]", C); if (i) { i.focus(); i.setSelectionRange(pos, pos); } return; }
     if (el.matches("[data-mk]")) { const v = num(el.value), max = Number(el.dataset.max); if (el.value.trim() !== "" && (!Number.isFinite(v) || v > max)) { el.classList.add("bad"); el.title = `সর্বোচ্চ ${bn(max)}`; toast(`পূর্ণমান ${bn(max)} — এর বেশি নম্বর দেওয়া যাবে না`, true); } else el.classList.remove("bad"); readMarksRow(el.closest("tr")); }
   }

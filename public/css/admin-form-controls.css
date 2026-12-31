@@ -259,3 +259,4 @@ body.dash-dark #content .sec-tabs:has(a[href="#settings"]) .sec-b.on{background:
 #content .th-page .th-time-field:has(>label:last-child){grid-template-columns:minmax(0,1fr)}
 #content .th-page .th-time-field>input{align-self:end;margin:0}
 @media(max-width:650px){#content .th-page .th-time-field{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+#content .th-page .ld-grid>.th-session-field{grid-column:1/-1;max-width:480px;width:100%;padding:13px 15px;border:1px solid #d7e5dd;border-radius:12px;background:#f3f9f5;box-sizing:border-box}

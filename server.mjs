@@ -1039,7 +1039,20 @@ function upsertLead(info, source, extra = {}) {
 // live = রেজিস্ট্রেশন চালু (অ্যাডমিন যখন খুশি চালু / বন্ধ); resultPublished = ফলাফল ওয়েবসাইটে। ফলাফল অন্য কোনো পরীক্ষার সাথে মেশে না।
 const huntById = (id) => db.talentHunts.find((h) => h.id === id);
 const regsOf = (huntId) => db.thRegs.filter((r) => r.huntId === huntId);
-const nextRoll = (h) => `${h.code}-${String(regsOf(h.id).reduce((n, r) => Math.max(n, Number(String(r.roll).split("-").pop()) || 0), 0) + 1).padStart(4, "0")}`;
+const talentSessions = h => Array.isArray(h?.sessions)?h.sessions:[];
+const talentSessionAllowed = (h,session) => !talentSessions(h).length || talentSessions(h).includes(session);
+const talentOwnStudent = (h,info) => {const phone=phoneOf(info.phone),name=str(info.name,120).toLocaleLowerCase();const matches=db.students.filter(student=>student.status!=='inactive'&&talentSessionAllowed(h,student.session)&&phone&&(phoneOf(student.phone)===phone||phoneOf(student.guardianPhone)===phone)&&str(student.name,120).toLocaleLowerCase()===name);return matches.length===1?matches[0]:null;};
+const nextRoll = (h) => {
+  const prefix=String(h.code||'');
+  if(!/^\d{2}$/.test(prefix))return prefix+'-'+String(regsOf(h.id).reduce((n,r)=>Math.max(n,Number(String(r.roll).split('-').pop())||0),0)+1).padStart(4,'0');
+  const base=Number(prefix)*10000,existing=db.thRegs.filter(r=>!r.studentId&&new RegExp('^'+prefix+'\\d{4}$').test(String(r.roll))).map(r=>Number(r.roll)-base);
+  const last=existing.reduce((max,value)=>Math.max(max,value),Math.max(1000,Number(db.meta?.talentRollCounters?.[prefix])||0));
+  const used=new Set([...db.thRegs.map(r=>String(r.roll)),...db.students.map(student=>String(student.id))]);
+  let serial=last+1;while(serial<=9999&&used.has(prefix+String(serial).padStart(4,'0')))serial++;
+  if(serial>9999)throw Error(prefix+' কোডের ৬ সংখ্যার রোল শেষ হয়ে গেছে। অন্য কোড দিন।');
+  db.meta ||= {};db.meta.talentRollCounters ||= {};db.meta.talentRollCounters[prefix]=serial;
+  return prefix+String(serial).padStart(4,'0');
+};
 const huntFull = (h) => (h.subjects || []).reduce((t, s) => t + (Number(s.full) || 0), 0);
 // নম্বরের ঘর: বিষয়ে CQ আর MCQ দুটোই থাকলে আলাদা দুই ঘর ("ICT CQ", "ICT MCQ"); একটা থাকলে বিষয়ের নামেই (পুরনো {name, full} = শুধু MCQ)
 const huntCols = (h) => (h.subjects || []).flatMap((s) => {
@@ -1060,7 +1073,7 @@ function huntMerit(h) {
 }
 // ওয়েবসাইটে কোনটা দেখাবে: রেজিস্ট্রেশন চালু বা ফলাফল প্রকাশিত — সবচেয়ে নতুনটা
 const publicHunt = () => db.talentHunts.filter((h) => h.live || h.resultPublished).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))[0];
-const huntInfo = (h) => ({ id: h.id, title: h.title, code: h.code, examDate: h.examDate, examTime: h.examTime, venue: h.venue, details: h.details, subjects: (h.subjects || []).map((s) => ({ name: s.name, full: s.full, cq: Number(s.cq) || 0, mcq: s.cq === undefined && s.mcq === undefined ? Number(s.full) || 0 : Number(s.mcq) || 0 })), full: huntFull(h), live: !!h.live, resultPublished: !!h.resultPublished });
+const huntInfo = (h) => ({ id: h.id, title: h.title, code: h.code, sessions:talentSessions(h), examDate: h.examDate, examTime: h.examTime, venue: h.venue, details: h.details, subjects: (h.subjects || []).map((s) => ({ name: s.name, full: s.full, cq: Number(s.cq) || 0, mcq: s.cq === undefined && s.mcq === undefined ? Number(s.full) || 0 : Number(s.mcq) || 0 })), full: huntFull(h), live: !!h.live, resultPublished: !!h.resultPublished });
 const talentTimeFor = (h,r) => h?.timeMode==='batch' ? (db.batches.find(b=>b.id===db.students.find(s=>s.id===r?.studentId)?.batchId)?.time || 'সময়ের জন্য অফিসে যোগাযোগ করুন') : h?.examTime || '';
 const regPublic = (r) => ({ examTime:talentTimeFor(db.talentHunts.find(h=>h.id===r.huntId),r), roll: r.roll, name: r.name, klass: r.klass, college: r.college, course: r.course });
 // ---------- SMS (BulkSMSBD) — অতিথি অ্যাকাউন্টের OTP ----------
@@ -1615,7 +1628,13 @@ const liveCourses = () => db.onlineCourses.filter((c) => c.active).sort(byOrder)
 const learnerOf = (req, res) => { const s = getLogin(req, "learner", res); return s && db.learners.find((x) => x.id === s.sid); };
 const enrollOf = (learner, courseId) => learner && db.ocEnrolls.find((e) => e.learnerId === learner.id && e.courseId === courseId);
 function addReg(h, info, source, studentId) {
-  const r = { id: uid("thr"), huntId: h.id, roll: nextRoll(h), name: str(info.name, 120), phone: phoneOf(info.phone), klass: str(info.klass, 60), college: str(info.college, 150), course: str(info.course, 120), source, studentId: studentId || "", marks: {}, absent: false, createdAt: new Date().toISOString() };
+  const student=studentId?db.students.find(s=>s.id===studentId):talentOwnStudent(h,info);
+  if(student&&!talentSessionAllowed(h,student.session))throw Error('এই সেশনের শিক্ষার্থী এই ট্যালেন্ট হান্টে অংশ নিতে পারবে না');
+  const session=student?.session||str(info.session,20);
+  if(talentSessions(h).length&&!talentSessionAllowed(h,session))throw Error('ট্যালেন্ট হান্টের নির্ধারিত সেশন বেছে নিন');
+  if(student&&regsOf(h.id).some(r=>String(r.roll)===String(student.id)))throw Error('এই শিক্ষার্থীর আইডিতে আগেই রেজিস্ট্রেশন আছে');
+  const roll=student?String(student.id):nextRoll(h);
+  const r = { id: uid("thr"), huntId: h.id, roll, session, name: str(info.name, 120), phone: phoneOf(info.phone), klass: str(info.klass, 60), college: str(info.college, 150), course: str(info.course, 120), source, studentId: student?.id || "", marks: {}, absent: false, createdAt: new Date().toISOString() };
   db.thRegs.push(r);
   return r;
 }
@@ -1861,7 +1880,8 @@ const CLEAN = {
     const timeSlots=timeMode==='multiple'?(Array.isArray(b.timeSlots)?b.timeSlots:[]).map(v=>str(v,40)):[];
     if(timeMode==='multiple'&&(timeSlots.length<2||timeSlots.length>10||timeSlots.some(v=>!v)||new Set(timeSlots).size!==timeSlots.length))throw Error('২ থেকে ১০টি আলাদা সময় পূরণ করুন');
     return {
-    title: str(b.title, 150), code: str(b.code, 12).toUpperCase().replace(/[^A-Z0-9]/g, "") || "TH", examDate: /^\d{4}-\d{2}-\d{2}$/.test(str(b.examDate, 10)) ? str(b.examDate, 10) : "",
+    title: str(b.title, 150), sessions:[...new Set((Array.isArray(b.sessions)?b.sessions:[]).map(v=>str(v,20)).filter(v=>db.sessions.some(session=>session.name===v)))],
+    code: enDigits(str(b.code,12)).toUpperCase().replace(/[^A-Z0-9]/g, "") || "TH", examDate: /^\d{4}-\d{2}-\d{2}$/.test(str(b.examDate, 10)) ? str(b.examDate, 10) : "",
     timeMode,timeSlots,examTime: timeMode==='multiple'?timeSlots.join(' / '):timeMode==='batch'?'নিজ নিজ ব্যাচের সময়':str(b.examTime, 60), venue: str(b.venue, 200), details: str(b.details, 2000), live: !!b.live, resultPublished: !!b.resultPublished,
     meritShow: Math.max(0, Math.min(5000, Math.floor(num(b.meritShow)))), passCq: Math.max(0, Math.min(100, num(b.passCq))), passMcq: Math.max(0, Math.min(100, num(b.passMcq))),
     // বিষয়: CQ আর MCQ-এর পূর্ণমান আলাদা (একটা ০ হলে শুধু অন্যটা); পুরনো {name, full} এলে সেটা MCQ
@@ -1884,7 +1904,7 @@ const CLEAN = {
   learners: (b) => ({ name: str(b.name, 120), phone: phoneOf(b.phone), klass: str(b.klass, 60), college: str(b.college, 150), pin: /^\d{4}$/.test(enDigits(str(b.pin, 4))) ? enDigits(str(b.pin, 4)) : undefined }),
   ocEnrolls: (b) => ({ status: b.status === "active" ? "active" : "pending" }),
   // ট্যালেন্ট হান্টের রেজিস্ট্রেশন (রোল আর নম্বর আলাদা নিয়মে বসে)
-  thRegs: (b) => ({ name: str(b.name, 120), phone: phoneOf(b.phone), klass: str(b.klass, 60), college: str(b.college, 150), course: str(b.course, 120) }),
+  thRegs: (b) => ({ name: str(b.name, 120), phone: phoneOf(b.phone), klass: str(b.klass, 60), college: str(b.college, 150), course: str(b.course, 120), session:str(b.session,20) }),
   // সম্ভাব্য শিক্ষার্থী — উৎসগুলো (sources) আলাদা নিয়মে যোগ হয়, এখানে নয়
   leads: (b) => ({
     name: str(b.name, 120), phone: phoneOf(b.phone), guardianPhone: phoneOf(b.guardianPhone), batch: str(b.batch, 40), institution: str(b.institution, 150),
@@ -2948,13 +2968,13 @@ async function api(req, res, url) {
     if (b.website) return send(res, 200, { ok: true }); // বট ফাঁদ
     const h = publicHunt();
     if (!h || !h.live) return send(res, 400, { error: "এখন ট্যালেন্ট হান্টের রেজিস্ট্রেশন বন্ধ" });
-    const v = { name: str(b.name, 120), phone: phoneOf(b.phone), klass: str(b.klass, 60), college: str(b.college, 150), course: str(b.course, 120) };
+    const v = { name: str(b.name, 120), phone: phoneOf(b.phone), klass: str(b.klass, 60), college: str(b.college, 150), course: str(b.course, 120), session:str(b.session,20) };
     if (v.name.length < 2 || !/^01\d{9}$/.test(v.phone)) return send(res, 400, { error: "নাম আর সঠিক মোবাইল নম্বর (01XXXXXXXXX) দিন" });
     // একই মোবাইলে আগে রেজিস্ট্রেশন থাকলে নতুন রোল না দিয়ে আগেরটাই
     const old = regsOf(h.id).find((r) => r.phone === v.phone);
     if (old) return send(res, 200, { ok: true, again: true, reg: regPublic(old), hunt: huntInfo(h) });
     if (regsOf(h.id).filter((r) => (r.createdAt || "").startsWith(today())).length > 1000) return send(res, 429, { error: "আজ অনেক রেজিস্ট্রেশন হয়েছে, পরে চেষ্টা করুন" });
-    const r = addReg(h, v, "online");
+    let r;try{r=addReg(h,v,"online");}catch(error){return send(res,400,{error:error.message});}
     upsertLead({ name: v.name, phone: v.phone, batch: v.klass, institution: v.college, course: v.course }, { type: "talent", ref: r.id, campaign: h.title }); // সম্ভাব্য শিক্ষার্থীর তালিকায়
     saveDb();
     return send(res, 200, { ok: true, reg: regPublic(r), hunt: huntInfo(h) });
@@ -4438,8 +4458,8 @@ async function api(req, res, url) {
       const modsOf = (sid) => db.enrollments.filter((e) => e.studentId === sid && e.status === "active" && (allMods || cids.includes(e.courseId)));
       const have = regsOf(h.id);
       let added = 0, skipped = 0;
-      for (const s of db.students.filter((x) => x.status !== "inactive" && (ids.includes(x.batchId) || modsOf(x.id).length))) {
-        if (have.some((r) => r.studentId === s.id || (s.phone && r.phone === s.phone))) { skipped++; continue; }
+      for (const s of db.students.filter((x) => x.status !== "inactive" && talentSessionAllowed(h,x.session) && (ids.includes(x.batchId) || modsOf(x.id).length))) {
+        if (have.some((r) => r.studentId === s.id || String(r.roll) === String(s.id) || (s.phone && r.phone === s.phone && str(r.name,120).toLocaleLowerCase() === str(s.name,120).toLocaleLowerCase()))) { skipped++; continue; }
         const bt = db.batches.find((x) => x.id === s.batchId);
         const course = db.enrollments.filter((e) => e.studentId === s.id && e.status === "active").map((e) => (db.courses.find((c) => c.id === e.courseId) || {}).name).filter(Boolean).join(", ");
         have.push(addReg(h, { name: s.name, phone: s.phone || s.guardianPhone, klass: bt ? `${bt.session} · ${bt.name}` : s.session, college: s.college, course }, "batch", s.id)); // ব্যাচ বা মডিউল — দুটোই আমাদের শিক্ষার্থী
@@ -4703,7 +4723,8 @@ async function api(req, res, url) {
       if (col === "talentHunts") {
         if (!clean.title) return send(res, 400, { error: "ট্যালেন্ট হান্টের নাম লিখুন" });
         if (!clean.subjects.length) return send(res, 400, { error: "কমপক্ষে একটি বিষয় আর তার পূর্ণমান দিন" });
-        if (db.talentHunts.some((h) => h.code === clean.code && h.id !== id)) return send(res, 400, { error: `"${clean.code}" কোড আগের একটা ট্যালেন্ট হান্টে আছে — অন্য কোড দিন (যেমন TH27)` });
+        if (!/^\d{2}$/.test(clean.code) && !(id && huntById(id)?.code===clean.code)) return send(res,400,{error:"রোলের শুরুতে ২ সংখ্যার কোড দিন—যেমন 27 বা 28"});
+        if (!clean.sessions.length && !(id && !talentSessions(huntById(id)).length)) return send(res,400,{error:"কমপক্ষে একটি সেশন বেছে নিন"});
         const old = id && huntById(id);
         if (old && old.code !== clean.code && regsOf(id).length) return send(res, 400, { error: "রেজিস্ট্রেশন হয়ে যাওয়ার পর কোড বদলানো যায় না (রোল বদলে যাবে)" });
       }
@@ -4714,7 +4735,7 @@ async function api(req, res, url) {
           const h = huntById(str(b.huntId, 60));
           if (!h) return send(res, 400, { error: "কোন ট্যালেন্ট হান্ট — বেছে নিন" });
           if (clean.phone && regsOf(h.id).some((r) => r.phone === clean.phone)) return send(res, 400, { error: "এই মোবাইলে আগেই রেজিস্ট্রেশন আছে" });
-          const item = addReg(h, clean, "manual");
+          let item;try{item=addReg(h,clean,"manual");}catch(error){return send(res,400,{error:error.message});}
           if (clean.phone) upsertLead({ name: clean.name, phone: clean.phone, batch: clean.klass, institution: clean.college, course: clean.course }, { type: "talent", ref: item.id, campaign: h.title });
           saveDb();
           return send(res, 200, { ok: true, item });
