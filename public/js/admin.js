@@ -486,7 +486,7 @@ ${filt ? `<p style="margin:0 0 10px;font-weight:600;color:#33433f">${esc(filt)}<
     const s = studentById(p.studentId) || { name: p.studentId };
     const enr = DB.enrollments.find((e) => e.id === p.enrollmentId);
     const c = enr && courseById(enr.courseId);
-    const st = DB.settings, org = st.nameBn || "শাহিন'স আইসিটি কেয়ার", logo = location.origin + "/images/logo-receipt.png";
+    const st = DB.settings, org = st.nameBn || "শাহিন'স আইসিটি কেয়ার", logo = location.origin + "/images/logo-print-hq.png";
     const cov = feeCoverage(p);
     const kind = !c ? (cov ? "মাসিক ফি" : "সাধারণ ফি") : c.feeType === "monthly" ? (cov ? "মাসিক ফি" : `মাসিক ফি${p.month ? " — " + U.month(p.month) : ""}`) : c.feeType === "chapter" ? "অধ্যায়ভিত্তিক ফি" : "কোর্স ফি";
     const mod = c ? c.name + (enr.chapters && enr.chapters.length ? " — " + chapterNames(c, enr.chapters).join(", ") : "") : "";
@@ -494,7 +494,7 @@ ${filt ? `<p style="margin:0 0 10px;font-weight:600;color:#33433f">${esc(filt)}<
     const code = receiptCode(p);
     const cell = (k, v, sub) => `<div class="c"><small>${k}</small><b>${v}</b>${sub ? `<i>${sub}</i>` : ""}</div>`;
     return `<section class="r"><img class="wm" src="${logo}" alt="">
-        <div class="hd"><div class="mr">Money<br>Receipt</div><div class="org"><b>${esc(org)}</b><small>${esc(st.address || "মাস্টার কলোনি, মাদারীপুর")}</small><small>${esc(st.phone || "")}</small></div><img class="lg" src="${location.origin}/images/logo-receipt.png" alt=""></div>
+        <div class="hd"><div class="mr">Money<br>Receipt</div><div class="org"><b>${esc(org)}</b><small>${esc(st.address || "মাস্টার কলোনি, মাদারীপুর")}</small><small>${esc(st.phone || "")}</small></div><img class="lg" src="${location.origin}/images/logo-print-hq.png" alt=""></div>
         <div class="bar">লেনদেনের তথ্য<span><small>রশিদ নম্বর</small>${esc(code)}</span></div>
         <div class="g">
           ${cell("শিক্ষার্থীর নাম", esc(s.name))}${cell("তারিখ", U.date(p.date))}
@@ -509,7 +509,7 @@ ${filt ? `<p style="margin:0 0 10px;font-weight:600;color:#33433f">${esc(filt)}<
   function printReceipts(list) {
     list = list.filter(Boolean);
     if (!list.length) return;
-    const st = DB.settings, logo = location.origin + "/images/logo-receipt.png";
+    const st = DB.settings, logo = location.origin + "/images/logo-print-hq.png";
     const w = window.open("", "_blank");
     if (!w) return toast("পপ-আপ বন্ধ আছে — ব্রাউজারে পপ-আপের অনুমতি দিন", true);
     w.document.write(`<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>${list.length === 1 ? "Money Receipt " + esc(receiptCode(list[0])) : "Money Receipts (" + list.length + ")"}</title>
@@ -2967,7 +2967,7 @@ ${list.map(receiptHtml).join("")}
         @media print{body{background:#fff}.pb{display:none}.pg{width:auto;margin:0;padding:0;box-shadow:none}}</style></head><body>
         <div class="pb"><b style="margin-right:10px">পেমেন্ট শিট — ${bn(rows.length)} জন</b><button onclick="print()">প্রিন্ট / PDF</button> <button onclick="window.close()" style="background:rgba(255,255,255,.18);color:#fff">✕ বন্ধ করুন</button></div>
         <div class="pg">
-          <div class="hd"><div class="brand"><img src="${location.origin}/images/logo-receipt.png" alt=""><div><b>${esc(org)}</b><small>${esc(st.address || "")}${st.phone ? " · " + esc(st.phone) : ""}</small></div></div><div class="tt"><b>ব্যাচ পেমেন্ট শিট</b><small>${esc(U.month($("#bpM").value))}-এর ফি</small></div></div>
+          <div class="hd"><div class="brand"><img src="${location.origin}/images/logo-print-hq.png" alt=""><div><b>${esc(org)}</b><small>${esc(st.address || "")}${st.phone ? " · " + esc(st.phone) : ""}</small></div></div><div class="tt"><b>ব্যাচ পেমেন্ট শিট</b><small>${esc(U.month($("#bpM").value))}-এর ফি</small></div></div>
           <div class="meta"><span><i>সেশন ও ব্যাচ</i><b>${esc(bName)}</b></span><span><i>যে মাসের ফি</i><b>${esc(U.month($("#bpM").value))}</b></span><span><i>পেমেন্টের মাধ্যম</i><b>${esc($("#bpMt").value)}</b></span><span><i>তারিখ</i><b>${U.date($("#bpD").value)}</b></span><span><i>শিক্ষার্থী</i><b>${bn(rows.length)} জন</b></span></div>
           <table><colgroup><col style="width:4%"><col style="width:18%"><col style="width:15%"><col style="width:8%"><col span="3" style="width:8%"><col style="width:11%"><col style="width:10%"><col style="width:10%"></colgroup><thead><tr><th rowspan="2" class="c">নং</th><th rowspan="2">শিক্ষার্থী</th><th rowspan="2">মডিউল</th><th rowspan="2" class="c">মাসিক ফি</th><th colspan="3" class="c">বকেয়া (শেষ ৩ মাস)</th><th rowspan="2" class="n">মোট বকেয়া</th><th rowspan="2" class="n">Pay</th><th rowspan="2" class="n">Due</th></tr>
             <tr>${months.map((mk, i) => `<th class="c m${i}">${U.month(mk)}</th>`).join("")}</tr></thead>
@@ -3020,7 +3020,7 @@ ${list.map(receiptHtml).join("")}
           <tr><td>জমা</td><td class="pv">${prev.length ? money(P.paid) : "—"}</td>${months.map((mk) => `<td>${mk in dues ? money(feeOf(mk) - dues[mk]) : "—"}</td>`).join("")}</tr>
           <tr><td>অবস্থা</td><td class="pv ${prev.length ? (P.due > 0 ? "due" : "ok") : ""}">${stat(P.due, prev.length)}</td>${months.map((mk) => `<td class="${!(mk in dues) ? "" : dues[mk] > 0 ? "due" : "ok"}">${stat(dues[mk], mk in dues)}</td>`).join("")}</tr></table>` : "";
         return `<section class="cd">
-          <div class="hd"><img src="${location.origin}/images/logo-receipt.png" alt=""><div class="org"><b>${esc(org)}</b><small>${esc(st.address || "")}${st.phone ? " · " + esc(st.phone) : ""}</small></div>
+          <div class="hd"><img src="${location.origin}/images/logo-print-hq.png" alt=""><div class="org"><b>${esc(org)}</b><small>${esc(st.address || "")}${st.phone ? " · " + esc(st.phone) : ""}</small></div>
             <div class="tt"><b>বেতন কার্ড</b><small>${esc(new Date(mo + "-01T00:00:00").toLocaleString("en-US", { month: "long" }) + "-" + mo.slice(2, 4))}</small></div></div>
           <div class="info"><span><i>নাম</i><b class="nm">${esc(s.name)}</b></span><span><i>আইডি</i><b>${esc(s.id)}</b></span><span><i>ভর্তির তারিখ</i><b>${s.admissionDate ? U.date(s.admissionDate) : "—"}</b></span><span><i>সেশন</i><b>${esc(s.session || "—")}</b></span><span><i>ব্যাচ</i><b class="card-one-line">${(() => { const bt = DB.batches.find((x) => x.id === s.batchId); return esc(bt ? [bt.days, bt.time ? bt.time.replace(/s*টা$/, "") + " টা" : ""].filter(Boolean).join(": ") || bt.name : "—"); })()}</b></span>
             <span><i>মডিউল</i><b class="cl card-one-line">${esc(it ? it.course : "সাধারণ")}</b></span><span><i>${monthly ? "মাসিক ফি" : "কোর্স ফি"}</i><b>${it ? (monthly ? feeCell(it) : money(it.net)) : "—"}</b></span></div>
@@ -3041,7 +3041,7 @@ ${list.map(receiptHtml).join("")}
         .cd{position:relative;padding:3mm 4mm 2mm;display:flex;flex-direction:column;gap:1mm;border:1.2px solid #0b3b36;border-radius:2mm;margin:2mm 2.5mm;min-height:0;max-height:90mm;page-break-inside:avoid;box-sizing:border-box;break-inside:avoid;line-height:1.2}
         .cd+.cd::before{content:"✂";position:absolute;left:-2.5mm;right:-2.5mm;top:-2.6mm;height:0;border-top:1.2px dashed #8a9a95;color:#5f6f6a;font-size:12px;line-height:0;text-indent:-1mm}
         .hd{flex:none;display:flex;align-items:flex-start;gap:2.5mm;padding-bottom:1.6mm;border-bottom:1.4px solid #0b3b36}
-        .hd img{flex:none;width:auto;height:10.5mm;max-width:26mm;object-fit:contain;margin-top:-2.7mm}.org{display:block;min-width:0}.org b{display:block;font:700 15px/1.2 'Hind Siliguri','Nirmala UI',sans-serif;color:#0b3b36}.org small{display:block;color:#000;font-size:10px;line-height:1.3}
+        .hd img{flex:none;width:auto;height:10.5mm;max-width:26mm;object-fit:contain;image-rendering:auto;margin-top:0}.org{display:block;min-width:0}.org b{display:block;font:700 15px/1.2 'Hind Siliguri','Nirmala UI',sans-serif;color:#0b3b36}.org small{display:block;color:#000;font-size:10px;line-height:1.3}
         .tt{margin-left:auto;text-align:center}.tt b{display:block;font:700 15px/1.1 'Hind Siliguri',sans-serif;color:#fff;background:#0b3b36;padding:1mm 3mm;border-radius:1.2mm}.tt small{display:block;margin-top:1mm;color:#0f766e;font:700 12px/1.1 'Hind Siliguri',sans-serif;letter-spacing:.3px} /* মাস-বছর (যেমন November-26) বেতন কার্ডের নিচে, মাঝ বরাবর, গাঢ় সবুজ */
         .card-totals{display:flex;flex:none;border:1px solid #bccbc7;border-radius:1.2mm;margin:0;overflow:hidden}.card-totals>div{flex:1;padding:.8mm 2mm;border-right:1px solid #bccbc7}.card-totals>div:last-child{border-right:0}.card-totals i{display:block;font-style:normal;font-size:10px}.card-totals b{display:block;font-size:11px;color:#000}
         .mg .pv{background:#f3f5f4}.mg .tt2{background:#eef2f0;font-weight:700}.mg .tt2.one{font-size:15px;color:#b4233c;text-align:center;vertical-align:middle}.mg .tt2.one.paid{color:#15803d}
@@ -3072,7 +3072,7 @@ ${list.map(receiptHtml).join("")}
         .mono,.mono .cd{background:#fff;color:#000}.mono .cd *{color:#000!important;text-shadow:none!important}
         .mono .cd,.mono .hd{border-color:#000}.mono .cd *{background:none!important;box-shadow:none!important}
         .mono .tt b{border:1px solid #000;background:#fff!important;color:#000!important}
-        .mono .cd img{filter:grayscale(1) contrast(1.3)}.mono .cd th,.mono .cd td,.mono .info,.mono .info span,.mono .card-totals,.mono .card-totals>div,.mono .nt,.mono .nt-m,.mono .pw em,.mono .pw span{border-color:#a3a3a3}
+        .mono .cd img{filter:grayscale(1)}.mono .cd th,.mono .cd td,.mono .info,.mono .info span,.mono .card-totals,.mono .card-totals>div,.mono .nt,.mono .nt-m,.mono .pw em,.mono .pw span{border-color:#a3a3a3}
         .mono .sg::before{border-color:#000}.mono .cd+.cd::before{color:#555;border-color:#999}
 
         @font-face{font-family:'Salary Bornomala';src:url('${location.origin}/fonts/Bornomala-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
