@@ -1,7 +1,15 @@
 // শিক্ষার্থী প্যানেল
 (function () {
   const { $, $$, esc, bn, money, api } = U;
-  let D = null;
+  let D = null, greetingTimer;
+  function schedulePanelGreeting(){
+    clearTimeout(greetingTimer);const schedule=D?.panelGreetingSchedule;if(!schedule)return;
+    const next=[schedule.start,schedule.end].find(time=>time>schedule.now);
+    if(next)greetingTimer=setTimeout(refreshPanelGreeting,Math.min(2147483647,Math.max(100,next-schedule.now+100)));
+  }
+  async function refreshPanelGreeting(){if(!D||document.hidden)return;try{const fresh=await api('/api/student/me'+Q);D.notices=fresh.notices;D.panelGreetingSchedule=fresh.panelGreetingSchedule;const tab=$('#tabBody')?.dataset.tab;if(tab==='home'||tab==='notices')show(tab);schedulePanelGreeting();}catch{greetingTimer=setTimeout(refreshPanelGreeting,30000);}}
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D)refreshPanelGreeting();});
+
   function studentGreeting(now = new Date()) {
     const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', hour: '2-digit', hourCycle: 'h23' }).format(now));
     return hour < 4 || hour >= 21 ? 'শুভ রাত্রি' : hour < 6 ? 'শুভ প্রভাত' : hour < 12 ? 'শুভ সকাল' : hour < 15 ? 'শুভ মধ্যাহ্ন' : hour < 18 ? 'শুভ অপরাহ্ণ' : 'শুভ সন্ধ্যা';
@@ -331,7 +339,7 @@ ${inner}
     const sign = k < 0 ? "" : body.slice(k).replace(/^শুভেচ্ছান্তে,?\s*/, "").trim();
     const m = String(n.title || "").match(/^(.*?)\s*([\u{1F300}-\u{1FAFF}\u2600-\u27BF\u2764\uFE0F\s]+)$/u); // শিরোনামের শেষের ইমোজি আলাদা (গ্রেডিয়েন্ট ছাড়া)
     const title = m && m[2].trim() ? `${esc(m[1])} <span class="bday-emo">${esc(m[2].trim())}</span>` : esc(n.title);
-    return `<section class="bday" aria-label="জন্মদিনের শুভেচ্ছা"><span class="bday-b b1" aria-hidden="true">🎈</span><span class="bday-b b2" aria-hidden="true">🎈</span><span class="bday-b b3" aria-hidden="true">🎉</span><div class="bday-art" aria-hidden="true">🎂</div><div class="bday-main"><span class="bday-kicker">🎉 আজ তোমার বিশেষ দিন</span><h2>${title}</h2>${msg}${sign ? `<div class="bday-sign"><small>শুভেচ্ছান্তে</small>${U.richText(sign)}</div>` : ""}</div></section>`;
+    return `<section class="bday" aria-label="${n.newYear?"নববর্ষের শুভেচ্ছা":"জন্মদিনের শুভেচ্ছা"}"><span class="bday-b b1" aria-hidden="true">🎈</span><span class="bday-b b2" aria-hidden="true">🎈</span><span class="bday-b b3" aria-hidden="true">🎉</span><div class="bday-art" aria-hidden="true">${n.newYear&&!n.combined?"🎆":"🎂"}</div><div class="bday-main"><span class="bday-kicker">${n.newYear?"🎉 নতুন বছরের নতুন সম্ভাবনা":"🎉 আজ তোমার বিশেষ দিন"}</span><h2>${title}</h2>${msg}${sign ? `<div class="bday-sign"><small>শুভেচ্ছান্তে</small>${U.richText(sign)}</div>` : ""}</div></section>`;
   };
   const TABS = {
     routine() {
@@ -737,6 +745,7 @@ ${AS && EMBED ? '<button type="button" class="btn fee-action-print" data-as-prev
   const EMBED = !!AS && new URLSearchParams(location.search).has("embed"); // অ্যাডমিন প্যানেলের ভেতরে দেখানো হলে উপরের হলুদ বার লাগে না
   async function openPanel() {
     D = await api("/api/student/me" + Q);
+    schedulePanelGreeting();
     document.documentElement.classList.add("embed"); // শিক্ষার্থীর প্যানেলেও অ্যাডমিন ভিউয়ের রঙিন নকশা
     if (!EMBED) document.documentElement.classList.add("stu-live");
     if (AS) {

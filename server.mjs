@@ -3466,7 +3466,7 @@ async function api(req, res, url) {
       classMoments: liveGallery(true).sort((a, b) => (b.date || "").localeCompare(a.date || "")),
       examRoutines: db.examRoutines.filter((r) => routineForStudent(r, s)).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).map(({ id, title, type, pdf, createdAt }) => ({ id, title, type, pdf, createdAt })),
       payments: db.payments.filter((x) => x.studentId === s.id).sort((a, b) => b.date.localeCompare(a.date)),
-      fees, books: studentBookAccount(s.id), notices: activeNotices(false).filter((n) => n.studentIds ? n.studentIds.includes(s.id) : (!(n.batchIds || []).length && !(n.sessions || []).length) || (n.batchIds || []).includes(s.batchId) || (n.sessions || []).includes(s.session)),
+      fees, books: studentBookAccount(s.id), notices: panelNotices(s), panelGreetingSchedule:{start:NEW_YEAR_START,end:NEW_YEAR_END,now:Date.now()},
       quizzes: quizzesFor(s),
       // নিজের ব্যাচের বাড়ির কাজ / পড়া (পুরো সেশনের জন্য দেওয়া হলেও) আর নিজের অবস্থা
       homework: db.homework.filter((h) => !(h.disabledBatches || []).includes(s.batchId) && h.session === s.session && (!(h.batchIds || []).length || h.batchIds.includes(s.batchId)))
@@ -4946,6 +4946,21 @@ const server = http.createServer(async (req, res) => {
 
 syncPauses(); setInterval(syncPauses, 60e3).unref(); // সামনের তারিখের বন্ধ / চালু সময়মতো কার্যকর
 
+// Panel-only New Year greeting, Bangladesh time; no SMS or public notice.
+const NEW_YEAR_START=Date.parse('2027-01-01T00:01:00+06:00'),NEW_YEAR_END=Date.parse('2027-01-02T00:00:00+06:00');
+function newYearPanelNotice(student,now=Date.now()){
+ if(now<NEW_YEAR_START||now>=NEW_YEAR_END)return null;
+ const combined=birthdayToday(student.dob,'2027-01-01'),name=nameBn(student);
+ const body=combined?
+ 'প্রিয় '+name+',\n\nনতুন বছর ও তোমার জন্মদিনের এই বিশেষ দিনে জানাই দ্বিগুণ আনন্দের শুভেচ্ছা।\n\nমহান সৃষ্টিকর্তা তোমাকে সুস্থ রাখুন, জ্ঞান ও প্রজ্ঞায় সমৃদ্ধ করুন এবং জীবনের প্রতিটি ক্ষেত্রে সফলতা দান করুন। একজন মেধাবী, নৈতিক ও মানবিক মানুষ হিসেবে নিজেকে প্রতিষ্ঠিত করো—এই প্রত্যাশা রইল।\n\nতোমার সুন্দর ও উজ্জ্বল ভবিষ্যতের জন্য আন্তরিক শুভকামনা ও ভালোবাসা।\n\n**শুভ জন্মদিন ও শুভ নববর্ষ ২০২৭!** 🎂❤️':
+ 'প্রিয় '+name+',\n\nনতুন বছর তোমার জীবনে বয়ে আনুক সাফল্য, সমৃদ্ধি ও নতুন সম্ভাবনা। মহান সৃষ্টিকর্তা তোমাকে সুস্থ রাখুন, জ্ঞান ও প্রজ্ঞায় সমৃদ্ধ করুন এবং তোমার স্বপ্ন পূরণের পথ সুগম করুন।\n\nএকজন মেধাবী, নৈতিক ও মানবিক মানুষ হিসেবে নিজেকে প্রতিষ্ঠিত করো এই প্রত্যাশা রইল।\n\nতোমার উজ্জ্বল ভবিষ্যতের জন্য আন্তরিক শুভকামনা ও ভালোবাসা।\n\n**শুভ নববর্ষ ২০২৭।**';
+ return {id:'new-year-2027-'+student.id,birthday:true,newYear:true,combined,title:combined?'শুভ জন্মদিন ও শুভ নববর্ষ ২০২৭! 🎂❤️':'শুভ নববর্ষ ২০২৭! 🎉',body,date:'2027-01-01',until:'2027-01-01',public:false,studentIds:[student.id],important:true};
+}
+function panelNotices(student,now=Date.now()){
+ const greeting=newYearPanelNotice(student,now);
+ const notices=activeNotices(false).filter(n=>n.studentIds?n.studentIds.includes(student.id):(!(n.batchIds||[]).length&&!(n.sessions||[]).length)||(n.batchIds||[]).includes(student.batchId)||(n.sessions||[]).includes(student.session));
+ return greeting?[greeting,...notices.filter(n=>!n.birthday)]:notices;
+}
 // ---------- জন্মদিনের শুভেচ্ছা ----------
 // প্রতিদিন রাত ১২:০১-এ, জন্মদিন আজ এমন সক্রিয় ও নিষ্ক্রিয় শিক্ষার্থীকে: নিজের নোটিশে আর SMS-এ — বছরে একবারই (সার্ভার দেরিতে চালু হলেও সেদিনই যায়)
 const BIRTHDAY_BODY = "Wishing you happiness, success, and a wonderful year ahead. Keep learning, keep smiling, and keep moving toward your dreams.\n\nBest wishes,\nMd Shahin Miah (Mentor-ICT)";
