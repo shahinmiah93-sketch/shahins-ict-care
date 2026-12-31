@@ -4958,12 +4958,13 @@ function newYearPanelNotice(student,now=Date.now()){
 }
 const PANEL_OCCASIONS=[
  {day:'02-14',title:'বিশ্ব ভালোবাসা দিবসের আন্তরিক শুভেচ্ছা। ❤️',icon:'❤️',body:'ভালোবাসা দিবসে তোমার প্রতি রইল আন্তরিক স্নেহ ও শুভকামনা। ভালোবাসা, সম্মান ও মানবিকতায় সমৃদ্ধ হোক তোমার জীবন। মহান সৃষ্টিকর্তা তোমাকে সুস্থ রাখুন এবং তোমার সকল সুন্দর স্বপ্ন পূরণ করুন।\n\n**বিশ্ব ভালোবাসা দিবসের আন্তরিক শুভেচ্ছা।** ❤️'},
- {day:'02-21',title:'শহীদ দিবস ও আন্তর্জাতিক মাতৃভাষা দিবস',icon:'শ্রদ্ধা',body:'মহান শহীদ দিবস ও আন্তর্জাতিক মাতৃভাষা দিবসে সকল ভাষাশহীদের প্রতি জানাই বিনম্র শ্রদ্ধা। মাতৃভাষার প্রতি ভালোবাসা, দেশপ্রেম ও মানবিক মূল্যবোধে সমৃদ্ধ হোক তোমার জীবন।\n\nএকুশের চেতনায় তোমার জ্ঞান, মনন ও ব্যক্তিত্ব বিকশিত হোক এই প্রত্যাশা রইল।\n\n**মহান একুশে ফেব্রুয়ারিতে রইল আন্তরিক শুভকামনা।**'}
+ {day:'02-21',title:'শহীদ দিবস ও আন্তর্জাতিক মাতৃভাষা দিবস',icon:'২১',body:'মহান শহীদ দিবস ও আন্তর্জাতিক মাতৃভাষা দিবসে সকল ভাষাশহীদের প্রতি জানাই বিনম্র শ্রদ্ধা। মাতৃভাষার প্রতি ভালোবাসা, দেশপ্রেম ও মানবিক মূল্যবোধে সমৃদ্ধ হোক তোমার জীবন।\n\nএকুশের চেতনায় তোমার জ্ঞান, মনন ও ব্যক্তিত্ব বিকশিত হোক এই প্রত্যাশা রইল।\n\n**মহান একুশে ফেব্রুয়ারিতে রইল আন্তরিক শুভকামনা।**'},
+ {day:'03-26',title:'মহান স্বাধীনতা দিবসের আন্তরিক শুভেচ্ছা।',icon:'🇧🇩',body:'মহান স্বাধীনতা দিবসে স্বাধীনতার জন্য আত্মত্যাগকারী সকল বীর শহীদের প্রতি জানাই গভীর শ্রদ্ধা।\n\nমুক্তিযুদ্ধের চেতনা, দেশপ্রেম ও মানবিক মূল্যবোধে অনুপ্রাণিত হয়ে একজন আদর্শ ও দায়িত্বশীল নাগরিক হিসেবে নিজেকে প্রতিষ্ঠিত করো এই প্রত্যাশা রইল।\n\n**মহান স্বাধীনতা দিবসের আন্তরিক শুভেচ্ছা।**'}
 ];
 function occasionPanelNotice(student,now=Date.now()){
  const date=new Date(now+6*3600000).toISOString().slice(0,10),rule=PANEL_OCCASIONS.find(r=>r.day===date.slice(5));
  if(!rule||now<Date.parse(date+'T00:01:00+06:00'))return null;
- return {id:'occasion-'+date+'-'+student.id,occasion:true,title:rule.title,icon:rule.icon,body:'প্রিয় '+nameBn(student)+',\n\n'+rule.body,date,until:date,public:false,studentIds:[student.id],important:true};
+ return {id:'occasion-'+date+'-'+student.id,occasion:true,occasionDay:rule.day,title:rule.title,icon:rule.icon,body:'প্রিয় '+nameBn(student)+',\n\n'+rule.body,date,until:date,public:false,studentIds:[student.id],important:true};
 }
 function panelGreetingSchedule(now=Date.now()){
  const year=new Date(now+6*3600000).getUTCFullYear(),boundaries=[NEW_YEAR_START,NEW_YEAR_END];

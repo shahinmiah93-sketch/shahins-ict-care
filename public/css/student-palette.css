@@ -52,3 +52,17 @@ html body.student-palette{background:linear-gradient(180deg,var(--st-body),#f5f7
 }
 
 .book-change-credit{margin:14px;padding:13px;border:1px solid #e7c78b;border-radius:10px;background:#fff6e4;color:#81500f;font-size:14px;line-height:1.7}
+
+/* Occasion cards: readable, date-specific palettes on desktop and mobile. */
+body.student-palette .bday.panel-occasion{--occasion-accent:#a92761;--occasion-ink:#59273e;background:linear-gradient(125deg,#fff8fb,#ffe9f1);border-color:#efc4d4;color:var(--occasion-ink);box-shadow:0 8px 24px #69203a12}
+body.student-palette .bday.panel-occasion::before{background:var(--occasion-accent)}
+body.student-palette .bday.panel-occasion::after{display:none}
+body.student-palette .panel-occasion h2{background:none;-webkit-text-fill-color:var(--occasion-accent);color:var(--occasion-accent);font-size:clamp(20px,2.2vw,27px)}
+body.student-palette .panel-occasion p{color:var(--occasion-ink)}
+body.student-palette .panel-occasion .bday-art{background:var(--occasion-accent);color:#fff;transform:none;box-shadow:none;font-size:34px;border-radius:18px}
+body.student-palette .panel-occasion .bday-kicker{color:var(--occasion-accent);border-color:currentColor;background:#ffffffc9}
+body.student-palette .bday.occasion-02-21{--occasion-accent:#a5202d;--occasion-ink:#282b2e;background:linear-gradient(125deg,#fff,#f0f1f2);border-color:#d4d6d8}
+body.student-palette .occasion-02-21 .bday-art{background:#24282b;border-bottom:5px solid #b32130;font-weight:700}
+body.student-palette .bday.occasion-03-26{--occasion-accent:#096143;--occasion-ink:#214437;background:linear-gradient(125deg,#f4fff9,#e0f2e7);border-color:#b4d6c5}
+body.student-palette .bday.occasion-03-26::before{background:linear-gradient(#086443 0 42%,#bd2434 42% 58%,#086443 58%)}
+@media(max-width:600px){body.student-palette .panel-occasion{gap:12px;padding:18px 16px 18px 20px}body.student-palette .panel-occasion .bday-art{width:48px;height:48px;min-width:48px;font-size:26px}body.student-palette .panel-occasion p{font-size:15px}}
