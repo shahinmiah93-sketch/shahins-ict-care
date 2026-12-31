@@ -34,6 +34,7 @@ window.SICTalent = function (X) {
     return rows;
   }
   const site = () => DB().settings || {};
+  const admitRegs = (rows,h) => rows.map(r=>{const student=DB().students.find(s=>s.id===r.studentId),batch=DB().batches.find(b=>b.id===student?.batchId);return {...r,examTime:h.timeMode==='batch'?(batch?.time||'সময়ের জন্য অফিসে যোগাযোগ করুন'):h.examTime};});
   const info = (h) => ({ ...h, full: full(h) });
   const filteredRegs = (h) => { const q = S.q.trim().toLowerCase(); return regs(h.id).filter((r) => !q || window.SICStudentSearch.match(r, q, [r.college, r.klass])); };
 
@@ -115,13 +116,16 @@ window.SICTalent = function (X) {
   function newCode() { const y = String(new Date().getFullYear()).slice(-2); let c = "TH" + y, i = 0; const used = new Set((DB().talentHunts || []).map((h) => h.code)); while (used.has(c)) c = "TH" + y + "ABCDEFGHIJ"[i++]; return c; }
   function setupForm(h) {
     const F = (S.form ||= h ? JSON.parse(JSON.stringify(h)) : { id: "", title: `ট্যালেন্ট হান্ট ${bn(new Date().getFullYear())}`, code: newCode(), examDate: "", examTime: "সকাল ১০:০০", venue: "Shahin's ICT Care, মাস্টার কলোনি, মাদারীপুর", details: "", subjects: [{ name: "ICT", cq: 0, mcq: 50 }], live: false, resultPublished: false, meritShow: 0 });
+    F.timeMode ||= F.timeSlots?.length ? 'multiple' : 'common';
+    F.timeSlotCount ||= F.timeSlots?.length || 2;F.timeSlots ||= [];
     const locked = h && regs(h.id).length;
     return `<section class="card qz-set"><h3>${F.id ? "সেটিংস" : "＋ নতুন ট্যালেন্ট হান্ট"}</h3>
       <div class="ld-grid">
         <label class="span2">নাম *<input data-t="title" value="${esc(F.title)}"></label>
         <label>কোড (রোলের শুরু)<input data-t="code" value="${esc(F.code)}"${locked ? " disabled" : ""} maxlength="12"><small class="ex-sub">রোল হবে ${esc(F.code)}-0001${locked ? " · রেজিস্ট্রেশন হয়ে গেছে, বদলানো যাবে না" : ""}</small></label>
-        <label>পরীক্ষার তারিখ<input type="date" data-t="examDate" value="${esc(F.examDate)}"></label><label>সময়<input data-t="examTime" value="${esc(F.examTime)}"></label>
+        <label>পরীক্ষার তারিখ<input type="date" data-t="examDate" value="${esc(F.examDate)}"></label><div class="th-time-field"><label>সময়<select data-t="timeMode">${[['common','সবার একই সময়'],['batch','নিজ নিজ ব্যাচের সময়'],['multiple','একাধিক সময়']].map(([value,label])=>`<option value="${value}"${F.timeMode===value?' selected':''}>${label}</option>`).join('')}</select></label>${F.timeMode==='common'?`<input data-t="examTime" value="${esc(F.examTime||'')}" aria-label="সবার পরীক্ষার সময়" maxlength="40" placeholder="যেমন: সকাল ১০:০০">`:''}</div>
         <label>কেন্দ্র<input data-t="venue" value="${esc(F.venue)}"></label>
+        ${F.timeMode==='multiple'?`<section class="th-multiple-times"><div class="th-time-count"><label>কয়টি সময় রাখবেন?<select data-t="timeSlotCount">${Array.from({length:9},(_,i)=>i+2).map(n=>`<option value="${n}"${Number(F.timeSlotCount)===n?' selected':''}>${bn(n)}টি সময়</option>`).join('')}</select></label></div><div class="th-time-slots">${Array.from({length:Number(F.timeSlotCount)},(_,i)=>`<label><span>সময় ${bn(i+1)}</span><input data-th-time-slot="${i}" maxlength="40" value="${esc(F.timeSlots[i]||'')}" placeholder="যেমন: সকাল ১০:০০"></label>`).join('')}</div></section>`:''}
         <label class="span2">বিস্তারিত / নিয়ম (ঐচ্ছিক — ওয়েবসাইটে দেখায়)<textarea data-t="details" rows="3">${esc(F.details)}</textarea></label>
         <label>CQ পাস (%)<input data-t="passCq" inputmode="decimal" value="${esc(String(F.passCq || 40))}"></label><label>MCQ পাস (%)<input data-t="passMcq" inputmode="decimal" value="${esc(String(F.passMcq || 40))}"></label>
         <label>মেধাতালিকায় কতজন দেখাবে<input data-t="meritShow" inputmode="numeric" value="${esc(String(F.meritShow || 0))}"><small class="ex-sub">০ = সবাই</small></label>
@@ -135,11 +139,15 @@ window.SICTalent = function (X) {
   function readSetup() {
     const F = S.form; if (!F) return;
     $$("[data-t]", C).forEach((el) => { F[el.dataset.t] = el.type === "checkbox" ? el.checked : el.value; });
+    const slots=$$("[data-th-time-slot]",C);if(slots.length)slots.forEach(input=>{F.timeSlots[Number(input.dataset.thTimeSlot)]=input.value;});
     F.subjects = $$(".th-subs > div[data-si]", C).map((d) => ({ name: $("[data-sn]", d).value.trim(), cq: $("[data-scq]", d).value, mcq: $("[data-smcq]", d).value }));
   }
   async function saveHunt() {
     readSetup();
     const F = S.form, body = { ...F, meritShow: num(F.meritShow) || 0, subjects: F.subjects.filter((s) => s.name).map((s) => { const p = partsOf(s); return { name: s.name, cq: num(p.cq) || 0, mcq: num(p.mcq) || 0, full: (num(p.cq) || 0) + (num(p.mcq) || 0) }; }) };
+    body.timeMode=F.timeMode||'common';body.timeSlots=body.timeMode==='multiple'?(F.timeSlots||[]).slice(0,Number(F.timeSlotCount)).map(v=>String(v||'').trim()):[];
+    if(body.timeMode==='multiple'&&(body.timeSlots.length!==Number(F.timeSlotCount)||body.timeSlots.some(v=>!v)||new Set(body.timeSlots).size!==body.timeSlots.length))return toast('প্রতিটি ঘরে আলাদা সময় লিখুন',true);
+    body.examTime=body.timeMode==='multiple'?body.timeSlots.join(' / '):body.timeMode==='batch'?'নিজ নিজ ব্যাচের সময়':F.examTime;
     if (!body.title.trim()) return toast("নাম লিখুন", true);
     body.passCq = num(F.passCq); body.passMcq = num(F.passMcq);
     if (![body.passCq, body.passMcq].every((p) => p > 0 && p <= 100)) return toast("CQ আর MCQ পাস মার্ক ১ থেকে ১০০-এর মধ্যে লিখুন (শতকরা হিসাবে)", true);
@@ -211,8 +219,8 @@ window.SICTalent = function (X) {
     if (t("[data-add]")) return regForm(null);
     if ((el = t("[data-edit]"))) return regForm(DB().thRegs.find((r) => r.id === el.dataset.edit));
     if ((el = t("[data-del]"))) { const r = DB().thRegs.find((x) => x.id === el.dataset.del); return X.remove("thRegs", r.id, `${r.roll} ${r.name}-এর রেজিস্ট্রেশন`); }
-    if ((el = t("[data-admit1]"))) return U.talentAdmit([DB().thRegs.find((r) => r.id === el.dataset.admit1)], info(hunt()), site());
-    if (t("[data-admits]")) { const R = filteredRegs(hunt()); return R.length ? U.talentAdmit(R, info(hunt()), site()) : toast("কেউ নেই", true); }
+    if ((el = t("[data-admit1]"))) return U.talentAdmit(admitRegs([DB().thRegs.find((r) => r.id === el.dataset.admit1)],hunt()), info(hunt()), site());
+    if (t("[data-admits]")) { const R = filteredRegs(hunt()); return R.length ? U.talentAdmit(admitRegs(R,hunt()), info(hunt()), site()) : toast("কেউ নেই", true); }
     if (t("[data-excel]")) { const h = hunt(); return U.xlsx(`talent-${h.code}-registrations.xlsx`, ["রোল", "নাম", "মোবাইল", "শ্রেণি", "প্রতিষ্ঠান", "আগ্রহী প্রোগ্রাম", "কীভাবে", "তারিখ"], filteredRegs(h).map((r) => [r.roll, r.name, r.phone, r.klass, r.college, r.course, (SRC[r.source] || [r.source])[0], (r.createdAt || "").slice(0, 10)])); }
     if (t("[data-save-marks]")) return saveMarks();
     if (t("[data-print-merit]")) { const h = hunt(); return X.printDoc(`মেধাতালিকা — ${h.title}`, `<h1>${esc(h.title)} — মেধাতালিকা</h1><p>${h.examDate ? U.date(h.examDate) : ""} · পূর্ণমান ${bn(full(h))}</p><table><thead><tr>${meritHead(h).map((x) => `<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${meritRows(h).map((r) => `<tr>${r.map((c) => `<td>${esc(bn(String(c ?? "")))}</td>`).join("")}</tr>`).join("")}</tbody></table>`); }
@@ -220,6 +228,7 @@ window.SICTalent = function (X) {
   }
   function onChange(e) {
     const el = e.target;
+    if (el.matches('[data-t="timeMode"],[data-t="timeSlotCount"]')) {readSetup();return render();}
     if (el.matches("[data-abs]")) { const tr = el.closest("tr"); $$("[data-mk]", tr).forEach((i) => (i.disabled = el.checked)); return readMarksRow(tr); }
     if (el.matches("[data-mk]")) return readMarksRow(el.closest("tr"));
   }

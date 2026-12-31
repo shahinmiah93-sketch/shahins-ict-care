@@ -250,3 +250,8 @@ body.dash-dark #content .sec-tabs:has(a[href="#settings"]) .sec-b.on{background:
 @media(max-width:650px){.exam-builder-dialog .exam-multiple-times{padding:14px}.exam-builder-dialog .exam-time-slots label{flex-basis:100%}.exam-builder-dialog .exam-time-count,.exam-builder-dialog .exam-time-count label{width:100%;min-width:0}}
 .exam-builder-dialog .exam-time-slots .exam-time-slot-label{display:block;padding-left:12px;padding-right:12px;box-sizing:border-box;line-height:1.5}
 #content .th-page .ld-grid>label:has(textarea[data-t="details"]){grid-column:1/-1}
+#content .th-page .th-time-field{display:grid;gap:8px;min-width:0;align-self:start}#content .th-page .th-time-field>label{display:grid;gap:7px;font-size:14px;font-weight:600;line-height:1.6}
+#content .th-page .th-multiple-times{grid-column:1/-1;justify-self:center;width:min(900px,100%);box-sizing:border-box;padding:18px;border:1px solid #d4e5db;border-radius:14px;background:#f2f9f5}
+#content .th-page .th-time-count{display:flex;justify-content:center;margin-bottom:16px}#content .th-page .th-time-count label{display:grid;gap:7px;min-width:220px;text-align:center;font-size:14px;font-weight:600}
+#content .th-page .th-time-slots{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}#content .th-page .th-time-slots label{display:grid;gap:7px;flex:0 1 240px;max-width:100%;min-width:0;font-size:14px;font-weight:600}#content .th-page .th-time-slots label>span{padding:0 12px}
+@media(max-width:650px){#content .th-page .th-time-slots label{flex-basis:100%}#content .th-page .th-time-count label{width:100%;min-width:0}}

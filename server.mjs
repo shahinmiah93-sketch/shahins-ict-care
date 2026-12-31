@@ -1061,7 +1061,8 @@ function huntMerit(h) {
 // ওয়েবসাইটে কোনটা দেখাবে: রেজিস্ট্রেশন চালু বা ফলাফল প্রকাশিত — সবচেয়ে নতুনটা
 const publicHunt = () => db.talentHunts.filter((h) => h.live || h.resultPublished).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))[0];
 const huntInfo = (h) => ({ id: h.id, title: h.title, code: h.code, examDate: h.examDate, examTime: h.examTime, venue: h.venue, details: h.details, subjects: (h.subjects || []).map((s) => ({ name: s.name, full: s.full, cq: Number(s.cq) || 0, mcq: s.cq === undefined && s.mcq === undefined ? Number(s.full) || 0 : Number(s.mcq) || 0 })), full: huntFull(h), live: !!h.live, resultPublished: !!h.resultPublished });
-const regPublic = (r) => ({ roll: r.roll, name: r.name, klass: r.klass, college: r.college, course: r.course });
+const talentTimeFor = (h,r) => h?.timeMode==='batch' ? (db.batches.find(b=>b.id===db.students.find(s=>s.id===r?.studentId)?.batchId)?.time || 'সময়ের জন্য অফিসে যোগাযোগ করুন') : h?.examTime || '';
+const regPublic = (r) => ({ examTime:talentTimeFor(db.talentHunts.find(h=>h.id===r.huntId),r), roll: r.roll, name: r.name, klass: r.klass, college: r.college, course: r.course });
 // ---------- SMS (BulkSMSBD) — অতিথি অ্যাকাউন্টের OTP ----------
 // API key আলাদা ফাইলে (data/sms.json) — ওয়েবসাইটে কখনো যায় না, জিপ / ব্যাকআপেও বাদ রাখতে হবে
 const SMS_FILE = path.join(DATA, "sms.json");
@@ -1855,9 +1856,13 @@ const CLEAN = {
   },
   // অনলাইন কুইজ: প্রশ্ন (৪টা অপশন, একটা সঠিক), সময়, খোলা-বন্ধের সময়, নেগেটিভ মার্কিং রাখা / না রাখা
   // ট্যালেন্ট হান্ট: কোড দিয়ে রোল বানানো হয় (যেমন TH26 → TH26-0001); বিষয় আর প্রতিটার পূর্ণমান
-  talentHunts: (b) => ({
+  talentHunts: (b) => {
+    const timeMode=['common','batch','multiple'].includes(b.timeMode)?b.timeMode:'common';
+    const timeSlots=timeMode==='multiple'?(Array.isArray(b.timeSlots)?b.timeSlots:[]).map(v=>str(v,40)):[];
+    if(timeMode==='multiple'&&(timeSlots.length<2||timeSlots.length>10||timeSlots.some(v=>!v)||new Set(timeSlots).size!==timeSlots.length))throw Error('২ থেকে ১০টি আলাদা সময় পূরণ করুন');
+    return {
     title: str(b.title, 150), code: str(b.code, 12).toUpperCase().replace(/[^A-Z0-9]/g, "") || "TH", examDate: /^\d{4}-\d{2}-\d{2}$/.test(str(b.examDate, 10)) ? str(b.examDate, 10) : "",
-    examTime: str(b.examTime, 60), venue: str(b.venue, 200), details: str(b.details, 2000), live: !!b.live, resultPublished: !!b.resultPublished,
+    timeMode,timeSlots,examTime: timeMode==='multiple'?timeSlots.join(' / '):timeMode==='batch'?'নিজ নিজ ব্যাচের সময়':str(b.examTime, 60), venue: str(b.venue, 200), details: str(b.details, 2000), live: !!b.live, resultPublished: !!b.resultPublished,
     meritShow: Math.max(0, Math.min(5000, Math.floor(num(b.meritShow)))), passCq: Math.max(0, Math.min(100, num(b.passCq))), passMcq: Math.max(0, Math.min(100, num(b.passMcq))),
     // বিষয়: CQ আর MCQ-এর পূর্ণমান আলাদা (একটা ০ হলে শুধু অন্যটা); পুরনো {name, full} এলে সেটা MCQ
     subjects: (Array.isArray(b.subjects) ? b.subjects : []).slice(0, 20).map((s) => {
@@ -1865,7 +1870,7 @@ const CLEAN = {
       const cq = legacy ? 0 : m(s && s.cq), mcq = legacy ? m(s && s.full) : m(s && s.mcq);
       return { name: str(s && s.name, 80), cq, mcq, full: cq + mcq };
     }).filter((s) => s.name && s.full > 0),
-  }),
+  }; },
   // ফ্রি ক্লাস: YouTube লিংক বা আপলোড করা ভিডিও (ফাইল আসে আলাদা আপলোডে)
   freeClasses: (b) => ({ title: str(b.title, 200), subject: str(b.subject, 40), source: b.source === "file" ? "file" : "youtube", yt: youtubeId(b.ytUrl || "") || str(b.yt, 11), active: b.active !== false, order: Math.floor(num(b.order)) || 0 }),
   // অনলাইন কোর্স: ভেতরের ক্লাসগুলো (lessons) ক্রম অনুযায়ী; আপলোড করা ফাইলের তথ্য সার্ভার আগের থেকে ধরে রাখে
