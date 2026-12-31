@@ -4284,6 +4284,7 @@ ${list.map(receiptHtml).join("")}
   }
 
   // ---------- সেটিংস ----------
+  let setupSettingsTab = "general";
   function settings(c) {
     const S = DB.settings;
     const sf = [
@@ -4336,6 +4337,26 @@ ${list.map(receiptHtml).join("")}
           <section class="owner-action owner-action-delete"><span class="owner-action-tag">তথ্য মুছুন</span><h3>নতুন করে শুরু করুন</h3><p>সব শিক্ষার্থী, ভর্তি, পেমেন্ট, হাজিরা ও পরীক্ষাসহ সংশ্লিষ্ট তথ্য মুছে যাবে। মডিউল, সেশন, ব্যাচ, নোটিশ, শিক্ষক ও সেটিংস থাকবে।</p><span class="owner-action-note">আগে ব্যাকআপ হবে। ইমেইল ও SMS—দুটি কোড যাচাই করতে হবে।</span><button type="button" class="btn owner-delete-btn" id="clearSample">সব শিক্ষার্থী ও হিসাব মুছুন</button></section>
         </div></div>`;
     c.innerHTML = `<div class="setup-settings">${c.innerHTML}</div>`;
+    const settingsRoot = $(".setup-settings", c);
+    const settingsGroups = [["general","প্রতিষ্ঠান ও ওয়েবসাইট","প্রতিষ্ঠানের পরিচিতি, যোগাযোগ ও মেন্টরের ছবি"],["payment","পেমেন্ট","পেমেন্ট মাধ্যম ও অনলাইন পেমেন্ট সেটিংস"],["sms","SMS সেটিংস","SMS সংযোগ, ব্যালেন্স, পরীক্ষামূলক SMS ও খরচ"],["security","লগইন ও নিরাপত্তা","অ্যাডমিন লগইন ও তথ্য ব্যবস্থাপনা"],["backup","ব্যাকআপ","তথ্য ও ছবির ব্যাকআপ ডাউনলোড ও পুনরুদ্ধার"]];
+    const settingsNav = document.createElement("div");
+    settingsNav.className="setup-settings-nav";settingsNav.setAttribute("role","tablist");settingsNav.setAttribute("aria-label","সেটিংসের বিভাগ");
+    settingsNav.innerHTML=settingsGroups.map(([key,label])=>`<button type="button" role="tab" id="setup-tab-${key}" aria-controls="setup-pane-${key}" data-setup-tab="${key}">${label}</button>`).join("");
+    settingsRoot.prepend(settingsNav);
+    const settingsPanels = new Map();
+    settingsGroups.forEach(([key,label,description])=>{const panel=document.createElement("section");panel.className="setup-settings-pane";panel.id="setup-pane-"+key;panel.setAttribute("role","tabpanel");panel.setAttribute("aria-labelledby","setup-tab-"+key);panel.innerHTML=`<header class="setup-settings-heading"><h2>${label}</h2><p>${description}</p></header>`;settingsPanels.set(key,panel);settingsRoot.append(panel);});
+    const moveSettingsCard=(selector,key)=>{const card=$(selector,c)?.closest(".card");if(card)settingsPanels.get(key).append(card);};
+    moveSettingsCard("#sForm","general");moveSettingsCard("#mentorPrev","general");
+    moveSettingsCard("#paySet2","payment");
+    moveSettingsCard("#smsSet","sms");moveSettingsCard("#smsCost","sms");
+    const loginCard=$(".grid2>.card",settingsRoot);if(loginCard)settingsPanels.get("security").append(loginCard);
+    moveSettingsCard("#clearSample","security");moveSettingsCard("#photoBackup","backup");
+    $$(".grid2",settingsRoot).forEach(grid=>{if(!grid.children.length)grid.remove();});
+    const showSettingsTab=key=>{if(!settingsPanels.has(key))key="general";setupSettingsTab=key;settingsPanels.forEach((panel,id)=>panel.hidden=id!==key);$$("[data-setup-tab]",settingsNav).forEach(button=>{const selected=button.dataset.setupTab===key;button.setAttribute("aria-selected",String(selected));button.tabIndex=selected?0:-1;});};
+    settingsNav.onclick=event=>{const button=event.target.closest("[data-setup-tab]");if(button)showSettingsTab(button.dataset.setupTab);};
+    settingsNav.onkeydown=event=>{const keys=settingsGroups.map(group=>group[0]);let index=keys.indexOf(setupSettingsTab);if(event.key==="ArrowRight")index=(index+1)%keys.length;else if(event.key==="ArrowLeft")index=(index+keys.length-1)%keys.length;else if(event.key==="Home")index=0;else if(event.key==="End")index=keys.length-1;else return;event.preventDefault();showSettingsTab(keys[index]);$(`[data-setup-tab="${keys[index]}"]`,settingsNav).focus();};
+    showSettingsTab(setupSettingsTab);
+
     $("#paySet2").onclick = () => paySettingsForm().catch((e) => toast(e.message, true));
     // SMS: অবস্থা দেখানো, সেটিংস, ব্যালেন্স, পরীক্ষার SMS
     const smsState = () => api("/api/admin/sms-config").then((g) => { const el = $("#smsState"); if (el) el.textContent = g.live ? `চালু · Sender ID: ${g.senderId}` : g.hasKey ? "বন্ধ (API key দেওয়া আছে)" : "বন্ধ — API key দেওয়া হয়নি"; return g; });
