@@ -2947,12 +2947,29 @@ ${list.map(receiptHtml).join("")}
         .receipt-signature{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:29mm;height:7mm;object-fit:contain}
       .pb{position:sticky;top:0;background:#0b3b36;color:#fff;text-align:center;padding:8px;z-index:2}.pb button{font:inherit;font-weight:700;padding:6px 18px;border:0;border-radius:999px;background:#f3c55d;cursor:pointer}
         thead{display:table-header-group}tr{break-inside:avoid}
+
+        .hd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8mm;align-items:center;padding:0 0 4mm;border-bottom:2px solid #164a40}
+        .brand{display:flex;gap:3mm;align-items:center;min-width:0}.brand>div{min-width:0}
+        .hd img{width:18mm;height:15mm;object-fit:contain;flex:none}
+        .hd .brand b{font-size:23px;line-height:1.3;margin:0 0 1mm;color:#123f35}
+        .hd small{display:block;font-size:11.5px;line-height:1.5;color:#263e37;font-weight:500}
+        .hd .tt{margin:0;min-width:46mm;text-align:right;padding-left:5mm;border-left:1px solid #d4dfda}
+        .hd .tt b{font-size:20px;line-height:1.35;margin-bottom:1mm;color:#123f35}
+        .hd .tt small{font-size:12px;font-weight:600}
+        .meta{display:grid;grid-template-columns:2.4fr 1.2fr 1fr 1.6fr .8fr;gap:0;margin:4mm 0 5mm;border:1px solid #cad7d1;border-radius:2mm;overflow:hidden;background:#f8faf9}
+        .meta>span{display:flex;flex-direction:column;justify-content:flex-start;gap:1mm;padding:2.5mm 3mm;min-width:0;border-right:1px solid #dce5e0}
+        .meta>span:last-child{border-right:0}.meta i{font-style:normal;font-size:11px;font-weight:600;color:#42594f;line-height:1.3}
+        .meta span b{font-size:13px;font-weight:700;line-height:1.5;color:#132d24;overflow-wrap:anywhere}
+        table{table-layout:fixed}th,td{padding:2mm 1.8mm;line-height:1.4;border-color:#cbd6d1;font-size:11.5px}
+        thead th{font-size:11.5px;color:#173e32}tbody td{text-align:center}tbody td:nth-child(2),tbody td:nth-child(3){text-align:left}
+        td small{font-size:10.5px;color:#3b5147;line-height:1.4;margin-top:.6mm}tfoot td{font-size:12px;color:#123f35}
+        @media print{.meta{background:#fff}.hd small,.meta i,td small{color:#222}}
         @media print{body{background:#fff}.pb{display:none}.pg{width:auto;margin:0;padding:0;box-shadow:none}}</style></head><body>
         <div class="pb"><b style="margin-right:10px">পেমেন্ট শিট — ${bn(rows.length)} জন</b><button onclick="print()">প্রিন্ট / PDF</button> <button onclick="window.close()" style="background:rgba(255,255,255,.18);color:#fff">✕ বন্ধ করুন</button></div>
         <div class="pg">
-          <div class="hd"><img src="${location.origin}/images/logo-receipt.png" alt=""><div><b>${esc(org)}</b><small>${esc(st.address || "")}${st.phone ? " · " + esc(st.phone) : ""}</small></div><div class="tt"><b>ব্যাচ পেমেন্ট শিট</b><small>${esc(U.month($("#bpM").value))}-এর ফি</small></div></div>
-          <div class="meta"><span>সেশন · ব্যাচ: <b>${esc(bName)}</b></span><span>কোন মাসের ফি: <b>${esc(U.month($("#bpM").value))}</b></span><span>মাধ্যম: <b>${esc($("#bpMt").value)}</b></span><span>তারিখ: <b>${U.date($("#bpD").value)}</b></span><span>শিক্ষার্থী: <b>${bn(rows.length)} জন</b></span></div>
-          <table><thead><tr><th rowspan="2" class="c">নং</th><th rowspan="2">শিক্ষার্থী</th><th rowspan="2">মডিউল</th><th rowspan="2" class="c">মাসিক ফি</th><th colspan="3" class="c">বকেয়া (শেষ ৩ মাস)</th><th rowspan="2" class="n">মোট বকেয়া</th><th rowspan="2" class="n">Pay</th><th rowspan="2" class="n">Due</th></tr>
+          <div class="hd"><div class="brand"><img src="${location.origin}/images/logo-receipt.png" alt=""><div><b>${esc(org)}</b><small>${esc(st.address || "")}${st.phone ? " · " + esc(st.phone) : ""}</small></div></div><div class="tt"><b>ব্যাচ পেমেন্ট শিট</b><small>${esc(U.month($("#bpM").value))}-এর ফি</small></div></div>
+          <div class="meta"><span><i>সেশন ও ব্যাচ</i><b>${esc(bName)}</b></span><span><i>যে মাসের ফি</i><b>${esc(U.month($("#bpM").value))}</b></span><span><i>পেমেন্টের মাধ্যম</i><b>${esc($("#bpMt").value)}</b></span><span><i>তারিখ</i><b>${U.date($("#bpD").value)}</b></span><span><i>শিক্ষার্থী</i><b>${bn(rows.length)} জন</b></span></div>
+          <table><colgroup><col style="width:4%"><col style="width:18%"><col style="width:15%"><col style="width:8%"><col span="3" style="width:8%"><col style="width:11%"><col style="width:10%"><col style="width:10%"></colgroup><thead><tr><th rowspan="2" class="c">নং</th><th rowspan="2">শিক্ষার্থী</th><th rowspan="2">মডিউল</th><th rowspan="2" class="c">মাসিক ফি</th><th colspan="3" class="c">বকেয়া (শেষ ৩ মাস)</th><th rowspan="2" class="n">মোট বকেয়া</th><th rowspan="2" class="n">Pay</th><th rowspan="2" class="n">Due</th></tr>
             <tr>${months.map((mk, i) => `<th class="c m${i}">${U.month(mk)}</th>`).join("")}</tr></thead>
             <tbody>${rows.map((r, k) => `<tr><td class="c">${bn(k + 1)}</td><td><b>${esc(r.s.name)}</b><small>${esc(r.s.id)}${bpBatch === "*" ? " · " + esc(batchName(r.s.batchId)) : ""}</small></td><td>${esc(r.it ? r.it.course : "সাধারণ")}</td>
               <td class="c">${r.it && r.it.monthly ? feeCell(r.it) : "—"}</td>${r.md.map((v, i) => `<td class="c m${i} ${v > 0 ? "due" : v === 0 ? "ok" : ""}">${m(v)}</td>`).join("")}
