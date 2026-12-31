@@ -2855,6 +2855,7 @@ ${list.map(receiptHtml).join("")}
         <label>তারিখ<input type="date" id="bpD" value="${U.today()}"></label>
         <div class="bp-actions"><button type="button" class="btn line bp-pdf" id="bpPdf" title="এই ব্যাচের পুরো পেমেন্ট শিট — প্রিন্ট বা PDF">পেমেন্ট শিট (PDF)</button>
         <button type="button" class="btn line bp-pdf" id="bpCard" title="প্রত্যেকের বেতন কার্ড — A4-এ ৩টি করে, কেটে রসিদের মতো দেওয়ার জন্য">বেতন কার্ড (PDF)</button>
+        <button type="button" class="btn line bp-pdf" id="bpCardPrint" title="কালো লেখা ও সাদা পটভূমিতে প্রিন্টের উপযোগী বেতন কার্ড">বেতন কার্ড প্রিন্ট</button>
         <button type="button" class="btn gold bp-pdf" id="bpDues">ব্যাচের বকেয়া দেখুন</button>
         <button type="button" class="btn line bp-pdf" id="bpRemind" title="বকেয়া আছে যাদের — WhatsApp বা Bulk SMS (Excel)">বকেয়ার তাগাদা</button></div>
       </div>
@@ -2963,7 +2964,7 @@ ${list.map(receiptHtml).join("")}
       w.document.close();
     };
     // বেতন কার্ড: প্রত্যেক শিক্ষার্থীর আলাদা কার্ড — মাসওয়ারি ফি / জমা / বকেয়া আর সাম্প্রতিক পেমেন্ট; A4-এ ৩টি করে, মাঝে কাটার দাগ
-    $("#bpCard").onclick = () => {
+    const printSalaryCards = (monochrome = false) => {
       const st = DB.settings, org = st.nameBn || "শাহিন'স আইসিটি কেয়ার", mo = $("#bpM").value || thisMonth();
       const trs = [...$$("#bpRows tr[data-sid]")];
       if (!trs.length) return toast("এই ব্যাচে কোনো শিক্ষার্থী নেই", true);
@@ -3027,7 +3028,7 @@ ${list.map(receiptHtml).join("")}
         .tt{margin-left:auto;text-align:center}.tt b{display:block;font:700 15px/1.1 'Hind Siliguri',sans-serif;color:#fff;background:#0b3b36;padding:1mm 3mm;border-radius:1.2mm}.tt small{display:block;margin-top:1mm;color:#0f766e;font:700 12px/1.1 'Hind Siliguri',sans-serif;letter-spacing:.3px} /* মাস-বছর (যেমন November-26) বেতন কার্ডের নিচে, মাঝ বরাবর, গাঢ় সবুজ */
         .card-totals{display:flex;flex:none;border:1px solid #bccbc7;border-radius:1.2mm;margin:0;overflow:hidden}.card-totals>div{flex:1;padding:.8mm 2mm;border-right:1px solid #bccbc7}.card-totals>div:last-child{border-right:0}.card-totals i{display:block;font-style:normal;font-size:10px}.card-totals b{display:block;font-size:11px;color:#000}
         .mg .pv{background:#f3f5f4}.mg .tt2{background:#eef2f0;font-weight:700}.mg .tt2.one{font-size:15px;color:#b4233c;text-align:center;vertical-align:middle}.mg .tt2.one.paid{color:#15803d}
-        .info{flex:none;display:grid;grid-template-columns:50mm repeat(6,auto);gap:0;border:1px solid #cfd8d4;border-radius:1.2mm;overflow:hidden} /* নামের ঘর ৫০ মিমি (এর বেশি লম্বা নাম ছোট হয়ে এক লাইনে), বাকি জায়গা ডানের ঘরগুলোয় ভাগ হয় */
+        .info{flex:none;display:grid;grid-template-columns:2.35fr .85fr 1.35fr .75fr 2fr 1.35fr 1fr;gap:0;border:1px solid #cfd8d4;border-radius:1.2mm;overflow:hidden} /* নামের ঘর ৫০ মিমি (এর বেশি লম্বা নাম ছোট হয়ে এক লাইনে), বাকি জায়গা ডানের ঘরগুলোয় ভাগ হয় */
         .info span{padding:1.2mm 1.5mm;border-right:1px solid #e3e9e6;white-space:nowrap;min-width:0}.info .nm,.info .cl{display:block;overflow:hidden;text-overflow:ellipsis}.info .cl{max-width:34mm}.info span:last-child{border-right:0}.info i{display:block;font-style:normal;color:#000;font-weight:700;font-size:8.5px}.info b{font-size:11px}
         .body{display:flex;flex-direction:column;gap:1.6mm;flex:0 0 auto;min-height:0}
         .nt{display:grid;grid-template-columns:.85fr 1.35fr;flex:none;border:1px solid #cfd8d4;border-radius:1.2mm;overflow:hidden}
@@ -3042,13 +3043,29 @@ ${list.map(receiptHtml).join("")}
         .sg{position:relative;width:38mm;text-align:center;font-size:9.5px;font-weight:600}.card-signature{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:20mm;height:5mm;object-fit:contain}.sg::before{content:"";display:block;width:32mm;margin:0 auto .8mm;border-top:.6px solid #1d2b28}
         .receipt-signature{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:29mm;height:7mm;object-fit:contain}
       .pb{position:sticky;top:0;background:#0b3b36;color:#fff;text-align:center;padding:8px;z-index:2}.pb button{font:inherit;font-weight:700;padding:6px 18px;border:0;border-radius:999px;background:#f3c55d;cursor:pointer}
-        @media print{body{background:#fff}.pb{display:none}.pg{margin:0 auto;box-shadow:none;break-after:page}.pg:last-child{break-after:auto}}</style></head><body>
+
+        /* Consistent, high-contrast typography for physical printouts. */
+        .info span{white-space:normal;padding:1.2mm 1.5mm;overflow-wrap:anywhere}
+        .info i,.card-totals i,.nt i{font-size:10px;line-height:1.3;font-weight:700;color:#000}
+        .info b,.info .nm,.info .cl{display:block;font-size:11px!important;line-height:1.35;font-weight:700;color:#000;max-width:none;overflow:visible;text-overflow:clip}
+        .card-totals b{font-size:11px;font-weight:700;line-height:1.35;color:#000}
+        .org small,.pw,.sg{color:#000;font-weight:500}.pw em{color:#000;font-weight:700}
+        .pw{column-gap:3mm;row-gap:0}.pw em,.pw span{border-bottom:1px solid #d0d5d3;padding:.45mm 0}
+        .nt-m b{color:#000;font-weight:700}.mg th,.mg td{font-weight:600}.mg th{font-weight:700}
+        .mono,.mono .cd{background:#fff;color:#000}.mono .cd *{color:#000!important;text-shadow:none!important}
+        .mono .cd,.mono .hd{border-color:#000}.mono .cd *{background:none!important;box-shadow:none!important}
+        .mono .tt b{border:1px solid #000;background:#fff!important;color:#000!important}
+        .mono .cd img{filter:grayscale(1) contrast(1.3)}.mono .cd th,.mono .cd td,.mono .info,.mono .info span,.mono .card-totals,.mono .card-totals>div,.mono .nt,.mono .nt-m,.mono .pw em,.mono .pw span{border-color:#a3a3a3}
+        .mono .sg::before{border-color:#000}.mono .cd+.cd::before{color:#555;border-color:#999}
+        @media print{body{background:#fff}.pb{display:none}.pg{margin:0 auto;box-shadow:none;break-after:page}.pg:last-child{break-after:auto}}</style></head><body class="${monochrome?"mono":"color"}">
         <div class="pb"><b style="margin-right:10px">বেতন কার্ড — ${bn(cards.length)} জন · ${bn(pages.length)} পাতা (প্রতি পাতায় ৩টি)</b><button onclick="print()">প্রিন্ট / PDF</button> <button onclick="window.close()" style="background:rgba(255,255,255,.18);color:#fff">✕ বন্ধ করুন</button></div>
         ${pages.map((pg) => `<div class="pg">${pg.join("")}</div>`).join("")}
-        <script>/* খুব লম্বা নাম হলে দুই লাইনে না গিয়ে লেখা একটু ছোট হয় */function fit(){document.querySelectorAll(".nm").forEach(function(b){b.style.fontSize="";for(var z=11;z>8&&b.scrollWidth>b.clientWidth;)b.style.fontSize=(z-=.25)+"px"})}fit();if(document.fonts)document.fonts.ready.then(fit)</script>
+
         </body></html>`);
       w.document.close();
     };
+    $("#bpCard").onclick = () => printSalaryCards(false);
+    $("#bpCardPrint").onclick = () => printSalaryCards(true);
     // বকেয়ার তাগাদা: যাদের বকেয়া আছে — বার্তা ঠিক করে একজন একজন করে WhatsApp, অথবা Bulk SMS-এর Excel
     $("#bpRemind").onclick = () => {
       const org = DB.settings.nameBn || "শাহিন'স আইসিটি কেয়ার"; // রসিদের মতো বাংলা নাম

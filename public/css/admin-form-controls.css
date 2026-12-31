@@ -275,3 +275,5 @@ body.dash-dark #content .sec-tabs:has(a[href="#settings"]) .sec-b.on{background:
 #content .bp-hint{text-align:justify;line-height:1.8}
 @media(max-width:900px){#content .toolbar.bp-bar{grid-template-columns:repeat(2,minmax(0,1fr))}#content .bp-bar>label:nth-child(2){grid-column:auto}#content .bp-bar>label:nth-child(5){grid-column:1/-1}#content .bp-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:400px){#content .toolbar.bp-bar{padding:12px;gap:10px}#content .bp-actions .bp-pdf{font-size:12px;min-height:46px;height:auto}}
+
+#content .bp-actions{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:900px){#content .bp-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
