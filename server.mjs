@@ -1244,7 +1244,7 @@ function receiptHtml(p) {
   const s = receiptStudent(p.studentId) || { name: p.studentId };
   const enr = db.enrollments.find((e) => e.id === p.enrollmentId);
   const c = enr && (enr.kind === "previous_due" ? { name: "পূর্বের বকেয়া", feeType: "once" } : db.courses.find((course) => course.id === enr.courseId));
-  const st = db.settings, org = st.nameBn || "শাহিন'স আইসিটি কেয়ার", logo = "/images/logo-receipt.png";
+  const st = db.settings, org = st.nameBn || "শাহিন'স আইসিটি কেয়ার", logo = "/images/logo-print-hq.png?v=print-hq-151";
   const cov = feeCoverage(p, s);
   const kind = !c ? (cov ? "মাসিক ফি" : "সাধারণ ফি") : c.feeType === "monthly" ? (cov ? "মাসিক ফি" : `মাসিক ফি${p.month ? " — " + receiptMonth(p.month) : ""}`) : c.feeType === "chapter" ? "অধ্যায়ভিত্তিক ফি" : "কোর্স ফি";
   const mod = c ? c.name + (enr.chapters && enr.chapters.length ? " — " + (c.chapters || []).filter((chapter) => enr.chapters.includes(chapter.id)).map((chapter) => chapter.name).join(", ") : "") : "";
@@ -1252,7 +1252,7 @@ function receiptHtml(p) {
   const code = paymentCode(p);
   const cell = (k, v, sub) => `<div class="c"><small>${k}</small><b>${v}</b>${sub ? `<i>${sub}</i>` : ""}</div>`;
   return `<section class="r"><img class="wm" src="${logo}" alt="">
-      <div class="hd"><div class="mr">Money<br>Receipt</div><div class="org"><b>${receiptEscape(org)}</b><small>${receiptEscape(st.address || "মাস্টার কলোনি, মাদারীপুর")}</small><small>${receiptEscape(st.phone || "")}</small></div><img class="lg" src="/images/logo-receipt.png" alt=""></div>
+      <div class="hd"><div class="mr">Money<br>Receipt</div><div class="org"><b>${receiptEscape(org)}</b><small>${receiptEscape(st.address || "মাস্টার কলোনি, মাদারীপুর")}</small><small>${receiptEscape(st.phone || "")}</small></div><img class="lg" src="/images/logo-print-hq.png?v=print-hq-151" alt=""></div>
       <div class="bar">লেনদেনের তথ্য<span><small>রশিদ নম্বর</small>${receiptEscape(code)}</span></div>
       <div class="g">
         ${cell("শিক্ষার্থীর নাম", receiptEscape(s.name))}${cell("তারিখ", receiptDate(p.date))}

@@ -486,7 +486,7 @@ ${filt ? `<p style="margin:0 0 10px;font-weight:600;color:#33433f">${esc(filt)}<
     const s = studentById(p.studentId) || { name: p.studentId };
     const enr = DB.enrollments.find((e) => e.id === p.enrollmentId);
     const c = enr && courseById(enr.courseId);
-    const st = DB.settings, org = st.nameBn || "শাহিন'স আইসিটি কেয়ার", logo = location.origin + "/images/logo-print-hq.png";
+    const st = DB.settings, org = st.nameBn || "শাহিন'স আইসিটি কেয়ার", logo = location.origin + "/images/logo-print-hq.png?v=print-hq-151";
     const cov = feeCoverage(p);
     const kind = !c ? (cov ? "মাসিক ফি" : "সাধারণ ফি") : c.feeType === "monthly" ? (cov ? "মাসিক ফি" : `মাসিক ফি${p.month ? " — " + U.month(p.month) : ""}`) : c.feeType === "chapter" ? "অধ্যায়ভিত্তিক ফি" : "কোর্স ফি";
     const mod = c ? c.name + (enr.chapters && enr.chapters.length ? " — " + chapterNames(c, enr.chapters).join(", ") : "") : "";
@@ -494,7 +494,7 @@ ${filt ? `<p style="margin:0 0 10px;font-weight:600;color:#33433f">${esc(filt)}<
     const code = receiptCode(p);
     const cell = (k, v, sub) => `<div class="c"><small>${k}</small><b>${v}</b>${sub ? `<i>${sub}</i>` : ""}</div>`;
     return `<section class="r"><img class="wm" src="${logo}" alt="">
-        <div class="hd"><div class="mr">Money<br>Receipt</div><div class="org"><b>${esc(org)}</b><small>${esc(st.address || "মাস্টার কলোনি, মাদারীপুর")}</small><small>${esc(st.phone || "")}</small></div><img class="lg" src="${location.origin}/images/logo-print-hq.png" alt=""></div>
+        <div class="hd"><div class="mr">Money<br>Receipt</div><div class="org"><b>${esc(org)}</b><small>${esc(st.address || "মাস্টার কলোনি, মাদারীপুর")}</small><small>${esc(st.phone || "")}</small></div><img class="lg" src="${location.origin}/images/logo-print-hq.png?v=print-hq-151" alt=""></div>
         <div class="bar">লেনদেনের তথ্য<span><small>রশিদ নম্বর</small>${esc(code)}</span></div>
         <div class="g">
           ${cell("শিক্ষার্থীর নাম", esc(s.name))}${cell("তারিখ", U.date(p.date))}
@@ -509,7 +509,7 @@ ${filt ? `<p style="margin:0 0 10px;font-weight:600;color:#33433f">${esc(filt)}<
   function printReceipts(list) {
     list = list.filter(Boolean);
     if (!list.length) return;
-    const st = DB.settings, logo = location.origin + "/images/logo-print-hq.png";
+    const st = DB.settings, logo = location.origin + "/images/logo-print-hq.png?v=print-hq-151";
     const w = window.open("", "_blank");
     if (!w) return toast("পপ-আপ বন্ধ আছে — ব্রাউজারে পপ-আপের অনুমতি দিন", true);
     w.document.write(`<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>${list.length === 1 ? "Money Receipt " + esc(receiptCode(list[0])) : "Money Receipts (" + list.length + ")"}</title>
@@ -2967,7 +2967,7 @@ ${list.map(receiptHtml).join("")}
         @media print{body{background:#fff}.pb{display:none}.pg{width:auto;margin:0;padding:0;box-shadow:none}}</style></head><body>
         <div class="pb"><b style="margin-right:10px">পেমেন্ট শিট — ${bn(rows.length)} জন</b><button onclick="print()">প্রিন্ট / PDF</button> <button onclick="window.close()" style="background:rgba(255,255,255,.18);color:#fff">✕ বন্ধ করুন</button></div>
         <div class="pg">
-          <div class="hd"><div class="brand"><img src="${location.origin}/images/logo-print-hq.png" alt=""><div><b>${esc(org)}</b><small>${esc(st.address || "")}${st.phone ? " · " + esc(st.phone) : ""}</small></div></div><div class="tt"><b>ব্যাচ পেমেন্ট শিট</b><small>${esc(U.month($("#bpM").value))}-এর ফি</small></div></div>
+          <div class="hd"><div class="brand"><img src="${location.origin}/images/logo-print-hq.png?v=print-hq-151" alt=""><div><b>${esc(org)}</b><small>${esc(st.address || "")}${st.phone ? " · " + esc(st.phone) : ""}</small></div></div><div class="tt"><b>ব্যাচ পেমেন্ট শিট</b><small>${esc(U.month($("#bpM").value))}-এর ফি</small></div></div>
           <div class="meta"><span><i>সেশন ও ব্যাচ</i><b>${esc(bName)}</b></span><span><i>যে মাসের ফি</i><b>${esc(U.month($("#bpM").value))}</b></span><span><i>পেমেন্টের মাধ্যম</i><b>${esc($("#bpMt").value)}</b></span><span><i>তারিখ</i><b>${U.date($("#bpD").value)}</b></span><span><i>শিক্ষার্থী</i><b>${bn(rows.length)} জন</b></span></div>
           <table><colgroup><col style="width:4%"><col style="width:18%"><col style="width:15%"><col style="width:8%"><col span="3" style="width:8%"><col style="width:11%"><col style="width:10%"><col style="width:10%"></colgroup><thead><tr><th rowspan="2" class="c">নং</th><th rowspan="2">শিক্ষার্থী</th><th rowspan="2">মডিউল</th><th rowspan="2" class="c">মাসিক ফি</th><th colspan="3" class="c">বকেয়া (শেষ ৩ মাস)</th><th rowspan="2" class="n">মোট বকেয়া</th><th rowspan="2" class="n">Pay</th><th rowspan="2" class="n">Due</th></tr>
             <tr>${months.map((mk, i) => `<th class="c m${i}">${U.month(mk)}</th>`).join("")}</tr></thead>
@@ -3020,7 +3020,7 @@ ${list.map(receiptHtml).join("")}
           <tr><td>জমা</td><td class="pv">${prev.length ? money(P.paid) : "—"}</td>${months.map((mk) => `<td>${mk in dues ? money(feeOf(mk) - dues[mk]) : "—"}</td>`).join("")}</tr>
           <tr><td>অবস্থা</td><td class="pv ${prev.length ? (P.due > 0 ? "due" : "ok") : ""}">${stat(P.due, prev.length)}</td>${months.map((mk) => `<td class="${!(mk in dues) ? "" : dues[mk] > 0 ? "due" : "ok"}">${stat(dues[mk], mk in dues)}</td>`).join("")}</tr></table>` : "";
         return `<section class="cd">
-          <div class="hd"><img src="${location.origin}/images/logo-print-hq.png" alt=""><div class="org"><b>${esc(org)}</b><small>${esc(st.address || "")}${st.phone ? " · " + esc(st.phone) : ""}</small></div>
+          <div class="hd"><img src="${location.origin}/images/logo-print-hq.png?v=print-hq-151" alt=""><div class="org"><b>${esc(org)}</b><small>${esc(st.address || "")}${st.phone ? " · " + esc(st.phone) : ""}</small></div>
             <div class="tt"><b>বেতন কার্ড</b><small>${esc(new Date(mo + "-01T00:00:00").toLocaleString("en-US", { month: "long" }) + "-" + mo.slice(2, 4))}</small></div></div>
           <div class="info"><span><i>নাম</i><b class="nm">${esc(s.name)}</b></span><span><i>আইডি</i><b>${esc(s.id)}</b></span><span><i>ভর্তির তারিখ</i><b>${s.admissionDate ? U.date(s.admissionDate) : "—"}</b></span><span><i>সেশন</i><b>${esc(s.session || "—")}</b></span><span><i>ব্যাচ</i><b class="card-one-line">${(() => { const bt = DB.batches.find((x) => x.id === s.batchId); return esc(bt ? [bt.days, bt.time ? bt.time.replace(/s*টা$/, "") + " টা" : ""].filter(Boolean).join(": ") || bt.name : "—"); })()}</b></span>
             <span><i>মডিউল</i><b class="cl card-one-line">${esc(it ? it.course : "সাধারণ")}</b></span><span><i>${monthly ? "মাসিক ফি" : "কোর্স ফি"}</i><b>${it ? (monthly ? feeCell(it) : money(it.net)) : "—"}</b></span></div>
@@ -3091,7 +3091,7 @@ ${list.map(receiptHtml).join("")}
 
         <script>
         function fitSalaryCardLines(){document.querySelectorAll('.card-one-line').forEach(function(el){el.style.removeProperty('font-size');var size=parseFloat(getComputedStyle(el).fontSize)||12;while(el.scrollWidth>el.clientWidth+1&&size>6){size-=.2;el.style.setProperty('font-size',size+'px','important')}})}
-        function printSalaryCardDocument(){Promise.resolve(document.fonts?document.fonts.ready:null).then(function(){fitSalaryCardLines();requestAnimationFrame(function(){window.print()})})}
+        function printSalaryCardDocument(){Promise.all([document.fonts?document.fonts.ready:null].concat(Array.from(document.images).map(function(img){return img.decode?img.decode().catch(function(){}):img.complete?Promise.resolve():new Promise(function(resolve){img.onload=img.onerror=resolve})}))).then(function(){fitSalaryCardLines();requestAnimationFrame(function(){window.print()})})}
         Promise.resolve(document.fonts?document.fonts.ready:null).then(fitSalaryCardLines);window.addEventListener('resize',fitSalaryCardLines);window.addEventListener('beforeprint',fitSalaryCardLines);
         </script>
         </body></html>`);

@@ -371,7 +371,7 @@ window.U = {
   },
   docHead(title, st = {}, sub = "") {
     const [a, b] = U.docKind(title), O = location.origin;
-    return `<header class="dh">${U.docMark(a === "Student" ? "Student’s" : a, b)}<div class="dh-o"><strong>${U.esc(st.nameBn || "শাহিন'স আইসিটি কেয়ার")}</strong><small>${U.esc(st.address || "মাস্টার কলোনি, মাদারীপুর")}</small><small>${U.esc(st.phone || "")}</small></div><img class="dh-l" src="${O}/images/logo-receipt.png" alt=""></header>${sub ? `<p class="dh-s">${sub}</p>` : ""}`;
+    return `<header class="dh">${U.docMark(a === "Student" ? "Student’s" : a, b)}<div class="dh-o"><strong>${U.esc(st.nameBn || "শাহিন'স আইসিটি কেয়ার")}</strong><small>${U.esc(st.address || "মাস্টার কলোনি, মাদারীপুর")}</small><small>${U.esc(st.phone || "")}</small></div><img class="dh-l" src="${O}/images/logo-print-hq.png?v=print-hq-151" alt=""></header>${sub ? `<p class="dh-s">${sub}</p>` : ""}`;
   },
   docFoot: (st = {}) => `<div class="dft">${U.esc(st.nameBn || "শাহিন'স আইসিটি কেয়ার")} · ${U.esc(st.phone || "")} · প্রিন্টের তারিখ: ${U.esc(U.date(U.today()))}</div>`,
   printDocument(title, html, settings) {
@@ -474,7 +474,7 @@ window.U = {
   talentAdmit(regs, hunt, site = {}) {
     const w = window.open("", "_blank");
     if (!w) { (U.toast || alert)("পপ-আপ বন্ধ আছে — ব্রাউজারে পপ-আপের অনুমতি দিন", true); return; }
-    const e = U.esc, bn = U.bn, logo = location.origin + "/images/logo-receipt.png";
+    const e = U.esc, bn = U.bn, logo = location.origin + "/images/logo-print-hq.png?v=print-hq-151";
     const subj = (hunt.subjects || []).map((s) => `${e(s.name)} (${bn(s.full)})`).join(" · ");
     const card = (r) => `<section class="ac"><header><img src="${logo}" alt=""><div><b>${e(site.name || "Shahin's ICT Care")}</b><small>${e([site.address, site.phone].filter(Boolean).join(" · "))}</small></div><span>প্রবেশপত্র</span></header>
       <h1>🏆 ${e(hunt.title)}</h1>
@@ -592,7 +592,7 @@ window.U = {
     const item = (key,label,wide=false) => { const v=val[key]; return `<div class="af-field${wide?' af-wide':''}"><small>${label}</small><div>${Array.isArray(v)?v.map(x=>e(String(x))).join('<br>'):e(String(v??'')) || '<span class="af-blank">—</span>'}</div></div>`; };
     const section = (title,fields) => `<section class="af-section"><h3>${title}</h3><div class="af-grid">${fields.map(args=>item(...args)).join('')}</div></section>`;
     const settings=ctx.settings||{};
-    const header = (page) => `<header class="af-header"><img src="${location.origin}/images/logo-receipt.png" alt=""><div><h1>${e(settings.nameBn || "শাহিন’স আইসিটি কেয়ার")}</h1><p>${e(settings.address || 'মাস্টার কলোনি, মাদারীপুর')} · ${e(settings.phone || '01749-105902')}</p><strong>ADMISSION FORM <span>ভর্তি ফর্ম</span></strong></div><aside><small>ক্রমিক নম্বর</small><b>${e(String(ctx.serial || '—'))}</b><small>পৃষ্ঠা ${page} / ২</small></aside></header>`;
+    const header = (page) => `<header class="af-header"><img src="${location.origin}/images/logo-print-hq.png?v=print-hq-151" alt=""><div><h1>${e(settings.nameBn || "শাহিন’স আইসিটি কেয়ার")}</h1><p>${e(settings.address || 'মাস্টার কলোনি, মাদারীপুর')} · ${e(settings.phone || '01749-105902')}</p><strong>ADMISSION FORM <span>ভর্তি ফর্ম</span></strong></div><aside><small>ক্রমিক নম্বর</small><b>${e(String(ctx.serial || '—'))}</b><small>পৃষ্ঠা ${page} / ২</small></aside></header>`;
     const footer = '<footer class="af-footer">Shahin’s ICT Care <span>শিক্ষার্থীর তথ্য ও ভর্তি বিবরণ</span></footer>';
     return `<style>
     .afx.af-paper{height:297mm;padding:12mm 14mm 11mm;background:#fff;color:#173c36;display:flex;flex-direction:column;font-family:'Hind Siliguri','Nirmala UI',sans-serif;border-top:3mm solid #12654f}
