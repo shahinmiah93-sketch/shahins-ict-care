@@ -3466,7 +3466,7 @@ async function api(req, res, url) {
       classMoments: liveGallery(true).sort((a, b) => (b.date || "").localeCompare(a.date || "")),
       examRoutines: db.examRoutines.filter((r) => routineForStudent(r, s)).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).map(({ id, title, type, pdf, createdAt }) => ({ id, title, type, pdf, createdAt })),
       payments: db.payments.filter((x) => x.studentId === s.id).sort((a, b) => b.date.localeCompare(a.date)),
-      fees, books: studentBookAccount(s.id), notices: panelNotices(s), panelGreetingSchedule:{start:NEW_YEAR_START,end:NEW_YEAR_END,now:Date.now()},
+      fees, books: studentBookAccount(s.id), notices: panelNotices(s), panelGreetingSchedule:panelGreetingSchedule(),
       quizzes: quizzesFor(s),
       // নিজের ব্যাচের বাড়ির কাজ / পড়া (পুরো সেশনের জন্য দেওয়া হলেও) আর নিজের অবস্থা
       homework: db.homework.filter((h) => !(h.disabledBatches || []).includes(s.batchId) && h.session === s.session && (!(h.batchIds || []).length || h.batchIds.includes(s.batchId)))
@@ -4956,10 +4956,25 @@ function newYearPanelNotice(student,now=Date.now()){
  'প্রিয় '+name+',\n\nনতুন বছর তোমার জীবনে বয়ে আনুক সাফল্য, সমৃদ্ধি ও নতুন সম্ভাবনা। মহান সৃষ্টিকর্তা তোমাকে সুস্থ রাখুন, জ্ঞান ও প্রজ্ঞায় সমৃদ্ধ করুন এবং তোমার স্বপ্ন পূরণের পথ সুগম করুন।\n\nএকজন মেধাবী, নৈতিক ও মানবিক মানুষ হিসেবে নিজেকে প্রতিষ্ঠিত করো এই প্রত্যাশা রইল।\n\nতোমার উজ্জ্বল ভবিষ্যতের জন্য আন্তরিক শুভকামনা ও ভালোবাসা।\n\n**শুভ নববর্ষ ২০২৭।**';
  return {id:'new-year-2027-'+student.id,birthday:true,newYear:true,combined,title:combined?'শুভ জন্মদিন ও শুভ নববর্ষ ২০২৭! 🎂❤️':'শুভ নববর্ষ ২০২৭! 🎉',body,date:'2027-01-01',until:'2027-01-01',public:false,studentIds:[student.id],important:true};
 }
+const PANEL_OCCASIONS=[
+ {day:'02-14',title:'বিশ্ব ভালোবাসা দিবসের আন্তরিক শুভেচ্ছা। ❤️',icon:'❤️',body:'ভালোবাসা দিবসে তোমার প্রতি রইল আন্তরিক স্নেহ ও শুভকামনা। ভালোবাসা, সম্মান ও মানবিকতায় সমৃদ্ধ হোক তোমার জীবন। মহান সৃষ্টিকর্তা তোমাকে সুস্থ রাখুন এবং তোমার সকল সুন্দর স্বপ্ন পূরণ করুন।\n\n**বিশ্ব ভালোবাসা দিবসের আন্তরিক শুভেচ্ছা।** ❤️'},
+ {day:'02-21',title:'শহীদ দিবস ও আন্তর্জাতিক মাতৃভাষা দিবস',icon:'শ্রদ্ধা',body:'মহান শহীদ দিবস ও আন্তর্জাতিক মাতৃভাষা দিবসে সকল ভাষাশহীদের প্রতি জানাই বিনম্র শ্রদ্ধা। মাতৃভাষার প্রতি ভালোবাসা, দেশপ্রেম ও মানবিক মূল্যবোধে সমৃদ্ধ হোক তোমার জীবন।\n\nএকুশের চেতনায় তোমার জ্ঞান, মনন ও ব্যক্তিত্ব বিকশিত হোক এই প্রত্যাশা রইল।\n\n**মহান একুশে ফেব্রুয়ারিতে রইল আন্তরিক শুভকামনা।**'}
+];
+function occasionPanelNotice(student,now=Date.now()){
+ const date=new Date(now+6*3600000).toISOString().slice(0,10),rule=PANEL_OCCASIONS.find(r=>r.day===date.slice(5));
+ if(!rule||now<Date.parse(date+'T00:01:00+06:00'))return null;
+ return {id:'occasion-'+date+'-'+student.id,occasion:true,title:rule.title,icon:rule.icon,body:'প্রিয় '+nameBn(student)+',\n\n'+rule.body,date,until:date,public:false,studentIds:[student.id],important:true};
+}
+function panelGreetingSchedule(now=Date.now()){
+ const year=new Date(now+6*3600000).getUTCFullYear(),boundaries=[NEW_YEAR_START,NEW_YEAR_END];
+ for(const y of [year,year+1])for(const rule of PANEL_OCCASIONS){const date=y+'-'+rule.day;boundaries.push(Date.parse(date+'T00:01:00+06:00'),Date.parse(date+'T00:00:00+06:00')+86400000);}
+ return {now,boundaries:boundaries.filter(time=>time>now).sort((a,b)=>a-b)};
+}
 function panelNotices(student,now=Date.now()){
  const greeting=newYearPanelNotice(student,now);
  const notices=activeNotices(false).filter(n=>n.studentIds?n.studentIds.includes(student.id):(!(n.batchIds||[]).length&&!(n.sessions||[]).length)||(n.batchIds||[]).includes(student.batchId)||(n.sessions||[]).includes(student.session));
- return greeting?[greeting,...notices.filter(n=>!n.birthday)]:notices;
+ const occasion=occasionPanelNotice(student,now);
+ return [...(occasion?[occasion]:[]),...(greeting?[greeting,...notices.filter(n=>!n.birthday)]:notices)];
 }
 // ---------- জন্মদিনের শুভেচ্ছা ----------
 // প্রতিদিন রাত ১২:০১-এ, জন্মদিন আজ এমন সক্রিয় ও নিষ্ক্রিয় শিক্ষার্থীকে: নিজের নোটিশে আর SMS-এ — বছরে একবারই (সার্ভার দেরিতে চালু হলেও সেদিনই যায়)

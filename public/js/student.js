@@ -4,7 +4,7 @@
   let D = null, greetingTimer;
   function schedulePanelGreeting(){
     clearTimeout(greetingTimer);const schedule=D?.panelGreetingSchedule;if(!schedule)return;
-    const next=[schedule.start,schedule.end].find(time=>time>schedule.now);
+    const next=(schedule.boundaries||[schedule.start,schedule.end]).find(time=>time>schedule.now);
     if(next)greetingTimer=setTimeout(refreshPanelGreeting,Math.min(2147483647,Math.max(100,next-schedule.now+100)));
   }
   async function refreshPanelGreeting(){if(!D||document.hidden)return;try{const fresh=await api('/api/student/me'+Q);D.notices=fresh.notices;D.panelGreetingSchedule=fresh.panelGreetingSchedule;const tab=$('#tabBody')?.dataset.tab;if(tab==='home'||tab==='notices')show(tab);schedulePanelGreeting();}catch{greetingTimer=setTimeout(refreshPanelGreeting,30000);}}
@@ -333,13 +333,14 @@ ${inner}
   }
   // জন্মদিনের দিন: রঙিন ব্যানার (বেলুন + কেক) — সার্ভার জন্মদিনের নোটিশে birthday চিহ্ন দেয়; সাধারণ নোটিশের তালিকায় এটা আর আলাদা করে আসে না
   const birthdayCard = () => {
-    const n = (D.notices || []).find((x) => x.birthday); if (!n) return "";
+    return (D.notices || []).filter(x=>x.birthday||x.occasion).map(n=>{
     const body = String(n.body || ""), k = body.indexOf("শুভেচ্ছান্তে"); // এর আগে পর্যন্ত শুভেচ্ছার অনুচ্ছেদ, এরপর স্বাক্ষর
     const msg = (k < 0 ? body : body.slice(0, k)).trim().split(/\n\s*\n/).filter(Boolean).map((p) => `<p>${U.richText(p)}</p>`).join("");
     const sign = k < 0 ? "" : body.slice(k).replace(/^শুভেচ্ছান্তে,?\s*/, "").trim();
     const m = String(n.title || "").match(/^(.*?)\s*([\u{1F300}-\u{1FAFF}\u2600-\u27BF\u2764\uFE0F\s]+)$/u); // শিরোনামের শেষের ইমোজি আলাদা (গ্রেডিয়েন্ট ছাড়া)
     const title = m && m[2].trim() ? `${esc(m[1])} <span class="bday-emo">${esc(m[2].trim())}</span>` : esc(n.title);
-    return `<section class="bday" aria-label="${n.newYear?"নববর্ষের শুভেচ্ছা":"জন্মদিনের শুভেচ্ছা"}"><span class="bday-b b1" aria-hidden="true">🎈</span><span class="bday-b b2" aria-hidden="true">🎈</span><span class="bday-b b3" aria-hidden="true">🎉</span><div class="bday-art" aria-hidden="true">${n.newYear&&!n.combined?"🎆":"🎂"}</div><div class="bday-main"><span class="bday-kicker">${n.newYear?"🎉 নতুন বছরের নতুন সম্ভাবনা":"🎉 আজ তোমার বিশেষ দিন"}</span><h2>${title}</h2>${msg}${sign ? `<div class="bday-sign"><small>শুভেচ্ছান্তে</small>${U.richText(sign)}</div>` : ""}</div></section>`;
+    return `<section class="bday" aria-label="${n.occasion?n.title:n.newYear?"নববর্ষের শুভেচ্ছা":"জন্মদিনের শুভেচ্ছা"}">${n.occasion?"":'<span class="bday-b b1" aria-hidden="true">🎈</span><span class="bday-b b2" aria-hidden="true">🎈</span><span class="bday-b b3" aria-hidden="true">🎉</span>'}<div class="bday-art" aria-hidden="true">${n.occasion?esc(n.icon):n.newYear&&!n.combined?"🎆":"🎂"}</div><div class="bday-main"><span class="bday-kicker">${n.occasion?"তোমার জন্য আন্তরিক শুভকামনা":n.newYear?"🎉 নতুন বছরের নতুন সম্ভাবনা":"🎉 আজ তোমার বিশেষ দিন"}</span><h2>${title}</h2>${msg}${sign ? `<div class="bday-sign"><small>শুভেচ্ছান্তে</small>${U.richText(sign)}</div>` : ""}</div></section>`;
+    }).join("");
   };
   const TABS = {
     routine() {
@@ -381,7 +382,7 @@ ${inner}
         <div class="grid2">
           <div class="card"><h2>ক্লাসের সময়</h2>${D.batch ? `<dl class="kv" style="margin-top:12px"><dt>মডিউল</dt><dd>${esc(D.courses.join(", ") || "—")}</dd><dt>সেশন</dt><dd>${esc(D.batch.session)}</dd><dt>ক্লাস ব্যাচ</dt><dd>${esc(U.batchLabel(D.batch))}</dd><dt>দিন</dt><dd>${esc(D.batch.days)}</dd><dt>সময়</dt><dd>${esc(D.batch.time)}</dd><dt>ভর্তির তারিখ</dt><dd>${D.profile.admissionDate ? esc(U.date(D.profile.admissionDate)) : "—"}</dd></dl>` : "<p>ব্যাচ ঠিক করা হয়নি</p>"}
           </div>
-          <div class="card"><h2>সাম্প্রতিক নোটিশ</h2>${D.notices.some((n) => !n.birthday) ? `<ul class="list" style="margin-top:12px">${D.notices.filter((n) => !n.birthday).slice(0, 3).map((n) => `<li><b>${n.important ? "📌 " : ""}${esc(n.title)}</b><p>${U.richText(n.body)}</p>${n.pdf ? `<p><a class="btn sm line" href="/api/notice/${n.id}/pdf?download=1&v=${n.pdf.v}" download>📄 ${esc(n.pdf.name)} — ডাউনলোড</a></p>` : ""}</li>`).join("")}</ul>` : '<p class="empty">কোনো নোটিশ নেই</p>'}</div>
+          <div class="card"><h2>সাম্প্রতিক নোটিশ</h2>${D.notices.some((n) => !n.birthday && !n.occasion) ? `<ul class="list" style="margin-top:12px">${D.notices.filter((n) => !n.birthday && !n.occasion).slice(0, 3).map((n) => `<li><b>${n.important ? "📌 " : ""}${esc(n.title)}</b><p>${U.richText(n.body)}</p>${n.pdf ? `<p><a class="btn sm line" href="/api/notice/${n.id}/pdf?download=1&v=${n.pdf.v}" download>📄 ${esc(n.pdf.name)} — ডাউনলোড</a></p>` : ""}</li>`).join("")}</ul>` : '<p class="empty">কোনো নোটিশ নেই</p>'}</div>
         </div>
         <div class="class-moments-row">${rateCard()}${classMomentsCard()}</div>`;
     },
@@ -556,7 +557,7 @@ ${AS && EMBED ? '<button type="button" class="btn fee-action-print" data-as-prev
       </section>${keys.length ? keys.map(dayCard).join("") : '<section class="card"><p class="empty">এই তালিকায় কিছু নেই।</p></section>'}`;
     },
     notices() {
-      return `${birthdayCard()}<div class="card"><h2>নোটিশ বোর্ড</h2>${D.notices.some((n) => !n.birthday) ? `<ul class="list" style="margin-top:12px">${D.notices.filter((n) => !n.birthday).map((n) => `<li><b>${n.important ? "📌 " : ""}${esc(n.title)}</b> <small style="float:right;color:var(--muted)">${U.date(n.date)}</small><p>${U.richText(n.body)}</p>${n.pdf ? `<p><a class="btn sm line" href="/api/notice/${n.id}/pdf?download=1&v=${n.pdf.v}" download>📄 ${esc(n.pdf.name)} — ডাউনলোড</a></p>` : ""}</li>`).join("")}</ul>` : '<p class="empty">কোনো নোটিশ নেই</p>'}</div>`;
+      return `${birthdayCard()}<div class="card"><h2>নোটিশ বোর্ড</h2>${D.notices.some((n) => !n.birthday && !n.occasion) ? `<ul class="list" style="margin-top:12px">${D.notices.filter((n) => !n.birthday && !n.occasion).map((n) => `<li><b>${n.important ? "📌 " : ""}${esc(n.title)}</b> <small style="float:right;color:var(--muted)">${U.date(n.date)}</small><p>${U.richText(n.body)}</p>${n.pdf ? `<p><a class="btn sm line" href="/api/notice/${n.id}/pdf?download=1&v=${n.pdf.v}" download>📄 ${esc(n.pdf.name)} — ডাউনলোড</a></p>` : ""}</li>`).join("")}</ul>` : '<p class="empty">কোনো নোটিশ নেই</p>'}</div>`;
     },
     // রেকর্ড ক্লাস — প্রতিটা মডিউলের মেয়াদ (শেষ হবে কবে / ৭ দিনের কম হলে সতর্কবার্তা / শেষ হলে তালা)
     videos() {
