@@ -4961,16 +4961,24 @@ const PANEL_OCCASIONS=[
  {day:'02-21',title:'শহীদ দিবস ও আন্তর্জাতিক মাতৃভাষা দিবস',icon:'২১',body:'মহান শহীদ দিবস ও আন্তর্জাতিক মাতৃভাষা দিবসে সকল ভাষাশহীদের প্রতি জানাই বিনম্র শ্রদ্ধা। মাতৃভাষার প্রতি ভালোবাসা, দেশপ্রেম ও মানবিক মূল্যবোধে সমৃদ্ধ হোক তোমার জীবন।\n\nএকুশের চেতনায় তোমার জ্ঞান, মনন ও ব্যক্তিত্ব বিকশিত হোক এই প্রত্যাশা রইল।\n\n**মহান একুশে ফেব্রুয়ারিতে রইল আন্তরিক শুভকামনা।**'},
  {day:'03-26',title:'মহান স্বাধীনতা দিবসের আন্তরিক শুভেচ্ছা।',icon:'🇧🇩',body:'মহান স্বাধীনতা দিবসে স্বাধীনতার জন্য আত্মত্যাগকারী সকল বীর শহীদের প্রতি জানাই গভীর শ্রদ্ধা।\n\nমুক্তিযুদ্ধের চেতনা, দেশপ্রেম ও মানবিক মূল্যবোধে অনুপ্রাণিত হয়ে একজন আদর্শ ও দায়িত্বশীল নাগরিক হিসেবে নিজেকে প্রতিষ্ঠিত করো এই প্রত্যাশা রইল।\n\n**মহান স্বাধীনতা দিবসের আন্তরিক শুভেচ্ছা।**'},
  {day:'04-14',title:'শুভ বাংলা নববর্ষ ১৪৩৪। 🌸',icon:'🌸',body:'বাংলা নববর্ষ তোমার জীবনে বয়ে আনুক সুখ, শান্তি, সমৃদ্ধি ও নতুন সম্ভাবনা। অতীতের সকল গ্লানি ভুলে নতুন উদ্যমে এগিয়ে যাও তোমার স্বপ্ন পূরণের পথে।\n\nমহান সৃষ্টিকর্তা তোমাকে সুস্থ রাখুন এবং জীবনের প্রতিটি ক্ষেত্রে সফলতা দান করুন।\n\n**শুভ বাংলা নববর্ষ ১৪৩৪।** 🌸'},
- {day:'12-16',title:'মহান বিজয় দিবসের আন্তরিক শুভেচ্ছা।',icon:'🇧🇩',body:'মহান বিজয় দিবসে দেশের স্বাধীনতার জন্য আত্মত্যাগকারী সকল বীর শহীদ ও মুক্তিযোদ্ধার প্রতি জানাই গভীর শ্রদ্ধা।\n\nবিজয়ের চেতনায় অনুপ্রাণিত হয়ে জ্ঞান, সততা ও দেশপ্রেমে সমৃদ্ধ একজন আদর্শ নাগরিক হিসেবে নিজেকে প্রতিষ্ঠিত করো এই প্রত্যাশা রইল।\n\n**মহান বিজয় দিবসের আন্তরিক শুভেচ্ছা।**'}
+ {day:'12-16',title:'মহান বিজয় দিবসের আন্তরিক শুভেচ্ছা।',icon:'🇧🇩',body:'মহান বিজয় দিবসে দেশের স্বাধীনতার জন্য আত্মত্যাগকারী সকল বীর শহীদ ও মুক্তিযোদ্ধার প্রতি জানাই গভীর শ্রদ্ধা।\n\nবিজয়ের চেতনায় অনুপ্রাণিত হয়ে জ্ঞান, সততা ও দেশপ্রেমে সমৃদ্ধ একজন আদর্শ নাগরিক হিসেবে নিজেকে প্রতিষ্ঠিত করো এই প্রত্যাশা রইল।\n\n**মহান বিজয় দিবসের আন্তরিক শুভেচ্ছা।**'},
+ {day:'mothers-day',title:'বিশ্ব মা দিবসের আন্তরিক শুভেচ্ছা। ❤️',icon:'❤️',showDate:true,body:'বিশ্ব মা দিবসে পৃথিবীর সকল মায়ের প্রতি রইল গভীর শ্রদ্ধা ও ভালোবাসা। মায়ের ত্যাগ, ভালোবাসা ও অবদানকে সর্বদা সম্মান করো। তোমার সাফল্য ও সুন্দর আচরণই হোক মায়ের শ্রেষ্ঠ প্রাপ্তি।\n\nমহান সৃষ্টিকর্তা সকল মাকে সুস্থ ও ভালো রাখুন।\n\n**বিশ্ব মা দিবসের আন্তরিক শুভেচ্ছা।** ❤️'},
+ {day:'fathers-day',title:'বিশ্ব বাবা দিবসের আন্তরিক শুভেচ্ছা। ❤️',icon:'❤️',showDate:true,body:'বিশ্ব বাবা দিবসে পৃথিবীর সকল বাবার প্রতি রইল গভীর শ্রদ্ধা ও ভালোবাসা। বাবার নিঃস্বার্থ ত্যাগ, পরিশ্রম ও ভালোবাসাকে সর্বদা সম্মান করো। তোমার সাফল্য ও সুন্দর আচরণই হোক বাবার গর্বের কারণ।\n\nমহান সৃষ্টিকর্তা সকল বাবাকে সুস্থ ও ভালো রাখুন।\n\n**বিশ্ব বাবা দিবসের আন্তরিক শুভেচ্ছা।** ❤️'}
 ];
+function panelOccasionDay(rule,year){
+ if(!['mothers-day','fathers-day'].includes(rule.day))return rule.day;
+ const month=rule.day==='mothers-day'?4:5,week=rule.day==='mothers-day'?2:3;
+ const firstSunday=1+(7-new Date(Date.UTC(year,month,1)).getUTCDay())%7;
+ return String(month+1).padStart(2,'0')+'-'+String(firstSunday+7*(week-1)).padStart(2,'0');
+}
 function occasionPanelNotice(student,now=Date.now()){
- const date=new Date(now+6*3600000).toISOString().slice(0,10),rule=PANEL_OCCASIONS.find(r=>r.day===date.slice(5));
+ const date=new Date(now+6*3600000).toISOString().slice(0,10),rule=PANEL_OCCASIONS.find(r=>panelOccasionDay(r,Number(date.slice(0,4)))===date.slice(5));
  if(!rule||now<Date.parse(date+'T00:01:00+06:00'))return null;
- return {id:'occasion-'+date+'-'+student.id,occasion:true,occasionDay:rule.day,title:rule.title,icon:rule.icon,body:'প্রিয় '+nameBn(student)+',\n\n'+rule.body,date,until:date,public:false,studentIds:[student.id],important:true};
+ return {id:'occasion-'+date+'-'+student.id,occasion:true,occasionDay:rule.day,title:rule.title,icon:rule.icon,occasionDate:rule.showDate?new Date(date+'T12:00:00+06:00').toLocaleDateString('bn-BD',{timeZone:'Asia/Dhaka',day:'numeric',month:'long',year:'numeric',weekday:'long'}):'',body:'প্রিয় '+nameBn(student)+',\n\n'+rule.body,date,until:date,public:false,studentIds:[student.id],important:true};
 }
 function panelGreetingSchedule(now=Date.now()){
  const year=new Date(now+6*3600000).getUTCFullYear(),boundaries=[NEW_YEAR_START,NEW_YEAR_END];
- for(const y of [year,year+1])for(const rule of PANEL_OCCASIONS){const date=y+'-'+rule.day;boundaries.push(Date.parse(date+'T00:01:00+06:00'),Date.parse(date+'T00:00:00+06:00')+86400000);}
+ for(const y of [year,year+1])for(const rule of PANEL_OCCASIONS){const date=y+'-'+panelOccasionDay(rule,y);boundaries.push(Date.parse(date+'T00:01:00+06:00'),Date.parse(date+'T00:00:00+06:00')+86400000);}
  return {now,boundaries:boundaries.filter(time=>time>now).sort((a,b)=>a-b)};
 }
 function panelNotices(student,now=Date.now()){

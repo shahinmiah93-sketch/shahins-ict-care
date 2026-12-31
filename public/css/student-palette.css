@@ -68,3 +68,7 @@ body.student-palette .bday.occasion-03-26::before,body.student-palette .bday.occ
 @media(max-width:600px){body.student-palette .panel-occasion{gap:12px;padding:18px 16px 18px 20px}body.student-palette .panel-occasion .bday-art{width:48px;height:48px;min-width:48px;font-size:26px}body.student-palette .panel-occasion p{font-size:15px}}
 
 body.student-palette .bday.occasion-04-14{--occasion-accent:#b62232;--occasion-ink:#57352f;background:linear-gradient(125deg,#fffdf7,#fff0e6);border-color:#edc7b7}body.student-palette .bday.occasion-04-14::before{background:linear-gradient(#b62232,#dc7936)}
+
+body.student-palette .bday.occasion-mothers-day{--occasion-accent:#963c77;--occasion-ink:#52324b;background:linear-gradient(125deg,#fff9fc,#f5eafa);border-color:#dfc4df}
+
+body.student-palette .bday.occasion-fathers-day{--occasion-accent:#275b85;--occasion-ink:#2c465b;background:linear-gradient(125deg,#f8fcff,#e5eff9);border-color:#bed2e5}
