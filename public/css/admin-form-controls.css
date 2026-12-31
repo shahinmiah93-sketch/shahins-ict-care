@@ -235,3 +235,7 @@ body.dash-dark #content .sec-tabs:has(a[href="#settings"]) .sec-b.on{background:
 #modal .fgrid:has(input[name="senderId"]) input[name="enabled"]{flex:none;width:17px;height:17px;margin:0}
 @media(max-width:700px){#modal .fgrid:has(input[name="senderId"])>label:has(input[name="enabled"]){height:auto;min-height:46px}}
 #smsCost .sc-views{margin-left:auto;margin-right:auto}
+#smsCost .sc-range{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(240px,1.2fr)}
+#smsCost #scMonth{width:100%;min-width:0;height:46px;padding:10px 12px;border:1px solid #ccdadf;border-radius:10px;background:#fff;color:#244c43;box-sizing:border-box;font:400 14px/1.5 var(--sans)}
+@media(max-width:1100px){#smsCost .sc-range{grid-template-columns:repeat(2,minmax(0,1fr))}#smsCost .sc-range>label:last-child{grid-column:auto}}
+@media(max-width:650px){#smsCost .sc-range{grid-template-columns:1fr}}
