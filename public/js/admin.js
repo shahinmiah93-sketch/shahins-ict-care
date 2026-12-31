@@ -2961,7 +2961,7 @@ ${list.map(receiptHtml).join("")}
         .meta>span:last-child{border-right:0}.meta i{font-style:normal;font-size:11px;font-weight:600;color:#42594f;line-height:1.3}
         .meta span b{font-size:13px;font-weight:700;line-height:1.5;color:#132d24;overflow-wrap:anywhere}
         table{table-layout:fixed}th,td{padding:2mm 1.8mm;line-height:1.4;border-color:#cbd6d1;font-size:11.5px}
-        thead th{font-size:11.5px;color:#173e32}tbody td{text-align:center}tbody td:nth-child(2),tbody td:nth-child(3){text-align:left}
+        thead th{font-size:11.5px;color:#173e32}tbody td{text-align:center!important;vertical-align:middle}tbody td:nth-child(2){text-align:left!important}tfoot td{text-align:center!important;vertical-align:middle}
         td small{font-size:10.5px;color:#3b5147;line-height:1.4;margin-top:.6mm}tfoot td{font-size:12px;color:#123f35}
         @media print{.meta{background:#fff}.hd small,.meta i,td small{color:#222}}
         @media print{body{background:#fff}.pb{display:none}.pg{width:auto;margin:0;padding:0;box-shadow:none}}</style></head><body>
