@@ -3067,7 +3067,7 @@ ${list.map(receiptHtml).join("")}
         .info b,.info .nm,.info .cl{display:block;font-size:11px!important;line-height:1.35;font-weight:700;color:#000;max-width:none;overflow:visible;text-overflow:clip}
         .card-totals b{font-size:11px;font-weight:700;line-height:1.35;color:#000}
         .org small,.pw,.sg{color:#000;font-weight:500}.pw em{color:#000;font-weight:700}
-        .pw{column-gap:3mm;row-gap:0}.pw em,.pw span{border-bottom:1px solid #d0d5d3;padding:.45mm 0}
+        .pw{column-gap:3mm;row-gap:0}.pw em,.pw span{padding:.45mm 0}.pw span{border-bottom:1px solid #d0d5d3}.pw em{border-bottom:0}
         .nt-m b{color:#000;font-weight:700}.mg th,.mg td{font-weight:600}.mg th{font-weight:700}
         .mono,.mono .cd{background:#fff;color:#000}.mono .cd *{color:#000!important;text-shadow:none!important}
         .mono .cd,.mono .hd{border-color:#000}.mono .cd *{background:none!important;box-shadow:none!important}
