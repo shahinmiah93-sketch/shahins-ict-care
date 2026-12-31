@@ -216,3 +216,15 @@ body.dash-dark #content .sec-tabs:has(a[href="#settings"]) .sec-b.on{background:
 #content #setup-pane-sms .toolbar.sms-service-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px!important;width:100%;align-items:stretch}
 #content #setup-pane-sms .toolbar.sms-service-actions .btn{grid-column:auto!important;min-width:0;width:100%;min-height:46px;margin:0;padding:10px 8px;line-height:1.5;white-space:normal;text-align:center;box-sizing:border-box}
 @media(max-width:650px){#content #setup-pane-sms .toolbar.sms-service-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px!important}#content #setup-pane-sms .toolbar.sms-service-actions .btn{font-size:12px;padding:9px 4px;min-height:52px}}
+#smsCost .sc-tbl{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0}
+#smsCost .sc-tbl :is(th,td){padding:13px 12px;vertical-align:middle;line-height:1.6;text-align:center}
+#smsCost .sc-tbl :is(th,td):first-child{width:27%;text-align:left}
+#smsCost .sc-tbl :is(th,td):nth-child(5){width:16%;white-space:nowrap}
+#smsCost .sc-tbl :is(th,td):last-child{width:23%}
+#smsCost .sc-tbl th+th,#smsCost .sc-tbl td+td{border-left:1px solid #e2e9e5}
+#smsCost .sc-tbl th{font-size:13px;font-weight:600;border-bottom:1px solid #dce5e0;background:#f3f6f9}
+#smsCost .sc-tbl td{font-size:14px}
+#smsCost .sc-tbl .sc-barc{min-width:0;text-align:left;padding-left:16px;padding-right:16px}
+#smsCost .sc-tbl .sc-barc i{height:9px;max-width:100%}
+#smsCost .sc-tbl tfoot td{background:#f2f8f5;border-top:2px solid #d5e4db}
+@media(max-width:650px){#smsCost #scTable .tbl-wrap{overflow-x:auto}#smsCost .sc-tbl{min-width:640px}#smsCost .sc-tbl :is(th,td){padding:11px 10px}#smsCost .sc-views{grid-template-columns:repeat(3,minmax(0,1fr));width:100%}}
