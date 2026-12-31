@@ -1827,8 +1827,10 @@ const CLEAN = {
     const subjects = (Array.isArray(b.subjects) ? b.subjects : []).slice(0, 20).map((s) => ({
       name: str(s.name, 80).replace(/\|/g, "/"), cq: mode === "mcq" ? 0 : Math.max(0, num(s.cq)), mcq: mode === "cq" ? 0 : Math.max(0, num(s.mcq)),
     })).filter((s) => s.name && s.cq + s.mcq > 0);
+    const timeSlots=(Array.isArray(b.timeSlots)?b.timeSlots:[]).map(value=>str(value,40));
+    if(timeSlots.length && (timeSlots.length<2||timeSlots.length>10||timeSlots.some(value=>!value)||new Set(timeSlots).size!==timeSlots.length))throw Error("২ থেকে ১০টি আলাদা সময় পূরণ করুন");
     const ex = {
-      type, mode, subjects, title: str(b.title, 150), session: str(b.session, 20), date: str(b.date, 10), time: str(b.time, 20),
+      type, mode, subjects, title: str(b.title, 150), session: str(b.session, 20), date: str(b.date, 10), time: timeSlots.length ? timeSlots.join(" / ") : str(b.time, 40), timeSlots,
       batchIds: (Array.isArray(b.batchIds) ? b.batchIds : []).map((x) => str(x, 60)).filter((x) => db.batches.some((bt) => bt.id === x)),
       studentIds: [...new Set((Array.isArray(b.studentIds) ? b.studentIds : []).map((x) => str(x, 40)))].filter((x) => db.students.some((s) => s.id === x)),
       chapter: str(b.chapter, 120), syllabus: str(b.syllabus, 5000), passCq: Math.max(0, Math.min(100, num(b.passCq))), passMcq: Math.max(0, Math.min(100, num(b.passMcq))),
@@ -1837,7 +1839,7 @@ const CLEAN = {
     ex.attemptDates = type === "chapter" ? [ex.date, str((b.attemptDates || [])[1], 10), str((b.attemptDates || [])[2], 10)] : [];
     ex.participantMode = b.participantMode === "batch" ? "batch" : "manual";
     ex.excludedStudentIds = (Array.isArray(b.excludedStudentIds) ? b.excludedStudentIds : []).filter(id => db.students.some(s => s.id === id));
-    ex.batchTimes = Object.fromEntries(ex.batchIds.filter(id => str(b.batchTimes?.[id], 40)).map(id => [id, str(b.batchTimes[id], 40)]));
+    ex.batchTimes = timeSlots.length ? {} : Object.fromEntries(ex.batchIds.filter(id => str(b.batchTimes?.[id], 40)).map(id => [id, str(b.batchTimes[id], 40)]));
     ex.batchDates = Object.fromEntries(ex.batchIds.filter(id => /^\d{4}-\d{2}-\d{2}$/.test(b.batchDates?.[id] || "")).map(id => [id, b.batchDates[id]]));
     ex.marks = cleanMarks(ex, b.marks);
     return ex;

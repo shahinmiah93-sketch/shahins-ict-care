@@ -239,3 +239,12 @@ body.dash-dark #content .sec-tabs:has(a[href="#settings"]) .sec-b.on{background:
 #smsCost #scMonth{width:100%;min-width:0;height:46px;padding:10px 12px;border:1px solid #ccdadf;border-radius:10px;background:#fff;color:#244c43;box-sizing:border-box;font:400 14px/1.5 var(--sans)}
 @media(max-width:1100px){#smsCost .sc-range{grid-template-columns:repeat(2,minmax(0,1fr))}#smsCost .sc-range>label:last-child{grid-column:auto}}
 @media(max-width:650px){#smsCost .sc-range{grid-template-columns:1fr}}
+.exam-builder-dialog .exam-multiple-times{max-width:100%;width:min(900px,100%);margin:18px auto;padding:18px;border:1px solid #d5e4dd;border-radius:14px;background:#f3f9f6;box-sizing:border-box;text-align:center}
+.exam-builder-dialog .exam-multiple-times[hidden]{display:none!important}
+.exam-builder-dialog .exam-time-count{display:flex;justify-content:center;margin-bottom:16px}
+.exam-builder-dialog .exam-time-count label{display:grid;gap:7px;min-width:220px;text-align:center;font-size:14px;font-weight:600}
+.exam-builder-dialog .exam-time-slots{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.exam-builder-dialog .exam-time-slots label{display:grid;gap:7px;flex:0 1 240px;max-width:100%;min-width:0;font-size:14px;text-align:left;font-weight:600}
+.exam-builder-dialog .exam-multiple-times :is(input,select){width:100%;min-width:0;height:46px;box-sizing:border-box;padding:10px 12px;border:1px solid #c8dbd1;border-radius:10px;background:#fff;color:#214e40;font:400 14px/1.5 var(--sans)}
+.exam-builder-dialog .exam-multiple-times>small{display:block;margin-top:14px;color:#648073;line-height:1.7;font-size:12px}
+@media(max-width:650px){.exam-builder-dialog .exam-multiple-times{padding:14px}.exam-builder-dialog .exam-time-slots label{flex-basis:100%}.exam-builder-dialog .exam-time-count,.exam-builder-dialog .exam-time-count label{width:100%;min-width:0}}

@@ -541,10 +541,11 @@ window.SICExams = function (X) {
         <div class="form-grid exam-builder-more">
 
           <label class="span2" title="অধ্যায়ভিত্তিক ফলাফলের হিসাবে এই ঘর ধরা হয়">অধ্যায় / সিলেবাস<input name="chapter" maxlength="120" placeholder="যেমন: অধ্যায় ১ — তথ্য ও যোগাযোগ প্রযুক্তি"></label>
-          <div class="exam-time-field"><label>সময় (ঐচ্ছিক)<select name="timeMode"><option value="common">সবার একই সময়</option><option value="batch">নিজ নিজ ব্যাচের সময়</option></select></label><input name="time" aria-label="সবার পরীক্ষার সময়" maxlength="40" placeholder="যেমন: সকাল ১০:০০"></div>
+          <div class="exam-time-field"><label>সময় (ঐচ্ছিক)<select name="timeMode"><option value="common">সবার একই সময়</option><option value="batch">নিজ নিজ ব্যাচের সময়</option><option value="multiple">একাধিক সময়</option></select></label><input name="time" aria-label="সবার পরীক্ষার সময়" maxlength="40" placeholder="যেমন: সকাল ১০:০০"></div>
           <label class="builder-pass-cq">CQ পাস (%)<input name="passCq" inputmode="decimal" autocomplete="off"></label>
           <label class="builder-pass-mcq">MCQ পাস (%)<input name="passMcq" inputmode="decimal" autocomplete="off"></label>
         </div>
+        <section class="exam-multiple-times" hidden><div class="exam-time-count"><label>কয়টি সময় রাখবেন?<select name="timeSlotCount">${Array.from({length:9},(_,i)=>i+2).map(n=>`<option value="${n}">${bn(n)}টি সময়</option>`).join('')}</select></label></div><div class="exam-time-slots"></div><small>এই সময়গুলো পরীক্ষার রুটিনে একসঙ্গে দেখাবে।</small></section>
         <label class="exam-syllabus-row"><span>সিলেবাস (বিস্তারিত) <small>— যত খুশি লিখুন; Enter দিয়ে নতুন লাইন করা যায়, শিক্ষার্থী ঠিক এভাবেই দেখবে</small></span><textarea name="syllabus" rows="5" maxlength="5000" placeholder="যেমন:&#10;১. বাংলাদেশ পরিচিতি — পৃষ্ঠা ২&#10;২. অন্যান্য জাতীয় বিষয়াবলি — পৃষ্ঠা ৫–৮"></textarea></label>
         <div class="exam-chapter-dates" data-only-ch>
           <p><b>Chapter Final Test — একই অধ্যায়ে ৩ বার পরীক্ষা।</b> ফলাফল = যতবার দিয়েছে তার গড় (সবচেয়ে ভালোটা নয়)। ১ম বারের তারিখ নিচে ব্যাচ অনুযায়ী দিন।</p>
@@ -575,7 +576,8 @@ window.SICExams = function (X) {
     });
     dlg.addEventListener("change", (e) => {
       const t = e.target;
-      if (t.name === "timeMode") { F.time.hidden = t.value === "batch"; return; }
+      if (t.name === "timeMode") { syncTimeMode(); return; }
+      if (t.name === "timeSlotCount") { drawTimeSlots(Number(t.value)); return; }
       if (t.matches("[data-all-date]")) {
         if (!t.value) return;
         $$("[data-batch-date]", dlg).forEach((i) => { i.value = t.value; B.batchDates[i.dataset.batchDate] = t.value; });
@@ -611,6 +613,12 @@ window.SICExams = function (X) {
     F.addEventListener("submit", (e) => { e.preventDefault(); submitBuilder(); });
     return dlg;
   }
+  function drawTimeSlots(count,preserve=true){
+    if(preserve)$$("[data-exam-slot]",dlg).forEach(input=>{B.timeSlots[Number(input.dataset.examSlot)]=input.value;});
+    count=Math.max(2,Math.min(10,count||2));B.timeSlotCount=count;F().timeSlotCount.value=String(count);
+    $(".exam-time-slots",dlg).innerHTML=Array.from({length:count},(_,i)=>`<label>সময় ${bn(i+1)}<input data-exam-slot="${i}" value="${esc(B.timeSlots[i]||'')}" maxlength="40" placeholder="যেমন: সকাল ১০:০০"></label>`).join('');
+  }
+  function syncTimeMode(){const multiple=F().timeMode.value==='multiple';F().time.hidden=F().timeMode.value!=='common';$(".exam-multiple-times",dlg).hidden=!multiple;}
   const activeIn = (session) => DB().students.filter((s) => s.status !== "inactive" && (!session || s.session === session));
   function addRow(name, cq, mcq, cqOn = true, mcqOn = true) {
     const box = $(".exam-subject-builder", dlg), row = document.createElement("div");
@@ -701,8 +709,8 @@ window.SICExams = function (X) {
     B.defaultDate = ex ? ex.date || "" : date || today();
     f.title.value = ex ? ex.title : ""; f.title.dataset.auto = "";
     f.chapter.value = ex ? ex.chapter || "" : ""; f.syllabus.value = ex ? ex.syllabus || "" : ""; f.time.value = ex ? ex.time || "" : "";
-    f.timeMode.value = Object.keys(ex?.batchTimes || {}).length ? "batch" : "common";
-    f.time.hidden = f.timeMode.value === "batch";
+    f.timeMode.value = ex?.timeSlots?.length ? "multiple" : Object.keys(ex?.batchTimes || {}).length ? "batch" : "common";
+    B.timeSlots=[...(ex?.timeSlots||[])];drawTimeSlots(B.timeSlots.length||2,false);syncTimeMode();
     f.d2.value = ex ? (ex.attemptDates || [])[1] || "" : ""; f.d3.value = ex ? (ex.attemptDates || [])[2] || "" : "";
     $(".exam-subject-builder", dlg).innerHTML = "";
     if (ex) (ex.subjects || []).forEach((s) => addRow(s.name, s.cq, s.mcq, s.cq > 0 || ex.mode === "mcq", s.mcq > 0 || ex.mode === "cq"));
@@ -734,7 +742,11 @@ window.SICExams = function (X) {
     const batchDates = Object.fromEntries(dateInputs.map(input => [input.dataset.batchDate, input.value]));
     const examDate = Object.values(batchDates).sort()[0];
     const ex = B.edit, type = f.type.value;
+    const timeSlots=f.timeMode.value==='multiple'?$$("[data-exam-slot]",dlg).map(input=>input.value.trim()):[];
+    if(timeSlots.some(time=>!time))return err("প্রতিটি সময়ের ঘর পূরণ করুন।",$$("[data-exam-slot]",dlg).find(input=>!input.value.trim()));
+    if(new Set(timeSlots).size!==timeSlots.length)return err("একই সময় একাধিকবার দেওয়া হয়েছে।");
     const body = {
+      timeSlots,
       type, passCq: passCq || 0, passMcq: passMcq || 0, mode: f.mode.value, title, date: examDate, time: f.timeMode.value === "common" ? f.time.value.trim() : "", session: f.session.value, chapter: f.chapter.value.trim(), syllabus: f.syllabus.value.trim(),
       attemptDates: type === "chapter" ? [examDate, f.d2.value, f.d3.value] : [],
       participantMode: "batch",
