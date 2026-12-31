@@ -255,3 +255,7 @@ body.dash-dark #content .sec-tabs:has(a[href="#settings"]) .sec-b.on{background:
 #content .th-page .th-time-count{display:flex;justify-content:center;margin-bottom:16px}#content .th-page .th-time-count label{display:grid;gap:7px;min-width:220px;text-align:center;font-size:14px;font-weight:600}
 #content .th-page .th-time-slots{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}#content .th-page .th-time-slots label{display:grid;gap:7px;flex:0 1 240px;max-width:100%;min-width:0;font-size:14px;font-weight:600}#content .th-page .th-time-slots label>span{padding:0 12px}
 @media(max-width:650px){#content .th-page .th-time-slots label{flex-basis:100%}#content .th-page .th-time-count label{width:100%;min-width:0}}
+#content .th-page .th-time-field{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:9px}
+#content .th-page .th-time-field:has(>label:last-child){grid-template-columns:minmax(0,1fr)}
+#content .th-page .th-time-field>input{align-self:end;margin:0}
+@media(max-width:650px){#content .th-page .th-time-field{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
