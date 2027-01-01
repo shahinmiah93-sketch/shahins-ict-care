@@ -374,3 +374,12 @@ body.dash-dark .th-page>.ln-tabs{display:grid;grid-template-columns:repeat(4,min
 body.dash-dark .th-page>.ln-tabs>button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:44px;margin:0;padding:10px 8px;font-family:inherit;font-size:15px;line-height:1.4;white-space:nowrap}
 body.dash-dark .th-page>.ln-tabs>button i{margin:0;flex:none}
 @media(max-width:560px){body.dash-dark .th-page>.ln-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}body.dash-dark .th-page>.ln-tabs>button{font-size:14px}}
+
+/* Compact previous balance form with optional month range beside the amount. */
+#modalBody .previous-due-form{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+#modalBody .previous-due-form>.wide{grid-column:1/-1;min-width:0}
+#modalBody .previous-due-form .toolbar{margin:0;gap:10px;align-items:center}
+#modalBody .previous-due-form p{margin:0;font-size:13px;line-height:1.7}
+#modalBody .previous-due-form>label{gap:6px;margin:0;font-size:13px;min-width:0}
+#modalBody .previous-due-form input,#modalBody .previous-due-form select,#modalBody .previous-due-form .sdp-trigger{width:100%;min-width:0;height:44px;min-height:44px;margin:0;box-sizing:border-box}
+@media(max-width:520px){#modalBody .previous-due-form{grid-template-columns:repeat(2,minmax(0,1fr))}#modalBody .previous-due-form>label:has([name="amount"]){grid-column:1/-1}}

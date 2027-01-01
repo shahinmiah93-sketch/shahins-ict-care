@@ -2603,6 +2603,12 @@ ${list.map(receiptHtml).join("")}
     });
     return {...s,fees:{...s.fees,items,totalDue:s.fees.totalDue+extra,balance:s.fees.balance+extra}};
   }
+  function previousDuePeriodNote(note, from, to) {
+    if(from && !/^\d{4}-(0[1-9]|1[0-2])$/.test(from) || to && !/^\d{4}-(0[1-9]|1[0-2])$/.test(to))throw new Error('সঠিক মাস বেছে নিন');
+    if(from && to && from>to)throw new Error('শেষ মাস শুরুর মাসের আগে হতে পারবে না');
+    const period=from&&to ? U.month(from)+' থেকে '+U.month(to) : from ? U.month(from)+' থেকে' : to ? U.month(to)+' পর্যন্ত' : '';
+    return period ? 'বকেয়ার মাস: '+period+'। '+note : note;
+  }
   function previousDueForm(studentId) {
     const s = studentById(studentId), requestId = crypto.randomUUID();
     openForm({ title: "পূর্বের বকেয়া যোগ করুন", saveText: "বকেয়া সংরক্ষণ করুন", fields: [
@@ -2611,11 +2617,14 @@ ${list.map(receiptHtml).join("")}
       ...(s ? [{ type: "html", html: `<p><b>${esc(s.name)}</b> · ${esc(s.id)}</p>` }] : [{ name: "studentId", label: "শিক্ষার্থী — আইডি ও নাম", type: "select", required: true, wide: true, options: [["", "শিক্ষার্থী বেছে নিন"], ...DB.students.map(x => [x.id, `${x.id} — ${x.name}`])] }]),
       { type: "html", html: `<p>এই টাকা একবার আলাদাভাবে যোগ হবে। কোর্সের ফি ও আগের জমা বদলাবে না।</p>` },
       { name: "amount", label: "পূর্বের বকেয়া (৳)", type: "number", min: 1, required: true },
+      { name: "fromMonth", label: "কোন মাস থেকে (ঐচ্ছিক)", type: "month" },
+      { name: "toMonth", label: "কোন মাস পর্যন্ত (ঐচ্ছিক)", type: "month" },
       { name: "note", label: "কারণ / নোট", required: true, wide: true, placeholder: "কোন সময়ের বা কীসের বকেয়া" }
     ], onSave: async d => {
-      await api("/api/admin/previous-due", { body: { studentId: s?.id || d.studentId, amount: Number(d.amount), note: d.note, requestId } });
+      await api("/api/admin/previous-due", { body: { studentId: s?.id || d.studentId, amount: Number(d.amount), note: previousDuePeriodNote(d.note,d.fromMonth,d.toMonth), requestId } });
       await load(); route(); toast("পূর্বের বকেয়া সংরক্ষণ হয়েছে");
     } });
+    $("#modalBody .fgrid").classList.add("previous-due-form");
     $("#dueBatchMode").onclick = () => previousDueBatchForm();
     if (!s) {
       const query = $('#modalBody [name="studentQuery"]'), select = $('#modalBody [name="studentId"]');
