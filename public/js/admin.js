@@ -3117,6 +3117,13 @@ ${list.map(receiptHtml).join("")}
         .cd-m{padding-top:2mm;padding-bottom:1.5mm}.cd-m .hd{padding-bottom:.8mm}.cd-m .hd .org{min-height:10mm}.cd-m .hd img{max-height:10.5mm}
         .cd-m .body{gap:1.1mm}.cd-m .info span{padding-top:.6mm;padding-bottom:.6mm}.cd-m .card-totals>div{padding-top:.4mm;padding-bottom:.4mm}
         .cd-m .mg th,.cd-m .mg td{padding-top:.35mm;padding-bottom:.35mm}.cd-m .body>p{margin:0!important;line-height:1.2}.cd-m .nt>div{padding-top:.6mm;padding-bottom:.6mm;gap:.2mm}.cd-m .pw em,.cd-m .pw span{padding-top:.15mm;padding-bottom:.15mm}
+        /* লেখা ঘরের ঠিক মাঝে: বাংলা ফন্টের নিচে বাড়তি জায়গা থাকে বলে লেখা উপরে উঠে থাকত; --dy দিয়ে ততটুকু নামানো, ঘরের উচ্চতা একই */
+        .cd .info span{--p:1.2mm;--dy:1.1px;display:flex;flex-direction:column;justify-content:center}.cd .card-totals>div{--p:.8mm;--dy:1.4px;display:flex;flex-direction:column;justify-content:center}
+        .cd .mg th{--p:.75mm;--dy:1.1px;vertical-align:middle}.cd .mg td{--p:.75mm;--dy:1px;vertical-align:middle}.cd .pw em,.cd .pw span{--p:.45mm;--dy:1.3px;display:flex;align-items:center;white-space:pre-wrap}
+        .cd-m .info span{--p:.6mm}.cd-m .card-totals>div{--p:.4mm}.cd-m .mg th,.cd-m .mg td{--p:.35mm}.cd-m .pw em,.cd-m .pw span{--p:.35mm}
+        .cd .info span,.cd .card-totals>div,.cd .mg th,.cd .mg td,.cd .pw em,.cd .pw span{padding-top:calc(var(--p) + var(--dy));padding-bottom:calc(var(--p) - var(--dy))}
+        .cd .nt-m{align-content:center}.cd .pw em{border-bottom:1px solid transparent!important}.cd .tt b{padding-top:calc(1mm + 1px);padding-bottom:calc(1mm - 1px)}
+        .cd-m .mg th{--dy:1.3px}.cd-m .body{gap:.8mm}
         @media print{body{background:#fff}.pb{display:none}.pg{width:198mm!important;height:282mm!important;margin:0 auto!important;padding:0!important;box-shadow:none;grid-template-rows:repeat(3,94mm)!important;break-inside:avoid;page-break-inside:avoid;break-after:page;page-break-after:always}.pg:last-child{break-after:auto;page-break-after:auto}.cd{min-height:0;max-height:90mm;break-inside:avoid;page-break-inside:avoid}}</style></head><body class="${monochrome?"mono":"color"}">
         <div class="pb"><b style="margin-right:10px">বেতন কার্ড — ${bn(cards.length)} জন · ${bn(pages.length)} পাতা (প্রতি পাতায় ৩টি)</b><button onclick="printSalaryCardDocument()">প্রিন্ট / PDF</button> <button onclick="window.close()" style="background:rgba(255,255,255,.18);color:#fff">✕ বন্ধ করুন</button></div>
         ${pages.map((pg) => `<div class="pg">${pg.join("")}</div>`).join("")}

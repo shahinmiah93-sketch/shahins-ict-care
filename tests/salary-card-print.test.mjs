@@ -12,3 +12,5 @@ test('A4 PDF fixes three card slots and prevents splitting pages',()=>{const htm
 test('print cards use the high resolution supplied logo without contrast amplification',()=>{const run=render(),html=run(true);assert.match(html,/logo-print-mono.png/);assert.match(run(false),/logo-print-hq.png/);assert.doesNotMatch(html,/contrast\(1.3\)/);assert.match(html,/image-rendering:auto/);});
 
 test('monthly cards get the compact spacing that keeps the signature inside the card',()=>{const html=render()(true);assert.equal((html.match(/<section class="cd cd-m">/g)||[]).length,3);assert.match(html,/\.cd-m \.mg th,\.cd-m \.mg td\{padding-top/);});
+
+test('every card cell centres its text between the lines without growing the cell',()=>{for(const mono of [false,true]){const html=render()(mono);assert.match(html,/\.cd \.mg td\{--p:[^}]*vertical-align:middle/);assert.match(html,/\.cd \.pw span\{[^}]*align-items:center/);assert.match(html,/padding-top:calc\(var\(--p\) \+ var\(--dy\)\);padding-bottom:calc\(var\(--p\) - var\(--dy\)\)/);assert.match(html,/\.cd \.nt-m\{align-content:center\}/);}});
