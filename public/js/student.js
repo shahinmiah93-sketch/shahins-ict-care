@@ -457,8 +457,8 @@ ${inner}
       const cell = (_, i) => {
         const d = i + 1, ds = `${m}-${String(d).padStart(2, "0")}`, dow = (first + i) % 7;
         const closed = !map[d] && closedOn(ds), st = map[d] || (closed ? "closed" : ""), due = !st && classDays.includes(dow);
-        const tip = closed ? "বন্ধ" + (closed.reason ? " — " + closed.reason : "") : map[d] ? STATUS[map[d]] : due ? "ক্লাসের দিন" : "ক্লাস নেই";
-        return `<div class="ac-d ${st ? "ac-" + st : due ? "ac-class" : "ac-off"}${ds === todayStr ? " ac-today" : ""}" title="${esc(tip)}" aria-label="${bn(d)} — ${esc(tip)}"><b>${bn(d)}</b><small>${MARK[st] || (due ? "ক্লাস" : "")}</small></div>`;
+        const tip = (ds === todayStr ? "আজ — " : "") + (closed ? "বন্ধ" + (closed.reason ? " — " + closed.reason : "") : map[d] ? STATUS[map[d]] : due ? "ক্লাসের দিন" : "ক্লাস নেই");
+        return `<div class="ac-d ${st ? "ac-" + st : due ? "ac-class" : "ac-off"}${ds === todayStr ? " ac-today" : ""}" title="${esc(tip)}" aria-label="${bn(d)} — ${esc(tip)}"><b>${bn(d)}</b><small>${MARK[st] || (ds === todayStr ? "আজ" : due ? "ক্লাস" : "")}</small></div>`;
       };
       const stat = (k, label, n) => `<div class="ac-stat ac-s-${k}"><b>${bn(n)}</b><small>${label}</small></div>`;
       return `${pBtn("att", "হাজিরার রিপোর্ট")}<div class="card ac-card">

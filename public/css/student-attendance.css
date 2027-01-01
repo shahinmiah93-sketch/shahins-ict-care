@@ -18,7 +18,7 @@
 .ac-low em{background:linear-gradient(90deg,#c02546,#e5536d)}.ac-low b{color:#b3173a}
 .ac-none{margin:14px 0 0;padding:9px 12px;border-radius:12px;background:#f2f6f9;color:#4b6072;font-size:14px;text-align:center}
 .ac-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:16px;text-align:center}
-.ac-h{padding:7px 0;border-radius:10px;font-size:13.5px;font-weight:700;color:#6d7d8c}
+.ac-h{margin-bottom:3px;padding:7px 0;border-radius:10px;font-size:13.5px;font-weight:700;color:#6d7d8c}
 .ac-h.on{background:#1f5a4b;color:#fff}
 .ac-d{position:relative;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid transparent;border-radius:14px}
 .ac-d b{font-size:18px;line-height:1.2}.ac-d small{min-height:16px;font-size:12px;line-height:16px;font-weight:600}
@@ -29,8 +29,12 @@
 .ac-A{background:linear-gradient(150deg,#e5536d,#c02546);box-shadow:0 5px 12px #c0254630}
 .ac-L{background:#ffe3a1;border-color:#edc566;color:#704200}
 .ac-closed{background:#e7dcfc;border-color:#c5abee;color:#5f31a0}
-.ac-today{outline:3px solid #e2ab3c;outline-offset:2px}
-.ac-today::after{content:"আজ";position:absolute;top:-10px;right:-5px;padding:0 7px;border-radius:9px;background:#e2ab3c;color:#3d2a00;font-size:11px;font-weight:700;line-height:18px}
+/* আজকের দিন: ঘের ও "আজ" লেখা ঘরের ভেতরেই, যাতে উপরের বার বা পাশের তারিখে না লাগে */
+.ac-today{border:2px solid #dfa32f}
+.ac-today.ac-class,.ac-today.ac-off{background:#fff6df;color:#5c4100}.ac-today b{font-weight:700}
+.ac-d.ac-today small{display:block;white-space:nowrap;font-weight:700}
+.ac-today.ac-class small,.ac-today.ac-off small{color:#8a5a00}
+.ac-today.ac-P,.ac-today.ac-A{border-width:3px;border-color:#f0b73c}
 @media(max-width:600px){
   .ac-month{width:100%}.ac-month select.field{flex:1;min-width:0}
   .ac-stats{gap:6px}.ac-stat{flex-direction:column;gap:0;padding:8px 2px}.ac-stat b{font-size:21px}.ac-stat small{font-size:12.5px}
