@@ -1289,3 +1289,6 @@ body.home{--muted:#a1a1aa;--line:rgba(255,255,255,.1);background:#070707;color:#
 .home .th-go b{font-size:16px;background:none;color:#302410;-webkit-text-fill-color:#302410;animation:none;line-height:1.5;letter-spacing:0}
 .home .th-go::after{content:"→";font-family:Arial,sans-serif;font-size:20px;color:#302410}
 @media(max-width:620px){.home .th-cta{grid-template-columns:48px minmax(0,1fr);gap:14px;padding:18px}.home .th-cup{width:48px;height:58px;font-size:27px}.home .th-tx>b{font-size:21px}}
+
+/* Center the contact block while sharing one left-aligned icon column. */
+@media(max-width:650px){.home .foot .foot-contact{width:fit-content;max-width:100%;margin-inline:auto;justify-items:stretch}.home .foot .foot-contact>li{width:100%;grid-template-columns:30px minmax(0,1fr);justify-content:start;text-align:left}.home .foot .foot-contact>li>svg{justify-self:start}.home .foot .foot-contact>li>a,.home .foot .foot-contact>li>span{text-align:left;min-width:0}}
