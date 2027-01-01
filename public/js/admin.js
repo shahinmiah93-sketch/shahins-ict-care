@@ -3048,7 +3048,7 @@ ${list.map(receiptHtml).join("")}
           <tr><td>জমা</td><td class="pv">${showPrev ? money(P.paid) : "—"}</td>${months.map((mk) => `<td>${mk in dues ? money(feeOf(mk) - dues[mk]) : "—"}</td>`).join("")}</tr>
           <tr><td>অবস্থা</td><td class="pv ${showPrev ? (P.due > 0 ? "due" : "ok") : ""}">${stat(P.due, showPrev)}</td>${months.map((mk) => `<td class="${!(mk in dues) ? "" : dues[mk] > 0 ? "due" : "ok"}">${stat(dues[mk], mk in dues)}</td>`).join("")}</tr></table>` : oldDue > 0 ? onceGrid() : "";
         return `<section class="cd${grid ? " cd-m" : ""}">
-          <div class="hd"><img src="${location.origin}/images/logo-print-hq.png?v=print-hq-151" alt=""><div class="org"><b>${esc(org)}</b><small>${esc(st.address || "")}${st.phone ? " · " + esc(st.phone) : ""}</small></div>
+          <div class="hd"><img src="${location.origin}/images/${monochrome ? "logo-print-mono.png?v=print-mono-1" : "logo-print-hq.png?v=print-hq-151"}" alt=""><div class="org"><b>${esc(org)}</b><small>${esc(st.address || "")}${st.phone ? " · " + esc(st.phone) : ""}</small></div>
             <div class="tt"><b>বেতন কার্ড</b><small>${esc(new Date(mo + "-01T00:00:00").toLocaleString("en-US", { month: "long" }) + "-" + mo.slice(2, 4))}</small></div></div>
           <div class="info"><span><i>নাম</i><b class="nm">${esc(s.name)}</b></span><span><i>আইডি</i><b>${esc(s.id)}</b></span><span><i>ভর্তির তারিখ</i><b>${s.admissionDate ? U.date(s.admissionDate) : "—"}</b></span><span><i>সেশন</i><b>${esc(s.session || "—")}</b></span><span><i>ব্যাচ</i><b class="card-one-line">${(() => { const bt = DB.batches.find((x) => x.id === s.batchId); return esc(bt ? [bt.days, bt.time ? bt.time.replace(/s*টা$/, "") + " টা" : ""].filter(Boolean).join(": ") || bt.name : "—"); })()}</b></span>
             <span><i>মডিউল</i><b class="cl card-one-line">${esc(it ? it.course : "সাধারণ")}</b></span><span><i>${monthly ? "মাসিক ফি" : "কোর্স ফি"}</i><b>${it ? (monthly ? feeCell(it) : money(it.net)) : "—"}</b></span></div>
@@ -3100,7 +3100,7 @@ ${list.map(receiptHtml).join("")}
         .mono,.mono .cd{background:#fff;color:#000}.mono .cd *{color:#000!important;text-shadow:none!important}
         .mono .cd,.mono .hd{border-color:#000}.mono .cd *{background:none!important;box-shadow:none!important}
         .mono .tt b{border:1px solid #000;background:#fff!important;color:#000!important}
-        .mono .cd img{filter:grayscale(1)}.mono .cd th,.mono .cd td,.mono .info,.mono .info span,.mono .card-totals,.mono .card-totals>div,.mono .nt,.mono .nt-m,.mono .pw em,.mono .pw span{border-color:#a3a3a3}
+        /* ছবিতে filter নয়: প্রিন্টে ছবি কম রেজোলিউশনে নেমে ফেটে যায়; সাদাকালো লোগো আলাদা ফাইল */.mono .cd th,.mono .cd td,.mono .info,.mono .info span,.mono .card-totals,.mono .card-totals>div,.mono .nt,.mono .nt-m,.mono .pw em,.mono .pw span{border-color:#a3a3a3}
         .mono .sg::before{border-color:#000}.mono .cd+.cd::before{color:#555;border-color:#999}
 
         @font-face{font-family:'Salary Bornomala';src:url('${location.origin}/fonts/Bornomala-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
