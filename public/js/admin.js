@@ -2638,17 +2638,17 @@ ${list.map(receiptHtml).join("")}
   function previousDueBatchForm() {
     const requestId = crypto.randomUUID(), amounts = new Map();
     openModal({ title: "ব্যাচভিত্তিক পূর্বের বকেয়া", wide: true, saveText: "নির্বাচিত বকেয়া সংরক্ষণ করুন", body: `
-      <div class="toolbar"><button type="button" class="btn line" id="dueSingleMode">একজনের বকেয়া</button><b>ব্যাচভিত্তিক বকেয়া</b></div>
+      <div class="pd-batch-form"><div class="pd-mode-switch"><button type="button" class="btn line" id="dueSingleMode">একজনের বকেয়া</button><b>ব্যাচভিত্তিক বকেয়া</b></div>
       <div class="fgrid"><label>সেশন<select id="pdSession">${opt([["", "সেশন বেছে নিন"], ...[...new Set(DB.batches.map(b=>b.session))].filter(Boolean).sort().map(s=>[s,s])], "")}</select></label><label>ব্যাচ<select id="pdBatch"><option value="">আগে সেশন বাছুন</option></select></label></div>
       <p>যাদের পূর্বের বকেয়া যোগ করবেন শুধু তাদের টাকার ঘর পূরণ করুন। সক্রিয় ও নিষ্ক্রিয় সবাই থাকবে।</p>
       <input id="pdSearch" type="search" aria-label="ব্যাচের শিক্ষার্থী খুঁজুন" placeholder="আইডি, বাংলা / ইংরেজি নাম বা যোগাযোগ নম্বর" style="width:100%">
       <div class="tbl-wrap" style="max-height:360px;overflow:auto;margin:12px 0"><table><thead><tr><th>শিক্ষার্থী</th><th>বর্তমান বকেয়া</th><th>যোগ করার টাকা (৳)</th></tr></thead><tbody id="pdRows"></tbody></table></div>
-      <label>কারণ / নোট (নির্বাচিত সবার জন্য)<input id="pdNote" required placeholder="কোন সময়ের বা কীসের বকেয়া" style="width:100%"></label>
-      <p id="pdTotal" role="status"></p>`, onSave: async () => {
+      <label>কারণ / নোট (ঐচ্ছিক — নির্বাচিত সবার জন্য)<input id="pdNote" placeholder="কোন সময়ের বা কীসের বকেয়া" style="width:100%"></label>
+      <p id="pdTotal" role="status"></p></div>`, onSave: async () => {
         const entries = [...amounts].filter(([,value])=>value !== "").map(([studentId,value])=>({ studentId, amount: Number(window.SICStudentSearch.text(value)) }));
         if (!entries.length) throw Error("অন্তত একজনের টাকার ঘর পূরণ করুন");
         if (entries.some(r=>!Number.isSafeInteger(r.amount)||r.amount<=0)) throw Error("সঠিক টাকার পরিমাণ দিন");
-        const note = $("#pdNote").value.trim(); if (!note) throw Error("কারণ / নোট দিন");
+        const note = $("#pdNote").value.trim();
         const total = entries.reduce((n,r)=>n+r.amount,0);
         if (!confirm(`${bn(entries.length)} জনের পূর্বের বকেয়ায় মোট ${money(total)} যোগ করবেন?`)) return true;
         await api("/api/admin/previous-due", { body: { requestId, batchId: $("#pdBatch").value, note, entries } });
