@@ -449,12 +449,24 @@ ${inner}
       const cnt = (s) => Object.values(map).filter((v) => v === s).length;
       const todayStr = U.today();
       const closedCount = Array.from({length:days}, (_, i) => !map[i+1] && closedOn(m + "-" + String(i+1).padStart(2,"0"))).filter(Boolean).length;
-      return `${pBtn("att", "হাজিরার রিপোর্ট")}<div class="card">
-        <div class="card-head"><h2>হাজিরার ক্যালেন্ডার</h2><select class="field" id="mSel">${months.map((x) => `<option value="${x}"${x === m ? " selected" : ""}>${U.month(x)}</option>`).join("")}</select></div>
-        <div class="toolbar"><span class="chip ok">উপস্থিত ${bn(cnt("P"))}</span><span class="chip bad">অনুপস্থিত ${bn(cnt("A"))}</span><span class="chip warn">ছুটি ${bn(cnt("L"))}</span><span class="chip cal-closed-chip">বন্ধ ${bn(closedCount)}</span></div>
-        <div class="cal">${["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র", "শনি"].map((d) => `<div class="h">${d}</div>`).join("")}
-          ${"<div></div>".repeat(first)}
-          ${Array.from({ length: days }, (_, i) => { const d = i + 1, ds = `${m}-${String(d).padStart(2, "0")}`; const closed = !map[d] && closedOn(ds); return `<div class="d ${map[d] || (closed ? "closed" : "")}${ds === todayStr ? " today" : ""}" title="${esc(closed ? "বন্ধ" + (closed.reason ? " — " + closed.reason : "") : map[d] ? STATUS[map[d]] : "")}">${bn(d)}${closed ? '<small>বন্ধ</small>' : ""}</div>`; }).join("")}
+      const WD = ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহস্পতি", "শুক্র", "শনি"];
+      const classDays = WD.flatMap((d, i) => (D.batch?.days || "").includes(d) ? [i] : []);
+      const held = cnt("P") + cnt("A"), pct = held ? Math.round((cnt("P") / held) * 100) : null;
+      const at = months.indexOf(m), navBtn = (to, label, sign) => `<button type="button" class="ac-nav" data-acm="${to || ""}" aria-label="${label}"${to ? "" : " disabled"}>${sign}</button>`;
+      const MARK = { P: "✓", A: "✕", L: "ছুটি", closed: "বন্ধ" };
+      const cell = (_, i) => {
+        const d = i + 1, ds = `${m}-${String(d).padStart(2, "0")}`, dow = (first + i) % 7;
+        const closed = !map[d] && closedOn(ds), st = map[d] || (closed ? "closed" : ""), due = !st && classDays.includes(dow);
+        const tip = closed ? "বন্ধ" + (closed.reason ? " — " + closed.reason : "") : map[d] ? STATUS[map[d]] : due ? "ক্লাসের দিন" : "ক্লাস নেই";
+        return `<div class="ac-d ${st ? "ac-" + st : due ? "ac-class" : "ac-off"}${ds === todayStr ? " ac-today" : ""}" title="${esc(tip)}" aria-label="${bn(d)} — ${esc(tip)}"><b>${bn(d)}</b><small>${MARK[st] || (due ? "ক্লাস" : "")}</small></div>`;
+      };
+      const stat = (k, label, n) => `<div class="ac-stat ac-s-${k}"><b>${bn(n)}</b><small>${label}</small></div>`;
+      return `${pBtn("att", "হাজিরার রিপোর্ট")}<div class="card ac-card">
+        <div class="ac-head"><h2>হাজিরার ক্যালেন্ডার</h2><div class="ac-month">${navBtn(months[at + 1], "আগের মাস", "‹")}<select class="field" id="mSel" aria-label="মাস বেছে নিন">${months.map((x) => `<option value="${x}"${x === m ? " selected" : ""}>${U.month(x)}</option>`).join("")}</select>${navBtn(months[at - 1], "পরের মাস", "›")}</div></div>
+        <div class="ac-stats">${stat("P", "উপস্থিত", cnt("P"))}${stat("A", "অনুপস্থিত", cnt("A"))}${stat("L", "ছুটি", cnt("L"))}${stat("closed", "বন্ধ", closedCount)}</div>
+        ${pct === null ? '<p class="ac-none">এ মাসে এখনো কোনো হাজিরা নেওয়া হয়নি</p>' : `<div class="ac-rate${pct < 50 ? " ac-low" : ""}"><span>উপস্থিতির হার</span><i><em style="width:${pct}%"></em></i><b>${bn(pct)}%</b></div>`}
+        <div class="ac-grid">${["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র", "শনি"].map((d, i) => `<div class="ac-h${classDays.includes(i) ? " on" : ""}">${d}</div>`).join("")}
+          ${"<div></div>".repeat(first)}${Array.from({ length: days }, cell).join("")}
         </div>${closures.filter(c => c.from <= m + "-31" && c.to >= m + "-01").map(c => `<p class="cal-closure-note"><b>বন্ধ: ${c.dates ? c.dates.filter(d=>d.startsWith(m)).map(d=>U.date(d)).join(" · ") : U.date(c.from)+(c.to!==c.from?" – "+U.date(c.to):"")}</b>${c.reason ? " · " + esc(c.reason) : ""}</p>`).join("")}</div>`;
     },
     books() {
@@ -617,6 +629,7 @@ ${AS && EMBED ? '<button type="button" class="btn fee-action-print" data-as-prev
     $("#tabBody").innerHTML = TABS[t]();
     const ms = $("#mSel");
     if (ms) ms.onchange = () => { TABS._month = ms.value; show("att"); };
+    document.querySelectorAll(".ac-nav[data-acm]").forEach((b) => { b.onclick = () => { if (b.dataset.acm) { TABS._month = b.dataset.acm; show("att"); } }; });
     bindRate();
     bindClassMoments();
     const bannerSlot=$("#studentBannerSlider");if(bannerSlot&&window.SICStudentBanners)stopBannerSlider=window.SICStudentBanners(bannerSlot,D.banners,D.bannerSeconds,()=>api("/api/student/banners"+Q));

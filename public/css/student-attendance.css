@@ -1,0 +1,39 @@
+/* হাজিরার ক্যালেন্ডার (শিক্ষার্থী প্যানেল ও অ্যাডমিনের শিক্ষার্থী ভিউ) */
+.ac-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.ac-head h2{margin:0;font-size:19px}
+.ac-month{display:flex;align-items:center;gap:6px}
+.ac-month select.field{width:auto;min-width:138px;margin:0;border-radius:12px;font-weight:700;text-align:center}
+.ac-nav{width:40px;height:40px;flex:none;display:grid;place-items:center;padding:0 0 3px;border:1px solid #d3dfe6;border-radius:12px;background:#fff;color:#1f5a4b;font-size:24px;line-height:1;cursor:pointer}
+.ac-nav:hover:not(:disabled){background:#eaf5f0;border-color:#9fcbb9}
+.ac-nav:focus-visible{outline:3px solid #5a9e82;outline-offset:2px}
+.ac-nav:disabled{opacity:.35;cursor:default}
+.ac-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ac-stat{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 8px;border-radius:14px;background:var(--b);color:var(--c)}
+.ac-stat b{font-size:25px;line-height:1.1}.ac-stat small{font-size:14px;font-weight:600}
+.ac-s-P{--b:#e3f6ec;--c:#0b6b4b}.ac-s-A{--b:#ffe9eb;--c:#b3173a}.ac-s-L{--b:#fff3d6;--c:#8a5200}.ac-s-closed{--b:#eee8fd;--c:#5f31a0}
+.ac-rate{display:flex;align-items:center;gap:12px;margin:14px 2px 0;font-size:14px;color:#43586a}
+.ac-rate i{flex:1;height:10px;border-radius:9px;background:#e6ecf1;overflow:hidden}
+.ac-rate em{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#1b9a6c,#58c79a)}
+.ac-rate b{font-size:16px;color:#0b6b4b}
+.ac-low em{background:linear-gradient(90deg,#c02546,#e5536d)}.ac-low b{color:#b3173a}
+.ac-none{margin:14px 0 0;padding:9px 12px;border-radius:12px;background:#f2f6f9;color:#4b6072;font-size:14px;text-align:center}
+.ac-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:16px;text-align:center}
+.ac-h{padding:7px 0;border-radius:10px;font-size:13.5px;font-weight:700;color:#6d7d8c}
+.ac-h.on{background:#1f5a4b;color:#fff}
+.ac-d{position:relative;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid transparent;border-radius:14px}
+.ac-d b{font-size:18px;line-height:1.2}.ac-d small{min-height:16px;font-size:12px;line-height:16px;font-weight:600}
+.ac-off{color:#748391;background:#f8fafb}.ac-off b{font-weight:500}.ac-off small{display:none}
+.ac-class{background:#fff;border:1.5px dashed #a9cdbf;color:#24594b}.ac-class small{color:#5d8a7b;font-weight:500}
+.ac-P,.ac-A{color:#fff}.ac-P small,.ac-A small{font-size:14px}
+.ac-P{background:linear-gradient(150deg,#1fa673,#0d7a54);box-shadow:0 5px 12px #0d7a5433}
+.ac-A{background:linear-gradient(150deg,#e5536d,#c02546);box-shadow:0 5px 12px #c0254630}
+.ac-L{background:#ffe3a1;border-color:#edc566;color:#704200}
+.ac-closed{background:#e7dcfc;border-color:#c5abee;color:#5f31a0}
+.ac-today{outline:3px solid #e2ab3c;outline-offset:2px}
+.ac-today::after{content:"আজ";position:absolute;top:-10px;right:-5px;padding:0 7px;border-radius:9px;background:#e2ab3c;color:#3d2a00;font-size:11px;font-weight:700;line-height:18px}
+@media(max-width:600px){
+  .ac-month{width:100%}.ac-month select.field{flex:1;min-width:0}
+  .ac-stats{gap:6px}.ac-stat{flex-direction:column;gap:0;padding:8px 2px}.ac-stat b{font-size:21px}.ac-stat small{font-size:12.5px}
+  .ac-grid{gap:5px}.ac-h{font-size:12px;padding:5px 0}
+  .ac-d{min-height:50px;border-radius:11px}.ac-d b{font-size:16px}.ac-d small{font-size:10.5px;line-height:14px;min-height:14px}
+}
