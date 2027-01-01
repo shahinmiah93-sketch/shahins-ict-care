@@ -80,3 +80,40 @@
 @media(min-width:701px){.bs-overlay{display:none}}
 /* কিছু বাছা না থাকলে লেখা ("সব ব্যাচ") ঘরের ঠিক মাঝে */
 @media(max-width:700px){.bs-field .bs-empty{grid-column:1;grid-row:1/span 2;align-self:center;line-height:1.3}.bs-field:has(.bs-empty){align-content:center}#content .bp-bar .bs-field .bs-empty{grid-column:1/3;grid-row:1}}
+
+/* বই / শিট বাছাই: বাঁয়ে ধরন, মাঝে এক লাইনে নাম, নিচে দাম ও স্টক */
+@media(max-width:700px){
+  .bs-field.bs-book-field{display:flex;align-items:center;justify-content:space-between;gap:10px;height:auto;min-height:52px;padding:8px 12px;text-align:left}
+  .bs-book-field>.bs-fit{flex:1;min-width:0;overflow:hidden;white-space:nowrap;font-size:16px;line-height:1.6;font-weight:700;color:#0f4a3f}
+  .bs-book-field>.bs-none{color:#5d7a72;font-weight:600}
+  .bs-book-field>i{flex:none}
+  .bs-item.bs-book-item{grid-template-columns:44px minmax(0,1fr) 26px;gap:10px}
+  .bs-book-item .bs-code b{font-size:13.5px}
+  .bs-book-text{display:grid;gap:1px;min-width:0}
+  .bs-book-text .bs-fit{display:block;min-width:0;overflow:hidden;white-space:nowrap;font-size:16px;line-height:1.6;font-weight:700;color:#163b32}
+  .bs-book-text small{font-size:13px;line-height:1.5;font-weight:500;color:#5d7a72}
+  .bs-fit.bs-wrap{white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+}
+@media(max-width:360px){.bs-item.bs-book-item{grid-template-columns:38px minmax(0,1fr) 22px;gap:8px}}
+
+/* শিক্ষার্থী বাছাই — পুরো প্যানেলে একই সারি: রোল + নাম, এক লাইনে (student-search.js-এর row/face) */
+.sp-list,#bookingStudentMatches,#bkStudentMatches,#paySug{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;max-height:360px;overflow-y:auto}
+#paySug:empty,#bkStudentMatches:empty,#bookingStudentMatches:empty{display:none}
+.sp-row,.bk-booking-matches .sp-row,#bkStudentMatches .sp-row{box-sizing:border-box;display:flex;flex-flow:row nowrap;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:50px;margin:0;padding:7px 12px 7px 8px;border:1.5px solid #dbe6e2;border-radius:12px;background:#fff;color:#163b32;font:inherit;text-align:left;cursor:pointer}
+.sp-row:hover,.sp-row:focus-visible{border-color:#17a673;background:#eefaf4;outline:0}
+.sp-roll{flex:none;box-sizing:border-box;min-width:76px;padding:6px 9px;border-radius:9px;background:#e8f3ef;color:#0f4a3f;font-family:inherit;font-size:15px;line-height:1.35;font-style:normal;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+.sp-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;line-height:1.6;font-weight:700;color:#163b32}
+.sp-off{flex:none;padding:2px 8px;border-radius:999px;background:#fdecec;color:#a72929;font-size:12px;font-style:normal;font-weight:700}
+.exam-student-choice .sp-name{font-size:15px}.exam-student-choice .sp-roll{font-size:13.5px;min-width:68px;padding:4px 7px}
+@media(max-width:700px){
+  .bs-stu-face{display:flex;align-items:center;gap:12px;min-width:0}
+  .bs-field.bs-stu-field{display:flex;gap:10px;padding:6px 12px 6px 8px}.bs-stu-field .bs-stu-face{flex:1}.bs-stu-field>i{flex:none}
+  .bs-field .sp-roll{display:block;width:auto;height:auto;border-radius:9px;background:#e8f3ef;font-size:15px;line-height:1.35}
+  .bs-item.bs-stu{grid-template-columns:minmax(0,1fr) 26px;min-height:54px;padding:6px 12px 6px 8px}
+  .bs-item.bs-stu.bs-on .sp-roll{background:#168760;color:#fff}
+  .bs-item[hidden],.bs-none-found[hidden]{display:none}
+  .bs-find{padding:10px 12px 2px}.bs-find input{box-sizing:border-box;width:100%;height:46px;margin:0;padding:0 14px;border:1.5px solid #b7d0c6;border-radius:12px;background:#fff;color:#163b32;font:inherit;font-size:16px}
+  .bs-find input:focus{border-color:#17a673;outline:0;box-shadow:0 0 0 3px #17a67322}
+  .bs-none-found{margin:14px 0;text-align:center;color:#5d7a72}
+}
+@media(max-width:360px){.sp-roll{min-width:66px;padding:5px 6px;font-size:13.5px}.sp-row,.bs-stu-face{gap:9px}.sp-name{font-size:15px}}

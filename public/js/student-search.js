@@ -15,5 +15,10 @@ window.SICStudentSearch = (() => {
     const score = student => text(student?.id) === q ? 0 : [student?.name, student?.nameEn].some(name => text(name).startsWith(q)) ? 1 : 2;
     return score(a) - score(b);
   };
-  return { text, digits, phones, match, rank };
+  // শিক্ষার্থী বাছার সব তালিকায় একই সারি: রোল + নাম, এক লাইনে। attr = যে data-… দিয়ে বাছা ধরা হয়
+  const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const face = student => `<i class="sp-roll">${safe(student.id)}</i><b class="sp-name">${safe(student.name)}</b>${student.status === 'inactive' ? '<em class="sp-off">নিষ্ক্রিয়</em>' : ''}`;
+  const row = (student, attr) => `<button type="button" class="sp-row" ${attr}="${safe(student.id)}">${face(student)}</button>`;
+  const byRoll = (a, b) => String(a.id).localeCompare(String(b.id), 'en', { numeric: true });
+  return { text, digits, phones, match, rank, face, row, byRoll };
 })();

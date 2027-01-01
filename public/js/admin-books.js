@@ -14,6 +14,8 @@ window.SICBooks = function (X) {
 
   const books = () => [...(DB().books || [])].sort((a, b) => Number(b.active !== false) - Number(a.active !== false) || (a.order || 0) - (b.order || 0) || String(a.title).localeCompare(String(b.title)));
   const offerPrice = b => b?.orderStage === "preorder" ? Number(b.preorderPrice || 0) : Number(b?.price || 0);
+  // বই বাছার তালিকায় নামের নিচে দাম ও স্টক
+  const bookNote = (b) => "৳" + bn(offerPrice(b)) + " · " + (b.stock > 0 ? "স্টকে " + bn(b.stock) + "টি" : b.orderStage === "preorder" ? "প্রি-অর্ডার চলছে" : "স্টক নেই");
   const bookById = (id) => (DB().books || []).find((b) => b.id === id);
   const paidOf = (s) => (s.payments || []).reduce((a, p) => a + Number(p.amount || 0), 0);
   const changeDueOf=s=>Math.max(0,Number(s.changeHeld||0)-(s.changeReturns||[]).reduce((n,r)=>n+Number(r.amount||0),0));
@@ -124,6 +126,10 @@ window.SICBooks = function (X) {
       {name:"advance",label:"অগ্রিম টাকা",type:"number",min:0},{name:"method",label:"মাধ্যম",type:"select",options:META().methods.map(m=>[m,m])},{name:"date",label:"বুকিংয়ের তারিখ",type:"date"},{name:"note",label:"নোট"},...(existing?[{name:"reason",label:"সংশোধনের কারণ",required:true,wide:true}]:[])
     ],values:existing?{...existing,bookingQuery:existing.studentId || "",bookId:existing.lines[0].bookId,qty:existing.lines[0].qty,price:existing.lines[0].price}:{qty:1,advance:0,date:U.today(),method:META().methods[0]},onSave:async d=>{if(d.bookingQuery && !selectedStudentId)throw Error("তালিকা থেকে শিক্ষার্থী বেছে নিন; বাইরের ক্রেতা হলে সার্চ খালি রাখুন");d.studentId=selectedStudentId;delete d.bookingQuery;delete d.bookingTotal;const r=await api("/api/admin/books/bookings"+(existing?"/"+existing.id:""),{body:{...d,...(existing?{action:"edit",revision:existing.revision || 0}:{}),items:[{bookId:d.bookId,qty:d.qty,price:d.price}]}});await X.load();render();toast(existing?"বুকিং সংশোধন হয়েছে":"বুকিং সেভ হয়েছে");bookingPrint(r.item);}});
     const bookSelect=$('#modalBody [name="bookId"]'), priceInput=$('#modalBody [name="price"]');
+    if(bookSelect.options){
+      for(const o of bookSelect.options){const b=bookById(o.value);if(b){o.dataset.kind=KIND[b.kind] || "বই";o.dataset.note=bookNote(b);}}
+      bookSelect.setAttribute("data-sheet","");bookSelect.setAttribute("data-book-picker","");
+    }
     const previousBox=$("#bookingPreviousOrders");
     const showPrevious=()=>{
       const rows=previousBookOrders(selectedStudentId,bookSelect.value,existing?.id || "");
@@ -159,7 +165,7 @@ window.SICBooks = function (X) {
       const matches=DB().students.filter(student=>search.match(student,value)).sort((a,b)=>search.rank(a,b,value));
       const exact=matches.find(student=>search.text(student.id)===search.text(value));
       if(exact){selectStudent(exact);return;}
-      box.innerHTML=matches.length?matches.map(student=>`<button type="button" data-booking-student="${esc(student.id)}"><span><b>${esc(student.name)}</b> · ${esc(student.id)}<small>${esc(student.nameEn || "")}${student.nameEn?" · ":""}${esc(student.phone || student.guardianPhone || "")}</small></span></button>`).join(""):"<p>কোনো শিক্ষার্থী পাওয়া যায়নি।</p>";
+      box.innerHTML=matches.length?matches.map(student=>search.row(student,"data-booking-student")).join(""):"<p>কোনো শিক্ষার্থী পাওয়া যায়নি।</p>";
     });
     box.addEventListener("click",event=>{const button=event.target.closest("[data-booking-student]");if(!button)return;const student=DB().students.find(s=>s.id===button.dataset.bookingStudent);if(student){query.value=student.id;selectStudent(student);}});
 
@@ -250,7 +256,7 @@ window.SICBooks = function (X) {
     const selected=DB().students.find(x=>x.id===S.sale.studentId), query=S.studentQ.trim();
     who.innerHTML=selected ? `<span class="bk-selected-icon">✓</span><div><b>${esc(selected.name)}</b><small>ID: ${esc(selected.id)} · ${esc(X.batchName(selected.batchId))}</small><small>${esc(selected.phone || selected.guardianPhone || "নম্বর দেওয়া নেই")}</small></div>` : '<small>নাম, ID বা নম্বর লিখে নিচের তালিকা থেকে শিক্ষার্থী বেছে নিন।</small>';
     const matches=query && !selected ? saleStudents().filter(st=>window.SICStudentSearch.match(st,query)) : [];
-    box.innerHTML=matches.slice().sort((a,b)=>window.SICStudentSearch.rank(a,b,query)).map(st=>`<button type="button" data-book-student="${esc(st.id)}"><span><b>${esc(st.name)}</b><small>ID: ${esc(st.id)} · ${esc(X.batchName(st.batchId))}</small></span><small>${esc(st.phone || st.guardianPhone || "")}</small></button>`).join('') || (query && !selected ? '<p>এই খোঁজে কোনো শিক্ষার্থী পাওয়া যায়নি। সেশন ও ব্যাচের ফিল্টারও দেখুন।</p>' : '');
+    box.innerHTML=matches.slice().sort((a,b)=>window.SICStudentSearch.rank(a,b,query)).map(st=>window.SICStudentSearch.row(st,"data-book-student")).join('') || (query && !selected ? '<p>এই খোঁজে কোনো শিক্ষার্থী পাওয়া যায়নি। সেশন ও ব্যাচের ফিল্টারও দেখুন।</p>' : '');
   }
   function sellHtml() {
     const s = S.sale || (S.sale = blankSale()), avail = books().filter((b) => b.active !== false);
@@ -261,12 +267,12 @@ window.SICBooks = function (X) {
           <div class="bk-row">
           <label class="sms-f">সেশন<select data-student-session>${X.opt([["", "সব সেশন"], ...DB().sessions.map((x) => [x.name, x.name])], S.studentSession)}</select></label>
           <label class="sms-f">ব্যাচ<select data-student-batch>${X.opt([["", "সব ব্যাচ"], ...DB().batches.filter((x) => !S.studentSession || x.session === S.studentSession).map((x) => [x.id, x.name + ([x.days, x.time].filter(Boolean).length ? " (" + [x.days, x.time].filter(Boolean).join(" · ") + ")" : "")])], S.studentBatch)}</select></label>
-          <label class="sms-f">শিক্ষার্থী বেছে নিন<select data-student-pick>${X.opt([["", saleStudents().length ? "— শিক্ষার্থী বেছে নিন —" : "এই সেশন / ব্যাচে শিক্ষার্থী নেই"], ...saleStudents().map((x) => [x.id, x.id + " · " + x.name + (x.phone ? " · " + x.phone : "")])], s.studentId)}</select></label>
+          <label class="sms-f">শিক্ষার্থী বেছে নিন<select data-student-pick>${X.opt([["", saleStudents().length ? "— শিক্ষার্থী বেছে নিন —" : "এই সেশন / ব্যাচে শিক্ষার্থী নেই"], ...saleStudents().slice().sort(window.SICStudentSearch.byRoll).map((x) => [x.id, x.id + " · " + x.name])], s.studentId)}</select></label>
         </div>
 `
         : `<div class="bk-row"><label class="sms-f">ক্রেতার নাম<input data-s="name" value="${esc(s.name)}" placeholder="নাম"></label><label class="sms-f">মোবাইল<input data-s="phone" value="${esc(s.phone)}" placeholder="01XXXXXXXXX" inputmode="tel"></label></div>`}
       <div class="tbl-wrap"><table class="exam-entry-table bk-lines"><thead><tr><th>বই / শিট</th><th class="num">স্টকে</th><th class="num">পরিমাণ</th><th class="num">দাম (প্রতিটি)</th><th class="num">মোট</th><th></th></tr></thead><tbody>
-        ${s.items.map((it, i) => { const b = bookById(it.bookId); return `<tr><td><select data-sheet data-book-picker aria-label="বই / শিট বেছে নিন" data-line="${i}" data-k="bookId"><option value="">— বেছে নিন —</option>${avail.map((x) => `<option value="${x.id}"${x.id === it.bookId ? " selected" : ""}${!x.stock ? " disabled" : ""}>${esc(x.title)} (${KIND[x.kind]})${!x.stock ? " — স্টক নেই" : ""}</option>`).join("")}</select></td>
+        ${s.items.map((it, i) => { const b = bookById(it.bookId); return `<tr><td><select data-sheet data-book-picker aria-label="বই / শিট বেছে নিন" data-line="${i}" data-k="bookId"><option value="">— বেছে নিন —</option>${avail.map((x) => `<option value="${x.id}" data-kind="${esc(KIND[x.kind] || "বই")}" data-note="${esc(bookNote(x))}"${x.id === it.bookId ? " selected" : ""}${!x.stock ? " disabled" : ""}>${esc(x.title)} (${KIND[x.kind]})${!x.stock ? " — স্টক নেই" : ""}</option>`).join("")}</select></td>
           <td class="num">${b ? bn(b.stock || 0) : "—"}</td><td class="num"><input type="number" min="1" data-line="${i}" data-k="qty" value="${esc(it.qty)}" class="bk-num"></td>
           <td class="num"><input type="number" min="0" data-line="${i}" data-k="price" value="${esc(it.price === "" && b ? offerPrice(b) : it.price)}" class="bk-num"></td><td class="num" id="bkLt${i}">—</td>
           <td class="num">${s.items.length > 1 ? `<button type="button" class="btn sm line danger" data-rmline="${i}">✕</button>` : ""}</td></tr>`; }).join("")}</tbody></table></div>
@@ -324,7 +330,7 @@ window.SICBooks = function (X) {
       <div class="gl-chips bk-sales-filters">${chips.map(([k, t]) => `<button type="button" data-sf="${k}" class="${S.saleFilter === k ? "on" : ""}">${t}</button>`).join("")}</div>
       <div class="bk-sum bk-sum-top"><span><small>বিক্রি / কপি</small><b>${bn(L.length)}টি · ${bn(copies)} কপি</b></span><span>মোট দাম <b>${money(tot)}</b></span><span>বিলে জমা <b>${money(got)}</b></span>${changeDue?`<span class="bk-change-due">ক্রেতাদের ফেরত বাকি <b>${money(changeDue)}</b></span>`:""}<span class="${due ? "bk-low" : ""}">বাকি <b>${money(due)}</b></span></div>
       ${L.length ? `<div class="tbl-wrap"><table class="exam-entry-table bk-tbl"><thead><tr><th>রসিদ · তারিখ</th><th>ক্রেতা</th><th>কী কী</th><th class="num">মোট</th><th class="num">জমা</th><th class="num">বাকি</th><th></th></tr></thead><tbody>
-      ${L.map((s) => `<tr><td><b>S${bn(s.saleNo)}</b><small>${U.date(s.date)}${s.orderId ? " · অনলাইন" : ""}</small></td><td class="bk-buyer">${buyer(s)}</td><td class="bk-what">${esc(linesText(s.lines))}${s.discount && !s.free ? `<small>ছাড় ${money(s.discount)}</small>` : ""}${s.delivery ? `<small>ডেলিভারি ${money(s.delivery)}</small>` : ""}</td>
+      ${L.map((s) => `<tr><td><b>S${bn(s.saleNo)}</b><small>${U.date(s.date)}${s.orderId ? " · অনলাইন" : ""}</small></td><td class="bk-buyer">${buyer(s)}</td><td class="bk-what"><div class="bk-what-list">${s.lines.map((l) => `<span>${esc(l.title)} <b>× ${bn(l.qty)}</b></span>`).join("")}${s.discount && !s.free ? `<small>ছাড় ${money(s.discount)}</small>` : ""}${s.delivery ? `<small>ডেলিভারি ${money(s.delivery)}</small>` : ""}</div></td>
         <td class="num">${s.free ? '<span class="chip ok">ফ্রি</span>' : money(s.total)}</td><td class="num"><div class="bk-paid-cell"><b class="bk-paid-amount">${money(paidOf(s))}</b>${Number(s.changeHeld||0)?changeDueOf(s)?`<span class="bk-buyer-credit"><span>ক্রেতা ফেরত পাবেন</span><strong>${money(changeDueOf(s))}</strong></span>`:`<span class="bk-change-settled">✓ ফেরত দেওয়া হয়েছে</span>`:""}</div></td><td class="num">${dueOf(s) ? `<b class="bk-low">${money(dueOf(s))}</b>` : "—"}</td>
         <td class="num bk-acts">${changeDueOf(s)?`<button type="button" class="btn sm line" data-change-return="${s.id}">↩ টাকা ফেরত দিন</button>`:""}${dueOf(s) ? `<button type="button" class="btn sm gold" data-pay="${s.id}">টাকা জমা</button>` : ""}<button type="button" class="btn sm line" data-rcpt="${s.id}">রসিদ</button><button type="button" class="btn sm line danger" data-cancel="${s.id}" title="বিক্রি বাতিল — স্টক ফেরত আসবে">বাতিল</button></td></tr>`).join("")}</tbody></table></div>`
       : '<p class="empty">এই ফিল্টারে কোনো বিক্রি নেই।</p>'}</section>`;

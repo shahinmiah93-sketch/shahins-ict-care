@@ -32,7 +32,7 @@ test('Once a student is found, the name is shown big in a highlighted card (tick
 });
 test('One match selects the student; several show a pick list; Enter takes the first', () => {
   assert.match(admin, /sel\.value = matches\.length === 1 \? matches\[0\]\.id : ""/);
-  assert.match(admin, /data-pick=/);
+  assert.match(admin, /SICStudentSearch\.row\(x, "data-pick"\)/);
   assert.match(admin, /matches\.length > 1 && !studentById\(sel\.value\)\) pick\(matches\[0\]\.id\)/);
 });
 

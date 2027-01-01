@@ -2254,8 +2254,7 @@ ${list.map(receiptHtml).join("")}
       const phone = /^[+\d\s().-]+$/.test(query) ? query.replace(/\D/g, "") : "";
       const matches = students.filter(student => window.SICStudentSearch.match(student, query));
       if (matches.length === 1 && showEmpty) return selectOne(matches[0]);
-      oneResult.innerHTML = matches.length ? `<div class="at-one-suggestions">${matches.slice().sort((a,b)=>window.SICStudentSearch.rank(a,b,query)).map((student) =>
-        `<button type="button" class="btn line aop" data-one-pick="${esc(student.id)}"><span class="aop-name"><b>${esc(student.name)}</b>${student.status === "inactive" ? '<em class="at-one-off">নিষ্ক্রিয়</em>' : ""}</span><span class="aop-id">${esc(student.id)}</span><span class="aop-when">${(() => { const bt = batchById(student.batchId); return bt ? `${bt.days ? `<span class="aop-days">${esc(bt.days)}</span>` : ""}${bt.time ? `<span class="aop-time">${esc(bt.time)}</span>` : ""}${!bt.days && !bt.time ? `<span class="aop-days">${esc(bt.name)}</span>` : ""}` : ""; })()}</span></button>`).join("")}</div>`
+      oneResult.innerHTML = matches.length ? `<div class="at-one-suggestions sp-list">${matches.slice().sort((a,b)=>window.SICStudentSearch.rank(a,b,query)).map((student) => window.SICStudentSearch.row(student, "data-one-pick")).join("")}</div>`
         : showEmpty ? "কোনো শিক্ষার্থী পাওয়া যায়নি।" : "";
     };
     oneDate.onchange = () => { if (oneStudent) readOne(); };
@@ -2614,7 +2613,7 @@ ${list.map(receiptHtml).join("")}
     openForm({ title: "পূর্বের বকেয়া যোগ করুন", saveText: "বকেয়া সংরক্ষণ করুন", fields: [
       { type: "html", html: '<div class="toolbar"><b>একজনের বকেয়া</b><button type="button" class="btn line" id="dueBatchMode">ব্যাচভিত্তিক বকেয়া যোগ করুন</button></div>' },
       ...(!s ? [{ name: "studentQuery", label: "শিক্ষার্থী খুঁজুন", placeholder: "আইডি, বাংলা / ইংরেজি নাম বা যোগাযোগ নম্বর", wide: true }] : []),
-      ...(s ? [{ type: "html", html: `<p><b>${esc(s.name)}</b> · ${esc(s.id)}</p>` }] : [{ name: "studentId", label: "শিক্ষার্থী — আইডি ও নাম", type: "select", required: true, wide: true, options: [["", "শিক্ষার্থী বেছে নিন"], ...DB.students.map(x => [x.id, `${x.id} — ${x.name}`])] }]),
+      ...(s ? [{ type: "html", html: `<p><b>${esc(s.name)}</b> · ${esc(s.id)}</p>` }] : [{ name: "studentId", label: "শিক্ষার্থী — আইডি ও নাম", type: "select", required: true, wide: true, options: [["", "শিক্ষার্থী বেছে নিন"], ...DB.students.slice().sort(window.SICStudentSearch.byRoll).map(x => [x.id, `${x.id} — ${x.name}`])] }]),
       { type: "html", html: `<p>এই টাকা একবার আলাদাভাবে যোগ হবে। কোর্সের ফি ও আগের জমা বদলাবে না।</p>` },
       { name: "amount", label: "পূর্বের বকেয়া (৳)", type: "number", min: 1, required: true },
       { name: "fromMonth", label: "কোন মাস থেকে (ঐচ্ছিক)", type: "month" },
@@ -2631,7 +2630,7 @@ ${list.map(receiptHtml).join("")}
       query.oninput = () => {
         const matches = DB.students.filter(x => window.SICStudentSearch.match(x, query.value));
         const previous = select.value;
-        select.innerHTML = opt([["", matches.length ? "শিক্ষার্থী বেছে নিন" : "কেউ মেলেনি"], ...matches.map(x => [x.id, `${x.id} — ${x.name}${x.nameEn ? " · " + x.nameEn : ""}`])], matches.length === 1 ? matches[0].id : matches.some(x=>x.id===previous) ? previous : "");
+        select.innerHTML = opt([["", matches.length ? "শিক্ষার্থী বেছে নিন" : "কেউ মেলেনি"], ...matches.sort(window.SICStudentSearch.byRoll).map(x => [x.id, `${x.id} — ${x.name}`])], matches.length === 1 ? matches[0].id : matches.some(x=>x.id===previous) ? previous : "");
       };
     }
   }
@@ -2671,7 +2670,7 @@ ${list.map(receiptHtml).join("")}
     $("#pdSearch").oninput=draw; draw();
   }
   function paymentForm(studentId, onSaved) {
-    const studs = DB.students.map((s) => [s.id, `${s.id} — ${s.name}${s.status === "inactive" ? " · নিষ্ক্রিয়" : ""}`]);
+    const studs = DB.students.slice().sort(window.SICStudentSearch.byRoll).map((s) => [s.id, `${s.id} — ${s.name}${s.status === "inactive" ? " · নিষ্ক্রিয়" : ""}`]);
     openForm({
       title: "পেমেন্ট নিন", saveText: "সেভ ও রসিদ প্রিন্ট",
       fields: [
@@ -2729,7 +2728,7 @@ ${list.map(receiptHtml).join("")}
     };
     const drawSug = () => {
       const box = $("#paySug"); if (!box) return;
-      box.innerHTML = matches.length > 1 && !studentById(sel.value) ? matches.map((x) => `<button type="button" class="btn line" data-pick="${esc(x.id)}">${esc(x.id)} — <b>${esc(x.name)}${x.status === "inactive" ? " · নিষ্ক্রিয়" : ""}</b> <small>${esc([x.phone, x.guardianPhone].filter(Boolean)[0] || "")} · ${esc(batchName(x.batchId))}</small></button>`).join("") : "";
+      box.innerHTML = matches.length > 1 && !studentById(sel.value) ? matches.map((x) => window.SICStudentSearch.row(x, "data-pick")).join("") : "";
     };
     const pick = (id) => { sel.value = id; idQ.value = id; matches = []; amt.value = ""; touched = false; info(); drawSug(); };
     const after = () => {

@@ -103,7 +103,6 @@
 .bk-page #bkSum .bk-low b{color:#b63246}
 @media(max-width:700px){.bk-page #bkSum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px;gap:0}.bk-page #bkSum>span{flex-direction:column;gap:3px;padding:10px 6px;font-size:14px;border:0}.bk-page #bkSum>span+span{border-left:0}.bk-page #bkSum>span:last-child:nth-child(odd){grid-column:1/-1}.bk-page #bkSum b{font-size:18px}}
 
-@media(max-width:700px){.bk-page .bk-lines .bs-book-field{width:100%;min-height:52px;height:auto;text-align:left;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}.bk-page .bs-book-field>span{font-size:14px;line-height:1.6;white-space:normal;overflow-wrap:anywhere}.bs-book-picker .bs-book-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;text-align:left}.bs-book-picker .bs-book-item>span:first-child{min-width:0;flex:1}.bs-book-picker .bs-book-item b{display:block;font-size:15px;line-height:1.65;font-weight:600;white-space:normal;word-break:normal}.bs-book-picker .bs-book-item small{display:block;font-size:12px;line-height:1.5;margin-top:5px;color:#647c72}.bs-book-picker .bs-tick{flex:none}.bs-book-picker .bs-list{padding:12px}}
 
 .bk-delivery-summary{padding:16px;border:1px solid #d6e7df;background:#f5faf7;border-radius:12px}.bk-delivery-summary>b{font-size:17px;color:#174f40}.bk-delivery-summary>div{display:flex;flex-wrap:wrap;gap:12px 20px;margin-top:12px;font-size:14px}.bk-delivery-summary strong{font-size:17px;margin-left:4px}.bk-delivery-summary .paid{color:#12734e;font-weight:700}.bk-delivery-summary .due{color:#ac3448;font-weight:700}.bk-delivery-remainder{margin:0;padding:12px 15px;background:#edf7f1;color:#155d45;border-radius:9px;font-weight:600}
 
@@ -132,3 +131,33 @@
 
 /* Keep all five sales ledger summary cards on one desktop row. */
 @media(min-width:701px){.bk-page .bk-sum.bk-sum-top{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.bk-page .bk-sum.bk-sum-top>span{min-width:0;width:auto;margin:0;box-sizing:border-box}.bk-page .bk-sum.bk-sum-top b{white-space:nowrap;font-size:clamp(18px,1.7vw,24px)}.bk-page .bk-sum.bk-sum-top:not(:has(.bk-change-due)){grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* মোবাইলে বইয়ের কার্ড: প্রতিটি তথ্যের মাঝে হালকা দাগ, টেবিলের মতো */
+@media(max-width:650px){
+  .bk-page .bk-items td:first-child{padding:0 0 12px;margin:0;border:0!important}
+  .bk-page .bk-items td:first-child small,.bk-page .bk-items .bk-item span,.bk-page .bk-items .bk-item small{text-align:left!important}
+  .bk-page .bk-items tbody td:not(:first-child):not(.bk-acts):not([colspan]){min-height:44px;margin:0;padding:8px 2px;border:0!important;border-top:1px solid #e3ebe7!important}
+  .bk-page .bk-items tbody td.bk-acts{margin:0;padding:12px 0 0;border:0!important;border-top:1px solid #e3ebe7!important}
+}
+
+/* বিক্রির খাতা: ফিল্টার ৬টি সমান দুই সারিতে; হিসাবের ঘর বিজোড় হলে প্রথমটা পুরো লাইন; বিক্রির কার্ডে দাগ টানা সারি */
+.bk-page .bk-what-list{display:grid;gap:2px;min-width:0}.bk-page .bk-what-list small{display:block;margin:0}
+@media(max-width:700px){
+  .bk-page .bk-sales-filters button:first-child{grid-column:auto}
+  .bk-page .bk-sum-top>span:first-child:nth-last-child(odd){grid-column:1/-1}
+}
+@media(max-width:650px){
+  .bk-page .bk-tbl:not(.bk-items) tbody tr{display:block;padding:4px 14px 12px}
+  .bk-page .bk-tbl:not(.bk-items) tbody td:not([colspan]):not(.bk-acts){display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:0 12px;width:auto;min-height:44px;margin:0;padding:9px 0;border:0!important;border-top:1px solid #e3ebe7!important;border-radius:0;background:none;text-align:right}
+  .bk-page .bk-tbl:not(.bk-items) tbody td:first-child:not([colspan]){border-top:0!important}
+  .bk-page .bk-tbl:not(.bk-items) tbody td:not([colspan]):not(.bk-acts)::before{grid-column:1;grid-row:1/span 3;align-self:center;margin:0;text-align:left;font-size:13px;line-height:1.5}
+  .bk-page .bk-tbl:not(.bk-items) tbody td:not([colspan]):not(.bk-acts)>*{grid-column:2;justify-self:end;margin:0;text-align:right;line-height:1.5}
+  .bk-page .bk-what-list{justify-items:end;font-weight:600}
+  .bk-page .bk-tbl:not(.bk-items) tbody td.bk-acts{margin:0;padding:12px 0 0;border:0!important;border-top:1px solid #e3ebe7!important}
+}
+@media(max-width:650px){
+  .bk-page .bk-tbl tbody td.bk-acts{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .bk-page .bk-tbl tbody td.bk-acts>.btn{width:100%;margin:0}
+  .bk-page .bk-tbl tbody td.bk-acts>.btn:last-child:nth-child(odd){grid-column:1/-1}
+  .bk-page .bk-what-list>span{font-size:13px}.bk-page .bk-what-list b{white-space:nowrap}
+}

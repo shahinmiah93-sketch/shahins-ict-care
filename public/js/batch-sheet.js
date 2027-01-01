@@ -18,13 +18,32 @@
   };
 
   const DAY = /শনি|রবি|সোম|মঙ্গল|বুধ|বৃহ|শুক্র/;
-  const wanted = (select) => select.hasAttribute("data-sheet") || (!select.multiple && [...select.options].some((o) => { const t = parse(o.textContent); return t.days && DAY.test(t.days); }));
+  // শিক্ষার্থীর তালিকা: লেখা শুরু হয় রোল দিয়ে, যেটা option-এর মানও ("270251 · আরমান")
+  const student = (o) => {
+    const m = /^(\S*\d\S*) (?:·|—) (.+)$/.exec(String(o?.textContent || "").trim());
+    if (!m || m[1] !== o.value) return null;
+    return { roll: m[1], name: m[2].split(" · ")[0], off: / · নিষ্ক্রিয়$/.test(m[2]) };
+  };
+  const listsStudents = (select) => [...select.options].some((o) => student(o));
+  const face = (st) => `<i class="sp-roll">${esc(st.roll)}</i><b class="sp-name">${esc(st.name)}</b>${st.off ? '<em class="sp-off">নিষ্ক্রিয়</em>' : ""}`;
+  const wanted = (select) => select.hasAttribute("data-sheet") || (!select.multiple && listsStudents(select)) || (!select.multiple && [...select.options].some((o) => { const t = parse(o.textContent); return t.days && DAY.test(t.days); }));
 
   const titleOf = (select) => {
     const label = select.closest("label");
     const own = label ? [...label.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join(" ").replace(/\*$/, "").trim() : "";
     return own || select.getAttribute("aria-label") || select.closest("td")?.dataset.l || "ব্যাচ বেছে নিন";
   };
+
+  // বইয়ের নাম এক লাইনে রাখা: জায়গা কম হলে অক্ষর একটু ছোট হয়; তবু না আঁটলে তবেই দুই লাইন
+  const fit = (root) => root.querySelectorAll(".bs-fit").forEach((el) => {
+    if (!el.clientWidth) return;
+    el.classList.remove("bs-wrap");
+    el.style.fontSize = "";
+    let size = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth && size > 12) el.style.fontSize = (size -= 0.5) + "px";
+    if (el.scrollWidth > el.clientWidth) el.classList.add("bs-wrap");
+  });
+  const bookTitle = (option) => option.textContent.replace(/\s*—\s*স্টক নেই$/, "").replace(/\s*\((?:বই|শিট)\)$/, "");
 
   const paint = (select) => {
     const button = select._sheetButton;
@@ -37,9 +56,13 @@
     button._key = key;
     if (select.hasAttribute("data-book-picker")) {
       button.classList.add("bs-book-field");
-      button.innerHTML = `<span>${esc(option ? option.textContent : "বই বেছে নিন")}</span><i aria-hidden="true">⌄</i>`;
+      button.innerHTML = `<span class="bs-fit${option?.value ? "" : " bs-none"}">${esc(option?.value ? bookTitle(option) : "বই / শিট বেছে নিন")}</span><i aria-hidden="true">⌄</i>`;
+      requestAnimationFrame(() => fit(button));
       return;
     }
+    const st = student(option);
+    button.classList.toggle("bs-stu-field", !!st);
+    if (st) { button.innerHTML = `<span class="bs-stu-face">${face(st)}</span><i aria-hidden="true">⌄</i>`; return; }
     button.innerHTML = info
       ? `<span class="bs-main"><b>${esc(info.name)}</b>${info.current ? '<em class="bs-now">বর্তমান</em>' : ""}</span>
          <small>${esc([info.days, info.time].filter(Boolean).join(" · "))}</small><i aria-hidden="true">⌄</i>`
@@ -64,18 +87,33 @@
         for (const o of node.children) rows.push(item(o, select));
       } else rows.push(item(node, select));
     }
+    const find = select.options.length > 12 && listsStudents(select);
     const overlay = document.createElement("div");
     overlay.className = "bs-overlay" + (select.hasAttribute("data-book-picker") ? " bs-book-picker" : "");
     overlay._select = select;
     overlay.innerHTML = `<div class="bs-sheet" role="dialog" aria-modal="true" aria-label="${esc(titleOf(select))}">
       <div class="bs-head"><span class="bs-grip"></span><h3>${esc(titleOf(select))}</h3><button type="button" class="bs-x" aria-label="বন্ধ করুন">✕</button></div>
-      <div class="bs-list">${rows.join("")}</div></div>`;
+      ${find ? '<div class="bs-find"><input type="search" autocomplete="off" placeholder="রোল বা নাম লিখে খুঁজুন" aria-label="শিক্ষার্থী খুঁজুন"></div>' : ""}
+      <div class="bs-list">${rows.join("")}<p class="bs-none-found" hidden>কোনো শিক্ষার্থী মেলেনি</p></div></div>`;
+    if (find) {
+      const input = overlay.querySelector(".bs-find input"), norm = (v) => String(v).normalize("NFKC").replace(/[০-৯]/g, (d) => "০১২৩৪৫৬৭৮৯".indexOf(d)).trim().toLowerCase();
+      const items = [...overlay.querySelectorAll(".bs-item")].map((el) => [el, norm(el.dataset.bsFind || "")]);
+      input.oninput = (event) => {
+        event.stopPropagation();
+        const q = norm(input.value); let shown = 0;
+        for (const [el, text] of items) { el.hidden = !!q && !text.includes(q); if (!el.hidden) shown++; }
+        overlay.querySelector(".bs-none-found").hidden = shown > 0;
+        overlay.querySelector(".bs-list").scrollTop = 0;
+      };
+      input.onkeydown = (event) => { if (event.key === "Enter") event.preventDefault(); }; // ফর্ম যেন জমা না হয়
+    }
     // খোলা dialog-এর ভেতরের তালিকা dialog-এর উপরেই উঠতে হবে (নইলে পেছনে ঢাকা পড়ে)
     const dialog = select.closest("dialog[open]");
     (dialog || document.body).append(overlay);
     if (dialog && overlay.showPopover) { overlay.setAttribute("popover", "manual"); overlay.showPopover(); }
     document.documentElement.classList.add("bs-lock");
     requestAnimationFrame(() => overlay.classList.add("open"));
+    fit(overlay);
     overlay.querySelector(".bs-on")?.scrollIntoView({ block: "center" });
     overlay.onclick = (event) => {
       if (event.target === overlay || event.target.closest(".bs-x")) return close();
@@ -95,9 +133,11 @@
   const item = (option, select) => {
     const selected = option.value === select.value;
     if (select.hasAttribute("data-book-picker") && option.value) {
-      const text=option.textContent.replace(/\s*\((?:বই|শিট)\)/, "").replace(/\s*—\s*স্টক নেই$/, "");
-      return `<button type="button" class="bs-item bs-book-item${selected ? " bs-on" : ""}" data-bs-value="${esc(option.value)}"${option.disabled ? " disabled" : ""}><span><b>${esc(text)}</b><small>${option.disabled ? "স্টক নেই" : "স্টকে আছে"}</small></span><span class="bs-tick">${selected ? "✓" : ""}</span></button>`;
+      const note = option.dataset.note || (option.disabled ? "স্টক নেই" : "স্টকে আছে");
+      return `<button type="button" class="bs-item bs-book-item${selected ? " bs-on" : ""}" data-bs-value="${esc(option.value)}"${option.disabled ? " disabled" : ""}><span class="bs-code"><b>${esc(option.dataset.kind || "বই")}</b></span><span class="bs-book-text"><b class="bs-fit">${esc(bookTitle(option))}</b><small>${esc(note)}</small></span><span class="bs-tick">${selected ? "✓" : ""}</span></button>`;
     }
+    const st = student(option);
+    if (st) return `<button type="button" class="bs-item bs-stu${selected ? " bs-on" : ""}" data-bs-value="${esc(option.value)}" data-bs-find="${esc(st.roll + " " + st.name)}"${option.disabled ? " disabled" : ""}><span class="bs-stu-face">${face(st)}</span><span class="bs-tick">${selected ? "✓" : ""}</span></button>`;
     if (!option.value || !parse(option.textContent).days) { // "সব ব্যাচ", "বেছে নিন", "অনলাইন শিক্ষার্থী" ইত্যাদি
       return `<button type="button" class="bs-item bs-plain${selected ? " bs-on" : ""}" data-bs-value="${esc(option.value)}"${option.disabled ? " disabled" : ""}><span>${esc(option.textContent)}</span><span class="bs-tick">${selected ? "✓" : ""}</span></button>`;
     }
@@ -136,7 +176,9 @@
     }
   }).observe(document.documentElement, { childList: true, subtree: true });
   // কোডে সরাসরি মান বদলালে (change ছাড়া) বাটন যেন পিছিয়ে না থাকে
-  setInterval(() => document.querySelectorAll("select.bs-native").forEach((s) => s._sheetButton && paint(s)), 1500);
+  const repaint = () => document.querySelectorAll("select.bs-native").forEach((s) => s._sheetButton && paint(s));
+  setInterval(repaint, 1500);
+  for (const type of ["input", "click"]) document.addEventListener(type, () => requestAnimationFrame(repaint)); // খুঁজে বাছলে সঙ্গে সঙ্গে
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && document.querySelector(".bs-overlay")) { e.preventDefault(); e.stopPropagation(); close(); } }, true);
   MOBILE.addEventListener?.("change", () => { if (!MOBILE.matches) close(); });
   scan();

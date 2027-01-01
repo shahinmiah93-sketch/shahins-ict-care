@@ -369,8 +369,7 @@ window.SICExams = function (X) {
     idSid = sid;
     if (selectionChanged || !sid) {
       if (matches.length > 1) {
-        result.innerHTML = '<div class="ex-recent">' + matches.slice().sort((a,b)=>window.SICStudentSearch.rank(a,b,typed)).map((student) =>
-          '<button type="button" class="btn line" data-id-match="' + esc(student.id) + '">' + esc(student.name) + ' · ' + esc(student.id) + '</button>').join("") + '</div>';
+        result.innerHTML = '<div class="sp-list">' + matches.slice().sort((a,b)=>window.SICStudentSearch.rank(a,b,typed)).map((student) => window.SICStudentSearch.row(student, "data-id-match")).join("") + '</div>';
       } else {
         result.innerHTML = !sid && submitted && typed
           ? '<p class="ex-msg">এই পরীক্ষার তালিকায় কোনো মিল পাওয়া যায়নি।</p>'
@@ -673,7 +672,7 @@ window.SICExams = function (X) {
     $("[data-batch-summary]", dlg).textContent = B.views === null ? "সব ব্যাচ" : B.views.length ? bn(B.views.length) + "টি ব্যাচ নির্বাচিত" : "ব্যাচ বেছে নিন";
     $("[data-batch-options]", dlg).innerHTML = '<label><input type="checkbox" data-picker-all' + (B.views === null ? ' checked' : '') + '><span>সব ব্যাচ</span></label>' + available.map(batch => '<label><input type="checkbox" data-picker-batch value="' + esc(batch.id) + '"' + (B.views === null || B.views.includes(batch.id) ? ' checked' : '') + '><span>' + esc(U.batchLabel(batch)) + '</span></label>').join('');
     const list = pickerList();
-    $(".exam-student-picker", dlg).innerHTML = list.map((s) => `<label class="exam-student-choice"><input type="checkbox" value="${esc(s.id)}"${B.sel.has(s.id) ? " checked" : ""}><span><b>${esc(s.name)}</b><small>${esc(s.id)} · ${esc(X.batchName(s.batchId))}</small></span></label>`).join("") || '<p class="ex-sub" style="grid-column:1/-1">এই সেশন বা ব্যাচে কোনো সক্রিয় শিক্ষার্থী নেই। উপরে সেশন বদলে দেখুন।</p>';
+    $(".exam-student-picker", dlg).innerHTML = list.map((s) => `<label class="exam-student-choice"><input type="checkbox" value="${esc(s.id)}"${B.sel.has(s.id) ? " checked" : ""}>${window.SICStudentSearch.face(s)}</label>`).join("") || '<p class="ex-sub" style="grid-column:1/-1">এই সেশন বা ব্যাচে কোনো সক্রিয় শিক্ষার্থী নেই। উপরে সেশন বদলে দেখুন।</p>';
     drawPickerMeta();
     drawBatchDates();
   }
