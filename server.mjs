@@ -3453,6 +3453,7 @@ async function api(req, res, url) {
     if (!payment) return send(res, 404, { error: "রসিদ পাওয়া যায়নি" });
     return sendPaymentReceipt(res, payment, false);
   }
+  if(p==="/api/student/banners"&&m==="GET"){const student=panelStudent(res);if(!student)return send(res,401,{error:"লগইন করুন"});return send(res,200,{banners:liveBanners(),seconds:Math.max(2,Number(db.settings.bannerSeconds)||5)});}
   if (p === "/api/student/me" && m === "GET") {
     const s = panelStudent(res);
     if (!s) return send(res, 401, { error: "লগইন করুন" });
@@ -3463,6 +3464,7 @@ async function api(req, res, url) {
     return send(res, 200, {
       profile, profileCompletion: studentProfileCompletion(s), batch, courses: fees.items.filter((i) => i.status === "active" && i.kind !== "previous_due").map((i) => i.course),
       attendance: attendanceFor(s.id), results: resultsFor(s), schedule: scheduleFor(s),
+      banners:liveBanners(),bannerSeconds:Math.max(2,Number(db.settings.bannerSeconds)||5),
       classMoments: liveGallery(true).sort((a, b) => (b.date || "").localeCompare(a.date || "")),
       examRoutines: db.examRoutines.filter((r) => routineForStudent(r, s)).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).map(({ id, title, type, pdf, createdAt }) => ({ id, title, type, pdf, createdAt })),
       payments: db.payments.filter((x) => x.studentId === s.id).sort((a, b) => b.date.localeCompare(a.date)),

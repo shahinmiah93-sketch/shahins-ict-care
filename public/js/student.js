@@ -1,7 +1,7 @@
 // শিক্ষার্থী প্যানেল
 (function () {
   const { $, $$, esc, bn, money, api } = U;
-  let D = null, greetingTimer;
+  let D = null, greetingTimer, stopBannerSlider;
   function schedulePanelGreeting(){
     clearTimeout(greetingTimer);const schedule=D?.panelGreetingSchedule;if(!schedule)return;
     const next=(schedule.boundaries||[schedule.start,schedule.end]).find(time=>time>schedule.now);
@@ -384,7 +384,7 @@ ${inner}
           </div>
           <div class="card"><h2>সাম্প্রতিক নোটিশ</h2>${D.notices.some((n) => !n.birthday && !n.occasion) ? `<ul class="list" style="margin-top:12px">${D.notices.filter((n) => !n.birthday && !n.occasion).slice(0, 3).map((n) => `<li><b>${n.important ? "📌 " : ""}${esc(n.title)}</b><p>${U.richText(n.body)}</p>${n.pdf ? `<p><a class="btn sm line" href="/api/notice/${n.id}/pdf?download=1&v=${n.pdf.v}" download>📄 ${esc(n.pdf.name)} — ডাউনলোড</a></p>` : ""}</li>`).join("")}</ul>` : '<p class="empty">কোনো নোটিশ নেই</p>'}</div>
         </div>
-        <div class="class-moments-row">${rateCard()}${classMomentsCard()}</div>`;
+        <div class="class-moments-row">${rateCard()}${classMomentsCard()}</div><div id="studentBannerSlider"></div>`;
     },
     results() {
       if (!D.results.length) return '<div class="card"><p class="empty">এখনো কোনো পরীক্ষা নেই</p></div>';
@@ -611,6 +611,7 @@ ${AS && EMBED ? '<button type="button" class="btn fee-action-print" data-as-prev
   function show(t) {
     if (QR && !QR.done && !confirm("কুইজ চলছে — বের হলে সময় চলতেই থাকবে। তবুও যাবে?")) return;
     stopQuiz();
+    if(stopBannerSlider){stopBannerSlider();stopBannerSlider=null;}
     $$("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.t === t));
     $("#tabBody").dataset.tab = t; // কোন ট্যাব — রং আলাদা করার জন্য
     $("#tabBody").innerHTML = TABS[t]();
@@ -618,6 +619,7 @@ ${AS && EMBED ? '<button type="button" class="btn fee-action-print" data-as-prev
     if (ms) ms.onchange = () => { TABS._month = ms.value; show("att"); };
     bindRate();
     bindClassMoments();
+    const bannerSlot=$("#studentBannerSlider");if(bannerSlot&&window.SICStudentBanners)stopBannerSlider=window.SICStudentBanners(bannerSlot,D.banners,D.bannerSeconds,()=>api("/api/student/banners"+Q));
   }
   $("#tabs").onclick = (e) => { const b = e.target.closest("button[data-t]"); if (b) show(b.dataset.t); };
   // প্রিন্ট: এই ট্যাবটা নতুন উইন্ডোতে প্রিন্ট প্রিভিউ হিসেবে (বোতাম ছাড়া)

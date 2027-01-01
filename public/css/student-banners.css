@@ -1,0 +1,25 @@
+.bnr{position:relative;overflow:hidden;padding:34px 0 40px;background:radial-gradient(900px 380px at 50% 0%,rgba(22,128,150,.35),transparent 70%),linear-gradient(180deg,#0a3a48,#06222c 70%,#041a22)}
+.bnr-stage{position:relative;width:min(1240px,100%);margin:0 auto;aspect-ratio:2.62}
+.bnr-slide{position:absolute;top:50%;left:50%;width:64%;aspect-ratio:16/9;border-radius:24px;overflow:hidden;display:block;background:#0b2f3a;
+  box-shadow:0 26px 60px rgba(0,0,0,.55);transition:transform .75s cubic-bezier(.22,.61,.36,1),opacity .75s ease,filter .75s ease;will-change:transform}
+.bnr-slide.jump{transition:none}
+.bnr-slide img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bnr-slide .bg{object-fit:cover;filter:blur(22px) brightness(.7);transform:scale(1.15)} /* ছবি চওড়া না হলে পেছনে ঝাপসা সেই ছবিই ভরাট করে */
+.bnr-slide .fg{object-fit:contain}
+.bnr-slide[data-pos="c"]{transform:translate(-50%,-50%);z-index:3;opacity:1}
+.bnr-slide[data-pos="l"]{transform:translate(-50%,-50%) translateX(-82%) scale(.74);z-index:2;opacity:1;filter:blur(4px) brightness(.5);cursor:pointer}
+.bnr-slide[data-pos="r"]{transform:translate(-50%,-50%) translateX(82%) scale(.74);z-index:2;opacity:1;filter:blur(4px) brightness(.5);cursor:pointer}
+.bnr-slide[data-pos="ll"]{transform:translate(-50%,-50%) translateX(-150%) scale(.6);z-index:1;opacity:0;pointer-events:none}
+.bnr-slide[data-pos="rr"]{transform:translate(-50%,-50%) translateX(150%) scale(.6);z-index:1;opacity:0;pointer-events:none}
+.bnr-arrow{position:absolute;bottom:8%;z-index:5;width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(255,255,255,.75);background:rgba(0,0,0,.35);color:#fff;font-size:20px;cursor:pointer;backdrop-filter:blur(4px);transition:background .2s,transform .2s}
+.bnr-arrow:hover{background:rgba(0,0,0,.6);transform:scale(1.06)}
+.bnr-arrow.prev{left:calc(18% + 16px)}.bnr-arrow.next{right:calc(18% + 16px)}
+.bnr-dots{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);z-index:5;display:flex;gap:6px}
+.bnr-dots button{width:8px;height:8px;padding:0;border:0;border-radius:6px;background:rgba(255,255,255,.55);cursor:pointer;transition:width .3s,background .3s}
+.bnr-dots button.on{width:26px;background:#fff}
+@media(max-width:700px){.bnr{padding:22px 0 26px}.bnr-stage{aspect-ratio:1.95}.bnr-slide{width:84%;border-radius:16px}
+  .bnr-slide[data-pos="l"]{transform:translate(-50%,-50%) translateX(-96%) scale(.8)}.bnr-slide[data-pos="r"]{transform:translate(-50%,-50%) translateX(96%) scale(.8)}
+  .bnr-arrow{width:36px;height:36px;font-size:16px;bottom:9%}.bnr-arrow.prev{left:calc(8% + 10px)}.bnr-arrow.next{right:calc(8% + 10px)}}
+
+
+.student-banner-section{margin-top:20px;border-radius:22px;background:#070b10;border:1px solid #213c45}.student-banner-section[hidden]{display:none}@media(prefers-reduced-motion:reduce){.student-banner-section .bnr-slide{transition:none}}@media print{#studentBannerSlider{display:none}}
