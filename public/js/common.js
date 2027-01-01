@@ -482,7 +482,7 @@ window.U = {
       <dl><dt>নাম</dt><dd>${e(r.name)}</dd><dt>শ্রেণি / ব্যাচ</dt><dd>${e(r.klass || "—")}</dd><dt>প্রতিষ্ঠান</dt><dd>${e(r.college || "—")}</dd>
         <dt>পরীক্ষার তারিখ</dt><dd>${hunt.examDate ? U.date(hunt.examDate) : "পরে জানানো হবে"}${(r.examTime || hunt.examTime) ? " · " + e(r.examTime || hunt.examTime) : ""}</dd><dt>কেন্দ্র</dt><dd>${e(hunt.venue || "পরে জানানো হবে")}</dd>
         <dt>বিষয়</dt><dd>${subj || "—"}${hunt.full ? ` · মোট ${bn(hunt.full)} নম্বর (MCQ)` : ""}</dd></dl>
-      <ul><li>পরীক্ষার দিন এই প্রবেশপত্র (প্রিন্ট বা মোবাইলে) সাথে আনতে হবে।</li><li>পরীক্ষা শুরুর অন্তত ১৫ মিনিট আগে কেন্দ্রে আসতে হবে। কলম সাথে আনবে।</li><li>ফলাফল ওয়েবসাইটে রোল আর মোবাইল নম্বর দিয়ে দেখা যাবে।</li></ul>
+      <ul><li>পরীক্ষার দিন এই প্রবেশপত্র প্রিন্ট করে সাথে আনতে হবে।</li><li>পরীক্ষা শুরুর অন্তত ১৫ মিনিট আগে কেন্দ্রে আসতে হবে। কলম সাথে আনবে।</li><li>ফলাফল ওয়েবসাইটে রোল আর মোবাইল নম্বর দিয়ে দেখা যাবে।</li></ul>
       <footer><span>শিক্ষার্থীর স্বাক্ষর</span>${U.sig("কর্তৃপক্ষের স্বাক্ষর")}</footer></section>`;
     w.document.write(`<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>প্রবেশপত্র — ${e(hunt.title)}</title>
       <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Noto+Serif+Bengali:wght@700;900&display=swap" rel="stylesheet">
