@@ -238,7 +238,7 @@
       carousels = [...grid.querySelectorAll(".ach-row")].map((row, i) => {
         const ribbon = row.querySelector(".ach-ribbon");
         const loop = reducedMotion.matches ? 0 : row.querySelector(".ach-batch").offsetWidth;
-        const state = { ribbon, loop, compact, direction: i % 2 ? -1 : 1, pauseUntil: 0, remainder: 0 };
+        const state = { ribbon, loop, compact, nextSlide:performance.now()+4500, direction: i % 2 ? -1 : 1, pauseUntil: 0, remainder: 0 };
         const pause = () => { state.pauseUntil = performance.now() + 3000; };
         ribbon.addEventListener("pointerdown", pause);
         ribbon.addEventListener("pointerup", pause);
@@ -270,7 +270,17 @@
       last = now;
       for (const state of carousels) {
         const { ribbon, loop, direction } = state;
-        if (state.compact || !inView || !loop || now < state.pauseUntil || ribbon.matches(":hover, :focus-within")) continue;
+        if (!inView || !loop || now < state.pauseUntil || ribbon.matches(":hover, :focus-within")) continue;
+        if(state.compact){
+          if(now < (state.nextSlide || 0))continue;
+          state.nextSlide=now+4500;
+          const card=ribbon.querySelector('.ach-card'),gap=parseFloat(getComputedStyle(ribbon.querySelector('.ach-batch')).gap)||12;
+          const step=(card.getBoundingClientRect().width+gap)*2;
+          let target=ribbon.scrollLeft+step*direction;
+          if(target<0){ribbon.scrollLeft+=loop;target+=loop;}
+          else if(target>=loop*2){ribbon.scrollLeft-=loop;target-=loop;}
+          ribbon.scrollTo({left:target,behavior:'smooth'});continue;
+        }
         state.remainder += elapsed * .034;
         const pixels = Math.floor(state.remainder);
         if (!pixels) continue;

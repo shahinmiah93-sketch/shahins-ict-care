@@ -1254,3 +1254,13 @@ body.home{--muted:#a1a1aa;--line:rgba(255,255,255,.1);background:#070707;color:#
 .home #why .feat{border:1px solid var(--feature-b);background:radial-gradient(ellipse at 100% 0,rgba(var(--feature-rgb),.2),transparent 58%),linear-gradient(145deg,#151518,#09090c);box-shadow:0 8px 24px #0003}
 .home #why .feat i{border-radius:15px;color:#fff;background:linear-gradient(135deg,var(--feature-a),var(--feature-b));box-shadow:0 0 0 5px rgba(var(--feature-rgb),.12)}
 .home #why .feat h3{color:#fff}.home #why .feat p{color:#c7c7d0}
+
+/* Slow, staggered gold light on the hero statistics. */
+.home .stats>div{--stat-delay:0s}
+.home .stats>div:nth-child(2){--stat-delay:-.9s}.home .stats>div:nth-child(3){--stat-delay:-1.8s}.home .stats>div:nth-child(4){--stat-delay:-2.7s}
+.home .stats>div dt,.home .stats>div svg{animation:statGoldLight 3.8s ease-in-out infinite;animation-delay:var(--stat-delay)}
+.home .stats>div::before{animation:statGoldRule 3.8s ease-in-out infinite;animation-delay:var(--stat-delay)}
+@keyframes statGoldLight{0%,100%{filter:drop-shadow(0 0 1px rgba(243,197,93,.08))}50%{filter:drop-shadow(0 0 7px rgba(243,197,93,.48))}}
+@keyframes statGoldRule{0%,100%{opacity:.55;box-shadow:0 0 2px rgba(243,197,93,.15)}50%{opacity:1;box-shadow:0 0 12px rgba(243,197,93,.7)}}
+@media(prefers-reduced-motion:reduce){.home .stats>div dt,.home .stats>div svg,.home .stats>div::before{animation:none;filter:none}}
+@media(max-width:650px){.home .foot-grid{text-align:center;grid-template-columns:repeat(2,minmax(0,1fr))}.home .foot .foot-brand{justify-content:center}.home .foot .fb-name{text-align:center}.home .foot-contact li{grid-template-columns:30px minmax(0,max-content);justify-content:center;text-align:center}.home .foot-contact #footPhones{white-space:normal}.home .foot-grid ul{justify-items:center}.home .foot-grid>div{width:100%}.home .foot-social{width:100%}.home .foot>p{text-align:center}}
