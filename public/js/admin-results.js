@@ -179,13 +179,13 @@ window.SICResults = function (X) {
         const pubN = sel.filter((b) => ex.published && ex.published[b]).length, st = !sel.length ? "none" : pubN === sel.length ? "full" : pubN ? "part" : "draft";
         const ver = S.verified[ex.id];
         const label = st === "full" ? '<span class="rs-state ok">প্রকাশিত</span>' : st === "part" ? `<span class="rs-state warn">আংশিক প্রকাশিত (${bn(pubN)}/${bn(sel.length)} ব্যাচ)</span>` : '<span class="rs-state">Draft — প্রকাশ হয়নি</span>';
-        return `<div class="rs-act"><span class="rs-now">এখন অবস্থা (${esc(scopeName)}):</span>${label}
-          <button type="button" class="btn ${ver ? "rs-done" : "line"}" data-verify>${ver ? "✓ যাচাই হয়েছে" : "✓ Verify"}</button>
-          <button type="button" class="btn ${st === "full" ? "rs-done" : "gold"}" data-publish${st === "full" ? " disabled" : ""}>${st === "full" ? "✓ প্রকাশিত" : st === "part" ? "বাকি ব্যাচে Publish" : "Publish"}</button>
-          <button type="button" class="btn line danger" data-unpublish${st === "draft" || st === "none" ? " disabled" : ""}>Unpublish Result</button>
+        return `<div class="rs-act"><div class="rs-status-line"><span class="rs-now">এখন অবস্থা (${esc(scopeName)}):</span>${label}</div><div class="rs-action-buttons">
+          <button type="button" class="btn ${ver ? "rs-done" : "line"}" data-verify>${ver ? "✓ যাচাই হয়েছে" : "✓ নম্বর যাচাই"}</button>
+          <button type="button" class="btn ${st === "full" ? "rs-done" : "gold"}" data-publish${st === "full" ? " disabled" : ""}>${st === "full" ? "✓ প্রকাশিত" : st === "part" ? "বাকি ব্যাচে প্রকাশ করুন" : "ফলাফল প্রকাশ করুন"}</button>
+          <button type="button" class="btn line danger" data-unpublish${st === "draft" || st === "none" ? " disabled" : ""}>প্রকাশ প্রত্যাহার</button>
           <button type="button" class="btn line" data-review-pdf>ফলাফল শিট PDF</button>
           ${pubState(ex).pub.length ? '<button type="button" class="btn gold" data-sms-all>সব প্রকাশিত ব্যাচে SMS</button>' : ""}
-          <a class="btn line" href="#exams/${ex.id}">✎ নম্বর এন্ট্রি</a></div>`;
+          <a class="btn line" href="#exams/${ex.id}">✎ নম্বর এন্ট্রি</a></div></div>`;
       })()}
       <div class="tbl-wrap"><table class="exam-entry-table"><thead><tr><th>ব্যাচ</th><th class="num">শিক্ষার্থী</th><th class="num">নম্বর দেওয়া</th><th class="num">অনুপস্থিত</th><th class="num">বাকি</th><th class="num">পাস</th><th class="num">ফেল</th><th>অবস্থা</th><th></th></tr></thead><tbody>
       ${rows.map((r) => `<tr class="${sel.includes(r.b) ? "rs-sel" : ""}"><td><b>${esc(X.batchName(r.b))}</b><small>পরীক্ষা: ${U.date(ex.batchDates?.[r.b] || ex.date)}</small></td><td class="num">${bn(r.ids.length)}</td><td class="num">${bn(r.entered)}</td><td class="num">${bn(r.absent)}</td><td class="num${r.pending ? " ex-fail" : ""}">${bn(r.pending)}</td><td class="num">${bn(r.pass)}</td><td class="num">${bn(r.fail)}</td>
