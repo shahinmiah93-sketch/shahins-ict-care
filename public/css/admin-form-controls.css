@@ -403,3 +403,12 @@ body.dash-dark .th-page>.ln-tabs>button i{margin:0;flex:none}
 #modalBody .pd-batch-form #pdTotal{padding:11px 13px;background:#edf7f1;border:1px solid #d4e8dc;border-radius:9px;color:#285d45;font-weight:600}
 dialog:has(.pd-batch-form) #modalFoot .btn{min-height:44px;border-radius:9px;padding:10px 18px;line-height:1.4}
 @media(max-width:520px){#modalBody .pd-batch-form>.fgrid{grid-template-columns:1fr}dialog:has(.pd-batch-form) #modalFoot{display:grid;grid-template-columns:1fr 1.6fr;gap:8px}dialog:has(.pd-batch-form) #modalFoot .btn{width:100%;margin:0;white-space:normal}}
+
+/* ব্যাচ পেমেন্ট: মাস / তারিখের ঘর নিজের কলামেই থাকবে (datepick.css-এর min-width পাশের ঘরে তুলে দিত), সব ঘরের গোলাই এক */
+#content .bp-bar>label{min-width:0!important}
+#content .bp-bar .sdp-field{display:block;width:100%;min-width:0!important}
+#content .bp-bar .sdp-trigger{box-sizing:border-box;width:100%;min-width:0;height:44px;min-height:44px;border-radius:10px}
+#content .bp-bar>label>select{border-radius:10px}
+@media(max-width:900px){#content .bp-actions .bp-pdf:last-child:nth-child(odd){grid-column:1/-1}}
+@media(max-width:480px){#content .bp-bar .sdp-trigger{gap:7px;padding:8px 10px;font-size:14px}}
+@media(max-width:350px){#content .bp-bar .sdp-trigger{gap:5px;padding:8px 7px;font-size:13px}#content .bp-bar .sdp-trigger svg{width:15px;height:15px}}
