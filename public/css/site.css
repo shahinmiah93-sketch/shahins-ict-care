@@ -1196,3 +1196,9 @@ body.home{--muted:#a1a1aa;--line:rgba(255,255,255,.1);background:#070707;color:#
  #ebooks .eb-kinds{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:22px}#ebooks .ek{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;min-height:58px;padding:10px;border-radius:13px;font-size:13px}#ebooks .ek-ic{width:28px;height:28px;border-radius:8px}#ebooks .ek-t{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}#ebooks .ek-n{min-width:23px;padding:3px 6px}#ebooks .ek:last-child:nth-child(odd){grid-column:1/-1}#ebooks .eb-kinds button[data-eb-kind="mine"]{margin-left:0}
  #ebooks .eb-card{flex-basis:100%}#ebooks .eb-grid{gap:14px;padding-left:0;padding-right:0;scroll-snap-type:x mandatory}#ebooks .eb-nav.prev{left:8px}#ebooks .eb-nav.next{right:8px}
 }
+
+/* Location badge: aligned with the hero heading, centered on smaller screens. */
+.home .hero-badge{display:flex;width:fit-content;max-width:100%;gap:8px;margin:0 0 18px;padding:7px 14px 7px 11px;background:rgba(12,21,36,.72);border:1px solid rgba(243,197,93,.5);box-shadow:none;color:#fde9b8;font-size:14px;line-height:1.5;text-align:left}
+.home .hero-badge svg{width:18px;height:18px;flex:none;fill:var(--gold);stroke:none}
+.home .hero-badge svg circle{fill:#172238}
+@media(max-width:980px){.home .hero-badge{margin:0 auto 18px;text-align:center}}
