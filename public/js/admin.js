@@ -3036,19 +3036,11 @@ ${list.map(receiptHtml).join("")}
         const isPaid = allDue <= 0;
         const message = isPaid ? "পরিশোধিত (Paid) — কোনো বকেয়া নেই।" : cardNote;
         const stat = (d, has) => (!has ? "—" : d > 0 ? "বাকি " + money(d) : "পরিশোধ");
-        // এককালীন কোর্সে পূর্বের বকেয়া থাকলে একই ছকে: প্রথম ঘরে পূর্বের বকেয়া (ও এই ৩ মাসের আগের কোর্সের বাকি), তারপর প্রতি মাসে কোর্সের ফি ও সেই মাসের জমা (না থাকলে ০); কোর্সের বাকি থাকলে সেটা যে মাসে ফি ধরা, সেই ঘরের অবস্থায়
-        const onceGrid = () => {
-          const slot = (mk) => (!mk || mk < months[0] ? -1 : mk > mo ? 2 : months.indexOf(mk));
-          const fee = [0, 0, 0], paid = [0, 0, 0]; let run = 0;
-          const k = slot((it.startDate || "").slice(0, 7)); if (k < 0) run += totalFee; else fee[k] += totalFee;
-          for (const p of payments) { const v = Number(p.amount || 0) + Number(p.discount || 0), n = slot(p.month || (p.date || "").slice(0, 7)); if (n < 0) run -= v; else paid[n] += v; }
-          const carry = Math.max(0, run), rest = Math.max(0, cardBalance), left = [0, 0, 0].map((_, n) => (n === k ? rest : 0));
-          const prevDue = oldDue + (k < 0 ? rest : 0);
-          return `<table class="mg"><tr><th></th><th class="pv">পূর্বের পাওনা</th>${months.map((mk) => `<th>${short(mk)}</th>`).join("")}<th class="tt2">মোট পাওনা</th></tr>
-          <tr><td>ফি</td><td class="pv">${money(prevGross + carry)}</td>${fee.map((v) => `<td>${money(v)}</td>`).join("")}<td class="tt2 one" rowspan="3">${money(Math.max(0, allDue))}</td></tr>
-          <tr><td>জমা</td><td class="pv">${money(prevGross - oldDue)}</td>${paid.map((v) => `<td>${money(v)}</td>`).join("")}</tr>
-          <tr><td>অবস্থা</td><td class="pv due">${stat(prevDue, true)}</td>${left.map((v) => `<td class="${v > 0 ? "due" : "ok"}">${stat(v, true)}</td>`).join("")}</tr></table>`;
-        };
+        // এককালীন কোর্সে পূর্বের বকেয়া থাকলে ছকে মাস নয়: পূর্বের পাওনা, কোর্সের নাম (ফি / জমা / অবস্থা), মোট পাওনা
+        const onceGrid = () => `<table class="mg"><tr><th></th><th class="pv">পূর্বের পাওনা</th><th>${esc(it.course)}</th><th class="tt2">মোট পাওনা</th></tr>
+          <tr><td>ফি</td><td class="pv">${money(prevGross)}</td><td>${money(totalFee)}</td><td class="tt2 one" rowspan="3">${money(Math.max(0, allDue))}</td></tr>
+          <tr><td>জমা</td><td class="pv">${money(prevGross - oldDue)}</td><td>${money(paymentCredit)}</td></tr>
+          <tr><td>অবস্থা</td><td class="pv due">${stat(oldDue, true)}</td><td class="${cardBalance > 0 ? "due" : "ok"}">${stat(cardBalance, true)}</td></tr></table>`;
         const showPrev = prev.length > 0 || oldDue > 0;
         if (oldDue > 0) { P.fee += prevGross; P.paid += prevGross - oldDue; P.due += oldDue; T.due += oldDue; }
         const grid = monthly ? `<table class="mg"><tr><th></th><th class="pv">পূর্বের পাওনা</th>${months.map((mk) => `<th>${short(mk)}</th>`).join("")}<th class="tt2">মোট পাওনা</th></tr>
@@ -3060,7 +3052,7 @@ ${list.map(receiptHtml).join("")}
             <div class="tt"><b>বেতন কার্ড</b><small>${esc(new Date(mo + "-01T00:00:00").toLocaleString("en-US", { month: "long" }) + "-" + mo.slice(2, 4))}</small></div></div>
           <div class="info"><span><i>নাম</i><b class="nm">${esc(s.name)}</b></span><span><i>আইডি</i><b>${esc(s.id)}</b></span><span><i>ভর্তির তারিখ</i><b>${s.admissionDate ? U.date(s.admissionDate) : "—"}</b></span><span><i>সেশন</i><b>${esc(s.session || "—")}</b></span><span><i>ব্যাচ</i><b class="card-one-line">${(() => { const bt = DB.batches.find((x) => x.id === s.batchId); return esc(bt ? [bt.days, bt.time ? bt.time.replace(/s*টা$/, "") + " টা" : ""].filter(Boolean).join(": ") || bt.name : "—"); })()}</b></span>
             <span><i>মডিউল</i><b class="cl card-one-line">${esc(it ? it.course : "সাধারণ")}</b></span><span><i>${monthly ? "মাসিক ফি" : "কোর্স ফি"}</i><b>${it ? (monthly ? feeCell(it) : money(it.net)) : "—"}</b></span></div>
-          <div class="body">${paymentSummary}${grid}${mo > thisMonth() ? '<p style="font-size:10px;margin:4px 0">আগের মাসের উপস্থিতি সমন্বয় ও নির্বাচিত মাসের পুরো ফি।</p>' : ""}<div class="nt"><div class="nt-m"><i>শিক্ষকের বার্তা</i><b>${esc(message)}</b></div><div class="nt-p"><i>ফি দেওয়ার নিয়ম</i>${payWays}</div></div></div>
+          <div class="body">${grid}${paymentSummary}${mo > thisMonth() ? '<p style="font-size:10px;margin:4px 0">আগের মাসের উপস্থিতি সমন্বয় ও নির্বাচিত মাসের পুরো ফি।</p>' : ""}<div class="nt"><div class="nt-m"><i>শিক্ষকের বার্তা</i><b>${esc(message)}</b></div><div class="nt-p"><i>ফি দেওয়ার নিয়ম</i>${payWays}</div></div></div>
           <div class="ft"><div class="sg">${isPaid ? `<img class="card-signature" src="${location.origin}/images/signature.png" alt="শাহিন স্যারের স্বাক্ষর">` : ""}গ্রহণকারীর স্বাক্ষর</div></div>
         </section>`;
       };
