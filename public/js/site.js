@@ -224,7 +224,9 @@
     new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; }).observe(grid);
     const draw = () => {
       const compact = matchMedia("(max-width: 650px)").matches;
-      const step = compact ? 206 : 262;
+      const cardWidth = compact ? Math.floor((grid.clientWidth - 12) / 2) : 240;
+      grid.style.setProperty("--ach-card-width", cardWidth + "px");
+      const step = cardWidth + (compact ? 12 : 22);
       grid.innerHTML = rows.map(([g, t, sub, list]) => {
         const repeats = reducedMotion.matches ? 1 : Math.max(1, Math.ceil(grid.clientWidth / (list.length * step)) + 1);
         const cards = Array.from({ length: repeats }, (_, i) => list.map(a => card(a, i > 0)).join("")).join("");
@@ -236,7 +238,7 @@
       carousels = [...grid.querySelectorAll(".ach-row")].map((row, i) => {
         const ribbon = row.querySelector(".ach-ribbon");
         const loop = reducedMotion.matches ? 0 : row.querySelector(".ach-batch").offsetWidth;
-        const state = { ribbon, loop, direction: i % 2 ? -1 : 1, pauseUntil: 0, remainder: 0 };
+        const state = { ribbon, loop, compact, direction: i % 2 ? -1 : 1, pauseUntil: 0, remainder: 0 };
         const pause = () => { state.pauseUntil = performance.now() + 3000; };
         ribbon.addEventListener("pointerdown", pause);
         ribbon.addEventListener("pointerup", pause);
@@ -268,7 +270,7 @@
       last = now;
       for (const state of carousels) {
         const { ribbon, loop, direction } = state;
-        if (!inView || !loop || now < state.pauseUntil || ribbon.matches(":hover, :focus-within")) continue;
+        if (state.compact || !inView || !loop || now < state.pauseUntil || ribbon.matches(":hover, :focus-within")) continue;
         state.remainder += elapsed * .034;
         const pixels = Math.floor(state.remainder);
         if (!pixels) continue;

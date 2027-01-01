@@ -368,3 +368,9 @@ body.dash-dark .rs-page>.ln-tabs>button{display:flex;align-items:center;justify-
 #content .th-page .card:has(>.th-batches)>.rs-act>.btn{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;min-height:44px;margin:0;padding:10px;font-family:inherit;font-size:14px;line-height:1.5;white-space:normal;text-align:center}
 #content .th-page .card:has(>.th-batches)>.rs-act>.ex-sub{grid-column:1/-1;margin:0;line-height:1.6}
 @media(max-width:560px){#content .th-page .card:has(>.th-batches)>.rs-act{grid-template-columns:1fr}#content .th-list .qz-card{padding:16px}#content .th-list .qz-nums{gap:6px}#content .th-list .qz-nums>span{font-size:12px}}
+
+/* Talent Hunt tabs share the full navigation row. */
+body.dash-dark .th-page>.ln-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:6px;align-items:stretch}
+body.dash-dark .th-page>.ln-tabs>button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:44px;margin:0;padding:10px 8px;font-family:inherit;font-size:15px;line-height:1.4;white-space:nowrap}
+body.dash-dark .th-page>.ln-tabs>button i{margin:0;flex:none}
+@media(max-width:560px){body.dash-dark .th-page>.ln-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}body.dash-dark .th-page>.ln-tabs>button{font-size:14px}}
