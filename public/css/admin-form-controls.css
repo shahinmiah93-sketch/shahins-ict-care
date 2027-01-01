@@ -306,3 +306,7 @@ body.dash-dark .rs-page>.ln-tabs>button{display:flex;align-items:center;justify-
 #content .th-code-field{position:relative;min-width:0}
 #content .th-code-field::after{content:attr(data-code-tip);display:none;position:absolute;z-index:30;top:100%;left:0;width:100%;box-sizing:border-box;margin-top:8px;padding:12px 14px;border:1px solid #cbded6;border-radius:10px;background:#f2f8f5;color:#214f44;box-shadow:0 8px 24px #173b3320;font-size:13px;font-weight:500;line-height:1.7;white-space:pre-line;overflow-wrap:anywhere;pointer-events:none}
 #content .th-code-field:hover::after,#content .th-code-field:focus-within::after{display:block}
+
+/* Compact space before Talent Hunt subject controls. */
+#content .th-page .qz-set{gap:12px}
+#content .th-page .qz-set>.ld-grid+h4{margin:0!important}
