@@ -2862,7 +2862,7 @@ ${list.map(receiptHtml).join("")}
     const batchOpts = () => opt([...sessBatches().map((b) => [b.id, U.batchLabel(b)]), ["*", "সব ব্যাচ"]], bpBatch);
     body.innerHTML = `<div class="toolbar bp-bar">
         <label>সেশন<select id="bpS">${opt(sessions.map((se) => [se, se]), bpSess)}</select></label>
-        <label>ব্যাচসমূহ<select id="bpB">${batchOpts()}</select></label>
+        <label>ব্যাচসমূহ<select id="bpB" data-sheet>${batchOpts()}</select></label>
         <label>কোন মাসের ফি<input type="month" id="bpM" value="${thisMonth()}"></label>
         <label>মাধ্যম<select id="bpMt">${opt(METHODS, METHODS[0][0])}</select></label>
         <label>তারিখ<input type="date" id="bpD" value="${U.today()}"></label>

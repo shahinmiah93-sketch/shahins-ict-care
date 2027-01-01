@@ -91,8 +91,8 @@
       const text=option.textContent.replace(/\s*\((?:বই|শিট)\)/, "").replace(/\s*—\s*স্টক নেই$/, "");
       return `<button type="button" class="bs-item bs-book-item${selected ? " bs-on" : ""}" data-bs-value="${esc(option.value)}"${option.disabled ? " disabled" : ""}><span><b>${esc(text)}</b><small>${option.disabled ? "স্টক নেই" : "স্টকে আছে"}</small></span><span class="bs-tick">${selected ? "✓" : ""}</span></button>`;
     }
-    if (!option.value) {
-      return `<button type="button" class="bs-item bs-plain${selected ? " bs-on" : ""}" data-bs-value="">${esc(option.textContent)}${selected ? '<span class="bs-tick">✓</span>' : ""}</button>`;
+    if (!option.value || option.value === "*") { // "*" = সব ব্যাচ
+      return `<button type="button" class="bs-item bs-plain${selected ? " bs-on" : ""}" data-bs-value="${esc(option.value)}"><span>${esc(option.textContent)}</span><span class="bs-tick">${selected ? "✓" : ""}</span></button>`;
     }
     const info = parse(option.textContent);
     const dayShade=/(?:শনি|শনিবার|Saturday|\bSat\b)/i.test(info.days)?" bs-saturday":/(?:রবি|রবিবার|Sunday|\bSun\b)/i.test(info.days)?" bs-sunday":"";

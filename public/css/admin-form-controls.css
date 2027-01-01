@@ -412,3 +412,12 @@ dialog:has(.pd-batch-form) #modalFoot .btn{min-height:44px;border-radius:9px;pad
 @media(max-width:900px){#content .bp-actions .bp-pdf:last-child:nth-child(odd){grid-column:1/-1}}
 @media(max-width:480px){#content .bp-bar .sdp-trigger{gap:7px;padding:8px 10px;font-size:14px}}
 @media(max-width:350px){#content .bp-bar .sdp-trigger{gap:5px;padding:8px 7px;font-size:13px}#content .bp-bar .sdp-trigger svg{width:15px;height:15px}}
+
+/* ব্যাচ পেমেন্ট, মোবাইল: ব্যাচের নাম, দিন ও সময় এক লাইনে পুরো দেখাতে সেশন ও ব্যাচ আলাদা সারিতে */
+@media(max-width:700px){
+  #content .bp-bar>label:nth-child(1),#content .bp-bar>label:nth-child(2){grid-column:1/-1}
+  #content .bp-bar .bs-field{grid-template-columns:auto minmax(0,1fr) auto;gap:10px;height:46px;min-height:46px;padding:0 8px 0 14px;border-width:1px;border-color:#d6dae1;border-radius:10px}
+  #content .bp-bar .bs-field .bs-main b{font-size:15.5px;white-space:nowrap}
+  #content .bp-bar .bs-field small{grid-column:2;grid-row:1;font-size:13.5px;color:#41584f}
+  #content .bp-bar .bs-field i{grid-column:3;grid-row:1}
+}
