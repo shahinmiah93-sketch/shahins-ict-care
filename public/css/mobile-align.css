@@ -1,0 +1,126 @@
+/* মোবাইলের অ্যালাইনমেন্ট — পুরো অ্যাডমিন প্যানেলের শেষ স্তর (mobile-align.js-এর সাথে) */
+#content button.on>i,#content .sec-tabs a.on :is(i,.badge),#content .ln-tabs button.on :is(i,.ln-badge){color:inherit!important;background:rgba(0,0,0,.12)!important;opacity:1}
+#content .ln-banner p a{color:#ffd978}
+#content .hw-page td::before,#content .ek-title{letter-spacing:0}
+@media(max-width:650px){
+  .ma-fill{grid-column:1/-1!important}
+
+  /* চওড়া টেবিল → কার্ড: নাম উপরে, তথ্য জোড়ায় জোড়ায়, মাঝে হালকা দাগ, বাটন নিচে */
+  #content .ma-cards-wrap{border:0!important;background:none!important;overflow:visible!important;box-shadow:none;max-height:none!important}
+  #content table.ma-cards,#content table.ma-cards>tbody{display:block;width:100%;min-width:0!important;border:0!important;background:none}
+  #content table.ma-cards>thead{display:none}
+  #content table.ma-cards>tbody>tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;height:auto;margin:0 0 11px;padding:4px 14px 12px;border:1px solid #d6e3dc;border-radius:13px;background:#fff;box-shadow:0 1px 3px #123d2b0d}
+  #content table.ma-cards>tbody>tr.rs-sel{background:#fffdf2;border-color:#ecd9a0}
+  #content table.ma-cards>tbody>tr>td{display:block;box-sizing:border-box;width:auto!important;max-width:none!important;min-width:0;height:auto;margin:0;padding:8px 0!important;border:0!important;border-top:1px solid #e6eeea!important;background:none!important;color:#1f4439;font-size:14px;line-height:1.55;text-align:left!important;white-space:normal!important;overflow-wrap:anywhere}
+  #content table.ma-cards>tbody>tr>td::before{content:attr(data-label);display:block;margin:0 0 2px;color:#6b7e74;font-size:12px;font-weight:500;line-height:1.5}
+  #content table.ma-cards td small{display:block;margin:1px 0 0;color:#6b7e74;font-size:12.5px;line-height:1.5}
+  #content table.ma-cards>tbody>tr>td.ma-empty{display:none}
+  #content table.ma-cards>tbody>tr>td:is(.ma-title,.ma-acts,.ma-full,.ma-mixed,.ma-line){grid-column:1/-1}
+  #content table.ma-cards>tbody>tr>td.ma-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 12px;text-align:right!important}#content table.ma-cards>tbody>tr>td.ma-line::before{margin:0;font-size:13px}
+  #content table.ma-cards>tbody>tr>td.ma-title{order:-1;padding:9px 0 10px!important;border:0!important;font-size:16px;font-weight:700}
+  #content table.ma-cards>tbody>tr>td.ma-title b{white-space:normal!important}
+  #content table.ma-cards>tbody>tr>td.ma-title::before{display:none}
+  #content table.ma-cards>tbody>tr>td.ma-mixed{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  #content table.ma-cards>tbody>tr>td.ma-mixed::before{flex:1;margin:0;font-size:13px}
+  #content table.ma-cards>tbody>tr>td.ma-mixed>:is(.btn,.chip,.st-toggle){margin:0!important}
+  #content table.ma-cards>tbody>tr>td.ma-mixed>select{flex:0 1 62%;min-width:0;min-height:42px;margin:0}
+  #content table.ma-cards>tbody>tr>td.ma-acts{order:9;display:flex;flex-wrap:wrap;gap:8px;padding:12px 0 0!important}
+  #content table.ma-cards>tbody>tr>td.ma-acts::before{display:none}
+  #content table.ma-cards td.ma-acts>:is(button,.btn,.icon-btn){flex:1 1 auto;min-width:46px;min-height:42px;margin:0;padding:8px 10px;border:1px solid #d3e0da;border-radius:10px;background:#f7faf8;color:#21493d;font:600 13px/1.4 var(--sans);text-align:center;white-space:nowrap}
+  #content table.ma-cards td.ma-acts>.btn.gold{background:#f4c45a;border-color:#e6b346;color:#332607}
+  #content table.ma-cards td.ma-acts>:is([data-del],[title="মুছুন"]){flex:0 0 46px;background:#fff3f4;border-color:#f0c6cb;color:#b02c45}
+  #content table.ma-cards>tbody>tr.ma-span{display:block;padding:14px}#content table.ma-cards>tbody>tr.ma-span>td{padding:0!important;border:0!important;text-align:center!important}
+  #content table.ma-cards>tfoot,#content table.ma-cards>tfoot>tr{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;width:100%}#content table.ma-cards>tfoot td{border:0;padding:6px 2px}
+  #content .rs-batch-list{width:100%;max-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:4px}#content .rs-batch-card{min-width:0;width:auto;margin:0}
+  /* মেধাতালিকা ও নম্বরের খাতা: সব সারি এক লাইনে সমান উঁচু, পাশে সরিয়ে দেখা যায় */
+  #content table.ma-scroll:not(.ek-sheet) :is(th,td){white-space:nowrap;padding-left:11px;padding-right:11px}
+
+  /* আগের কার্ড-টেবিল: মুছুন / বদলান বাটনে ঘর, ভেতরের বাড়তি বর্ডার বাদ */
+  #content table:not(.ma-cards) tbody td:last-child>.icon-btn{border:1px solid #d3e0da;border-radius:10px;background:#f7faf8;min-height:42px}
+  #content table:not(.ma-cards) tbody td:last-child>.icon-btn:is([data-del],[data-dd],[data-dt],[title^="মুছ"]){background:#fff3f4;border-color:#f0c6cb;color:#b02c45}
+  #content :is(.hw-page,.daily-admin,.setup-teachers) .tbl-wrap,#content .tbl-wrap:has(#bbRows){border:0;background:none;overflow:visible;box-shadow:none}
+  #content :is(.hw-page,.daily-admin,.setup-teachers) .tbl-wrap tbody tr{margin:0 0 12px}
+
+  /* "এই অংশ প্রিন্ট" ও একা বাটন — পুরো লাইন */
+  #content .card>div:has(>button[title^="শুধু এই অংশটা"]){display:block;margin-top:12px}#content button[title^="শুধু এই অংশটা"]{width:100%;min-height:42px}
+  #content #autoMaster>.btn,#content .bk-booking-list-search>.btn{width:100%;justify-self:stretch;min-height:44px}
+  #content .card>.toolbar:has(#ecsv){display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:9px;align-items:stretch}#content .toolbar:has(#ecsv)>.grow{display:none}#content .toolbar:has(#ecsv)>*{width:100%;min-width:0;min-height:44px;margin:0}
+
+  /* ট্যাব ও চিপ */
+  #content .qn-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:6px}#content .qn-tabs button{width:100%;min-width:0;min-height:42px;margin:0;text-align:center}
+  #content .qn-tabs:has(>button:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}#content .qn-tabs:has(>button:nth-child(3):last-child) button{padding-left:4px;padding-right:4px}
+  #content .rs-page>.ln-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;overflow:visible}#content .rs-page>.ln-tabs>button{width:100%;min-width:0;margin:0;white-space:normal}
+  #content .hw-page .hw-nav{gap:7px}
+  #content .gl-chips{gap:7px}#content .gl-chips>button{min-width:56px;border-radius:10px}
+
+  /* ভর্তি, আবেদন, রক্ত */
+  #content .admission-pages .adm-head{margin-bottom:14px}
+  #content .admission-pages .adm-photo{justify-content:center}
+  #content #arows td:nth-child(2):not([colspan]){display:grid;grid-template-columns:auto minmax(0,1fr);justify-items:start;gap:0 12px}
+  #content #arows td:nth-child(2):not([colspan])::before{grid-column:1/-1}#content #arows td:nth-child(2)>img{grid-column:1;grid-row:2/4;align-self:center;margin:0}#content #arows td:nth-child(2)>:not(img){grid-column:2;margin:0}
+  #content #bbRows td:nth-child(3){white-space:nowrap}#content #bbRows td:nth-child(n+4){padding-left:0;padding-right:0}
+
+  /* অনুপস্থিতি ও বকেয়ার কল */
+  #content .ab-row .ab-student-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-left:0;padding-right:0}#content .ab-row .ab-student-actions>button{width:100%;min-width:0;margin:0}
+  #content .ab-row .ab-save{width:100%;margin:0}#content .ab-row .ab-save>.btn{flex:1;min-height:44px}
+  #content .ab-row .ab-note-row .ab-save-status{width:100%}
+
+  /* ব্যাচ পরিবর্তন: বাছাইয়ের ঘর এক লাইনে */
+  body[data-admin-page=batchmove] #content .mobile-record-table tbody td:first-child:not([colspan]){flex-direction:row-reverse;align-items:center;justify-content:flex-end;gap:9px}
+  body[data-admin-page=batchmove] #content .mobile-record-table tbody td:first-child:not([colspan])::before{font-size:14px;color:#2c5346}body[data-admin-page=batchmove] #content .mobile-record-table tbody td:first-child input{margin:0}
+
+  /* ই-বুক: কভার না থাকলে ফাঁকা ঘর নয় */
+  body[data-admin-page=ebooks] #content .mobile-record-table tbody tr:not(:has(td:first-child img)):has(td:not([colspan])){grid-template-columns:repeat(2,minmax(0,1fr))}
+  body[data-admin-page=ebooks] #content .mobile-record-table tbody tr:not(:has(td:first-child img)) td:first-child:not([colspan]){display:none}
+
+  /* ওয়েবসাইটের পাতা */
+  #content .daily-admin .card-head,#content .card-head:has(#addDaily){grid-template-columns:minmax(0,1fr);display:grid}#content .card-head:has(#addDaily)>div{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))!important}#content .card-head:has(#addDaily) .btn{width:100%;margin:0}
+  #content .daily-admin tbody td:nth-child(2):not([colspan]){display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;justify-items:end}#content .daily-admin tbody td:nth-child(2)::before{grid-row:1/span 2;justify-self:start}#content .daily-admin tbody td:nth-child(2)>*{grid-column:2;margin:0}
+  #content .daily-admin tbody td:last-child:not([colspan]){gap:8px}#content .daily-admin tbody td:last-child::before{display:none}#content .daily-admin tbody td:last-child>*{flex:1;display:flex;align-items:center;justify-content:center;min-height:42px;border:1px solid #d3e0da;border-radius:10px;background:#f7faf8;text-decoration:none}
+  #content .bn-sec input{box-sizing:border-box;width:100%;min-height:46px;padding:10px 13px;border:1px solid #c9dad2;border-radius:10px;background:#fff;font:inherit}
+  #content .gl-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}#content .gl-acts>*{width:100%;min-width:0;min-height:42px;margin:0;border:1px solid #d3e0da;border-radius:10px}#content .gl-acts>.icon-btn:last-child{background:#fff3f4;border-color:#f0c6cb;color:#b02c45}
+  #content .gl-bulk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#content .gl-bulk>:is(label,span,b){grid-column:1/-1}#content .gl-bulk .btn{width:100%;margin:0}
+
+  /* বাড়ির কাজ */
+  #content :is(.hw-panel-bar,.hw-group-title){width:100%;min-width:0;grid-template-columns:minmax(0,1fr);justify-content:stretch}#content :is(.hw-group-title,.hw-panel-bar)>*{min-width:0;width:100%}
+  #content .hw-check .ex-rsum>:last-child{grid-column:auto}
+  #content .hw-kinds>.hw-kind{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:2px;border-radius:13px;padding:11px 15px}#content .hw-kinds>.hw-kind small{margin:0;padding:0}
+  #content .hw-scope>.hw-pill{border-radius:11px;padding-left:14px}
+  #content .ex-bulkbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding-left:0;padding-right:0}#content .ex-bulkbar>:is(span,p,small){grid-column:1/-1}#content .ex-bulkbar>.btn{width:100%;min-width:0;min-height:44px;margin:0}
+
+  /* সম্ভাব্য শিক্ষার্থী */
+  #content .ld-page .sdp-field,#content .ld-page td .sdp-trigger{min-width:0;width:100%;max-width:100%;box-sizing:border-box;flex:none}
+  #content .ld-page .card select{background-color:#fff}
+  #content input[type=file]::file-selector-button{margin-right:10px;padding:8px 12px;border:1px solid #b9d7c7;border-radius:8px;background:#eaf5ee;color:#255f47;font:600 13px var(--sans)}
+
+  /* পরীক্ষা ও ফলাফল */
+  #content .ek-panel .ek-title{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;gap:4px;justify-items:center;height:auto;padding:13px 12px;text-align:center}#content .ek-panel .ek-title>*{position:static;transform:none;margin:0;max-width:100%;white-space:normal}
+  #content .ex-pass{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+  #content .mb-day button{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;max-height:38px;padding:0;overflow:hidden;font-size:9.5px;line-height:1.3;overflow-wrap:anywhere}
+  #content .rs-review .rs-act{display:grid;grid-template-columns:minmax(0,1fr)}#content .rs-review .rs-act>*{min-width:0;border:0}#content .rs-action-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:100%}#content .rs-action-buttons>.btn{width:100%;min-width:0;min-height:46px;margin:0}
+  #content .rs-merits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#content .rs-merits>span{min-width:0;width:auto;margin:0}
+  #content .qz-list .qz-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#content .qz-list .qz-acts>*{width:100%;min-width:0;min-height:44px;margin:0}#content .qz-list .qz-acts>.icon-btn{border:1px solid #f0c6cb;border-radius:10px;background:#fff3f4;color:#b02c45}
+
+  /* SMS প্যানেল */
+  #content .sms-tags .sms-tpl{width:100%;margin:0;justify-content:flex-start}
+  #content .sms-foot{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;text-align:center}#content .sms-foot>.btn{width:100%;min-height:46px;margin:0}
+  #content .bp-foot:has(>.btn[disabled]){position:static} /* পাঠানোর / সেভের কিছু না থাকলে উপরের লেখা ঢেকে ভাসে না */
+
+  /* ড্যাশবোর্ডের তিন বাটন */
+  body[data-admin-page=dashboard] #content .toolbar:has(>a[href="#admission"]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}body[data-admin-page=dashboard] #content .toolbar:has(>a[href="#admission"])>.btn{width:100%;min-width:0;min-height:46px;margin:0;padding:8px 4px;font-size:13px;white-space:nowrap}
+
+  /* ফি-র হিসাব: মোটের ঘরগুলো দুই সমান কলামে */
+  body.dash-dark #content :is(.fr-total,.fr-sess>header){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 14px;padding:14px}
+  body.dash-dark #content :is(.fr-total,.fr-sess>header)>:is(h3,.fr-bar-wrap,.fr-note){grid-column:1/-1}body.dash-dark #content :is(.fr-total,.fr-sess>header)>:last-child:not(.fr-stat){grid-column:1/-1;width:100%}
+  body.dash-dark #content .fr-sess .tbl-wrap{padding:0 10px;box-sizing:border-box}
+
+  /* রক্তের তালিকা, শিক্ষক ও প্রতিদিন শিখি: সব ঘরের বাঁ দিক এক বরাবর, দ্বিগুণ দাগ বাদ */
+  #content #bbRows td:nth-child(-n+3){padding-left:0;padding-right:0}
+  #content :is(.setup-teachers,.daily-admin) tbody td{padding-left:2px;padding-right:2px}
+  #content :is(.setup-teachers,.daily-admin) tbody td:is(:last-child,:nth-last-child(2)):not([colspan]){border-bottom:0!important}
+  #content .setup-teachers td:nth-child(3){text-align:left!important}
+  #content .rs-batch-list>:last-child:nth-child(odd){grid-column:1/-1}
+  #content .ds-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#content .ds-actions>button{width:100%;min-width:0;margin:0;justify-content:center}
+  #content .qz-list{grid-template-columns:minmax(0,1fr)}
+}
+@media(min-width:1500px){#content .students-table td:nth-child(3){min-width:170px}}

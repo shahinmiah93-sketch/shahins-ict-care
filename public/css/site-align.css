@@ -1,0 +1,16 @@
+/* ওয়েবসাইটের সব পাতার মোবাইল অ্যালাইনমেন্ট */
+.home .hero h1 .acc:not(:empty){margin-left:.28em}
+@media(max-width:620px){
+  /* উপরের অংশের ফ্রেম যেন চারটা সংখ্যার ঘর পুরোটা ঘিরে থাকে */
+  .home .hero::before{bottom:36px}
+  /* প্রতিদিন শিখি: খোঁজার ঘর */
+  .dl-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:10px}
+  .dl-tools>:is(.dl-search,select){grid-column:1/-1;width:100%;min-width:0;max-width:none;margin:0;box-sizing:border-box}
+  .dl-tools>select{min-height:45px}.dl-tools>.sdp-field{min-width:0;width:100%}.dl-tools>.btn{margin:0;min-height:45px}
+  /* বই: পাশাপাশি দুই কার্ড সমান উঁচু, বাটন একই লাইনে */
+  .bk-catalogue-page .bk-grid{align-items:stretch}.bk-catalogue-page .bk-card{height:100%}.bk-catalogue-page .bk-cb{flex:1}.bk-catalogue-page .bk-cb>.bk-add{margin-top:auto}
+  /* কুইজ ও ভর্তি ফর্মের বাটন */
+  .qp-gate{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.qp-gate>.btn{width:100%;min-width:0;margin:0;padding-left:8px;padding-right:8px;justify-content:center;text-align:center}
+  #oaSend{width:100%;justify-content:center;text-align:center}
+  #oaForm h3,.ap-card form>h3,.ap-card h3+.ap-mods{margin-bottom:10px}
+}

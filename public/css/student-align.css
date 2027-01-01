@@ -1,0 +1,13 @@
+/* শিক্ষার্থী প্যানেলের মোবাইল অ্যালাইনমেন্ট */
+@media(max-width:600px){
+  .tiles>:last-child:nth-child(odd){grid-column:1/-1}
+  /* যোগাযোগ: নাম ও নম্বর উপরে, তিন বাটন নিচে সমান */
+  .ct-card .ct-row{grid-template-columns:auto minmax(0,1fr);gap:11px 12px}
+  .ct-card .ct-acts{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .ct-card .ct-acts a{display:flex;align-items:center;justify-content:center;min-height:38px;padding:5px 2px;box-sizing:border-box;letter-spacing:-.1px}
+  @media(max-width:360px){.ct-card .ct-acts a{font-size:11px}}
+  /* নোটিশ: তারিখ নিজের লাইনে, লেখার উপর ওঠে না */
+  #tabBody .list>li>b{display:block;line-height:1.55}
+  #tabBody .list>li>small[style*="float"]{float:none!important;display:block;margin:2px 0 4px;font-size:12.5px;line-height:1.5}
+  .sf-month-rate{display:inline-flex;align-items:center;gap:6px}
+}

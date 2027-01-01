@@ -3484,7 +3484,7 @@ ${list.map(receiptHtml).join("")}
         <td>${esc(e.course || "—")}<small>${esc(e.klass)} ${e.college ? "· " + esc(e.college) : ""}</small></td>
         <td style="max-width:240px">${esc(e.message || "—")}${e.note ? `<small>নোট: ${esc(e.note)}</small>` : ""}</td>
         <td><select class="field" data-status="${e.id}">${opt(ENQ_STATUS, e.status)}</select></td>
-        <td class="num" style="white-space:nowrap">${e.status !== "admitted" ? `<button class="btn sm gold" data-admit="${e.id}">ভর্তি করুন</button>` : ""} <button class="icon-btn" title="নোট" data-note="${e.id}"></button><button class="icon-btn" title="মুছুন" data-del="${e.id}">✕</button></td></tr>`).join("")
+        <td class="num" style="white-space:nowrap">${e.status !== "admitted" ? `<button class="btn sm gold" data-admit="${e.id}">ভর্তি করুন</button>` : ""} <button class="icon-btn" title="নোট" data-note="${e.id}">নোট</button><button class="icon-btn" title="মুছুন" data-del="${e.id}">✕</button></td></tr>`).join("")
         || `<tr><td colspan="6" class="empty">কোনো খোঁজ নেই</td></tr>`;
     };
     draw(); $("#es").onchange = draw;

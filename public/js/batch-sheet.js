@@ -22,7 +22,7 @@
   const student = (o) => {
     const m = /^(\S*\d\S*) (?:·|—) (.+)$/.exec(String(o?.textContent || "").trim());
     if (!m || m[1] !== o.value) return null;
-    return { roll: m[1], name: m[2].split(" · ")[0], off: / · নিষ্ক্রিয়$/.test(m[2]) };
+    return { roll: m[1], name: m[2].replace(/ \([^()]*\([^()]*\)[^()]*\)$/, "").split(" · ")[0], off: / · নিষ্ক্রিয়$/.test(m[2]) };
   };
   const listsStudents = (select) => [...select.options].some((o) => student(o));
   const face = (st) => `<i class="sp-roll">${esc(st.roll)}</i><b class="sp-name">${esc(st.name)}</b>${st.off ? '<em class="sp-off">নিষ্ক্রিয়</em>' : ""}`;
