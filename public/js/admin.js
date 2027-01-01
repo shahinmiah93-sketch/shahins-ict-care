@@ -3806,24 +3806,23 @@ ${list.map(receiptHtml).join("")}
     const sel = new Set(cl ? cl.batchIds : []);
     const groups = DB.sessions.map((se) => {
       const list = DB.batches.filter((b) => b.session === se.name);
-      return list.length ? `<div class="cl-sess" data-closure-session="${esc(se.name)}"><b>${esc(se.name)}</b><div class="cl-batches">${list.map((b) => `<label class="cl-b"><input type="checkbox" name="clb" value="${b.id}"${sel.has(b.id) ? " checked" : ""}><span><b>${esc(b.name)}</b><small>${esc(b.days || "দিন ঠিক হয়নি")} · ${esc(b.time || "")}</small></span></label>`).join("")}</div></div>` : "";
+      return list.length ? `<div class="cl-sess" data-closure-session="${esc(se.name)}"><b>${esc(se.name)}</b><div class="cl-batches">${list.map((b) => `<label class="cl-b${/শনি/.test(b.days || "") ? " cl-sat" : /রবি/.test(b.days || "") ? " cl-sun" : ""}"><input type="checkbox" name="clb" value="${b.id}"${sel.has(b.id) ? " checked" : ""}><b>${esc(b.name)}</b><span>${esc(b.days || "দিন ঠিক হয়নি")}</span>${b.time ? `<em>${esc(b.time)}</em>` : ""}</label>`).join("")}</div></div>` : "";
     }).join("");
     const dayGroups = [...new Set(DB.batches.map((b) => b.days).filter(Boolean))];
     openModal({
       title: cl ? "ব্যাচ বন্ধ — বদলান" : "❚❚ ব্যাচ বন্ধ রাখুন",
       wide: true,
       saveText: cl ? "সেভ করুন" : "বন্ধ রাখুন",
-      body: `<div class="fgrid">
-        <div class="wide"><b>কোন কোন ব্যাচ বন্ধ থাকবে?</b>
+      body: `<div class="fgrid cl-form">
+        <div class="wide cl-pick"><b class="cl-title">কোন কোন ব্যাচ বন্ধ থাকবে?</b>
           <label>সেশন<select name="closureSession">${opt([["", "সব সেশন"], ...DB.sessions.map((se) => [se.name, se.name])], "")}</select></label>
-          <p class="cl-days" data-closure-count aria-live="polite"></p>
-          <div class="cl-quick">${dayGroups.map((d) => `<button type="button" class="btn sm line" data-qd="${esc(d)}">সব ${esc(d)}</button>`).join("")}<button type="button" class="btn sm line" data-qd="*">সব ব্যাচ</button><button type="button" class="btn sm line" data-qd="">কোনোটা না</button></div>
+          <div class="cl-quick">${dayGroups.map((d) => `<button type="button" class="btn sm line" data-qd="${esc(d)}">সব ${esc(d)}</button>`).join("")}<button type="button" class="btn sm line" data-qd="*">সব ব্যাচ</button><button type="button" class="btn sm line" data-qd="">কোনোটা না</button></div><p class="cl-count" data-closure-count aria-live="polite"></p>
           ${groups || '<p class="empty">কোনো ব্যাচ নেই</p>'}</div>
         <label>কবে থেকে *<input type="date" name="from" value="${esc(cl ? cl.from : U.today())}" required></label>
         <label>কবে পর্যন্ত *<input type="date" name="to" value="${esc(cl ? cl.to : "")}" required></label>
         <label class="wide">নোটিশ দেখানো শুরু হবে<input type="date" name="noticeFrom" value="${esc(cl?.noticeFrom || "")}"><small>খালি রাখলে সেভ করার পরই স্টুডেন্ট প্যানেলে দেখাবে।</small></label>
         <label class="wide">কারণ<input name="reason" value="${esc(cl ? cl.reason : "")}" placeholder="যেমন: ঈদের ছুটি" data-combo="CLOSE_REASONS"></label>
-        <div class="wide"><b>এই বন্ধে মাসের ফি?</b>
+        <div class="wide cl-fees"><b class="cl-title">এই বন্ধে মাসের ফি?</b>
           <label class="cl-fee"><input type="radio" name="reduceFee" value="0"${!cl || !cl.reduceFee ? " checked" : ""}><span><b>ফি পুরো থাকবে</b><small>যেমন ঈদের ছুটি — বন্ধ থাকলেও মাসের পুরো ফি</small></span></label>
           <label class="cl-fee"><input type="radio" name="reduceFee" value="1"${cl && cl.reduceFee ? " checked" : ""}><span><b>বন্ধের ক্লাসের টাকা কমবে</b><small>ঐ মাসে যতগুলো ক্লাস হবে, শুধু সেগুলোর টাকা (ক্লাস প্রতি ৮৩ টাকা, ৫০-এ রাউন্ড)। তবে ${bn(U.MIN_CLOSURE_DAYS)} দিনের কম বন্ধ হলে কমবে না।</small></span></label>
         </div>

@@ -452,3 +452,36 @@ body.dash-dark #content .setup-settings-heading p{color:#c9d8ee}
   #smsCost .sc-recharge-table td:nth-child(4){grid-column:1/-1;grid-row:3;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
   #smsCost .sc-recharge-table td:nth-child(5){grid-column:2;grid-row:2;text-align:right}
 }
+
+/* ব্যাচ বন্ধ / ছুটির ফর্ম: সমান ফাঁক, প্রতি ব্যাচ এক লাইনে (নাম · দিন · সময়) */
+#modal .cl-form>.cl-pick,#modal .cl-form>.cl-fees{display:grid;gap:12px;min-width:0}
+#modal .cl-form .cl-title{font-size:16px;line-height:1.5;color:#173d33}
+#modal .cl-form .cl-pick>label{display:grid;gap:6px;margin:0;font-size:14px;line-height:1.5;font-weight:600}
+#modal .cl-form .cl-quick{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+#modal .cl-form .cl-quick .btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;margin:0;padding:7px 14px;border-radius:10px;line-height:1.4;white-space:normal;text-align:center}
+#modal .cl-form .cl-quick .btn[hidden]{display:none}
+#modal .cl-form .cl-count{margin:0;padding:8px 12px;border-radius:10px;background:#eaf5f0;color:#14563f;font-size:14px;line-height:1.5;font-weight:700}
+#modal .cl-form .cl-sess{margin:0}#modal .cl-form .cl-sess>b{margin:2px 0 8px;font-size:14px;line-height:1.4;color:#4d6660}
+#modal .cl-form .cl-batches{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#modal .cl-form label.cl-b{display:grid;grid-template-columns:20px 50px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:52px;margin:0;padding:6px 10px;border:1.5px solid #dbe6e2;border-radius:12px;background:#fff;line-height:1.35}
+#modal .cl-form .cl-b input{width:20px;height:20px;margin:0;accent-color:#168760}
+#modal .cl-form .cl-b b{display:grid;place-items:center;min-height:34px;border-radius:9px;background:#e8f3ef;color:#0f4a3f;font-size:14.5px;white-space:nowrap}
+#modal .cl-form .cl-b span{display:block;min-width:0;color:#24443c;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#modal .cl-form .cl-b em{min-width:78px;box-sizing:border-box;padding:4px 7px;border-radius:999px;background:#eef6f3;color:#2f5c50;font-size:12.5px;font-style:normal;font-weight:700;text-align:center;white-space:nowrap}
+#modal .cl-form label.cl-b.cl-sat{background:#f0f7ff;border-color:#c8def1}#modal .cl-form .cl-sat b{background:#dcecff;color:#245989}#modal .cl-form .cl-sat em{background:#e0edfc;color:#285b87}
+#modal .cl-form label.cl-b.cl-sun{background:#f7f2fc;border-color:#ded0ef}#modal .cl-form .cl-sun b{background:#eadff7;color:#69428c}#modal .cl-form .cl-sun em{background:#eee3f8;color:#69428c}
+#modal .cl-form label.cl-b:is(.cl-b,.cl-sat,.cl-sun):has(input:checked){border-color:#168760;box-shadow:inset 0 0 0 1px #168760}#modal .cl-form .cl-b:has(input:checked) b{background:#168760;color:#fff}
+#modal .cl-form label.cl-fee{margin:0;padding:12px;gap:10px;align-items:flex-start;line-height:1.5}
+#modal .cl-form .cl-fee input{width:18px;height:18px;margin:2px 0 0;accent-color:#168760}#modal .cl-form .cl-fee span{gap:3px;min-width:0;line-height:1.5}#modal .cl-form .cl-fee small{font-size:12.5px;line-height:1.6}
+#modal .cl-form #clDays:empty{display:none}
+@media(max-width:700px){
+  #modal .cl-form .cl-batches{grid-template-columns:minmax(0,1fr)}
+  #modal .cl-form .cl-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#modal .cl-form .cl-quick .btn{width:100%;padding:7px 6px;font-size:13px}
+}
+@media(max-width:380px){#modal .cl-form label.cl-b{grid-template-columns:18px 44px minmax(0,1fr) auto;gap:7px;padding:6px 8px}#modal .cl-form .cl-b input{width:18px;height:18px}#modal .cl-form .cl-b b{font-size:13.5px}#modal .cl-form .cl-b span{font-size:12.5px}#modal .cl-form .cl-b em{min-width:68px;padding:4px 5px;font-size:11.5px}#modal .cl-form .cl-quick .btn{font-size:12px}}
+@media(max-width:340px){#modal .cl-form label.cl-b{grid-template-columns:16px 38px minmax(0,1fr) auto;gap:5px;padding:6px}#modal .cl-form .cl-b input{width:16px;height:16px}#modal .cl-form .cl-b b{font-size:12.5px}#modal .cl-form .cl-b span{font-size:11.5px}#modal .cl-form .cl-b em{min-width:0;font-size:10.5px}}
+
+/* পপ-আপে তারিখ / মাসের ঘর: datepick.css-এর flex:1 1 180px খাড়া সারিতে ১৮০px উচ্চতা হয়ে নিচে বড় ফাঁক ফেলত */
+#modal label>.sdp-field,#modal .fgrid>*>.sdp-field{flex:none;width:100%;min-width:0;max-width:100%}
+@media(max-width:700px){#modal .cl-form .cl-quick .btn:last-child:nth-child(odd){grid-column:1/-1}}
+#content label>.sdp-field:has(>input[name=dob]),#content label>.sdp-field:has(>input[name=admissionDate]),#content .admission-pages label>.sdp-field,#content .fgrid>label>.sdp-field,#content .adm-grid>label>.sdp-field{flex:none;width:100%;min-width:0}
