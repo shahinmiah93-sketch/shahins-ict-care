@@ -1224,3 +1224,7 @@ body.home{--muted:#a1a1aa;--line:rgba(255,255,255,.1);background:#070707;color:#
 /* Let the hero copy and rule reach the same right edge as the action buttons. */
 .home .hero h1::after{width:100%}
 .home .hero .lead{width:100%;max-width:none}
+
+/* The divider follows the same gradient and animation timing as the headline. */
+.home .hero h1::after{background:linear-gradient(100deg,#ffffff 0%,#a5f3fc 22%,#60a5fa 42%,#a78bfa 62%,#f3c55d 82%,#ffffff 100%);background-size:220% 100%;animation:heroInk 9s ease-in-out infinite alternate}
+@media(prefers-reduced-motion:reduce){.home .hero h1::after{animation:none}}
