@@ -391,6 +391,12 @@
     nav.innerHTML = '<button type="button" class="mt-arrow" aria-label="আগের পাতা">‹</button><div class="mt-dots"></div><button type="button" class="mt-arrow" aria-label="পরের পাতা">›</button>';
     list.after(nav);
     const [prev, dots, next] = nav.children;
+    let visible=false,pauseUntil=0;
+    const pause=()=>{pauseUntil=Date.now()+6500;};
+    new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;},{threshold:.25}).observe(list);
+    list.addEventListener("pointerdown",pause,{passive:true});
+    list.addEventListener("wheel",pause,{passive:true});
+    list.addEventListener("keydown",pause);
     const step = () => list.clientWidth + parseFloat(getComputedStyle(list).columnGap || 0);
     const update = () => {
       const cards = list.querySelectorAll(".mtile").length, card = list.querySelector(".mtile");
@@ -401,12 +407,18 @@
       [...dots.children].forEach((d, i) => d.classList.toggle("on", i === cur));
       prev.disabled = cur <= 0; next.disabled = cur >= pages - 1;
     };
-    prev.onclick = () => list.scrollBy({ left: -step(), behavior: "smooth" });
-    next.onclick = () => list.scrollBy({ left: step(), behavior: "smooth" });
-    dots.onclick = (e) => { const i = [...dots.children].indexOf(e.target); if (i >= 0) list.scrollTo({ left: i * step(), behavior: "smooth" }); };
+    prev.onclick = () => {pause();list.scrollBy({ left: -step(), behavior: "smooth" });};
+    next.onclick = () => {pause();list.scrollBy({ left: step(), behavior: "smooth" });};
+    dots.onclick = (e) => { pause();const i = [...dots.children].indexOf(e.target); if (i >= 0) list.scrollTo({ left: i * step(), behavior: "smooth" }); };
     list.addEventListener("scroll", () => requestAnimationFrame(update), { passive: true });
     addEventListener("resize", update);
     update();
+    setInterval(()=>{
+      if(!visible||document.hidden||Date.now()<pauseUntil||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+      const width=step(),pages=dots.children.length;if(pages<2)return;
+      const current=Math.min(pages-1,Math.round(list.scrollLeft/width));
+      list.scrollTo({left:((current+1)%pages)*width,behavior:'smooth'});
+    },5000);
   };
   pager($("#programList")); pager($("#onlineProgList"));
   $("#online-programs").hidden = !onlineMods.length;
