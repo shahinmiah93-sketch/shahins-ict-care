@@ -1264,3 +1264,8 @@ body.home{--muted:#a1a1aa;--line:rgba(255,255,255,.1);background:#070707;color:#
 @keyframes statGoldRule{0%,100%{opacity:.55;box-shadow:0 0 2px rgba(243,197,93,.15)}50%{opacity:1;box-shadow:0 0 12px rgba(243,197,93,.7)}}
 @media(prefers-reduced-motion:reduce){.home .stats>div dt,.home .stats>div svg,.home .stats>div::before{animation:none;filter:none}}
 @media(max-width:650px){.home .foot-grid{text-align:center;grid-template-columns:repeat(2,minmax(0,1fr))}.home .foot .foot-brand{justify-content:center}.home .foot .fb-name{text-align:center}.home .foot-contact li{grid-template-columns:30px minmax(0,max-content);justify-content:center;text-align:center}.home .foot-contact #footPhones{white-space:normal}.home .foot-grid ul{justify-items:center}.home .foot-grid>div{width:100%}.home .foot-social{width:100%}.home .foot>p{text-align:center}}
+
+/* Center the social button block within the footer, including narrow screens. */
+.home .foot .foot-social{width:100%;max-width:360px;justify-self:center;margin-inline:auto;grid-template-columns:repeat(2,minmax(0,1fr))}
+.home .foot .foot-social>a{display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;text-align:center}
+@media(max-width:650px){.home .foot-grid>.foot-about{max-width:none;justify-self:center}.home .foot .foot-social{margin-inline:auto}}
