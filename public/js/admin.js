@@ -357,7 +357,7 @@ ${filt ? `<p style="margin:0 0 10px;font-weight:600;color:#33433f">${esc(filt)}<
     w.document.close();
   }
   // স্টুডেন্ট রিপোর্ট — একজন শিক্ষার্থীর সব কিছুর সারাংশ এক জায়গায় (A4, প্রিভিউ থেকে প্রিন্ট / PDF):
-  // পরিচয় ও ভর্তি, যোগাযোগ, মডিউল-ফি-পেমেন্ট, মাসভিত্তিক হাজিরা, পরীক্ষার ফল ও মেধাক্রম, অনলাইন কুইজ, বাড়ির কাজ / পড়া, মন্তব্য
+  // পরিচয় ও ভর্তি, যোগাযোগ, মডিউল-ফি-পেমেন্ট, মাসভিত্তিক হাজিরা, পরীক্ষার ফল ও মেধাক্রম, অনলাইন কুইজ, বাড়ির কাজ ও পড়া, মন্তব্য
   function printStudentReport(id) {
     const s = studentById(id); if (!s) return toast("শিক্ষার্থী পাওয়া যায়নি", true);
     const EC = window.ExamCalc, f = s.fees, pc = (x) => (x === null || x === undefined ? "—" : bn(String(Math.round(x * 10) / 10)) + "%");
@@ -403,7 +403,7 @@ ${filt ? `<p style="margin:0 0 10px;font-weight:600;color:#33433f">${esc(filt)}<
       <div class="sr-top"><img src="${esc(photo)}" alt=""><div><h1>${esc(s.name)}${s.nameEn ? ` <small style="font-size:13px;opacity:.85">(${esc(s.nameEn)})</small>` : ""}</h1>
         <p>আইডি ${esc(s.id)} · ${esc(s.session || "—")} · ব্যাচ ${esc(batchName(s.batchId))}</p><p>মডিউল: ${esc(modulesOf(s.id).join(", ") || "—")} · ভর্তি: ${s.admissionDate ? U.date(s.admissionDate) : "—"}</p></div>
         <span class="sr-st ${s.status === "inactive" ? "off" : ""}">${s.status === "inactive" ? "❚❚ পড়া বন্ধ" : "সক্রিয়"}</span></div>
-      <div class="sr-k"><div><small>উপস্থিতি</small><b>${pc(attRate)}</b></div><div><small>পরীক্ষার গড়</small><b>${pc(avg)}</b></div><div><small>পরীক্ষা দিয়েছে / পাস</small><b>${bn(sat.length)} / ${bn(passN)}</b></div><div><small>ফি বকেয়া</small><b>${f.balance > 0 ? money(f.balance) : "নেই"}</b></div><div><small>বাড়ির কাজ / পড়া</small><b>${pc(hw.pct)} / ${pc(ls.pct)}</b></div></div>
+      <div class="sr-k"><div><small>উপস্থিতি</small><b>${pc(attRate)}</b></div><div><small>পরীক্ষার গড়</small><b>${pc(avg)}</b></div><div><small>পরীক্ষা দিয়েছে / পাস</small><b>${bn(sat.length)} / ${bn(passN)}</b></div><div><small>ফি বকেয়া</small><b>${f.balance > 0 ? money(f.balance) : "নেই"}</b></div><div><small>বাড়ির কাজ ও পড়া</small><b>${pc(hw.pct)} / ${pc(ls.pct)}</b></div></div>
 
       <section><h3 class="sr-h">১. ব্যক্তিগত ও ভর্তির তথ্য</h3><div class="sr-i">
         ${row("জন্ম তারিখ", s.dob && s.dob.split("-").reverse().join("/"))}${row("লিঙ্গ", { M: "ছেলে", F: "মেয়ে", O: "অন্যান্য" }[s.gender])}${row("রক্তের গ্রুপ", s.bloodGroup)}${row("ধর্ম", s.religion)}
@@ -557,7 +557,7 @@ ${list.map(receiptHtml).join("")}
     });
     examsCtx(c, arg);
   };
-  // বাড়ির কাজ / পড়া (admin-homework.js)
+  // বাড়ির কাজ ও পড়া (admin-homework.js)
   let homeworkCtx = null;
   const homeworkPage = (c, arg) => {
     homeworkCtx = homeworkCtx || window.SICHomework({ get DB() { return DB; }, save, load, remove, opt, studentById, batchName, liveSessions });
@@ -679,7 +679,7 @@ ${list.map(receiptHtml).join("")}
     quiz: ["পরীক্ষা — অনলাইন কুইজ", examShell("quiz", quizPage)],
     results: ["পরীক্ষার ফলাফল", (c, arg) => resultsPage(c, arg, "results")],
     evaluation: ["শিক্ষার্থীর মূল্যায়ন", (c, arg) => resultsPage(c, arg, "eval")],
-    homework: ["বাড়ির কাজ / পড়া", (c, arg) => homeworkPage(c, arg)],
+    homework: ["বাড়ির কাজ ও পড়া", (c, arg) => homeworkPage(c, arg)],
     books: ["বই ও শিট", booksPage],
     sms: ["SMS প্যানেল", smsPage],
     autoSms: ["অটো SMS নিয়ন্ত্রণ", autoSmsPage],
@@ -727,6 +727,7 @@ ${list.map(receiptHtml).join("")}
     $("#side").classList.remove("open");
     if (modal.open) closeModal();
     const c = $("#content");
+    window.SICMonitor?.leave?.();
     document.body.dataset.adminPage = key;
     c.classList.toggle("mobile-audit-page", ["gallery","classMoments","achievers","ratings","notices","faqs","ebooks","learn","access","qna","quiz","autoSms","batchmove"].includes(key));
     c.innerHTML = "";
@@ -2365,7 +2366,7 @@ ${list.map(receiptHtml).join("")}
     let marks = {}, ticks = {}, workEnabled = { hw:false, lesson:false };
     let pendingOnly = false, pendingSaveAttempt = false;
     let bulkUndo = null; // { status, before } — ওপরের "সবাই" বোতাম আবার চাপলে আগের অবস্থায় ফেরাতে
-    // ওই দিনে ওই ব্যাচের বাড়ির কাজ / পড়ার রেকর্ড (সার্ভারও একই নিয়মে খোঁজে)
+    // ওই দিনে ওই ব্যাচের বাড়ির কাজ ও পড়ার রেকর্ড (সার্ভারও একই নিয়মে খোঁজে)
     const hwRec = (kind, date, b) => { const bt = DB.batches.find((x) => x.id === b); return bt && (DB.homework || []).find((h) => h.kind === kind && h.session === bt.session && h.dueDate === date && !(h.disabledBatches || []).includes(b) && (!(h.batchIds || []).length || h.batchIds.includes(b))); };
     const pts = (sid) => (marks[sid] === "P" ? 1 + (ticks[sid]?.hw ? 1 : 0) + (ticks[sid]?.lesson ? 1 : 0) : 0);
     const rows = () => $$("#arows .at-person:not(.at-off)"); // পড়া বন্ধ যাদের, তারা হাজিরার হিসাবে নেই
@@ -2396,7 +2397,7 @@ ${list.map(receiptHtml).join("")}
       const box = (cls, t, v, sub) => `<article><span class="at-dot ${cls}"></span><div><small>${t}</small><b>${v}</b>${sub ? `<i>${sub}</i>` : ""}</div></article>`;
       $("#attSum").innerHTML = `<article class="at-rate"><div class="at-ring" style="--p:${pct}%"><b>${bn(pct)}%</b></div><div><span>আজকের উপস্থিতি</span><small>${bn(ids.length)} জনের মধ্যে ${bn(p + a + l)} জনের হাজিরা দেওয়া</small></div></article>
         ${box("p", "উপস্থিত", bn(p))}${box("a", "অনুপস্থিত", bn(a))}${box("l", "ছুটি", bn(l))}${box("w", "বাকি", bn(left))}
-        ${box("hw", "বাড়ির কাজ / পড়া", `${bn(n((i) => marks[i] === "P" && ticks[i]?.hw))} / ${bn(n((i) => marks[i] === "P" && ticks[i]?.lesson))}`, `পয়েন্ট ${bn(ids.reduce((t, i) => t + pts(i), 0))}/${bn(p * 3)}`)}`;
+        ${box("hw", "বাড়ির কাজ ও পড়া", `${bn(n((i) => marks[i] === "P" && ticks[i]?.hw))} / ${bn(n((i) => marks[i] === "P" && ticks[i]?.lesson))}`, `পয়েন্ট ${bn(ids.reduce((t, i) => t + pts(i), 0))}/${bn(p * 3)}`)}`;
     };
     const bsel = () => {
       const session = $("#ase").value;
