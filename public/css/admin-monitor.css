@@ -8,4 +8,4 @@
 
 .monitor-bell{flex-shrink:0}
 
-body.dash-dark .side a.nav-item[href="#monitor"]{white-space:nowrap;font-size:16px;gap:7px}.side .monitor-nav-label{white-space:nowrap;flex:1 0 auto}.side #monitorNavBadge{flex:none;margin-left:auto}@media(min-width:901px){body.dash-dark .app{grid-template-columns:280px minmax(0,1fr)}}@media(max-width:900px){body.dash-dark .side{width:min(280px,calc(100vw - 24px))}}
+body.dash-dark .side a.nav-item[href="#monitor"]{white-space:nowrap}.side .monitor-nav-label{white-space:nowrap;flex:1 0 auto}.side #monitorNavBadge{flex:none;margin-left:auto}@media(min-width:901px){body.dash-dark .app{grid-template-columns:280px minmax(0,1fr)}}@media(max-width:900px){body.dash-dark .side{width:min(280px,calc(100vw - 24px))}}

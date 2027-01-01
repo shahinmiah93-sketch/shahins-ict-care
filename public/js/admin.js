@@ -666,7 +666,7 @@ ${list.map(receiptHtml).join("")}
   const PAGES = {
     website: ["ওয়েবসাইট — বিজ্ঞাপন", (c, arg) => bannersPage(c, arg)],
     dashboard: ["ড্যাশবোর্ড", dashboard],
-    monitor: ["নোটিফিকেশন ও সিস্টেম মনিটর", c=>window.SICMonitor.mount(c)],
+    monitor: ["নোটিফিকেশন", c=>window.SICMonitor.mount(c)],
     admission: ["ভর্তি ফর্ম", admission],
     applications: ["অনলাইন ভর্তির আবেদন", applications],
     onlineApps: ["অনলাইন কোর্সে ভর্তির আবেদন", onlineApps],

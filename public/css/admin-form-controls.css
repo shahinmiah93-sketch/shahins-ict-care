@@ -349,3 +349,22 @@ body.dash-dark .rs-page>.ln-tabs>button{display:flex;align-items:center;justify-
 /* Two additional actionable dashboard cards. */
 .kpi .k7{--k1:#0e7490;--k2:#164e63}
 .kpi .k8{--k1:#a52865;--k2:#64163d}
+
+/* Consistent Talent Hunt summary cards and registration panels. */
+#content .th-list .qz-card{display:flex;flex-direction:column;align-items:stretch;padding:20px;gap:14px}
+#content .th-list .qz-top{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#content .th-list .qz-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+#content .th-list .qz-nums>span{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:76px;text-align:center}
+#content .th-list .qz-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:auto;padding-top:4px}
+#content .th-list .qz-acts>.btn{display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;margin:0;padding:10px;font-family:inherit;font-size:14px;line-height:1.5;text-align:center;white-space:normal}
+#content .th-list .qz-acts>.btn:last-child{grid-column:1/-1}
+#content .th-page .card:has(>.th-batches)>h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin:0 0 14px}
+#content .th-page .th-batches{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:10px;align-items:stretch;margin:10px 0}
+#content .th-page .th-batches>b{grid-column:1/-1}
+#content .th-page .th-batches>.cl-b{display:flex;align-items:flex-start;gap:8px;min-width:0;min-height:62px;margin:0;padding:10px;border-radius:10px;box-sizing:border-box}
+#content .th-page .th-batches>.cl-b input{flex:none;width:16px;height:16px;margin:3px 0 0}
+#content .th-page .th-batches>.cl-b span{min-width:0;display:flex;flex-direction:column;gap:3px;line-height:1.4}
+#content .th-page .card:has(>.th-batches)>.rs-act{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px;align-items:stretch}
+#content .th-page .card:has(>.th-batches)>.rs-act>.btn{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;min-height:44px;margin:0;padding:10px;font-family:inherit;font-size:14px;line-height:1.5;white-space:normal;text-align:center}
+#content .th-page .card:has(>.th-batches)>.rs-act>.ex-sub{grid-column:1/-1;margin:0;line-height:1.6}
+@media(max-width:560px){#content .th-page .card:has(>.th-batches)>.rs-act{grid-template-columns:1fr}#content .th-list .qz-card{padding:16px}#content .th-list .qz-nums{gap:6px}#content .th-list .qz-nums>span{font-size:12px}}
