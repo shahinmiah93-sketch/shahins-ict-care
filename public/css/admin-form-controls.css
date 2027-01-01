@@ -277,3 +277,10 @@ body.dash-dark #content .sec-tabs:has(a[href="#settings"]) .sec-b.on{background:
 @media(max-width:400px){#content .toolbar.bp-bar{padding:12px;gap:10px}#content .bp-actions .bp-pdf{font-size:12px;min-height:46px;height:auto}}
 
 #content .bp-actions{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:900px){#content .bp-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Payment form: paired controls share the same label baseline and control height. */
+#modalBody .pay-form{align-items:start;column-gap:16px;row-gap:16px}
+#modalBody .pay-form>label:not(:has(input[type="checkbox"])),#modalBody .pay-form .pay-after-field{display:grid;grid-template-rows:auto auto;gap:6px;min-width:0;margin:0;font-size:14px;font-weight:600;line-height:1.5}
+#modalBody .pay-form .pay-after-field>span{font-size:14px;font-weight:600;line-height:1.5;color:#2e4a44}
+#modalBody .pay-form .pay-after-value{height:46px;min-height:46px;margin:0;padding:8px 10px;border-radius:10px;font-size:12px;line-height:1.4}
+#modalBody .pay-form input:not([type="checkbox"]),#modalBody .pay-form select,#modalBody .pay-form .sdp-trigger{height:46px;min-height:46px;margin:0;box-sizing:border-box}
