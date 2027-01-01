@@ -301,3 +301,8 @@ body.dash-dark .rs-page>.ln-tabs>button{display:flex;align-items:center;justify-
 @media(max-width:1100px){.rs-review .rs-action-buttons{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.rs-review .rs-act{padding:12px}.rs-review .rs-action-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+/* Keep roll guidance inside the code field width rather than the browser edge. */
+#content .th-code-field{position:relative;min-width:0}
+#content .th-code-field::after{content:attr(data-code-tip);display:none;position:absolute;z-index:30;top:100%;left:0;width:100%;box-sizing:border-box;margin-top:8px;padding:12px 14px;border:1px solid #cbded6;border-radius:10px;background:#f2f8f5;color:#214f44;box-shadow:0 8px 24px #173b3320;font-size:13px;font-weight:500;line-height:1.7;white-space:pre-line;overflow-wrap:anywhere;pointer-events:none}
+#content .th-code-field:hover::after,#content .th-code-field:focus-within::after{display:block}
