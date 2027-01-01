@@ -485,3 +485,83 @@ body.dash-dark #content .setup-settings-heading p{color:#c9d8ee}
 #modal label>.sdp-field,#modal .fgrid>*>.sdp-field{flex:none;width:100%;min-width:0;max-width:100%}
 @media(max-width:700px){#modal .cl-form .cl-quick .btn:last-child:nth-child(odd){grid-column:1/-1}}
 #content label>.sdp-field:has(>input[name=dob]),#content label>.sdp-field:has(>input[name=admissionDate]),#content .admission-pages label>.sdp-field,#content .fgrid>label>.sdp-field,#content .adm-grid>label>.sdp-field{flex:none;width:100%;min-width:0}
+
+/* মডিউল, সেশন ও ব্যাচ পাতা — মোবাইলে গোছানো কার্ড: এক স্তরের দাগ, কম ফাঁক, তথ্য এক সারিতে */
+@media(max-width:700px){
+  #content .courses-page .cm-panel .tbl-wrap{margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
+  #content .courses-page .cm-panel :is(table,tbody){display:block;width:100%;min-width:0;margin:0;border:0}
+  #content .courses-page .cm-panel tbody{display:grid;gap:10px}
+  #content .courses-page .cm-panel tbody tr{display:grid;gap:10px;margin:0;padding:12px;border:1px solid #d5e3dc;border-radius:13px;background:#fff;box-shadow:0 2px 7px #1b49360a}
+  #content .courses-page .cm-panel tbody td{display:block;width:auto;min-width:0;min-height:0;margin:0;padding:0;border:0!important;background:none;text-align:left;font-size:14px;line-height:1.5;white-space:normal}
+  #content .courses-page .cm-panel tbody td:first-child{grid-column:1/-1;position:relative}
+  #content .courses-page .cm-panel tbody td:first-child b{font-size:16px;line-height:1.45;color:#123d34}
+  #content .courses-page .cm-panel tbody td:first-child small{display:block;margin:2px 0 0;font-size:12.5px;line-height:1.55}
+  #content .courses-page .cm-panel tbody td:last-child{grid-column:1/-1;display:grid;gap:8px}
+  #content .courses-page .cm-panel tbody td:last-child :is(.btn,.icon-btn){display:flex;align-items:center;justify-content:center;width:100%;min-width:0;height:auto;min-height:40px;margin:0;padding:6px;border-radius:10px;font-size:13px;line-height:1.35;white-space:normal;text-align:center}
+  /* মডিউল: ছবি বাঁয়ে, নাম ও বিবরণ ডানে; ফি, ভর্তি, ওয়েবসাইট এক সারিতে */
+  #content .courses-page :is(.t-off,.t-on) tbody tr{grid-template-columns:minmax(0,1.5fr) minmax(0,.9fr) minmax(0,.9fr)}
+  #content .courses-page :is(.t-off,.t-on) td:first-child:has(.cm-cover-preview){min-height:58px;padding-left:70px}
+  #content .courses-page .cm-cover-preview{position:absolute;left:0;top:0;width:58px;height:58px;margin:0}
+  #content .courses-page :is(.t-off,.t-on) tbody td:is(:nth-child(2),:nth-child(3),:nth-child(4)):not(.empty){display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:8px 9px;border-radius:10px;background:#f2f7f5;font-weight:700;font-size:13.5px}
+  #content .courses-page .cm-panel tbody td:is(:nth-child(2),:nth-child(3),:nth-child(4))::before{display:block;margin:0;padding:0;font-size:11.5px;line-height:1.4;font-weight:500;color:#5f766d}
+  #content .courses-page :is(.t-off,.t-on) td .chip{margin:0;padding:1px 9px;font-size:12.5px;line-height:1.6}
+  #content .courses-page :is(.t-off,.t-on) td:last-child{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,1fr)}
+  #content .courses-page .acc-dd{display:block;width:100%;min-width:0;margin:0}
+  /* ব্যাচ: নামের সাথেই দিন ও সময় আছে, তাই আলাদা ঘর দুটো লাগে না */
+  #content .courses-page .t-sess tbody tr{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:9px 10px}
+  #content .courses-page .t-sess tbody td:is(:nth-child(2),:nth-child(3)){display:none}
+  #content .courses-page .t-sess tbody td:nth-child(4){display:flex;flex-flow:row wrap;align-items:center;justify-content:flex-start;gap:4px 8px;font-weight:700}
+  #content .courses-page .t-sess tbody td:nth-child(4)::before{flex:none;font-size:12.5px}
+  #content .courses-page .t-sess tbody td:nth-child(4) .chip{order:3;margin:0}
+  #content .courses-page .t-sess tbody td:nth-child(5){justify-self:end}#content .courses-page .t-sess tbody td:nth-child(5)::before{display:none}
+  #content .courses-page .t-sess .st-toggle{margin:0}
+  #content .courses-page .t-sess tbody td:last-child{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #content .courses-page .cm-panel tbody tr:has(>.empty){display:block;padding:14px;box-shadow:none;border-style:dashed;text-align:center}
+  #content .courses-page .cm-panel tbody td.empty{display:block;padding:0;background:none;text-align:center;font-size:14px;font-weight:500}
+  /* সেশনের ঘর ও বন্ধের তালিকা */
+  #content .courses-page .sess-block{margin:0 0 14px;padding:12px}#content .courses-page .sess-block:last-child{margin-bottom:0}
+  #content .courses-page .sess-head{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:0 0 12px}#content .courses-page .sess-head h3{margin:0}
+  #content .courses-page .sess-head>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;margin:0}
+  #content .courses-page .sess-head>div :is(.btn,.icon-btn){display:flex;align-items:center;justify-content:center;width:100%;min-width:0;min-height:40px;height:auto;margin:0;padding:6px 4px;border-radius:10px;font-size:13px;line-height:1.35}
+  #content .courses-page .closure-list{padding:0}
+  #content .courses-page .closure-item>header{padding:11px 13px}#content .courses-page .closure-body{padding:11px 13px}#content .courses-page .closure-body section{margin:0;padding:8px 0}#content .courses-page .closure-body{display:block}#content .courses-page .closure-reason p{margin:0}
+  #content .courses-page .closure-item>footer{padding:10px 13px}
+}
+@media(max-width:350px){#content .courses-page :is(.t-off,.t-on) td:last-child{grid-template-columns:repeat(2,minmax(0,1fr))}#content .courses-page :is(.t-off,.t-on) td:last-child:not(.empty)>:first-child{grid-column:1/-1}}
+
+/* মডিউলের কভার ও রুটিন আপলোড: ঘর পুরো লাইন জুড়ে; বর্তমান কভার থাকলে ফোনে নিচে, কম্পিউটারে পাশে */
+#modal .fgrid.module-uploads:not(:has(>.module-current-cover))>label:has(#cImg){grid-column:1/-1}
+#modal .fgrid.module-uploads>p{grid-column:1/-1;margin:0;font-size:13px;line-height:1.6}
+@media(max-width:700px){
+  #modal .fgrid.module-uploads{grid-template-columns:minmax(0,1fr);gap:14px}
+  #modal .fgrid.module-uploads>*{grid-column:1/-1!important;grid-row:auto!important;min-width:0}
+  #modal .fgrid.module-uploads>label:has(#cImg) .module-upload-title{min-height:0}
+  #modal .fgrid.module-uploads>.module-current-cover{flex-direction:row;align-items:center;gap:12px;padding:10px;border:1px solid #dce8e1;border-radius:10px;background:#fff}
+  #modal .fgrid.module-uploads>label{order:2}#modal .fgrid.module-uploads>label:has(#cImg){order:0}#modal .fgrid.module-uploads>.module-current-cover{order:1}#modal .fgrid.module-uploads>p{order:3}
+  #modal .fgrid.module-uploads input[type=file]::file-selector-button{padding:8px 12px;margin-right:9px;font-size:13px}
+}
+
+/* বন্ধ / ছুটির তালিকা: ব্যাচ সেশন ধরে ভাগ, সব ঘর সমান মাপে এক সারিতে মেলানো */
+#content .closure-group{display:grid;gap:6px;min-width:0}#content .closure-group+.closure-group{margin-top:10px}
+#content .closure-group>em{display:flex;align-items:center;gap:6px;font-style:normal;font-size:13px;line-height:1.4;font-weight:700;color:#3f5b52}
+#content .closure-group>em i{font-style:normal;font-weight:500;color:#6b7e74}
+#content .closure-batches{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:7px;margin:0}
+#content .closure-batch{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-width:0;min-height:34px;margin:0;padding:4px 2px;border:1px solid #d3e2db;border-radius:9px;background:#f4f9f6;color:#2b5c4a;font-size:13.5px;line-height:1.3;font-weight:700;white-space:nowrap}
+#content .closure-batch.cb-sat{background:#eaf4ff;border-color:#c8def1;color:#245989}#content .closure-batch.cb-sun{background:#f4edfb;border-color:#ded0ef;color:#69428c}
+@media(max-width:700px){
+  #content .courses-page .closure-list{gap:12px}
+  #content .courses-page .closure-item>header{position:relative;display:block;padding:11px 13px}
+  #content .courses-page .closure-item .closure-date small{margin:0 0 4px;line-height:26px}
+  #content .courses-page .closure-item .closure-date b{display:block;font-size:15px;line-height:1.5}
+  #content .courses-page .closure-item .closure-status{position:absolute;top:11px;right:13px;margin:0;gap:8px}
+  #content .courses-page .closure-item .closure-state{padding:2px 11px;line-height:22px}
+  #content .courses-page .closure-body{padding:4px 13px}
+  #content .courses-page .closure-body section{padding:10px 0;border-top:1px solid #e4ece8;border-bottom:0}#content .courses-page .closure-body section:first-child{border-top:0}
+  #content .courses-page .closure-body section:first-child>small{margin:0 0 8px}
+  #content .courses-page .closure-body :is(.closure-reason,.closure-fee){display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px}
+  #content .courses-page .closure-body :is(.closure-reason,.closure-fee)>small{margin:0}
+  #content .courses-page .closure-body .closure-reason p{margin:0;text-align:right;font-weight:600;line-height:1.5}
+  #content .courses-page .closure-body .closure-fee span{justify-self:end;margin:0;padding:4px 11px;font-weight:600;line-height:1.5;text-align:right}
+  #content .courses-page .closure-item>footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px 13px}
+  #content .courses-page .closure-item>footer .icon-btn{width:100%;min-height:40px;margin:0}
+}
