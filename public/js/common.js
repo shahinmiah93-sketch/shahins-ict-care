@@ -475,30 +475,27 @@ window.U = {
     const w = window.open("", "_blank");
     if (!w) { (U.toast || alert)("পপ-আপ বন্ধ আছে — ব্রাউজারে পপ-আপের অনুমতি দিন", true); return; }
     const e = U.esc, bn = U.bn, logo = location.origin + "/images/logo-print-hq.png?v=print-hq-151";
-    const subj = (hunt.subjects || []).map((s) => `${e(s.name)} (${bn(s.full)})`).join(" · ");
-    const card = (r) => `<section class="ac"><header><img src="${logo}" alt=""><div><b>${e(site.name || "Shahin's ICT Care")}</b><small>${e([site.address, site.phone].filter(Boolean).join(" · "))}</small></div><span>প্রবেশপত্র</span></header>
-      <h1>🏆 ${e(hunt.title)}</h1>
-      <div class="roll"><small>রোল নম্বর</small><b>${e(r.roll)}</b></div>
-      <dl><dt>নাম</dt><dd>${e(r.name)}</dd><dt>শ্রেণি / ব্যাচ</dt><dd>${e(r.klass || "—")}</dd><dt>প্রতিষ্ঠান</dt><dd>${e(r.college || "—")}</dd>
-        <dt>পরীক্ষার তারিখ</dt><dd>${hunt.examDate ? U.date(hunt.examDate) : "পরে জানানো হবে"}${(r.examTime || hunt.examTime) ? " · " + e(r.examTime || hunt.examTime) : ""}</dd><dt>কেন্দ্র</dt><dd>${e(hunt.venue || "পরে জানানো হবে")}</dd>
-        <dt>বিষয়</dt><dd>${subj || "—"}${hunt.full ? ` · মোট ${bn(hunt.full)} নম্বর (MCQ)` : ""}</dd></dl>
-      <ul><li>পরীক্ষার দিন এই প্রবেশপত্র প্রিন্ট করে সাথে আনতে হবে।</li><li>পরীক্ষা শুরুর অন্তত ১৫ মিনিট আগে কেন্দ্রে আসতে হবে। কলম সাথে আনবে।</li><li>ফলাফল ওয়েবসাইটে রোল আর মোবাইল নম্বর দিয়ে দেখা যাবে।</li></ul>
-      <footer><span>শিক্ষার্থীর স্বাক্ষর</span>${U.sig("কর্তৃপক্ষের স্বাক্ষর")}</footer></section>`;
-    w.document.write(`<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>প্রবেশপত্র — ${e(hunt.title)}</title>
-      <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Noto+Serif+Bengali:wght@700;900&display=swap" rel="stylesheet">
-      <style>${U.DOC_CSS}*{box-sizing:border-box}body{margin:0;font-family:'BnNum','Hind Siliguri','Nirmala UI',sans-serif;color:#16302b;background:#eee}
-      .ac{width:190mm;height:136mm;margin:6mm auto;background:#fff;border:2px solid #0b3b36;border-radius:14px;padding:8mm 10mm;position:relative;overflow:hidden;page-break-inside:avoid}
-      .ac:nth-of-type(2n){page-break-after:always}
-      header{display:flex;align-items:center;gap:10px;background:#f3f6f4;border-radius:3mm;padding:2mm 3mm;border-bottom:1.6px solid #1f6b52}header img{width:30mm;max-height:18mm;object-fit:contain}header b{font:700 18px 'Hind Siliguri',sans-serif;color:#0b3b36;display:block}header small{color:#5d7570;font-size:12px}
-      header span{margin-left:auto;padding:4px 14px;border-radius:999px;background:#0b3b36;color:#f3c55d;font-weight:700}
-      h1{margin:8px 0 6px;font:700 20px 'Hind Siliguri',sans-serif;color:#0b3b36}
-      .roll{position:absolute;right:10mm;top:34mm;text-align:center;border:2px dashed #d9a441;border-radius:12px;padding:6px 14px;background:#fff8e6}.roll small{display:block;color:#8a5a00;font-weight:700}.roll b{font:700 22px 'Hind Siliguri','Nirmala UI',sans-serif;color:#0b3b36}
-      dl{display:grid;grid-template-columns:34mm 1fr;gap:3px 8px;margin:6px 0;font-size:14px;max-width:120mm}dt{color:#5d7570}dd{margin:0;font-weight:600}
-      ul{margin:6px 0 0;padding-left:18px;font-size:12.5px;color:#3a5550}footer{position:absolute;left:10mm;right:10mm;bottom:7mm;display:flex;justify-content:space-between}footer span{border-top:1px solid #777;padding-top:3px;width:52mm;text-align:center;font-size:12px}
-      .bar{position:sticky;top:0;background:#0b3b36;color:#fff;padding:10px;text-align:center}.bar button{font:inherit;font-weight:700;padding:6px 18px;border-radius:999px;border:0;background:#f3c55d;cursor:pointer}
-      @media print{body{background:#fff}.bar{display:none}.ac{margin:4mm auto;border-width:1.5px}}</style></head>
-      <body><div class="bar">প্রিন্ট প্রিভিউ · ${bn(regs.length)}টি প্রবেশপত্র · <button onclick="print()">🖨 প্রিন্ট / PDF</button> <button onclick="window.close()" style="background:rgba(255,255,255,.18);color:#fff">✕ বন্ধ করুন</button></div>${regs.map(card).join("")}
-      </body></html>`);
+    const subj = (hunt.subjects || []).map(s => { const parts = s.cq === undefined && s.mcq === undefined ? [`${bn(s.full)} নম্বর`] : [Number(s.cq)>0 && `CQ ${bn(s.cq)}`,Number(s.mcq)>0 && `MCQ ${bn(s.mcq)}`].filter(Boolean); return `${e(s.name)} (${parts.join(" + ")})`; }).join(" · ");
+    const row = (label,value) => `<div class="ac-row"><dt>${label}</dt><dd>${value}</dd></div>`;
+    const card = r => `<section class="ac"><header class="ac-header"><img src="${logo}" alt="প্রতিষ্ঠানের লোগো"><div class="ac-brand"><b>${e(site.nameBn || site.name || "Shahin's ICT Care")}</b><small>${e([site.address,site.phone].filter(Boolean).join(" · "))}</small></div><div class="ac-tag"><b>প্রবেশপত্র</b><small>ADMIT CARD</small></div></header>
+      <div class="ac-exam"><div><small>পরীক্ষার নাম</small><h1>${e(hunt.title)}</h1></div><div class="ac-roll"><small>রোল নম্বর</small><b>${e(r.roll)}</b></div></div>
+      <dl class="ac-info">${row("শিক্ষার্থীর নাম",e(r.name))}${row("শ্রেণি / ব্যাচ",e(r.klass || "—"))}${row("প্রতিষ্ঠান",e(r.college || "—"))}${row("তারিখ ও সময়",`${hunt.examDate?U.date(hunt.examDate):"পরে জানানো হবে"}${(r.examTime||hunt.examTime)?" · "+e(r.examTime||hunt.examTime):""}`)}${row("পরীক্ষার কেন্দ্র",e(hunt.venue || "পরে জানানো হবে"))}${row("বিষয় ও পূর্ণমান",`${subj || "—"}${hunt.full?` · মোট ${bn(hunt.full)} নম্বর`:""}`)}</dl>
+      <div class="ac-notes"><b>পরীক্ষার্থীর জন্য নির্দেশনা</b><ul><li>পরীক্ষার দিন এই প্রবেশপত্র প্রিন্ট করে সাথে আনতে হবে।</li><li>পরীক্ষা শুরুর অন্তত ১৫ মিনিট আগে কেন্দ্রে আসতে হবে। কলম সাথে আনবে।</li><li>ফলাফল ওয়েবসাইটে রোল আর মোবাইল নম্বর দিয়ে দেখা যাবে।</li></ul></div>
+      <footer class="ac-sign"><span>শিক্ষার্থীর স্বাক্ষর</span>${U.sig("কর্তৃপক্ষের স্বাক্ষর")}</footer></section>`;
+    const pages=[];for(let i=0;i<regs.length;i+=2)pages.push(`<main class="admit-page">${regs.slice(i,i+2).map(card).join("")}</main>`);
+    w.document.write(`<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>প্রবেশপত্র — ${e(hunt.title)}</title><style>
+      @font-face{font-family:AdmitBangla;src:url('${location.origin}/fonts/Bornomala-Regular.ttf')}@font-face{font-family:AdmitBangla;src:url('${location.origin}/fonts/Bornomala-Bold.ttf');font-weight:700}
+      *{box-sizing:border-box}@page{size:A4 portrait;margin:8mm}body{margin:0;background:#e8edf1;color:#142e43;font-family:AdmitBangla,'Nirmala UI',sans-serif;font-size:14px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      .admit-page{width:194mm;height:277mm;margin:8mm auto;display:grid;grid-template-rows:repeat(2,136mm);gap:5mm;background:white;break-after:page;page-break-after:always}.admit-page:last-child{break-after:auto;page-break-after:auto}
+      .ac{height:136mm;min-width:0;background:white;border:1.2px solid #263f52;border-top:4px solid #263f52;padding:5mm 7mm;display:flex;flex-direction:column;break-inside:avoid;page-break-inside:avoid}
+      .ac-header{display:flex;align-items:center;gap:4mm;padding-bottom:3mm;border-bottom:1px solid #cbd6dd;flex:none}.ac-header>img{width:23mm;height:16mm;object-fit:contain;image-rendering:auto}.ac-brand{flex:1;min-width:0}.ac-brand>b{display:block;font-size:23px;line-height:1.2}.ac-brand>small{display:block;margin-top:1mm;font-size:12px;color:#3d5263}.ac-tag{text-align:center;border-left:1px solid #cad5dd;padding-left:4mm;flex:none}.ac-tag>b{display:block;font-size:20px}.ac-tag>small{font:700 9px Arial,sans-serif;letter-spacing:1.6px}
+      .ac-exam{display:flex;align-items:center;gap:4mm;margin:3mm 0;background:#f1f5f7;border:1px solid #dce4e9;padding:2mm 3mm}.ac-exam>div:first-child{flex:1;min-width:0}.ac-exam small{display:block;font-size:11px;color:#425968}.ac-exam h1{font-size:20px;line-height:1.2;margin:1mm 0 0;font-weight:700}.ac-roll{min-width:29mm;text-align:center;border-left:1px solid #cbd6dd;padding-left:3mm}.ac-roll>b{display:block;font:700 23px Arial,sans-serif;letter-spacing:1px;color:#142e43;margin-top:1mm}
+      .ac-info{margin:0;flex:none}.ac-row{display:grid;grid-template-columns:29mm minmax(0,1fr);gap:3mm;padding:1mm 0;border-bottom:1px solid #e5ebef;font-size:14px;line-height:1.25}.ac-row dt{color:#425968}.ac-row dd{margin:0;font-weight:700;overflow-wrap:anywhere}.ac-row:first-child dd{font-size:16px}
+      .ac-notes{margin-top:2.5mm;padding:2mm 3mm;background:#f7f9fa;border-left:2px solid #6e8393;font-size:12px;line-height:1.35}.ac-notes>b{font-size:12px}.ac-notes ul{margin:1mm 0 0;padding-left:4mm}.ac-notes li{margin:0}
+      .ac-sign{display:flex;justify-content:space-between;margin-top:auto;padding-top:10mm;flex:none}.ac-sign>span{width:48mm;text-align:center;border-top:1px solid #526675;padding-top:1mm;font-size:12px}.ac-sign img{object-fit:contain}
+      .bar{position:sticky;top:0;z-index:2;display:flex;justify-content:center;align-items:center;gap:10px;padding:12px;background:#142e43;color:white;font-size:15px}.bar button{font:700 14px AdmitBangla,sans-serif;padding:8px 18px;border:0;border-radius:6px;background:#efd394;color:#142e43;cursor:pointer}.bar button:last-child{background:#e4eaf0}
+      @media print{body{background:white}.bar{display:none!important}.admit-page{margin:0}.ac{box-shadow:none}}
+      </style></head><body><div class="bar"><b>${bn(regs.length)}টি প্রবেশপত্র · A4 পাতায় ২টি</b><button onclick="printAdmits()">প্রিন্ট / PDF</button><button onclick="window.close()">বন্ধ করুন</button></div>${pages.join("")}<script>async function printAdmits(){await document.fonts.ready;await Promise.all(Array.from(document.images).map(img=>img.decode?img.decode().catch(()=>{}):Promise.resolve()));window.print();}</script></body></html>`);
     w.document.close();
   },
   printHtml(title, inner) {
