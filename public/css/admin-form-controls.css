@@ -284,3 +284,8 @@ body.dash-dark #content .sec-tabs:has(a[href="#settings"]) .sec-b.on{background:
 #modalBody .pay-form .pay-after-field>span{font-size:14px;font-weight:600;line-height:1.5;color:#2e4a44}
 #modalBody .pay-form .pay-after-value{height:46px;min-height:46px;margin:0;padding:8px 10px;border-radius:10px;font-size:12px;line-height:1.4}
 #modalBody .pay-form input:not([type="checkbox"]),#modalBody .pay-form select,#modalBody .pay-form .sdp-trigger{height:46px;min-height:46px;margin:0;box-sizing:border-box}
+
+/* Results navigation: equal-width, centered tabs on desktop; one scrollable row on mobile. */
+body.dash-dark .rs-page>.ln-tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:6px;align-items:stretch}
+body.dash-dark .rs-page>.ln-tabs>button{display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;margin:0;padding:10px 8px;font-family:inherit;font-size:14px;line-height:1.4;text-align:center;white-space:nowrap}
+@media(max-width:900px){body.dash-dark .rs-page>.ln-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}body.dash-dark .rs-page>.ln-tabs>button{flex:1 0 132px}}
