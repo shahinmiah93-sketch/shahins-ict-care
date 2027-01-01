@@ -786,6 +786,7 @@ function activeMonthFee(monthlyRate, presentDates, cutoff) {
   const fee = attendanceRule === "free" ? 0 : attendanceRule === "classes" ? Math.min(monthlyRate, Math.round((monthlyRate * got / total) / 50) * 50) : attendanceRule === "half" ? Math.round(monthlyRate / 2) : monthlyRate;
   return { fee, got, total, monthlyRate, attendanceRule, shut: 0, late: false, paused: false, reasons: ["উপস্থিতি অনুযায়ী ফি"] };
 }
+const ADMISSION_ATTENDANCE_FROM = "2026-12"; // এই মাস থেকে ভর্তির মাসেও উপস্থিতি অনুযায়ী ফি
 function enrollmentDue(e, context = {}) {
   const c = context.course || db.courses.find((x) => x.id === e.courseId) || {};
   const net = Math.max(0, num(e.fee) - num(e.discount));
@@ -836,6 +837,18 @@ function enrollmentDue(e, context = {}) {
     const fromDay = i === 0 && start.getDate() > FULL_FEE_UNTIL_DAY ? start.getDate() : 1;
     const monthNet = monthlyFeeFor(c, e, `${Y}-${pad2(M + 1)}`);
     const r = wd.length ? monthFee(monthNet, wd, Y, M, fromDay, fc.dates, pause ? Number(pause.slice(8)) : Infinity) : { fee: monthNet };
+    // ভর্তির মাস শেষ হলে (ডিসেম্বর ২০২৬ থেকে) উপস্থিতির হিসাবও দেখা হয়; ভর্তির তারিখের হিসাব আর উপস্থিতির হিসাবের মধ্যে যেটা কম সেটাই ফি
+    if (i === 0 && month >= ADMISSION_ATTENDANCE_FROM && month < today().slice(0, 7) && s && (s.status !== "inactive" || pauseDates.some(date => date.slice(0, 7) > month)) && b && wd.length) {
+      const monthEnd = ymd(new Date(Y, M + 1, 0)), cutoff = end < monthEnd ? end : monthEnd;
+      const dates = Object.entries(db.attendance || {}).filter(([key, marks]) => key.slice(0, 7) === month && key.slice(0, 10) >= e.startDate && key.slice(0, 10) <= cutoff && marks[s.id] === "P").map(([key]) => key.slice(0, 10));
+      const settled = activeMonthFee(monthNet, dates, monthEnd);
+      if (settled.fee < r.fee) {
+        const row = { month, ...settled };
+        due += row.fee; breakdown.push(row); adjust.push(row);
+        firstNet = row.fee; firstClasses = row.got; firstTotal = row.total;
+        continue;
+      }
+    }
     due += r.fee;
     breakdown.push({ month: `${Y}-${pad2(M + 1)}`, monthlyRate: monthNet, fee: r.fee, got: r.got, total: r.total, shut: r.shut, late: fromDay > 1, fromDay, paused: false });
     if (i === 0) { firstNet = r.fee; firstClasses = r.got; firstTotal = r.total; }
