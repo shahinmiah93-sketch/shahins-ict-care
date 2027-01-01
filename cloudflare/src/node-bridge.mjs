@@ -28,12 +28,13 @@ export function nodeResponse() {
       chunks.push(Buffer.from(chunk)); cb();
     }
   });
+  res.statusCode = 200;
   res.headersSent = false;
   res.setHeader = (k,v) => {
     if (Array.isArray(v)) { headers.delete(k); for (const item of v) headers.append(k, String(item)); }
     else headers.set(k, String(v));
   };
-  res.writeHead = (code, values = {}) => { status = code; for (const [k,v] of Object.entries(values)) res.setHeader(k,v); res.headersSent = true; return res; };
+  res.writeHead = (code, values = {}) => { status = code; res.statusCode=code; for (const [k,v] of Object.entries(values)) res.setHeader(k,v); res.headersSent = true; return res; };
   res.sendStream = stream => {
     res.headersSent = true;
     resolve(new Response(Readable.toWeb(stream, {

@@ -213,8 +213,9 @@ function syncExamParticipants() {
 function saveDb() {
   syncExamParticipants();
   db.meta = { ...(db.meta || {}), version: DB_VERSION, updated: new Date().toISOString() };
-  writeJsonAtomic(DB_FILE, db);
-  dailyBackup();
+  try{writeJsonAtomic(DB_FILE,db);}catch(error){try{recordSystemIssue('database-save','database','ডেটা সংরক্ষণ ব্যর্থ হয়েছে','পরিবর্তনটি সংরক্ষিত হয়েছে কি না যাচাই করুন।');}catch{}throw error;}
+  try{resolveSystemIssue('database-save');}catch{}
+  try{dailyBackup();try{resolveSystemIssue('backup-write');}catch{}}catch(error){try{recordSystemIssue('backup-write','backup','স্বয়ংক্রিয় ব্যাকআপ লেখা যায়নি','ব্যাকআপ ও স্টোরেজ পরীক্ষা করুন।','#settings/backup');}catch{}throw error;}
 }
 function dailyBackup() {
   const day = new Date().toISOString().slice(0, 10);
@@ -359,7 +360,7 @@ function tooManyFails(ip) {
 function noteFail(ip) {
   const f = loginFails.get(ip) || { count: 0, until: 0 };
   f.count++;
-  if (f.count >= 5) { f.until = Date.now() + 5 * 60e3; f.count = 0; }
+  if (f.count >= 5) { f.until = Date.now() + 5 * 60e3; f.count = 0;try{monitorEvent({id:'security:blocked',title:'অতিরিক্ত ভুল লগইনের কারণে সাময়িক ব্লক',category:'security',severity:'warning',count:1},'detected');persistMonitor();}catch{} }
   loginFails.set(ip, f);
 }
 
@@ -1154,7 +1155,7 @@ function smsRetryMessage(log){
  if(log.filter==='Absent'&&/^\d{4}-\d{2}-\d{2}$/.test(match[2]))return {message:autoSmsText('absence',student,{'তারিখ':new Date(match[2]+'T00:00').toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'})}),rebuilt:true};
  return null;
 }
-function smsRetryRows(){const logs=db.smsLog||[];return logs.filter(log=>log.status==='rejected'&&!log.ok&&!['OTP','SECURITY','ID/PIN'].includes(log.filter)&&/^01\d{9}$/.test(log.phone||'')&&!log.retryAttemptedAt&&!log.retryOf&&!logs.some(other=>other.id!==log.id&&smsRetryKey(other)===smsRetryKey(log)&&((other.ok)||(String(other.at||other.date)>String(log.at||log.date)||String(other.at||other.date)===String(log.at||log.date)&&logs.indexOf(other)>logs.indexOf(log))))).map(log=>{const payload=smsRetryMessage(log);return {id:log.id,date:log.date,phone:log.phone,kind:log.filter,text:log.text,message:payload?.message||'',rebuilt:!!payload?.rebuilt,reason:SMS_CODES[log.code]||'গেটওয়ে প্রত্যাখ্যান করেছে',available:!!payload};});}
+function smsRetryRows(includeMessage=true){const logs=db.smsLog||[];return logs.filter(log=>log.status==='rejected'&&!log.ok&&!['OTP','SECURITY','ID/PIN'].includes(log.filter)&&/^01\d{9}$/.test(log.phone||'')&&!log.retryAttemptedAt&&!log.retryOf&&!logs.some(other=>other.id!==log.id&&smsRetryKey(other)===smsRetryKey(log)&&((other.ok)||(String(other.at||other.date)>String(log.at||log.date)||String(other.at||other.date)===String(log.at||log.date)&&logs.indexOf(other)>logs.indexOf(log))))).map(log=>{const payload=includeMessage?smsRetryMessage(log):null;return {id:log.id,date:log.date,phone:log.phone,kind:log.filter,text:log.text,message:payload?.message||'',rebuilt:!!payload?.rebuilt,reason:SMS_CODES[log.code]||'গেটওয়ে প্রত্যাখ্যান করেছে',available:!!payload};});}
 const smsRetryBusy=new Set();
 // OTP: ৬ সংখ্যা, ৫ মিনিট, ৫ বার ভুল পর্যন্ত; একই নম্বরে ১ মিনিটে একবার, ঘণ্টায় ৫ বার; একই জায়গা থেকে ঘণ্টায় ১০ বার
 const otps = new Map(), otpSent = new Map();
@@ -2652,7 +2653,64 @@ function noteLoginFail(ip, id) {
   pruneFails(idFails); pruneFails(wideFails);
 }
 const clearLoginFails = (ip, id) => idFails.delete(ip + "|" + id);
-async function api(req, res, url) {
+
+// ---------- Admin monitoring: independent, bounded operational metadata ----------
+const MONITOR_FILE=path.join(DATA,'monitoring.json');
+let monitorStore=readJson(MONITOR_FILE,{items:{},history:[],heartbeat:null,balance:null});
+if(!monitorStore||typeof monitorStore!=='object'||Array.isArray(monitorStore))monitorStore={};
+if(!monitorStore.items||typeof monitorStore.items!=='object'||Array.isArray(monitorStore.items))monitorStore.items={};if(!Array.isArray(monitorStore.history))monitorStore.history=[];
+function persistMonitor(){monitorStore.history=monitorStore.history.slice(-300);const entries=Object.entries(monitorStore.items).sort((a,b)=>String(b[1].lastSeen).localeCompare(String(a[1].lastSeen)));monitorStore.items=Object.fromEntries(entries.slice(0,250));writeJsonAtomic(MONITOR_FILE,monitorStore);}
+function monitorEvent(item,event){monitorStore.history.push({id:uid('mev'),key:item.id,title:item.title,category:item.category,severity:item.severity,event,at:new Date().toISOString(),count:item.count||1});}
+function recordSystemIssue(key,category='system',title='সিস্টেমে একটি ত্রুটি হয়েছে',action='আবার চেষ্টা করুন। সমস্যা থাকলে সহায়তা নিন।',href='#monitor',severity='critical'){
+ const now=new Date().toISOString(),id='event:'+String(key).replace(/[^a-z0-9:_/-]/gi,'').slice(0,100),old=monitorStore.items[id];
+ const item={...(old||{}),id,title,category,severity,detail:'সার্ভারে ব্যর্থতার রেকর্ড পাওয়া গেছে। কারণ নিশ্চিত না হওয়া পর্যন্ত অনুমান দেখানো হচ্ছে না।',action,href,status:'open',manual:true,count:1,firstSeen:old?.firstSeen||now,lastSeen:now,occurrences:(old?.occurrences||0)+1,readAt:null};monitorStore.items[id]=item;monitorEvent(item,old?.status==='resolved'?'reopened':'detected');try{persistMonitor();}catch{}
+}
+function resolveSystemIssue(key){const item=monitorStore.items['event:'+String(key).replace(/[^a-z0-9:_/-]/gi,'').slice(0,100)];if(item?.status==='open'){item.status='resolved';item.resolvedAt=new Date().toISOString();monitorEvent(item,'resolved');try{persistMonitor();}catch{}}}
+function monitorHeartbeat(){const now=Date.now();if(!monitorStore.heartbeat||now-Date.parse(monitorStore.heartbeat)>240000){monitorStore.heartbeat=new Date(now).toISOString();persistMonitor();}}
+function monitoringSnapshot(){
+ const now=Date.now(),stamp=new Date(now).toISOString(),seen=new Set();let changed=false;
+ const put=(id,count,title,category,severity,detail,action,href)=>{if(!count)return;seen.add(id);const old=monitorStore.items[id],reopened=old?.status==='resolved';const item={...(old||{}),id,count,title,category,severity,detail,action,href,status:'open',manual:false,firstSeen:reopened?stamp:old?.firstSeen||stamp,lastSeen:stamp,occurrences:(old?.occurrences||0)+(old&&!reopened?0:1),readAt:reopened||old&&old.count!==count?null:old?.readAt||null};monitorStore.items[id]=item;if(!old||reopened){monitorEvent(item,reopened?'reopened':'detected');changed=true;}if(old?.count!==count)changed=true;};
+ const pending=(key,rows,title,href,detail)=>{const overdue=rows.filter(x=>{const time=Date.parse(x.createdAt||x.date);return Number.isFinite(time)&&now-time>3*86400000;}).length;put(key,rows.length,title,'pending',overdue?'warning':'pending',detail+(overdue?' তিন দিনের বেশি সময় ধরে অপেক্ষায়: '+overdue+'টি।':''), 'তালিকা খুলে যাচাই করে প্রয়োজনীয় সিদ্ধান্ত নিন।',href);};
+ put('sms:config',smsCfg.enabled&&(!smsCfg.apiKey||!smsCfg.senderId)?1:0,'SMS সংযোগের সেটিংস অসম্পূর্ণ','sms','warning','SMS চালু করা আছে, কিন্তু প্রয়োজনীয় সংযোগের তথ্য সম্পূর্ণ নয়।','SMS সেটিংসে সংযোগ ও Sender ID যাচাই করুন।','#settings/sms');
+ const failed=smsRetryRows(false);put('sms:failed',failed.length,'SMS পাঠানো যায়নি','sms','warning','গেটওয়ে নিশ্চিতভাবে প্রত্যাখ্যান করেছে। সফল বা অনিশ্চিত বার্তা এতে নেই।','SMS খরচের হিসাবে ব্যর্থ বার্তা দেখে বেছে আবার পাঠান।','#settings/sms');
+ const recent=(db.smsLog||[]).filter(l=>l.status==='unknown'&&!l.retryAttemptedAt);
+ put('sms:unknown',recent.length,'SMS-এর ফল নিশ্চিত নয়','sms','warning','গেটওয়ের উত্তর নিশ্চিত পাওয়া যায়নি। শুধু পুরোনো হয়ে যাওয়াকে সমাধান ধরা হয় না।','গেটওয়ের রিপোর্টে যাচাই করুন। সরাসরি আবার পাঠালে একই SMS দুবার যেতে পারে।','#settings/sms');
+ const bal=monitorStore.balance;
+ const latestGateway=[...(db.smsLog||[])].reverse().find(l=>l.code!==null&&l.code!==undefined);
+ put('sms:balance',latestGateway&&[1006,1007].includes(Number(latestGateway.code))&&(!bal||Date.parse(latestGateway.at||latestGateway.date)>Date.parse(bal.at)||Number(bal.value)<=0)?1:0,'SMS ব্যালেন্স বা মেয়াদের সমস্যা','sms','critical','সর্বশেষ নিশ্চিত গেটওয়ে উত্তরে ব্যালেন্স/মেয়াদের সমস্যা ছিল। এটি বর্তমান লাইভ ব্যালেন্স নয়।','ব্যালেন্স পরীক্ষা করুন; রিচার্জের পর আবার ব্যালেন্স দেখে নিন।','#settings/sms');
+ put('sms:low',bal&&now-Date.parse(bal.at)<86400000&&Number(bal.value)<50?1:0,'SMS ব্যালেন্স কম','sms',Number(bal?.value)<=0?'critical':'warning','সর্বশেষ পরীক্ষায় ৳'+(bal?.value??'—')+' ছিল। পরীক্ষার সময়: '+(bal?.at||'—'),'রিচার্জের প্রয়োজন আছে কি না দেখুন।','#settings/sms');
+ pending('pending:apps',db.applications.filter(x=>x.status==='pending'),'অনলাইন ভর্তির আবেদন অপেক্ষায়','#applications','শিক্ষার্থীর ভর্তি এখনও যাচাই/সম্পন্ন হয়নি।');
+ pending('pending:onlineApps',(db.onlineApps||[]).filter(x=>x.status==='pending'),'অনলাইন কোর্সের আবেদন অপেক্ষায়','#onlineApps','অনলাইন আবেদনগুলো যাচাই প্রয়োজন।');
+ pending('pending:course',(db.ocEnrolls||[]).filter(x=>x.status==='pending'),'কোর্সে প্রবেশাধিকার অনুমোদনের অপেক্ষায়','#learn','অনলাইন কোর্সের পেমেন্ট/ভর্তি যাচাই প্রয়োজন।');
+ const orders=db.bookOrders||[];pending('pending:book-pay',orders.filter(x=>x.pay?.status==='submitted'&&!['cancelled','delivered'].includes(x.status)),'বইয়ের পেমেন্ট যাচাই বাকি','#books/orders','ক্রেতার দেওয়া পেমেন্টের তথ্য যাচাই করা হয়নি।');
+ pending('pending:book-new',orders.filter(x=>x.status==='new'),'নতুন বইয়ের অর্ডার','#books/orders','নতুন অর্ডারে প্রয়োজনীয় ব্যবস্থা নেওয়া বাকি।');
+ put('pending:delivery',orders.filter(x=>['confirmed','shipped'].includes(x.status)&&now-Date.parse(x.updatedAt||x.createdAt)>3*86400000).length,'বইয়ের ডেলিভারি দীর্ঘদিন অসম্পূর্ণ','books','warning','তিন দিনের বেশি সময় ধরে অর্ডার নিশ্চিত/পাঠানো অবস্থায় আছে।','ডেলিভারি যাচাই করুন; হাতে না পৌঁছালে সম্পন্ন চিহ্ন দেবেন না।','#books/orders');
+ pending('pending:profile',db.students.filter(x=>x.pendingProfile),'তথ্য সংশোধনের অনুরোধ','#students','শিক্ষার্থীর তথ্য পরিবর্তনের অনুরোধ যাচাই করুন।');
+ pending('pending:photo',db.students.filter(x=>x.pendingPhoto),'ছবি অনুমোদনের অনুরোধ','#students','নতুন ছবি জমা আছে; অনুমোদন বাকি।');
+ pending('pending:qna',(db.qna||[]).filter(x=>x.status!=='answered'),'প্রশ্নের উত্তর দেওয়া বাকি','#qna','প্রশ্নোত্তর বক্সে উত্তরহীন প্রশ্ন রয়েছে।');
+ pending('pending:leads',(db.leads||[]).filter(x=>x.status==='new'),'নতুন সম্ভাব্য শিক্ষার্থী','#leads','নতুন যোগাযোগ/ভর্তির খোঁজে ফলোআপ বাকি।');
+ put('books:stock',(db.books||[]).filter(x=>x.active!==false&&Number(x.stock)<=5).length,'বই ও শিটের স্টক কম','books','warning','চালু বই/শিটের মজুত পাঁচ কপি বা কম।','স্টক মিলিয়ে প্রয়োজনমতো নতুন স্টক যোগ করুন।','#books');
+ put('banners:expiring',(db.banners||[]).filter(x=>x.active&&x.expiresAt&&Date.parse(x.expiresAt)>now&&Date.parse(x.expiresAt)-now<2*86400000).length,'বিজ্ঞাপনের মেয়াদ শিগগির শেষ','website','warning','দুই দিনের মধ্যে মেয়াদ শেষ হবে।','প্রয়োজনে শেষ তারিখ বদলান, অথবা বিজ্ঞাপন স্বাভাবিকভাবে শেষ হতে দিন।','#banners');
+ const locked=[...loginFails.values()].filter(x=>x.until>now).length;put('security:blocked',locked,'বারবার ভুল লগইনের চেষ্টা','security','warning','অতিরিক্ত ব্যর্থ চেষ্টার কারণে সাময়িক ব্লক সক্রিয়। এটি অনুপ্রবেশ নিশ্চিত হওয়ার প্রমাণ নয়।','নিজের লগইনের চেষ্টা কি না যাচাই করুন। PIN/পাসওয়ার্ড কারও সঙ্গে শেয়ার করবেন না।','#settings/security');
+ const beat=monitorStore.heartbeat;put('automation:late',beat&&now-Date.parse(beat)>20*60000?1:0,'অটোমেশন পর্যবেক্ষণের সময় পেরিয়েছে','automation','warning','শেষ পর্যবেক্ষিত শিডিউলার চালানোর পর ২০ মিনিটের বেশি হয়েছে।','সার্ভার ও শিডিউলারের অবস্থা দেখুন; পুরোনো কাজ অন্ধভাবে আবার চালাবেন না।','#autoSms');
+ let dbHealth='ok',backupDate='';try{const stored=JSON.parse(fs.readFileSync(DB_FILE,'utf8'));if(!Array.isArray(stored.students))throw Error('shape');}catch{dbHealth='error';}
+ put('storage:read',dbHealth==='error'?1:0,'সংরক্ষিত ডেটা পড়তে সমস্যা','database','critical','ডেটাবেস ফাইল পড়া বা কাঠামো যাচাই ব্যর্থ হয়েছে।','নতুন তথ্য পরিবর্তনের আগে সার্ভার/স্টোরেজ ও নিরাপদ ব্যাকআপ যাচাই করুন।','#settings/backup');
+ try{backupDate=fs.readdirSync(BACKUPS).filter(x=>/^database-\d{4}-\d{2}-\d{2}\.json$/.test(x)).sort().at(-1)?.slice(9,19)||'';}catch{}
+ put('backup:stale',!backupDate||now-Date.parse(backupDate+'T00:00:00Z')>3*86400000?1:0,'সাম্প্রতিক স্বয়ংক্রিয় ব্যাকআপ যাচাই প্রয়োজন','backup','warning','সর্বশেষ পাওয়া স্বয়ংক্রিয় ব্যাকআপ: '+(backupDate||'পাওয়া যায়নি'),'ব্যাকআপ ডাউনলোড করে নিরাপদ স্থানে রাখুন। ছবি/PDF-এর ব্যাকআপ আলাদা।','#settings/backup');
+ for(const item of Object.values(monitorStore.items))if(!item.manual&&item.status==='open'&&!seen.has(item.id)){item.status='resolved';item.resolvedAt=stamp;monitorEvent(item,'resolved');changed=true;}
+ if(changed)persistMonitor();
+ const items=Object.values(monitorStore.items).sort((a,b)=>(a.status==='resolved')-(b.status==='resolved')||({critical:0,warning:1,pending:2}[a.severity]-{critical:0,warning:1,pending:2}[b.severity])||b.lastSeen.localeCompare(a.lastSeen));
+ return {at:stamp,items,history:[...monitorStore.history].reverse(),health:{database:dbHealth,backupDate,heartbeat:beat,balance:bal,externalMonitoring:false},counts:{open:items.filter(x=>x.status==='open').length,unread:items.filter(x=>x.status==='open'&&!x.readAt).length,critical:items.filter(x=>x.status==='open'&&x.severity==='critical').length}};
+}
+function monitorRoute(pathname){const groups=[[/sms/,'sms','SMS','#settings/sms'],[/backup|restore/,'backup','ব্যাকআপ','#settings/backup'],[/books/,'books','বই ও শিট','#books'],[/attendance/,'attendance','হাজিরা','#attendance'],[/payment|fees/,'payment','ফি ও পেমেন্ট','#fees'],[/exams|talent|quiz/,'academic','পরীক্ষা','#exams'],[/homework/,'academic','বাড়ির কাজ ও পড়া','#homework'],[/student|admission/,'students','শিক্ষার্থী','#students'],[/login|password|creds/,'security','লগইন','#settings/security']];const found=groups.find(([pattern])=>pattern.test(pathname));return found?{category:found[1],label:found[2],href:found[3]}:{category:'api',label:'API',href:'#monitor'};}
+async function api(req,res,url){
+ const context=monitorRoute(url.pathname),begin=Date.now(),method=req.method,key=method+':'+url.pathname.replace(/\/[\w]+_[\w-]+/g,'/:item');
+ try{const result=await apiCore(req,res,url);if(!url.pathname.startsWith('/api/admin/monitor')){if(res.statusCode>=500)recordSystemIssue(key,context.category,context.label+' মডিউলের একটি কাজ ব্যর্থ হয়েছে','সংশ্লিষ্ট কাজের অবস্থা যাচাই করে আবার চেষ্টা করুন।',context.href);else if(res.statusCode<400)resolveSystemIssue(key);if(res.statusCode<400&&Date.now()-begin>5000)recordSystemIssue('slow:'+key,context.category,context.label+' মডিউলের অনুরোধ ধীর ছিল','পাঁচ সেকেন্ডের বেশি সময় লেগেছে। সংযোগ ও সংশ্লিষ্ট সার্ভিসের অবস্থা দেখুন।',context.href,'warning');else if(res.statusCode<400)resolveSystemIssue('slow:'+key);}return result;}
+ catch(error){try{recordSystemIssue(key,/backup|restore/.test(url.pathname)?'backup':'system','সার্ভারের একটি কাজ ব্যর্থ হয়েছে','কাজটি সংরক্ষিত হয়েছে কি না আগে যাচাই করুন; পেমেন্ট আবার দেওয়ার আগে হিসাব মিলিয়ে নিন।');}catch{}throw error;}
+}
+// ---------- End admin monitoring ----------
+
+async function apiCore(req, res, url) {
   const p = url.pathname;
   const m = req.method;
   const ip = clientIp(req);
@@ -3581,6 +3639,17 @@ async function api(req, res, url) {
     if (!kind && m === "DELETE") { Object.keys(q.files || {}).forEach((k) => dropFile(qnaFile(q, k))); db.qna = db.qna.filter((x) => x !== q); saveDb(); return send(res, 200, { ok: true }); }
   }
 
+  if(p==='/api/admin/monitor/client-error'&&m==='POST'){const b=await readBody(req,2000);const kind=b.kind==='promise'?'promise':'runtime',module=str(b.module,30).replace(/[^a-z]/gi,'')||'dashboard';const last=monitorStore.items['event:client:'+kind+':'+module];if(!last||Date.now()-Date.parse(last.lastSeen)>60000)recordSystemIssue('client:'+kind+':'+module,'system','অ্যাডমিন প্যানেলে একটি ত্রুটি হয়েছে','পাতা রিফ্রেশ করে দেখুন। কাজ সেভ হয়েছে কি না আগে যাচাই করুন।','#'+module);return send(res,200,{ok:true});}
+  if(p==='/api/admin/monitor'&&m==='GET')return send(res,200,monitoringSnapshot());
+  if(p==='/api/admin/monitor'&&m==='POST'){
+    const b=await readBody(req,5000),id=str(b.id,140),item=Object.hasOwn(monitorStore.items,id)?monitorStore.items[id]:null;
+    if(b.action==='readAll'){for(const x of Object.values(monitorStore.items))if(x.status==='open')x.readAt=new Date().toISOString();persistMonitor();return send(res,200,{ok:true});}
+    if(!item)return send(res,404,{error:'নোটিফিকেশন পাওয়া যায়নি'});
+    if(b.action==='read')item.readAt=new Date().toISOString();
+    else if(b.action==='resolve'&&item.manual){item.status='resolved';item.resolvedAt=new Date().toISOString();monitorEvent(item,'manually-resolved');}
+    else return send(res,400,{error:'এই সমস্যার অবস্থা স্বয়ংক্রিয়ভাবে যাচাই করা হয়। সংশ্লিষ্ট কাজটি সম্পন্ন করুন।'});
+    persistMonitor();return send(res,200,{ok:true});
+  }
   if (p === "/api/admin/db" && m === "GET") {
     const students = [...db.students].sort((a,b) => String(a.admissionDate || "9999").localeCompare(String(b.admissionDate || "9999")) || String(a.id).localeCompare(String(b.id))).map((s) => ({ ...s, fees: feeSummary(s) }));
     return send(res, 200, { ...db, batches: [...db.batches].sort(compareBatchSchedule), students, bookMeta: { geo: BD_GEO, ship: bookShip(), methods: BOOK_METHODS, status: BOOK_STATUS } });
@@ -3652,6 +3721,7 @@ async function api(req, res, url) {
       const r = await fetch(`${SMS_BASE}/getBalanceApi?api_key=${encodeURIComponent(smsCfg.apiKey)}`, { signal: AbortSignal.timeout(15000) });
       const j = await r.json().catch(() => ({}));
       if (j.balance === undefined) return send(res, 400, { error: SMS_CODES[Number(j.response_code)] || j.error_message || "ব্যালেন্স জানা যায়নি" });
+      if(Number.isFinite(Number(j.balance))){monitorStore.balance={value:Number(j.balance),at:new Date().toISOString()};try{persistMonitor();}catch{}}
       return send(res, 200, { balance: j.balance });
     } catch { return send(res, 502, { error: "BulkSMSBD-তে পৌঁছানো যায়নি" }); }
   }
@@ -4003,6 +4073,7 @@ async function api(req, res, url) {
       "Content-Type": "application/json; charset=utf-8",
       "Content-Disposition": `attachment; filename="shahins-ict-care-backup-${today()}-${Date.now()}.json"`,
     });
+    monitorStore.lastExport=new Date().toISOString();try{persistMonitor();}catch{}
     return res.end(JSON.stringify(db, null, 2));
   }
   if (p === "/api/admin/restore" && m === "POST") {

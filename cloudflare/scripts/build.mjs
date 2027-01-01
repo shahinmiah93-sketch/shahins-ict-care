@@ -54,7 +54,7 @@ function persistRuntime() {
 }
 let lastRuntime = JSON.stringify(runtime);
 async function settle() { while (pending.size) await Promise.allSettled([...pending]); persistRuntime(); }
-return { api, settle, scheduled: async () => { for (const job of jobs) await job(); await settle(); } };
+return { api, settle, recordSystemIssue, scheduled: async () => { try{for (const job of jobs) await job(); await settle(); monitorHeartbeat(); resolveSystemIssue('scheduler');}catch(error){try{recordSystemIssue('scheduler','automation','শিডিউলারের কাজ সম্পন্ন হয়নি','অটো SMS ও সিস্টেমের অবস্থা যাচাই করুন।','#autoSms');}catch{}throw error;} } };
 }\n`;
 await fs.writeFile(path.join(dist, "application.mjs"), prefix + source + suffix);
 await fs.copyFile(path.join(root, "seed.mjs"), path.join(dist, "seed.mjs"));

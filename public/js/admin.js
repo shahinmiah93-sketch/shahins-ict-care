@@ -39,7 +39,7 @@
   const waLink = (phone, text) => `https://wa.me/88${String(phone || "").replace(/\D/g, "").replace(/^88/, "")}?text=${encodeURIComponent(text)}`;
   const balanceChip = (f) => (f.balance > 0 ? `<span class="chip bad">বকেয়া ${money(f.balance)}</span>` : f.balance < 0 ? `<span class="chip ok">অগ্রিম ${money(-f.balance)}</span>` : `<span class="chip ok">পরিশোধিত</span>`);
 
-  async function load() { DB = await api("/api/admin/db"); DB.batches.sort(U.compareBatchSchedule); U.extraLists = DB.lists || {}; updateChrome(); }
+  async function load() { DB = await api("/api/admin/db"); DB.batches.sort(U.compareBatchSchedule); U.extraLists = DB.lists || {}; updateChrome(); window.SICMonitor?.start(); }
   async function save(col, body, id) { return api(`/api/admin/c/${col}${id ? "/" + id : ""}`, { body }); }
   async function remove(col, id, what) {
     if (!confirm(`${what || "এটি"} মুছে ফেলবেন? এটা আর ফেরানো যাবে না।`)) return false;
@@ -666,6 +666,7 @@ ${list.map(receiptHtml).join("")}
   const PAGES = {
     website: ["ওয়েবসাইট — বিজ্ঞাপন", (c, arg) => bannersPage(c, arg)],
     dashboard: ["ড্যাশবোর্ড", dashboard],
+    monitor: ["নোটিফিকেশন ও সিস্টেম মনিটর", c=>window.SICMonitor.mount(c)],
     admission: ["ভর্তি ফর্ম", admission],
     applications: ["অনলাইন ভর্তির আবেদন", applications],
     onlineApps: ["অনলাইন কোর্সে ভর্তির আবেদন", onlineApps],
@@ -4336,7 +4337,7 @@ ${list.map(receiptHtml).join("")}
 
   // ---------- সেটিংস ----------
   let setupSettingsTab = "general";
-  function settings(c) {
+  function settings(c, arg) {
     const S = DB.settings;
     const sf = [
       ["name", "প্রতিষ্ঠানের নাম"], ["location", "এলাকা (হিরোর উপরে ছোট লেখা)"], ["tagline", "বড় শিরোনাম"], ["taglineAccent", "শিরোনামের সোনালি অংশ"],
@@ -4406,7 +4407,7 @@ ${list.map(receiptHtml).join("")}
     const showSettingsTab=key=>{if(!settingsPanels.has(key))key="general";setupSettingsTab=key;settingsPanels.forEach((panel,id)=>panel.hidden=id!==key);$$("[data-setup-tab]",settingsNav).forEach(button=>{const selected=button.dataset.setupTab===key;button.setAttribute("aria-selected",String(selected));button.tabIndex=selected?0:-1;});};
     settingsNav.onclick=event=>{const button=event.target.closest("[data-setup-tab]");if(button)showSettingsTab(button.dataset.setupTab);};
     settingsNav.onkeydown=event=>{const keys=settingsGroups.map(group=>group[0]);let index=keys.indexOf(setupSettingsTab);if(event.key==="ArrowRight")index=(index+1)%keys.length;else if(event.key==="ArrowLeft")index=(index+keys.length-1)%keys.length;else if(event.key==="Home")index=0;else if(event.key==="End")index=keys.length-1;else return;event.preventDefault();showSettingsTab(keys[index]);$(`[data-setup-tab="${keys[index]}"]`,settingsNav).focus();};
-    showSettingsTab(setupSettingsTab);
+    showSettingsTab(arg || setupSettingsTab);
 
     $("#paySet2").onclick = () => paySettingsForm().catch((e) => toast(e.message, true));
     // SMS: অবস্থা দেখানো, সেটিংস, ব্যালেন্স, পরীক্ষার SMS

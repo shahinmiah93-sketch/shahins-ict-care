@@ -78,6 +78,7 @@ export class School extends DurableObject {
         return response;
       } catch (e) {
         console.error("School request failed:", e.message);
+        try{this.app?.recordSystemIssue('worker-request','system','সার্ভার অনুরোধ সম্পন্ন করতে পারেনি','কাজটি সংরক্ষিত হয়েছে কি না যাচাই করুন।');}catch{}
         // Reload the canonical persisted state after any failed mutation.
         this.app = null;
         const status = e.message === "too large" ? 413 : e.message === "bad json" ? 400 : 500;
