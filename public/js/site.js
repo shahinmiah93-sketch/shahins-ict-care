@@ -2,6 +2,14 @@
 (async function () {
   const { $, $$, esc, bn, money } = U;
   const displayPhone=value=>String(value||"").replace(/^(01\d{3})(\d{6})$/,"$1-$2");
+  const heroTitle=document.querySelector('.hero h1');
+  if(heroTitle){
+    let titleFrame;
+    const fitHeroTitle=()=>{cancelAnimationFrame(titleFrame);titleFrame=requestAnimationFrame(()=>{heroTitle.style.fontSize='';const size=parseFloat(getComputedStyle(heroTitle).fontSize),width=heroTitle.clientWidth;if(width&&heroTitle.scrollWidth>width)heroTitle.style.fontSize=Math.max(10,Math.floor(size*width/heroTitle.scrollWidth*0.98))+'px';});};
+    new ResizeObserver(fitHeroTitle).observe(heroTitle.parentElement);
+    new MutationObserver(fitHeroTitle).observe(heroTitle,{childList:true,subtree:true,characterData:true});
+    document.fonts.ready.then(fitHeroTitle);fitHeroTitle();
+  }
 
   // মেনু
   const nav = $(".nav"), burger = $("#burger"), links = $("#links");

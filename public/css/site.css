@@ -1204,3 +1204,10 @@ body.home{--muted:#a1a1aa;--line:rgba(255,255,255,.1);background:#070707;color:#
 @media(max-width:980px){.home .hero-badge{margin:0 auto 18px;text-align:center}}
 
 .person-dialog .pd-body>p:not(.pd-sub){text-align:justify;text-align-last:left;overflow-wrap:break-word}
+
+/* Keep the homepage headline on one line; JS fits it to the available width. */
+.home .hero-text{min-width:0}
+.home .hero h1{white-space:nowrap}
+.home .hero h1>br{display:none}
+.home .hero h1 .acc{margin-top:0}
+.home .hero h1 .acc:empty{display:none}
