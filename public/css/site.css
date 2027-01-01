@@ -1211,3 +1211,7 @@ body.home{--muted:#a1a1aa;--line:rgba(255,255,255,.1);background:#070707;color:#
 .home .hero h1>br{display:none}
 .home .hero h1 .acc{margin-top:0}
 .home .hero h1 .acc:empty{display:none}
+
+/* Intro and accent rule end at the same edge as the headline text. */
+.home .hero h1::after{width:var(--hero-copy-width,100%);max-width:100%}
+.home .hero .lead{width:var(--hero-copy-width,100%);max-width:100%;text-align:justify;text-align-last:left}
