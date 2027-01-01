@@ -1296,3 +1296,6 @@ body.home{--muted:#a1a1aa;--line:rgba(255,255,255,.1);background:#070707;color:#
 /* Soft, borderless purple atmosphere across the footer identity area. */
 .home .foot{background:radial-gradient(ellipse 95% 440px at 50% 170px,rgba(105,49,165,.2),transparent 76%),#070707;border-top-color:transparent}
 .home .foot .foot-brand{padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+
+/* Keep the footer separator clear of the first contact icon. */
+.home .foot .foot-contact{padding-top:18px;margin-top:8px;row-gap:10px;border-top:1px solid rgba(255,255,255,.12)}
