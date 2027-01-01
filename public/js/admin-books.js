@@ -519,6 +519,6 @@ window.SICBooks = function (X) {
     if (d.s) { S.sale[d.s] = e.target.value; return sumSale(); } // মাধ্যম, তারিখ (ক্যালেন্ডার থেকে)
   }
 
-  return function booksPage(c) { C = c; c.onclick = onClick; c.oninput = onInput; c.onchange = onChange; render(); };
+  return function booksPage(c, arg) { if(arg==="bookings"){S.tab="bookings";S.bookingFilter="open";S.bookingQ="";} C = c; c.onclick = onClick; c.oninput = onInput; c.onchange = onChange; render(); };
 };
 

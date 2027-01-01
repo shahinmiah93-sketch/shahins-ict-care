@@ -345,3 +345,7 @@ body.dash-dark .rs-page>.ln-tabs>button{display:flex;align-items:center;justify-
 #content .th-page .th-reg-toolbar>.rs-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch;margin:0}
 #content .th-page .th-reg-toolbar .btn{display:flex;align-items:center;justify-content:center;height:44px;min-height:44px;margin:0;padding:10px 14px;border-radius:10px;font-family:inherit;font-size:13px;line-height:1.4;white-space:nowrap;box-sizing:border-box}
 @media(max-width:700px){#content .th-page .th-reg-toolbar{grid-template-columns:1fr}#content .th-page .th-reg-toolbar .btn{padding:10px 6px;font-size:12px}}
+
+/* Two additional actionable dashboard cards. */
+.kpi .k7{--k1:#0e7490;--k2:#164e63}
+.kpi .k8{--k1:#a52865;--k2:#64163d}
