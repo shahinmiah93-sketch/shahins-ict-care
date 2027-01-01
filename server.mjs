@@ -2220,7 +2220,7 @@ async function previousDueAction(req, res) {
     const s = db.students.find(s => s.id === r.studentId);
     if (!s) return send(res, 404, { error: "শিক্ষার্থী পাওয়া যায়নি" });
     if (Array.isArray(b.entries) && (!b.batchId || s.batchId !== b.batchId)) return send(res, 409, { error: "শিক্ষার্থীর ব্যাচ বদলেছে। তালিকা আবার খুলুন।" });
-    if (!Number.isSafeInteger(r.amount) || r.amount <= 0 || r.amount > 10000000 || !requestId || !r.note) return send(res, 400, { error: "সঠিক টাকার পরিমাণ এবং কারণ / নোট দিন" });
+    if (!Number.isSafeInteger(r.amount) || r.amount <= 0 || r.amount > 10000000 || !requestId) return send(res, 400, { error: "সঠিক টাকার পরিমাণ দিন" });
   }
   const existing = db.enrollments.filter(e => e.kind === "previous_due" && e.requestId === requestId).sort((a,b)=>a.studentId.localeCompare(b.studentId));
   if (existing.length) {

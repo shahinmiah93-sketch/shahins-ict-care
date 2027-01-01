@@ -2619,7 +2619,7 @@ ${list.map(receiptHtml).join("")}
       { name: "amount", label: "পূর্বের বকেয়া (৳)", type: "number", min: 1, required: true },
       { name: "fromMonth", label: "কোন মাস থেকে (ঐচ্ছিক)", type: "month" },
       { name: "toMonth", label: "কোন মাস পর্যন্ত (ঐচ্ছিক)", type: "month" },
-      { name: "note", label: "কারণ / নোট", required: true, wide: true, placeholder: "কোন সময়ের বা কীসের বকেয়া" }
+      { name: "note", label: "কারণ / নোট (ঐচ্ছিক)", wide: true, placeholder: "কোন সময়ের বা কীসের বকেয়া" }
     ], onSave: async d => {
       await api("/api/admin/previous-due", { body: { studentId: s?.id || d.studentId, amount: Number(d.amount), note: previousDuePeriodNote(d.note,d.fromMonth,d.toMonth), requestId } });
       await load(); route(); toast("পূর্বের বকেয়া সংরক্ষণ হয়েছে");

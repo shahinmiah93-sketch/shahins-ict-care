@@ -57,3 +57,7 @@ test('bulk rejects invalid, duplicate, or wrong-batch rows without any partial c
   b.entries[1]=b.entries[0]; assert.equal((await c.previousDueAction(b,{})).status,400);
   assert.equal(c.db.enrollments.length,1);
 });
+
+test('previous due accepts a blank or omitted optional note',async()=>{
+  for(const note of ['',undefined]){const c=fixture();const r=await c.previousDueAction({...input,note},{});assert.equal(r.status,200);assert.equal(c.db.enrollments[1].note,'');assert.equal(c.feeSummary(c.db.students[0]).balance,1200);assert.equal((await c.previousDueAction({...input,note},{})).status,200);assert.equal(c.db.enrollments.length,2);}
+});
