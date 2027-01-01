@@ -1175,3 +1175,24 @@ body.home{--muted:#a1a1aa;--line:rgba(255,255,255,.1);background:#070707;color:#
 .nav-bar{box-sizing:border-box;max-width:100%}
 @media(min-width:981px){.nav-bar{width:min(1640px,100%);height:auto;min-height:90px;padding-top:10px;padding-bottom:10px;gap:12px;flex-wrap:wrap}.nav-bar>.links{flex:1 1 480px;min-width:0;flex-wrap:wrap;justify-content:flex-end;row-gap:4px}.nav-bar>.nav-login{max-width:190px}.nav-login.in .nl-text{min-width:0}.nav-bar>.brand{max-width:180px}.nav-bar>.brand img{max-width:100%;object-fit:contain}}
 @media(min-width:981px) and (max-width:1600px){.nav-bar{gap:9px}.nav-bar .nav-link,.nav-bar .dd-btn{padding-left:7px;padding-right:7px}.nav-bar .nav-wa span{display:none}.nav-bar .nav-wa{padding:4px}}
+
+/* Question composer and ebook filters: shared desktop/mobile alignment. */
+#faq,#ebooks{scroll-margin-top:110px}
+#qaForm{padding:24px;gap:16px;box-sizing:border-box}
+#qaForm .qa-ask-head{align-items:center;gap:12px}#qaForm .qa-ask-head>div{min-width:0}#qaForm .qa-ask-head b{line-height:1.4}#qaForm .qa-ask-head small{display:block;line-height:1.7;color:#d5dbe2}
+#qaForm textarea{min-height:140px;font-size:16px;line-height:1.8;padding:16px;resize:vertical}
+#qaForm .qa-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px}
+#qaForm .qa-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;min-width:0}
+#qaForm .qa-tool{display:flex;justify-content:center;align-items:center;gap:7px;margin:0;padding:10px;min-height:46px;box-sizing:border-box;border-radius:12px;font-size:13px;line-height:1.3;color:#fff;text-align:center}
+#qaForm .qa-tool svg{flex:none}#qaForm .qa-send{margin:0;min-height:46px;padding:12px 24px;justify-self:stretch;display:flex;align-items:center;justify-content:center;white-space:nowrap;font-size:15px;border-radius:12px}
+#qaForm .qa-note{font-size:13px;line-height:1.8;color:#d5dbe2}#qaForm .qa-gate:empty{display:none}
+.faq-it summary{align-items:start}.faq-it summary b{min-width:0}.faq-it .faq-ic{margin-top:6px}.faq-a{line-height:1.9;text-align:justify;text-align-last:left;overflow-wrap:anywhere}
+#ebooks .eb-cats button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;margin:0;text-align:center;line-height:1.3}
+#ebooks .eb-cats button i{margin:0;flex:none}#ebooks .ek{min-height:58px}#ebooks .ek-n{margin-left:auto}
+@media(max-width:720px){
+ #qaForm{padding:18px;border-radius:20px;gap:14px}#qaForm .qa-actions{grid-template-columns:minmax(0,1fr);gap:12px}#qaForm .qa-tool{flex-direction:column;gap:6px;min-height:62px;padding:9px 5px;font-size:12.5px}#qaForm .qa-tool svg{width:19px;height:19px}#qaForm .qa-send{width:100%;min-height:48px}#qaForm textarea{min-height:150px;padding:13px;font-size:16px}
+ .faq-it summary{padding:15px;gap:11px;align-items:flex-start}.faq-it summary b{font-size:15px;line-height:1.65}.faq-a{padding:13px 16px 17px;border-top:1px solid #ffffff12;font-size:14px;line-height:1.9}.faq-n{margin-top:2px}.faq-ic{margin-top:8px}
+ #ebooks .eb-cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:100%;margin-bottom:14px}#ebooks .eb-cats button{min-width:0;padding:9px 6px;font-size:12.5px;border-radius:12px}
+ #ebooks .eb-kinds{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:22px}#ebooks .ek{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;min-height:58px;padding:10px;border-radius:13px;font-size:13px}#ebooks .ek-ic{width:28px;height:28px;border-radius:8px}#ebooks .ek-t{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}#ebooks .ek-n{min-width:23px;padding:3px 6px}#ebooks .ek:last-child:nth-child(odd){grid-column:1/-1}#ebooks .eb-kinds button[data-eb-kind="mine"]{margin-left:0}
+ #ebooks .eb-card{flex-basis:100%}#ebooks .eb-grid{gap:14px;padding-left:0;padding-right:0;scroll-snap-type:x mandatory}#ebooks .eb-nav.prev{left:8px}#ebooks .eb-nav.next{right:8px}
+}

@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261104original">
 <!-- ইন্টারনেট থাকলে সুন্দর ফন্ট আসবে; না থাকলে কম্পিউটারের বাংলা ফন্ট ব্যবহার হবে -->
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;800;900&family=Noto+Sans+Bengali:wght@700;800;900&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/site.css?v=nav-fit-v70">
+<link rel="stylesheet" href="/css/site.css?v=home-align-v157">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://shahinictcare.com/">
 <meta property="og:type" content="website">
@@ -247,16 +247,18 @@ Shahin's ICT Care | Somvarun Shikkha Poribar</span></p>
       <div class="qa-ask-head"><span class="qa-av" aria-hidden="true">?</span><div><b>আপনার প্রশ্ন লিখুন</b><small>অধ্যায়, টপিক বা প্রোগ্রামিং — যা বুঝতে সমস্যা হচ্ছে</small></div></div>
       <textarea name="text" rows="4" maxlength="3000" placeholder="যেমন: IPv4 আর IPv6 এর পার্থক্য কী? অথবা এই কোডটা কেন কাজ করছে না…"></textarea>
       <div class="qa-att" id="qaAtt"></div>
-      <div class="qa-tools">
-        <label class="qa-tool"><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" id="qaImg" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>ছবি যোগ করুন</label>
-        <button type="button" class="qa-tool" id="qaRec"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>ভয়েস রেকর্ড</span></button>
-        <label class="qa-tool"><input type="file" accept="audio/*" id="qaAudFile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>অডিও ফাইল</label>
-      </div>
       <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <!-- লগইন না থাকলে: অতিথি লগইন / নতুন অ্যাকাউন্ট; লগইন থাকলে: কার নামে প্রশ্ন যাচ্ছে -->
       <div class="qa-gate" id="qaGate"></div>
       <p class="qa-msg" id="qaMsg" role="status"></p>
-      <button type="submit" class="btn gold qa-send" id="qaSend">প্রশ্ন পাঠান →</button>
+      <div class="qa-actions">
+        <div class="qa-tools">
+        <label class="qa-tool"><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" id="qaImg" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>ছবি যোগ করুন</label>
+        <button type="button" class="qa-tool" id="qaRec"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>ভয়েস রেকর্ড</span></button>
+        <label class="qa-tool"><input type="file" accept="audio/*" id="qaAudFile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>অডিও ফাইল</label>
+      </div>
+        <button type="submit" class="btn gold qa-send" id="qaSend">প্রশ্ন পাঠান →</button>
+      </div>
       <small class="qa-note">আপনার প্রশ্ন আর শিক্ষকের উত্তর শুধু আপনিই দেখতে পাবেন — লগইন করে নিচের "আমার প্রশ্ন"-তে।</small>
     </form>
     <div class="qa-list" id="qaList"></div>
@@ -299,7 +301,7 @@ Shahin's ICT Care | Somvarun Shikkha Poribar</span></p>
 <script src="/js/video-skip.js?v=c13a2ad0"></script>
 <script src="/js/common.js?v=print-table-headings-center-v63"></script>
 <script src="/js/search-history.js?v=3254ed68"></script>
-<script src="/js/site.js?v=banner-dates-v107"></script>
+<script src="/js/site.js?v=home-align-v157"></script>
 <script src="/js/qna.js?v=d82c1cba"></script>
 <script src="/js/ebooks.js?v=fb18b861"></script>
 <script src="/js/hero-net.js?v=home-evening-cyan-v105" defer></script>

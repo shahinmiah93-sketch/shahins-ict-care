@@ -1,6 +1,7 @@
 // পাবলিক ওয়েবসাইট — সব তথ্য সার্ভার (/api/public) থেকে আসে, অ্যাডমিন প্যানেল থেকে বদলানো যায়
 (async function () {
   const { $, $$, esc, bn, money } = U;
+  const displayPhone=value=>String(value||"").replace(/^(01\d{3})(\d{6})$/,"$1-$2");
 
   // মেনু
   const nav = $(".nav"), burger = $("#burger"), links = $("#links");
@@ -441,7 +442,7 @@
     pop.addEventListener("click", (e) => { if (e.target === pop || e.target.closest("[data-nt-close]")) close(); });
     addEventListener("keydown", (e) => { if (e.key === "Escape" && !pop.hidden) close(); });
   }
-  if (S.phone) { $("#navPhone").href = "tel:" + S.phone; $("#navPhone span").textContent = S.phone; } else $("#navPhone").hidden = true;
+  if (S.phone) { $("#navPhone").href = "tel:" + S.phone; $("#navPhone span").textContent = displayPhone(S.phone); } else $("#navPhone").hidden = true;
 
   // কোর্স সার্চ
   const sIn = $("#searchInput"), sOut = $("#searchResults");
@@ -490,10 +491,10 @@
   $("#teachers").addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.closest("[data-person]")) { e.preventDefault(); personCard(e.target); } });
 
   // যোগাযোগ
-  if ($("#footAddr")) $("#footAddr").innerHTML = `${esc(S.address)}<br>${esc([S.phone, S.phone2].filter(Boolean).join(" · "))}`;
+  if ($("#footAddr")) $("#footAddr").innerHTML = `${esc(S.address)}<br>${esc([S.phone, S.phone2].filter(Boolean).map(displayPhone).join(" · "))}`;
   // হোম পাতার ফুটার: ঠিকানা আর ফোন আলাদা সারিতে, ফোনে চাপলে কল
   if ($("#footAddrLine")) $("#footAddrLine").textContent = S.address || "";
-  if ($("#footPhones")) $("#footPhones").innerHTML = [S.phone, S.phone2].filter(Boolean).map((n) => `<a href="tel:${esc(n)}">${esc(n)}</a>`).join(" · ");
+  if ($("#footPhones")) $("#footPhones").innerHTML = [S.phone, S.phone2].filter(Boolean).map((n) => `<a href="tel:${esc(n)}">${esc(displayPhone(n))}</a>`).join(" · ");
   $("#footPrograms").innerHTML = data.courses.map((c) => `<li><a href="#programs">${esc(c.name)}</a></li>`).join("");
   if (S.whatsapp) $("#fabWa").href = `https://wa.me/${S.whatsapp}`; else $("#fabWa").hidden = true;
 
