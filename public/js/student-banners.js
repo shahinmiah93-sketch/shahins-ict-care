@@ -44,11 +44,12 @@ window.SICStudentBanners=function(el,initial,seconds,refresh){
       // পাশের ছবিতে চাপ দিলে সেটা মাঝে আসে (লিংকে যায় না)
       if (t.classList.contains("bnr-slide") && t.dataset.pos !== "c") { e.preventDefault(); go(Number(t.dataset.i)); play(); }
     });
-    stage.addEventListener("mouseenter", () => clearInterval(bannerTimer)); stage.addEventListener("mouseleave", play);
+    // Keep autoplay running while the pointer rests over a banner.
     // মোবাইলে আঙুল দিয়ে টেনে বদলানো
     let sx = null;
     stage.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; clearInterval(bannerTimer); }, { passive: true });
     stage.addEventListener("touchend", (e) => { if (sx !== null) { const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) go(cur + (dx < 0 ? 1 : -1)); } sx = null; play(); });
+    stage.addEventListener("touchcancel", () => { sx = null; play(); }, { passive: true });
     draw(); play();
   }
 
