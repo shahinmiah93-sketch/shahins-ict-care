@@ -3123,7 +3123,7 @@ ${list.map(receiptHtml).join("")}
         .cd-m .info span{--p:.6mm}.cd-m .card-totals>div{--p:.4mm}.cd-m .mg th,.cd-m .mg td{--p:.35mm}.cd-m .pw em,.cd-m .pw span{--p:.35mm}
         .cd .info span,.cd .card-totals>div,.cd .mg th,.cd .mg td,.cd .pw em,.cd .pw span{padding-top:calc(var(--p) + var(--dy));padding-bottom:calc(var(--p) - var(--dy))}
         .cd .nt-m{align-content:center}.cd .pw em{border-bottom:1px solid transparent!important}.cd .tt b{padding-top:calc(1mm + 1px);padding-bottom:calc(1mm - 1px)}
-        .cd-m .mg th{--dy:1.3px}.cd-m .body{gap:.8mm}
+        .cd-m .mg th{--dy:1.3px}.cd-m .body{gap:.8mm}.cd-m .mg td{--p:.5mm;--dy:1.6px}.cd-m .mg tr:last-child td{--p:.72mm;--dy:2.6px}.cd-m .pw em,.cd-m .pw span{--p:.42mm;--dy:1.5px}.cd-m{padding-top:1.4mm;padding-bottom:1mm}.cd-m .nt>div{padding-top:.4mm;padding-bottom:.4mm}
         @media print{body{background:#fff}.pb{display:none}.pg{width:198mm!important;height:282mm!important;margin:0 auto!important;padding:0!important;box-shadow:none;grid-template-rows:repeat(3,94mm)!important;break-inside:avoid;page-break-inside:avoid;break-after:page;page-break-after:always}.pg:last-child{break-after:auto;page-break-after:auto}.cd{min-height:0;max-height:90mm;break-inside:avoid;page-break-inside:avoid}}</style></head><body class="${monochrome?"mono":"color"}">
         <div class="pb"><b style="margin-right:10px">বেতন কার্ড — ${bn(cards.length)} জন · ${bn(pages.length)} পাতা (প্রতি পাতায় ৩টি)</b><button onclick="printSalaryCardDocument()">প্রিন্ট / PDF</button> <button onclick="window.close()" style="background:rgba(255,255,255,.18);color:#fff">✕ বন্ধ করুন</button></div>
         ${pages.map((pg) => `<div class="pg">${pg.join("")}</div>`).join("")}
