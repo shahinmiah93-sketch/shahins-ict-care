@@ -23,6 +23,7 @@ window.SICTalent = function (X) {
   const hasMarks = (r) => r.absent || (r.marks && Object.keys(r.marks).length);
   // নম্বরের ঘর: বিষয়ে CQ আর MCQ দুটোই থাকলে আলাদা দুই ঘর; একটা থাকলে বিষয়ের নামেই (পুরনো {name, full} = শুধু MCQ)
   const partsOf = (s) => (s.cq === undefined && s.mcq === undefined ? { cq: 0, mcq: Number(s.full) || 0 } : { cq: Number(s.cq) || 0, mcq: Number(s.mcq) || 0 });
+  const modeParts = (s, mode) => { const p = partsOf(s); return { cq: mode === "mcq" ? 0 : p.cq, mcq: mode === "cq" ? 0 : p.mcq }; };
   const cols = (h) => (h.subjects || []).flatMap((s) => { const { cq, mcq } = partsOf(s);
     return cq && mcq ? [{ key: `${s.name} CQ`, label: `${s.name} CQ`, full: cq, part: "cq" }, { key: `${s.name} MCQ`, label: `${s.name} MCQ`, full: mcq, part: "mcq" }] : [{ key: s.name, label: `${s.name} (${cq ? "CQ" : "MCQ"})`, full: cq || mcq, part: cq ? "cq" : "mcq" }]; });
   const subText = (s) => { const { cq, mcq } = partsOf(s); return `${esc(s.name)} ${[cq && `CQ ${bn(cq)}`, mcq && `MCQ ${bn(mcq)}`].filter(Boolean).join(" + ")}`; };
@@ -121,24 +122,25 @@ window.SICTalent = function (X) {
 
   function setupForm(h) {
     const F = (S.form ||= h ? JSON.parse(JSON.stringify(h)) : { id: "", title: `ট্যালেন্ট হান্ট ${bn(new Date().getFullYear())}`, code: newCode(), sessions:[DB().sessions.find(session=>session.active!==false)?.name].filter(Boolean), examDate: "", examTime: "সকাল ১০:০০", venue: "Shahin's ICT Care, মাস্টার কলোনি, মাদারীপুর", details: "", subjects: [{ name: "ICT", cq: 0, mcq: 50 }], live: false, resultPublished: false, meritShow: 0 });
+    F.questionMode ||= F.subjects.some(s=>partsOf(s).cq) ? (F.subjects.some(s=>partsOf(s).mcq) ? "both" : "cq") : "mcq";
     F.sessionScope ||= F.sessions?.length===1 ? F.sessions[0] : "both";
     F.timeMode ||= F.timeSlots?.length ? 'multiple' : 'common';
     F.timeSlotCount ||= F.timeSlots?.length || 2;F.timeSlots ||= [];
     const locked = h && regs(h.id).length;
     return `<section class="card qz-set"><h3>${F.id ? "সেটিংস" : "＋ নতুন ট্যালেন্ট হান্ট"}</h3>
       <div class="ld-grid">
-        <label class="th-session-field">কোন সেশনের জন্য<select data-t="sessionScope">${DB().sessions.map(session=>`<option value="${esc(session.name)}"${F.sessionScope===session.name?' selected':''}>${esc(session.name)}</option>`).join('')}<option value="both"${F.sessionScope==='both'?' selected':''}>${DB().sessions.length===2?'উভয় সেশন':'সব সেশন'}</option></select></label>
+        <div class="th-setup-options"><label class="th-session-field">কোন সেশনের জন্য<select data-t="sessionScope">${DB().sessions.map(session=>`<option value="${esc(session.name)}"${F.sessionScope===session.name?' selected':''}>${esc(session.name)}</option>`).join('')}<option value="both"${F.sessionScope==='both'?' selected':''}>${DB().sessions.length===2?'উভয় সেশন':'সব সেশন'}</option></select></label><label class="th-mode-field">প্রশ্নের ধরন<select data-t="questionMode">${[["both","CQ + MCQ"],["cq","শুধু CQ"],["mcq","শুধু MCQ"]].map(([value,label])=>`<option value="${value}"${F.questionMode===value?" selected":""}>${label}</option>`).join("")}</select></label></div>
         <label class="span2">নাম *<input data-t="title" value="${esc(F.title)}"></label>
         <label class="th-code-field" data-code-tip="পরের বাইরের শিক্ষার্থীর রোল: ${esc(nextRollPreview(F.code))}${locked ? " · রেজিস্ট্রেশন হয়েছে, কোড বদলানো যাবে না" : ""}&#10;নিজেদের শিক্ষার্থীর স্টুডেন্ট আইডিই রোল হবে।">কোড (রোলের শুরু)<input data-t="code" value="${esc(F.code)}"${locked ? " disabled" : ""} maxlength="${locked ? 12 : 2}" inputmode="numeric"></label>
         <label>পরীক্ষার তারিখ<input type="date" data-t="examDate" value="${esc(F.examDate)}"></label><div class="th-time-field"><label>সময়<select data-t="timeMode">${[['common','সবার একই সময়'],['batch','নিজ নিজ ব্যাচের সময়'],['multiple','একাধিক সময়']].map(([value,label])=>`<option value="${value}"${F.timeMode===value?' selected':''}>${label}</option>`).join('')}</select></label>${F.timeMode==='common'?`<input data-t="examTime" value="${esc(F.examTime||'')}" aria-label="সবার পরীক্ষার সময়" maxlength="40" placeholder="যেমন: সকাল ১০:০০">`:''}</div>
         <label>কেন্দ্র<input data-t="venue" value="${esc(F.venue)}"></label>
         ${F.timeMode==='multiple'?`<section class="th-multiple-times"><div class="th-time-count"><label>কয়টি সময় রাখবেন?<select data-t="timeSlotCount">${Array.from({length:9},(_,i)=>i+2).map(n=>`<option value="${n}"${Number(F.timeSlotCount)===n?' selected':''}>${bn(n)}টি সময়</option>`).join('')}</select></label></div><div class="th-time-slots">${Array.from({length:Number(F.timeSlotCount)},(_,i)=>`<label><span>সময় ${bn(i+1)}</span><input data-th-time-slot="${i}" maxlength="40" value="${esc(F.timeSlots[i]||'')}" placeholder="যেমন: সকাল ১০:০০"></label>`).join('')}</div></section>`:''}
         <label class="span2">বিস্তারিত / নিয়ম (ঐচ্ছিক — ওয়েবসাইটে দেখায়)<textarea data-t="details" rows="3">${esc(F.details)}</textarea></label>
-        <label>CQ পাস (%)<input data-t="passCq" inputmode="decimal" value="${esc(String(F.passCq || 40))}"></label><label>MCQ পাস (%)<input data-t="passMcq" inputmode="decimal" value="${esc(String(F.passMcq || 40))}"></label>
+        <label${F.questionMode==="mcq"?" hidden":""}>CQ পাস (%)<input data-t="passCq" inputmode="decimal" value="${esc(String(F.passCq || 40))}"></label><label${F.questionMode==="cq"?" hidden":""}>MCQ পাস (%)<input data-t="passMcq" inputmode="decimal" value="${esc(String(F.passMcq || 40))}"></label>
         <label title="০ দিলে সবাই মেধাতালিকায় দেখাবে।">মেধাতালিকায় কতজন দেখাবে<input data-t="meritShow" inputmode="numeric" value="${esc(String(F.meritShow || 0))}"></label>
       </div>
-      <h4 style="margin:16px 0 8px">বিষয় ও পূর্ণমান — CQ আর MCQ <small class="ln-count">মোট ${bn(F.subjects.reduce((t, s) => { const p = partsOf(s); return t + (num(p.cq) || 0) + (num(p.mcq) || 0); }, 0))} · যেটা নেই সেখানে ০ বা খালি রাখুন</small></h4>
-      <div class="th-subs th-subs2"><div class="th-sh"><span>বিষয়</span><span>CQ পূর্ণমান</span><span>MCQ পূর্ণমান</span><span></span></div>${F.subjects.map((s, i) => { const p = partsOf(s); return `<div data-si="${i}"><input data-sn placeholder="বিষয়ের নাম (যেমন ICT, গণিত, সাধারণ জ্ঞান)" value="${esc(s.name)}"><input data-scq inputmode="numeric" placeholder="CQ" value="${p.cq ? esc(String(p.cq)) : ""}"><input data-smcq inputmode="numeric" placeholder="MCQ" value="${p.mcq ? esc(String(p.mcq)) : ""}"><button type="button" class="icon-btn" data-srm="${i}" title="বাদ">✕</button></div>`; }).join("")}</div>
+      <h4 style="margin:16px 0 8px">বিষয় ও পূর্ণমান — ${F.questionMode==="both"?"CQ আর MCQ":F.questionMode==="cq"?"CQ":"MCQ"} <small class="ln-count">মোট ${bn(F.subjects.reduce((t, s) => { const p = modeParts(s,F.questionMode); return t + (num(p.cq) || 0) + (num(p.mcq) || 0); }, 0))} · যেটা নেই সেখানে ০ বা খালি রাখুন</small></h4>
+      <div class="th-subs th-subs2" data-question-mode="${esc(F.questionMode)}"><div class="th-sh"><span>বিষয়</span><span data-part="cq">CQ পূর্ণমান</span><span data-part="mcq">MCQ পূর্ণমান</span><span></span></div>${F.subjects.map((s, i) => { const p = partsOf(s); return `<div data-si="${i}"><input data-sn placeholder="বিষয়ের নাম (যেমন ICT, গণিত, সাধারণ জ্ঞান)" value="${esc(s.name)}"><input data-scq inputmode="numeric" placeholder="CQ" value="${p.cq ? esc(String(p.cq)) : ""}"><input data-smcq inputmode="numeric" placeholder="MCQ" value="${p.mcq ? esc(String(p.mcq)) : ""}"><button type="button" class="icon-btn" data-srm="${i}" title="বাদ">✕</button></div>`; }).join("")}</div>
       <p><button type="button" class="btn line sm" data-sadd>＋ বিষয় যোগ</button></p>
       <label class="ld-chk"><input type="checkbox" data-t="live"${F.live ? " checked" : ""}> <b>রেজিস্ট্রেশন চালু</b> — ওয়েবসাইটে সবাই রেজিস্ট্রেশন করতে পারবে</label>
       <div class="rs-act" style="margin-top:14px"><button type="button" class="btn gold" data-save-hunt>✓ সংরক্ষণ করুন</button>${F.id ? `<button type="button" class="btn line" data-del-hunt="${F.id}">মুছে ফেলুন</button>` : '<button type="button" class="btn line" data-back>বাতিল</button>'}</div></section>`;
@@ -152,7 +154,7 @@ window.SICTalent = function (X) {
   }
   async function saveHunt() {
     readSetup();
-    const F = S.form, body = { ...F, meritShow: num(F.meritShow) || 0, subjects: F.subjects.filter((s) => s.name).map((s) => { const p = partsOf(s); return { name: s.name, cq: num(p.cq) || 0, mcq: num(p.mcq) || 0, full: (num(p.cq) || 0) + (num(p.mcq) || 0) }; }) };
+    const F = S.form, body = { ...F, meritShow: num(F.meritShow) || 0, subjects: F.subjects.filter((s) => s.name).map((s) => { const p = modeParts(s,F.questionMode); return { name: s.name, cq: num(p.cq) || 0, mcq: num(p.mcq) || 0, full: (num(p.cq) || 0) + (num(p.mcq) || 0) }; }) };
     body.timeMode=F.timeMode||'common';body.timeSlots=body.timeMode==='multiple'?(F.timeSlots||[]).slice(0,Number(F.timeSlotCount)).map(v=>String(v||'').trim()):[];
     if(body.timeMode==='multiple'&&(body.timeSlots.length!==Number(F.timeSlotCount)||body.timeSlots.some(v=>!v)||new Set(body.timeSlots).size!==body.timeSlots.length))return toast('প্রতিটি ঘরে আলাদা সময় লিখুন',true);
     body.examTime=body.timeMode==='multiple'?body.timeSlots.join(' / '):body.timeMode==='batch'?'নিজ নিজ ব্যাচের সময়':F.examTime;
@@ -238,7 +240,7 @@ window.SICTalent = function (X) {
   }
   function onChange(e) {
     const el = e.target;
-    if (el.matches('[data-t="timeMode"],[data-t="timeSlotCount"]')) {readSetup();return render();}
+    if (el.matches('[data-t="timeMode"],[data-t="timeSlotCount"],[data-t="questionMode"]')) {readSetup();return render();}
     if (el.matches("[data-abs]")) { const tr = el.closest("tr"); $$("[data-mk]", tr).forEach((i) => (i.disabled = el.checked)); return readMarksRow(tr); }
     if (el.matches("[data-mk]")) return readMarksRow(el.closest("tr"));
   }

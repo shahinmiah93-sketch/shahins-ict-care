@@ -310,3 +310,12 @@ body.dash-dark .rs-page>.ln-tabs>button{display:flex;align-items:center;justify-
 /* Compact space before Talent Hunt subject controls. */
 #content .th-page .qz-set{gap:12px}
 #content .th-page .qz-set>.ld-grid+h4{margin:0!important}
+
+/* Talent Hunt audience and question format share the top row. */
+#content .th-page .th-setup-options{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:14px;border:1px solid #d7e5dd;border-radius:12px;background:#f3f9f5}
+#content .th-page .th-setup-options>label{display:grid;gap:7px;min-width:0;margin:0;text-align:left}
+#content .th-page .th-setup-options select{width:100%;min-width:0}
+#content .th-page .ld-grid>label[hidden]{display:none!important}
+#content .th-page .th-subs[data-question-mode="mcq"] [data-scq],#content .th-page .th-subs[data-question-mode="mcq"] [data-part="cq"],#content .th-page .th-subs[data-question-mode="cq"] [data-smcq],#content .th-page .th-subs[data-question-mode="cq"] [data-part="mcq"]{display:none}
+#content .th-page .th-subs:is([data-question-mode="mcq"],[data-question-mode="cq"])>div{grid-template-columns:minmax(0,2fr) minmax(0,1fr) 44px}
+@media(max-width:650px){#content .th-page .th-setup-options{grid-template-columns:1fr}#content .th-page .th-subs:is([data-question-mode="mcq"],[data-question-mode="cq"]) [data-sn]{grid-column:auto}}
