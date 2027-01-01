@@ -3023,12 +3023,18 @@ ${list.map(receiptHtml).join("")}
         const paymentDiscount = payments.reduce((total, p) => total + Number(p.discount || 0), 0);
         const paymentCredit = paidAmount + paymentDiscount;
         const cardBalance = monthly ? T.due : it ? Number(it.due || 0) - paymentCredit : Number(s.fees.balance || 0);
+        // "পূর্বের বকেয়া" আলাদা করে যোগ করা থাকলে কার্ডে দেখানো হয় (না থাকলে কার্ড আগের মতোই)। মডিউল ছাড়া "সাধারণ" জমা আগে এখান থেকে কাটে; "সাধারণ" কার্ডে মোট হিসাবেই ধরা আছে
+        const prevItems = it ? s.fees.items.filter((x) => x.kind === "previous_due" && x.enrollmentId !== it.enrollmentId) : [];
+        const credit = (list) => list.reduce((t, p) => t + Number(p.amount || 0) + Number(p.discount || 0), 0);
+        const prevLeft = prevItems.reduce((t, x) => t + Number(x.due || 0) - credit(DB.payments.filter((p) => p.studentId === s.id && p.enrollmentId === x.enrollmentId)), 0);
+        const oldDue = prevItems.length ? Math.max(0, prevLeft - credit(DB.payments.filter((p) => p.studentId === s.id && !p.enrollmentId))) : 0;
+        const allDue = cardBalance + oldDue;
         const totalFee = monthly ? T.fee : it ? Number(it.due || 0) : Number(s.fees.totalDue || 0);
-        const paymentSummary = `<div class="card-totals"><div><i>মোট ফি</i><b>${money(totalFee)}</b></div><div><i>মোট জমা</i><b>${money(paidAmount)}</b></div>${paymentDiscount > 0 ? `<div><i>পেমেন্টে ছাড়</i><b>${money(paymentDiscount)}</b></div>` : ""}<div><i>বকেয়া</i><b>${money(Math.max(0, cardBalance))}</b></div>${cardBalance < 0 ? `<div><i>অগ্রিম</i><b>${money(-cardBalance)}</b></div>` : ""}</div>`;
-        const isPaid = cardBalance <= 0;
+        const paymentSummary = `<div class="card-totals"><div><i>মোট ফি</i><b>${money(totalFee)}</b></div><div><i>মোট জমা</i><b>${money(paidAmount)}</b></div>${paymentDiscount > 0 ? `<div><i>পেমেন্টে ছাড়</i><b>${money(paymentDiscount)}</b></div>` : ""}${oldDue > 0 ? `<div><i>${monthly ? "মাসিক" : "কোর্সের"} বকেয়া</i><b>${money(Math.max(0, cardBalance))}</b></div><div><i>পূর্বের বকেয়া</i><b>${money(oldDue)}</b></div><div><i>মোট বকেয়া</i><b>${money(Math.max(0, allDue))}</b></div>` : `<div><i>বকেয়া</i><b>${money(Math.max(0, cardBalance))}</b></div>`}${cardBalance < 0 ? `<div><i>অগ্রিম</i><b>${money(-cardBalance)}</b></div>` : ""}</div>`;
+        const isPaid = allDue <= 0;
         const message = isPaid ? "পরিশোধিত (Paid) — কোনো বকেয়া নেই।" : cardNote;
         const stat = (d, has) => (!has ? "—" : d > 0 ? "বাকি " + money(d) : "পরিশোধ");
-        const grid = monthly ? `<table class="mg"><tr><th></th><th class="pv">পূর্বের পাওনা</th>${months.map((mk) => `<th>${short(mk)}</th>`).join("")}<th class="tt2">মোট পাওনা</th></tr>
+        const grid = monthly ? `<table class="mg"><tr><th></th><th class="pv">পূর্বের পাওনা</th>${months.map((mk) => `<th>${short(mk)}</th>`).join("")}<th class="tt2">${oldDue > 0 ? "মাসের " : ""}মোট পাওনা</th></tr>
           <tr><td>ফি</td><td class="pv">${prev.length ? money(P.fee) : "—"}</td>${months.map((mk) => `<td>${mk in dues ? money(feeOf(mk)) : "—"}</td>`).join("")}<td class="tt2 one${T.due > 0 ? "" : " paid"}" rowspan="3">${money(T.due)}</td></tr>
           <tr><td>জমা</td><td class="pv">${prev.length ? money(P.paid) : "—"}</td>${months.map((mk) => `<td>${mk in dues ? money(feeOf(mk) - dues[mk]) : "—"}</td>`).join("")}</tr>
           <tr><td>অবস্থা</td><td class="pv ${prev.length ? (P.due > 0 ? "due" : "ok") : ""}">${stat(P.due, prev.length)}</td>${months.map((mk) => `<td class="${!(mk in dues) ? "" : dues[mk] > 0 ? "due" : "ok"}">${stat(dues[mk], mk in dues)}</td>`).join("")}</tr></table>` : "";
