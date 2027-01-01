@@ -2870,14 +2870,15 @@ ${list.map(receiptHtml).join("")}
         <button type="button" class="btn line bp-pdf" id="bpCard" title="প্রত্যেকের বেতন কার্ড — A4-এ ৩টি করে, কেটে রসিদের মতো দেওয়ার জন্য">বেতন কার্ড (PDF)</button>
         <button type="button" class="btn line bp-pdf" id="bpCardPrint" title="কালো লেখা ও সাদা পটভূমিতে প্রিন্টের উপযোগী বেতন কার্ড">বেতন কার্ড প্রিন্ট</button>
         <button type="button" class="btn gold bp-pdf" id="bpDues">ব্যাচের বকেয়া দেখুন</button>
-        <button type="button" class="btn line bp-pdf" id="bpRemind" title="বকেয়া আছে যাদের — WhatsApp বা Bulk SMS (Excel)">বকেয়ার তাগাদা</button></div>
+        <button type="button" class="btn line bp-pdf" id="bpRemind" title="বকেয়া আছে যাদের — WhatsApp বা Bulk SMS (Excel)">বকেয়ার তাগাদা</button>
+        <button type="button" class="btn bp-pdf bp-zip" id="bpZip" title="সব ব্যাচের রঙিন ও প্রিন্টের বেতন কার্ড — প্রতি ব্যাচের আলাদা PDF, এক ZIP-এ">⬇ সব ব্যাচের বেতন কার্ড (ZIP)</button></div>
       </div>
       <p class="bp-due-summary" id="bpDueSummary" aria-live="polite"></p>
       <p class="bp-hint">যে টাকা দিচ্ছে তার Pay ঘরে টাকা লিখুন — শুধু তাদেরই পেমেন্ট সেভ হবে। Due = মোট বকেয়া থেকে Pay বাদে বাকি।</p>
       <div class="tbl-wrap"><table class="bp-tbl"><thead id="bpHead"></thead><tbody id="bpRows"></tbody></table></div>
       <div class="bp-foot"><span id="bpSum"></span><button type="button" class="btn gold" id="bpSave">সেভ করুন</button></div>`;
     const selectedStudent = (id) => paymentMonthStudent(studentById(id), $("#bpM").value);
-    const studs = () => DB.students.map(s => paymentMonthStudent(s, $("#bpM").value)).filter((s) => (bpBatch === "*" ? sessBatches().some((b) => b.id === s.batchId) : s.batchId === bpBatch)).sort((a, b) => Number(b.fees.balance > 0) - Number(a.fees.balance > 0) || Number(a.status === "inactive") - Number(b.status === "inactive") || a.id.localeCompare(b.id));
+    const studs = (batchId = bpBatch) => DB.students.map(s => paymentMonthStudent(s, $("#bpM").value)).filter((s) => (batchId === "*" ? sessBatches().some((b) => b.id === s.batchId) : s.batchId === batchId)).sort((a, b) => Number(b.fees.balance > 0) - Number(a.fees.balance > 0) || Number(a.status === "inactive") - Number(b.status === "inactive") || a.id.localeCompare(b.id));
     const overdue = (students) => students.filter(s => s.fees.balance > 0);
     const dueTotal = (students) => students.reduce((total, s) => total + s.fees.balance, 0);
     $("#bpDues").onclick = () => {
@@ -2994,9 +2995,10 @@ ${list.map(receiptHtml).join("")}
       w.document.close();
     };
     // বেতন কার্ড: প্রত্যেক শিক্ষার্থীর আলাদা কার্ড — মাসওয়ারি ফি / জমা / বকেয়া আর সাম্প্রতিক পেমেন্ট; A4-এ ৩টি করে, মাঝে কাটার দাগ
-    const printSalaryCards = (monochrome = false) => {
+    // pack দিলে (সব ব্যাচের ZIP) নতুন পাতা না খুলে কার্ডের HTML ফেরত দেয়: { rows: [{ dataset: { sid }, enr }], name }
+    const printSalaryCards = (monochrome = false, pack = null) => {
       const st = DB.settings, org = st.nameBn || "শাহিন'স আইসিটি কেয়ার", mo = $("#bpM").value || thisMonth();
-      const trs = [...$$("#bpRows tr[data-sid]")];
+      const trs = pack ? pack.rows : [...$$("#bpRows tr[data-sid]")];
       if (!trs.length) return toast("এই ব্যাচে কোনো শিক্ষার্থী নেই", true);
       // বাছাই করা মাসসহ শেষ ৩ মাস; আগে "পূর্বের পাওনা" (তার আগের সব মাস), শেষে "মোট পাওনা"
       const [Y, M] = mo.split("-").map(Number);
@@ -3010,7 +3012,7 @@ ${list.map(receiptHtml).join("")}
       const bankTxt = String(st.payBank || "").split(/\r?\n/).map((x) => x.replace(/^[^:]*:\s*/, "").trim()).filter(Boolean).slice(0, 3).map((x) => (/^[0-9 -]{6,}$/.test(x) ? `<b>${esc(x)}</b>` : esc(x))).join(" · ");
       const payWays = `<div class="pw"><em>অফিসে</em><span>নগদ টাকায় সরাসরি পরিশোধ</span>${mobTxt ? `<em>মোবাইল ব্যাংকিং</em><span>${mobTxt}</span>` : ""}${bankTxt ? `<em>ব্যাংক</em><span>${bankTxt}</span>` : ""}</div>`;
       const card = (tr) => {
-        const s = selectedStudent(tr.dataset.sid), it = itemOf(s, $(".bp-enr", tr).value), monthly = it && it.monthly;
+        const s = selectedStudent(tr.dataset.sid), it = itemOf(s, tr.enr ?? $(".bp-enr", tr).value), monthly = it && it.monthly;
         const dues = monthly ? monthDues(s, it, $("#bpM").value) : {};
         const feeOf = (mk) => { const adj = (it.adjust || []).find((x) => x.month === mk); return adj ? adj.fee : it.net; };
         // পূর্বের পাওনা = দেখানো ৩ মাসের আগের সব মাস; মোট পাওনা = বাছাই করা মাস পর্যন্ত সব মাস
@@ -3058,10 +3060,10 @@ ${list.map(receiptHtml).join("")}
       };
       const cards = trs.map(card), pages = [];
       for (let i = 0; i < cards.length; i += 3) pages.push(cards.slice(i, i + 3));
-      const bName = bpSess + " · " + (bpBatch === "*" ? "সব ব্যাচ" : batchName(bpBatch));
-      const w = window.open("", "_blank");
-      if (!w) return toast("পপ-আপ বন্ধ আছে — ব্রাউজারে পপ-আপের অনুমতি দিন", true);
-      w.document.write(`<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>বেতন কার্ড — ${esc(bName)} — ${esc(U.month(mo))}</title>
+      const bName = pack ? pack.name : bpSess + " · " + (bpBatch === "*" ? "সব ব্যাচ" : batchName(bpBatch));
+      const w = pack ? null : window.open("", "_blank");
+      if (!w && !pack) return toast("পপ-আপ বন্ধ আছে — ব্রাউজারে পপ-আপের অনুমতি দিন", true);
+      const page = `<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>বেতন কার্ড — ${esc(bName)} — ${esc(U.month(mo))}</title>
         <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@700;900&display=swap" rel="stylesheet">
         <style>${U.TIRO_CSS}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4 portrait;margin:6mm}
         body{margin:0;background:#e9eeec;font-family:'Hind Siliguri','Nirmala UI',sans-serif;color:#1d2b28;font-size:11px}
@@ -3133,11 +3135,33 @@ ${list.map(receiptHtml).join("")}
         function printSalaryCardDocument(){Promise.all([document.fonts?document.fonts.ready:null].concat(Array.from(document.images).map(function(img){return img.decode?img.decode().catch(function(){}):img.complete?Promise.resolve():new Promise(function(resolve){img.onload=img.onerror=resolve})}))).then(function(){fitSalaryCardLines();requestAnimationFrame(function(){window.print()})})}
         Promise.resolve(document.fonts?document.fonts.ready:null).then(fitSalaryCardLines);window.addEventListener('resize',fitSalaryCardLines);window.addEventListener('beforeprint',fitSalaryCardLines);
         </script>
-        </body></html>`);
+        </body></html>`;
+      if (pack) return page;
+      w.document.write(page);
       w.document.close();
     };
     $("#bpCard").onclick = () => printSalaryCards(false);
     $("#bpCardPrint").onclick = () => printSalaryCards(true);
+    // সব ব্যাচের বেতন কার্ড এক ZIP-এ: Color (রঙিন) ও Print (সাদাকালো) ফোল্ডারে প্রতি ব্যাচের আলাদা PDF — salary-pack.js
+    $("#bpZip").onclick = async (e) => {
+      const btn = e.currentTarget, label = btn.textContent, mo = $("#bpM").value || thisMonth();
+      const names = new Map(); for (const b of batches) names.set(b.name, (names.get(b.name) || 0) + 1);
+      const list = batches.map((b) => ({
+        name: names.get(b.name) > 1 ? `${b.session} ${b.name}` : b.name,
+        // এখন যে ব্যাচ খোলা আছে তার ছকে বেছে নেওয়া মডিউলই থাকে; বাকিগুলোয় প্রথম চলমান মডিউল
+        rows: studs(b.id).map((s) => ({ dataset: { sid: s.id }, enr: $(`#bpRows tr[data-sid="${CSS.escape(s.id)}"] .bp-enr`)?.value ?? (s.fees.items.find((i) => i.status === "active") || {}).enrollmentId ?? "" })),
+      })).filter((b) => b.rows.length);
+      if (!list.length) return toast("কোনো ব্যাচে শিক্ষার্থী নেই", true);
+      btn.disabled = true; btn.textContent = "প্রস্তুত হচ্ছে…";
+      try {
+        const pack = await import("/js/salary-pack.js?v=salary-zip-v212");
+        const r = await pack.salaryCardsZip(list.map((b) => ({ name: b.name, html: printSalaryCards(false, b) })), (done, all, name) => { btn.textContent = done < all ? `${bn(done + 1)}/${bn(all)} · ${name} তৈরি হচ্ছে…` : "ZIP তৈরি হচ্ছে…"; });
+        const a = document.createElement("a"); a.href = URL.createObjectURL(r.blob); a.download = `Salary-Cards-${mo}.zip`;
+        document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        toast(`${bn(list.length)}টি ব্যাচের ${bn(r.files)}টি PDF এক ZIP-এ নামানো হয়েছে`);
+      } catch (err) { console.error(err); toast("ZIP তৈরি করা যায়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন", true); }
+      finally { btn.disabled = false; btn.textContent = label; }
+    };
     // বকেয়ার তাগাদা: যাদের বকেয়া আছে — বার্তা ঠিক করে একজন একজন করে WhatsApp, অথবা Bulk SMS-এর Excel
     $("#bpRemind").onclick = () => {
       const org = DB.settings.nameBn || "শাহিন'স আইসিটি কেয়ার"; // রসিদের মতো বাংলা নাম

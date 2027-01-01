@@ -1,5 +1,6 @@
 // মোবাইলে ব্যাচ বাছাই — ফোনের সাধারণ তালিকার বদলে নিচ থেকে ওঠা সুন্দর তালিকা।
-// select[data-sheet] আগের মতোই থাকে (মান ও change ইভেন্ট একই), শুধু ছোট পর্দায় একটা বাটন তার জায়গা নেয়।
+// যে select-এ ব্যাচের তালিকা আছে ("27-A (শনি, সোম, বুধ · সকাল ৭:০০)" ধাঁচের লেখা) সেটা নিজে থেকেই চেনা হয়; অন্য তালিকায় চাইলে data-sheet দিতে হয়।
+// select আগের মতোই থাকে (মান ও change ইভেন্ট একই), শুধু ছোট পর্দায় একটা বাটন তার জায়গা নেয়।
 (() => {
   const MOBILE = window.matchMedia("(max-width: 700px)");
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -16,10 +17,13 @@
     return { name: m[1], days: parts[0] || "", time: parts.slice(1).join(" · "), current, note };
   };
 
+  const DAY = /শনি|রবি|সোম|মঙ্গল|বুধ|বৃহ|শুক্র/;
+  const wanted = (select) => select.hasAttribute("data-sheet") || (!select.multiple && [...select.options].some((o) => { const t = parse(o.textContent); return t.days && DAY.test(t.days); }));
+
   const titleOf = (select) => {
     const label = select.closest("label");
     const own = label ? [...label.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join(" ").replace(/\*$/, "").trim() : "";
-    return own || select.getAttribute("aria-label") || "ব্যাচ বেছে নিন";
+    return own || select.getAttribute("aria-label") || select.closest("td")?.dataset.l || "ব্যাচ বেছে নিন";
   };
 
   const paint = (select) => {
@@ -52,7 +56,7 @@
   };
 
   const open = (select) => {
-    close();
+    document.querySelectorAll(".bs-overlay").forEach((old) => old.remove());
     const rows = [];
     for (const node of select.children) {
       if (node.tagName === "OPTGROUP") {
@@ -66,7 +70,10 @@
     overlay.innerHTML = `<div class="bs-sheet" role="dialog" aria-modal="true" aria-label="${esc(titleOf(select))}">
       <div class="bs-head"><span class="bs-grip"></span><h3>${esc(titleOf(select))}</h3><button type="button" class="bs-x" aria-label="বন্ধ করুন">✕</button></div>
       <div class="bs-list">${rows.join("")}</div></div>`;
-    document.body.append(overlay);
+    // খোলা dialog-এর ভেতরের তালিকা dialog-এর উপরেই উঠতে হবে (নইলে পেছনে ঢাকা পড়ে)
+    const dialog = select.closest("dialog[open]");
+    (dialog || document.body).append(overlay);
+    if (dialog && overlay.showPopover) { overlay.setAttribute("popover", "manual"); overlay.showPopover(); }
     document.documentElement.classList.add("bs-lock");
     requestAnimationFrame(() => overlay.classList.add("open"));
     overlay.querySelector(".bs-on")?.scrollIntoView({ block: "center" });
@@ -91,8 +98,8 @@
       const text=option.textContent.replace(/\s*\((?:বই|শিট)\)/, "").replace(/\s*—\s*স্টক নেই$/, "");
       return `<button type="button" class="bs-item bs-book-item${selected ? " bs-on" : ""}" data-bs-value="${esc(option.value)}"${option.disabled ? " disabled" : ""}><span><b>${esc(text)}</b><small>${option.disabled ? "স্টক নেই" : "স্টকে আছে"}</small></span><span class="bs-tick">${selected ? "✓" : ""}</span></button>`;
     }
-    if (!option.value || option.value === "*") { // "*" = সব ব্যাচ
-      return `<button type="button" class="bs-item bs-plain${selected ? " bs-on" : ""}" data-bs-value="${esc(option.value)}"><span>${esc(option.textContent)}</span><span class="bs-tick">${selected ? "✓" : ""}</span></button>`;
+    if (!option.value || !parse(option.textContent).days) { // "সব ব্যাচ", "বেছে নিন", "অনলাইন শিক্ষার্থী" ইত্যাদি
+      return `<button type="button" class="bs-item bs-plain${selected ? " bs-on" : ""}" data-bs-value="${esc(option.value)}"${option.disabled ? " disabled" : ""}><span>${esc(option.textContent)}</span><span class="bs-tick">${selected ? "✓" : ""}</span></button>`;
     }
     const info = parse(option.textContent);
     const dayShade=/(?:শনি|শনিবার|Saturday|\bSat\b)/i.test(info.days)?" bs-saturday":/(?:রবি|রবিবার|Sunday|\bSun\b)/i.test(info.days)?" bs-sunday":"";
@@ -108,7 +115,7 @@
   };
 
   const enhance = (select) => {
-    if (select._sheetButton) return;
+    if (select._sheetButton || !wanted(select)) return;
     const button = document.createElement("button");
     button.type = "button";
     button.className = "bs-field";
@@ -121,13 +128,16 @@
     paint(select);
   };
 
-  const scan = (root = document) => root.querySelectorAll?.("select[data-sheet]").forEach(enhance);
+  const scan = (root = document) => root.querySelectorAll?.("select").forEach(enhance);
   new MutationObserver((list) => {
-    for (const m of list) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches("select[data-sheet]")) enhance(n); else scan(n); }
+    for (const m of list) {
+      if (m.target.nodeName === "SELECT" || m.target.nodeName === "OPTGROUP") { const select = m.target.closest("select"); if (select) enhance(select); continue; } // পরে ভরা তালিকা
+      for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.nodeName === "SELECT") enhance(n); else scan(n); }
+    }
   }).observe(document.documentElement, { childList: true, subtree: true });
   // কোডে সরাসরি মান বদলালে (change ছাড়া) বাটন যেন পিছিয়ে না থাকে
-  setInterval(() => document.querySelectorAll("select[data-sheet]").forEach((s) => s._sheetButton && paint(s)), 1500);
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+  setInterval(() => document.querySelectorAll("select.bs-native").forEach((s) => s._sheetButton && paint(s)), 1500);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && document.querySelector(".bs-overlay")) { e.preventDefault(); e.stopPropagation(); close(); } }, true);
   MOBILE.addEventListener?.("change", () => { if (!MOBILE.matches) close(); });
   scan();
 })();

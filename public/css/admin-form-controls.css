@@ -421,3 +421,8 @@ dialog:has(.pd-batch-form) #modalFoot .btn{min-height:44px;border-radius:9px;pad
   #content .bp-bar .bs-field small{grid-column:2;grid-row:1;font-size:13.5px;color:#41584f}
   #content .bp-bar .bs-field i{grid-column:3;grid-row:1}
 }
+
+/* সব ব্যাচের বেতন কার্ড (ZIP): পুরো সারি জুড়ে আলাদা রঙের বোতাম */
+#content .bp-actions .bp-zip{grid-column:1/-1;border:1px solid #0f5c4f;background:#0f5c4f;color:#fff;font-weight:700}
+#content .bp-actions .bp-zip:hover{background:#0b4a40}#content .bp-actions .bp-zip:disabled{opacity:.85;cursor:progress}
+@media(max-width:900px){#content .bp-actions #bpRemind{grid-column:1/-1}}
