@@ -1292,3 +1292,7 @@ body.home{--muted:#a1a1aa;--line:rgba(255,255,255,.1);background:#070707;color:#
 
 /* Center the contact block while sharing one left-aligned icon column. */
 @media(max-width:650px){.home .foot .foot-contact{width:fit-content;max-width:100%;margin-inline:auto;justify-items:stretch}.home .foot .foot-contact>li{width:100%;grid-template-columns:30px minmax(0,1fr);justify-content:start;text-align:left}.home .foot .foot-contact>li>svg{justify-self:start}.home .foot .foot-contact>li>a,.home .foot .foot-contact>li>span{text-align:left;min-width:0}}
+
+/* Soft, borderless purple atmosphere across the footer identity area. */
+.home .foot{background:radial-gradient(ellipse 95% 440px at 50% 170px,rgba(105,49,165,.2),transparent 76%),#070707;border-top-color:transparent}
+.home .foot .foot-brand{padding:0;border:0;border-radius:0;background:none;box-shadow:none}
