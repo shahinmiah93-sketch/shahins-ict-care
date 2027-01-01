@@ -1270,6 +1270,7 @@ body.home{--muted:#a1a1aa;--line:rgba(255,255,255,.1);background:#070707;color:#
 .home .foot .foot-social>a{display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;text-align:center}
 @media(max-width:650px){.home .foot-grid>.foot-about{max-width:none;justify-self:center}.home .foot .foot-social{margin-inline:auto}}
 
-/* Footer identity panel echoes the purple parent-contact feature card. */
-.home .foot .foot-brand{width:100%;padding:16px;border:1px solid rgba(155,103,225,.5);border-radius:18px;background:radial-gradient(ellipse at 100% 0,rgba(132,60,225,.24),transparent 65%),linear-gradient(145deg,#15121c,#0c0a11);box-shadow:0 8px 24px rgba(0,0,0,.2)}
-@media(max-width:650px){.home .foot .foot-brand{padding:14px 12px;gap:12px}}
+
+/* Apply the purple treatment to the outer footer, without an inner brand box. */
+.home .foot{background:radial-gradient(ellipse at 100% 0,rgba(132,60,225,.24),transparent 65%),linear-gradient(145deg,#15121c,#0c0a11);border-top-color:rgba(155,103,225,.4)}
+.home .foot .foot-brand{padding:0;border:0;border-radius:0;background:none;box-shadow:none}
