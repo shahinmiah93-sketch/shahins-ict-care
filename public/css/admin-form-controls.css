@@ -426,3 +426,29 @@ dialog:has(.pd-batch-form) #modalFoot .btn{min-height:44px;border-radius:9px;pad
 #content .bp-actions .bp-zip{grid-column:1/-1;border:1px solid #0f5c4f;background:#0f5c4f;color:#fff;font-weight:700}
 #content .bp-actions .bp-zip:hover{background:#0b4a40}#content .bp-actions .bp-zip:disabled{opacity:.85;cursor:progress}
 @media(max-width:900px){#content .bp-actions #bpRemind{grid-column:1/-1}}
+
+/* সেটিংস: ভেতরের চওড়া টেবিল যেন পুরো পাতাকে পর্দার বাইরে ঠেলে না দেয় — টেবিল নিজের ঘরের ভেতরেই পাশে সরবে */
+.setup-settings{grid-template-columns:minmax(0,1fr)}
+.setup-settings-pane,.setup-settings-pane>*,#smsCost>*{min-width:0;max-width:100%;box-sizing:border-box}
+#smsCost .tbl-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* নীল পেছনের উপর শিরোনাম পড়া যায় এমন রঙ */
+body.dash-dark #content .setup-settings-heading h2{color:#fff}
+body.dash-dark #content .setup-settings-heading p{color:#c9d8ee}
+@media(max-width:650px){ /* ফোনে খরচের টেবিল: গ্রাফের ঘর বাদ, বাকি পাঁচ ঘর পর্দাতেই আঁটে */
+  #smsCost .sc-tbl{min-width:0;width:100%}
+  #smsCost .sc-tbl :is(th,td):last-child{display:none}
+  #smsCost .sc-tbl :is(th,td){padding:10px 5px;font-size:12.5px}
+  #smsCost .sc-tbl :is(th,td):first-child{width:33%;padding-left:9px;overflow-wrap:anywhere}
+  #smsCost .sc-tbl :is(th,td):nth-child(5){width:24%}
+}
+@media(max-width:650px){ /* রিচার্জের খাতা: প্রতিটা রিচার্জ আলাদা কার্ড */
+  #smsCost .tbl-wrap:has(>.sc-recharge-table){border:0;background:transparent;overflow:visible}
+  #smsCost .sc-recharge-table,#smsCost .sc-recharge-table tbody{display:block;width:100%;min-width:0}
+  #smsCost .sc-recharge-table thead{display:none}
+  #smsCost .sc-recharge-table tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 14px;margin-bottom:10px;border:1px solid #d5e3dc;border-radius:12px;background:#fff}
+  #smsCost .sc-recharge-table td{display:block;min-width:0;max-width:none;padding:0;border:0;text-align:left}
+  #smsCost .sc-recharge-table td:nth-child(2){grid-column:2;text-align:right;font-size:17px;color:#1d5a44}
+  #smsCost .sc-recharge-table td:nth-child(3){color:#55706a;font-size:13px}
+  #smsCost .sc-recharge-table td:nth-child(4){grid-column:1/-1;grid-row:3;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+  #smsCost .sc-recharge-table td:nth-child(5){grid-column:2;grid-row:2;text-align:right}
+}
