@@ -3097,12 +3097,12 @@ ${list.map(receiptHtml).join("")}
         .info b,.info .nm,.info .cl{display:block;font-size:11px!important;line-height:1.35;font-weight:700;color:#000;max-width:none;overflow:visible;text-overflow:clip}
         .card-totals b{font-size:11px;font-weight:700;line-height:1.35;color:#000}
         .org small,.pw,.sg{color:#000;font-weight:500}.pw em{color:#000;font-weight:700}
-        .pw{column-gap:3mm;row-gap:0}.pw em,.pw span{padding:.45mm 0}.pw span{border-bottom:1px solid #d0d5d3}.pw em{border-bottom:0}
+        .pw{column-gap:3mm;row-gap:0}.pw em,.pw span{padding:.45mm 0}.pw span,.pw em{border-bottom:1px solid transparent}
         .nt-m b{color:#000;font-weight:700}.mg th,.mg td{font-weight:600}.mg th{font-weight:700}
         .mono,.mono .cd{background:#fff;color:#000}.mono .cd *{color:#000!important;text-shadow:none!important}
         .mono .cd,.mono .hd{border-color:#000}.mono .cd *{background:none!important;box-shadow:none!important}
         .mono .tt b{border:1px solid #000;background:#fff!important;color:#000!important}
-        /* ছবিতে filter নয়: প্রিন্টে ছবি কম রেজোলিউশনে নেমে ফেটে যায়; সাদাকালো লোগো আলাদা ফাইল */.mono .cd th,.mono .cd td,.mono .info,.mono .info span,.mono .card-totals,.mono .card-totals>div,.mono .nt,.mono .nt-m,.mono .pw em,.mono .pw span{border-color:#a3a3a3}
+        /* ছবিতে filter নয়: প্রিন্টে ছবি কম রেজোলিউশনে নেমে ফেটে যায়; সাদাকালো লোগো আলাদা ফাইল */.mono .cd th,.mono .cd td,.mono .info,.mono .info span,.mono .card-totals,.mono .card-totals>div,.mono .nt,.mono .nt-m{border-color:#a3a3a3}
         .mono .sg::before{border-color:#000}.mono .cd+.cd::before{color:#555;border-color:#999}
 
         @font-face{font-family:'Salary Bornomala';src:url('${location.origin}/fonts/Bornomala-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
@@ -3124,7 +3124,7 @@ ${list.map(receiptHtml).join("")}
         .cd .mg th{--p:.75mm;--dy:1.1px;vertical-align:middle}.cd .mg td{--p:.75mm;--dy:1px;vertical-align:middle}.cd .pw em,.cd .pw span{--p:.45mm;--dy:1.3px;display:flex;align-items:center;white-space:pre-wrap}
         .cd-m .info span{--p:.6mm}.cd-m .card-totals>div{--p:.4mm}.cd-m .mg th,.cd-m .mg td{--p:.35mm}.cd-m .pw em,.cd-m .pw span{--p:.35mm}
         .cd .info span,.cd .card-totals>div,.cd .mg th,.cd .mg td,.cd .pw em,.cd .pw span{padding-top:calc(var(--p) + var(--dy));padding-bottom:calc(var(--p) - var(--dy))}
-        .cd .nt-m{align-content:center}.cd .pw em{border-bottom:1px solid transparent!important}.cd .tt b{padding-top:calc(1mm + 1px);padding-bottom:calc(1mm - 1px)}
+        .cd .nt-m{align-content:center}.cd .tt b{padding-top:calc(1mm + 1px);padding-bottom:calc(1mm - 1px)}
         .cd-m .mg th{--dy:1.3px}.cd-m .body{gap:.8mm}.cd-m .mg td{--p:.5mm;--dy:1.6px}.cd-m .mg tr:last-child td{--p:.72mm;--dy:2.6px}.cd-m .pw em,.cd-m .pw span{--p:.42mm;--dy:1.5px}.cd-m{padding-top:1.4mm;padding-bottom:1mm}.cd-m .nt>div{padding-top:.4mm;padding-bottom:.4mm}
         @media print{body{background:#fff}.pb{display:none}.pg{width:198mm!important;height:282mm!important;margin:0 auto!important;padding:0!important;box-shadow:none;grid-template-rows:repeat(3,94mm)!important;break-inside:avoid;page-break-inside:avoid;break-after:page;page-break-after:always}.pg:last-child{break-after:auto;page-break-after:auto}.cd{min-height:0;max-height:90mm;break-inside:avoid;page-break-inside:avoid}}</style></head><body class="${monochrome?"mono":"color"}">
         <div class="pb"><b style="margin-right:10px">বেতন কার্ড — ${bn(cards.length)} জন · ${bn(pages.length)} পাতা (প্রতি পাতায় ৩টি)</b><button onclick="printSalaryCardDocument()">প্রিন্ট / PDF</button> <button onclick="window.close()" style="background:rgba(255,255,255,.18);color:#fff">✕ বন্ধ করুন</button></div>
