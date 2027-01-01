@@ -319,3 +319,10 @@ body.dash-dark .rs-page>.ln-tabs>button{display:flex;align-items:center;justify-
 #content .th-page .th-subs[data-question-mode="mcq"] [data-scq],#content .th-page .th-subs[data-question-mode="mcq"] [data-part="cq"],#content .th-page .th-subs[data-question-mode="cq"] [data-smcq],#content .th-page .th-subs[data-question-mode="cq"] [data-part="mcq"]{display:none}
 #content .th-page .th-subs:is([data-question-mode="mcq"],[data-question-mode="cq"])>div{grid-template-columns:minmax(0,2fr) minmax(0,1fr) 44px}
 @media(max-width:650px){#content .th-page .th-setup-options{grid-template-columns:1fr}#content .th-page .th-subs:is([data-question-mode="mcq"],[data-question-mode="cq"]) [data-sn]{grid-column:auto}}
+
+/* Homepage counters share one row in settings. */
+#content #sForm{grid-template-columns:repeat(6,minmax(0,1fr))}
+#content #sForm>label{grid-column:span 3;min-width:0}
+#content #sForm>.wide,#content #sForm>label:has([name="mentorName"]){grid-column:1/-1}
+#content #sForm>label:has([name="aplus"],[name="experience"],[name="studentsTotal"]){grid-column:span 2}
+@media(max-width:700px){#content #sForm{grid-template-columns:repeat(2,minmax(0,1fr))}#content #sForm>label,#content #sForm>label:has([name="aplus"],[name="experience"],[name="studentsTotal"]){grid-column:1/-1}}
