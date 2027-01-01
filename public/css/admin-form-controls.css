@@ -330,3 +330,10 @@ body.dash-dark .rs-page>.ln-tabs>button{display:flex;align-items:center;justify-
 /* Subtle dividers between closure details. */
 @media(min-width:701px){.closure-body>section+section{border-left:1px solid #e2eae6;padding-left:20px}}
 @media(max-width:700px){.closure-body>section+section{border-top:1px solid #e2eae6;padding-top:12px}}
+
+/* Pass settings fill the row evenly for one or both question types. */
+#content .th-page .th-pass-settings{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+#content .th-page .th-pass-settings>label{display:flex;flex-direction:column;gap:7px;min-width:0;margin:0;font-size:14px;line-height:1.6;font-weight:600}
+#content .th-page .th-pass-settings>label[hidden]{display:none!important}
+#content .th-page .th-pass-settings:is([data-question-mode="cq"],[data-question-mode="mcq"]){grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:650px){#content .th-page .th-pass-settings,#content .th-page .th-pass-settings:is([data-question-mode="cq"],[data-question-mode="mcq"]){grid-template-columns:1fr}}
