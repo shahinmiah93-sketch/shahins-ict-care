@@ -7,3 +7,5 @@
 .mon-tools{padding:16px;background:#fff;border:1px solid #d9e5df;border-radius:14px;color:#274d3e}.mon-tools label{color:#274d3e}@media(max-width:600px){.mon-tools{padding:12px}}
 
 .monitor-bell{flex-shrink:0}
+
+body.dash-dark .side a.nav-item[href="#monitor"]{white-space:nowrap;font-size:16px;gap:7px}.side .monitor-nav-label{white-space:nowrap;flex:1 0 auto}.side #monitorNavBadge{flex:none;margin-left:auto}@media(min-width:901px){body.dash-dark .app{grid-template-columns:280px minmax(0,1fr)}}@media(max-width:900px){body.dash-dark .side{width:min(280px,calc(100vw - 24px))}}
