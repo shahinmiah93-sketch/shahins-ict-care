@@ -16,6 +16,10 @@ window.SICSms = function (X) {
   ];
   const TO = [["both", "শিক্ষার্থী ও অভিভাবক দুজনকেই"], ["student", "শুধু শিক্ষার্থী"], ["guardian", "শুধু অভিভাবক"]];
   const S = { by: "batch", sess: "", batchIds: [], idsText: "", manualPhones: "", withOff: false, to: "both", mode: "custom", text: "", examType: "", examId: "", skipGot: true };
+  const WHO_ICON = { // কাকে পাঠাবেন: ব্যাচ, আইডি, সফল শিক্ষার্থী
+    batch: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 19.5a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.3"/>',
+    ids: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16a3 3 0 0 1 6 0M14.5 10h4M14.5 14h4"/>',
+    achievers: '<path d="M8 4h8v6a4 4 0 0 1-8 0V4ZM8 6H4.5v1.5A3.5 3.5 0 0 0 8 11M16 6h3.5v1.5A3.5 3.5 0 0 1 16 11M12 14v4M8.5 20h7M10 18h4"/>' };
   let C = null, plan = null, unticked = new Set(), timer = 0, seq = 0, busy = false;
 
   // SMS-এর ভাগ: বাংলা (ইউনিকোড) ৭০ অক্ষরে ১টা, বড় হলে প্রতি ৬৭-তে ১টা; শুধু ইংরেজি ১৬০ / ১৫৩
@@ -47,7 +51,7 @@ window.SICSms = function (X) {
 
       <div class="sms-grid">
         <section class="card"><h3>১. কাকে পাঠাবেন</h3>
-          <div class="sms-tabs">${[["batch", "ব্যাচ অনুযায়ী"], ["ids", "আইডি দিয়ে"], ["achievers", "সফল শিক্ষার্থী"]].map(([k, t]) => `<button type="button" data-by="${k}" class="${S.by === k ? "on" : ""}">${t}</button>`).join("")}</div>
+          <div class="sms-tabs sms-who" role="group" aria-label="কাকে পাঠাবেন">${[["batch", "ব্যাচ অনুযায়ী"], ["ids", "আইডি দিয়ে"], ["achievers", "সফল শিক্ষার্থী"]].map(([k, t]) => `<button type="button" data-by="${k}" class="${S.by === k ? "on" : ""}" aria-pressed="${S.by === k}"><svg viewBox="0 0 24 24" aria-hidden="true">${WHO_ICON[k]}</svg><span>${t}</span></button>`).join("")}</div>
           ${S.by === "batch" ? `<label class="sms-f">সেশন<select data-sess>${X.opt(sessions().map((s) => [s, s]), S.sess)}</select></label>
             <div class="sms-f">ব্যাচ <small>(একাধিক বাছা যায়)</small>
               <div class="gl-chips sms-chips">${bs.length ? `<button type="button" data-allb class="${bs.length && bs.every((b) => S.batchIds.includes(b.id)) ? "on" : ""}">সব ব্যাচ</button>${bs.map((b) => `<button type="button" data-b="${esc(b.id)}" class="${S.batchIds.includes(b.id) ? "on" : ""}">${esc(b.name)} <i>${bn(DB().students.filter((s) => s.batchId === b.id && s.status !== "inactive").length)}</i></button>`).join("")}` : '<span class="muted">এই সেশনে কোনো ব্যাচ নেই</span>'}</div></div>
