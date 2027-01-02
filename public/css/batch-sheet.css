@@ -117,3 +117,13 @@
   .bs-none-found{margin:14px 0;text-align:center;color:#5d7a72}
 }
 @media(max-width:360px){.sp-roll{min-width:66px;padding:5px 6px;font-size:13.5px}.sp-row,.bs-stu-face{gap:9px}.sp-name{font-size:15px}}
+
+/* ব্যাচ বাছার ঘর: বাছার আগে-পরে একই উঁচু, পাশের ঘরগুলোর সমান; নাম + দিন + সময় এক লাইনে */
+@media(max-width:700px){
+  .bs-field:not(.bs-book-field,.bs-stu-field){grid-template-columns:auto minmax(0,1fr) auto;gap:10px;height:46px;min-height:46px;padding:0 9px 0 14px;border-width:1px;border-radius:10px}
+  .bs-field:not(.bs-book-field,.bs-stu-field) .bs-main{grid-column:1;grid-row:1}
+  .bs-field:not(.bs-book-field,.bs-stu-field) .bs-main b{font-size:16px;white-space:nowrap}
+  .bs-field:not(.bs-book-field,.bs-stu-field) small{grid-column:2;grid-row:1;margin:0;font-size:13.5px;line-height:1.5;color:#41584f}
+  .bs-field:not(.bs-book-field,.bs-stu-field) .bs-empty{grid-column:1/3;grid-row:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bs-field:not(.bs-book-field,.bs-stu-field)>i{grid-column:3;grid-row:1;width:28px;height:28px}
+}

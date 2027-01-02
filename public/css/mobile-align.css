@@ -124,3 +124,8 @@
   #content .qz-list{grid-template-columns:minmax(0,1fr)}
 }
 @media(min-width:1500px){#content .students-table td:nth-child(3){min-width:170px}}
+/* শিক্ষার্থী তালিকার ফিল্টার: সেশন ও ব্যাচ পুরো লাইনে, বাকি দুটো পাশাপাশি — সব সমান উঁচু */
+@media(max-width:600px){
+  #content .student-list-filters>:is(#fse,#fbWrap){grid-column:1/-1}
+  #content .student-list-filters>:is(input,select),#content .student-list-filters #fbWrap>*{height:46px;min-height:46px;margin:0;box-sizing:border-box}
+}
