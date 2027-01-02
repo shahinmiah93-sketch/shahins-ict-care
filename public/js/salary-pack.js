@@ -211,12 +211,14 @@ function makeZip(files) {
 }
 
 // batches: [{ name, html }] — html হলো printSalaryCards-এর পুরো পাতা
-export async function salaryCardsZip(batches, onProgress = () => {}) {
+// tag: ফাইলের নামে বাড়তি শব্দ; all: দিলে সব ব্যাচের প্রিন্টের (সাদাকালো) পাতা একসাথে এই নামে আরেকটা PDF
+export async function salaryCardsZip(batches, onProgress = () => {}, { tag = "", all = "" } = {}) {
   const fonts = await loadFonts(), images = Object.fromEntries(await Promise.all(Object.keys(IMAGES).map(async (k) => [k, await loadImage(k)])));
   const frame = document.createElement("iframe");
   frame.setAttribute("aria-hidden", "true"); frame.tabIndex = -1;
   frame.style.cssText = "position:fixed;left:0;top:0;width:820px;height:1160px;border:0;opacity:0;pointer-events:none;z-index:-1";
   document.body.append(frame);
+  const allPrint = { pages: [], used: new Map(), usedImages: new Set() };
   const files = [], safe = (s) => s.replace(/[\\/:*?"<>|]+/g, "-").trim();
   try {
     for (let i = 0; i < batches.length; i++) {
@@ -236,13 +238,15 @@ export async function salaryCardsZip(batches, onProgress = () => {}) {
         });
         const ctx = { fonts, images, mode, measure, used: new Map(), usedImages: new Set() };
         const pages = [...doc.querySelectorAll(".pg")].map((pg) => paintPage(pg, win, ctx));
+        if (all && mode === "mono") { allPrint.pages.push(...pages); ctx.used.forEach((v, k) => allPrint.used.set(k, v)); ctx.usedImages.forEach((k) => allPrint.usedImages.add(k)); }
         const label = mode === "color" ? "Color" : "Print";
-        files.push({ name: `${label}/${safe(batches[i].name)} ${label}.pdf`, bytes: await makePdf(pages, ctx.used, images, ctx.usedImages, `বেতন কার্ড — ${batches[i].name}`) });
+        files.push({ name: `${label}/${safe(batches[i].name)}${tag ? " " + tag : ""} ${label}.pdf`, bytes: await makePdf(pages, ctx.used, images, ctx.usedImages, `বেতন কার্ড — ${batches[i].name}`) });
       }
       await new Promise((ok) => setTimeout(ok)); // পর্দা যেন আটকে না থাকে
     }
   } finally { frame.remove(); }
   files.sort((a, b) => a.name.localeCompare(b.name));
+  if (all) files.push({ name: `${safe(all)}.pdf`, bytes: await makePdf(allPrint.pages, allPrint.used, images, allPrint.usedImages, "বেতন কার্ড — সব ব্যাচ") });
   onProgress(batches.length, batches.length, "");
   return { blob: makeZip(files), files: files.length };
 }

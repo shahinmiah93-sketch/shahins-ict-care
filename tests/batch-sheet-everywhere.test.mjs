@@ -25,3 +25,11 @@ test('salary card ZIP: every batch, both kinds, from the same card builder', () 
   for (const m of pack.matchAll(/"(\/(?:fonts|images|vendor)\/[^"]+)"/g)) assert.ok(fs.existsSync(new URL('../public' + m[1], import.meta.url)), m[1]);
   assert.ok(fs.existsSync(new URL('../public/vendor/harfbuzz-1.6.4/harfbuzz.wasm', import.meta.url)));
 });
+test('unpaid salary card ZIP: only students with dues, plus one print file for every batch', () => {
+  const admin = read('public/js/admin.js'), pack = read('public/js/salary-pack.js');
+  assert.match(admin, /id="bpZipDue"/);
+  assert.match(admin, /if \(total <= 0\) return "";/);
+  assert.match(admin, /pack\?\.unpaid \? trs\.map\(unpaidCard\)\.filter\(Boolean\) : trs\.map\(card\)/);
+  assert.match(admin, /tag: "Unpaid", all: "Unpaid All Batches Print"/);
+  assert.match(pack, /if \(all && mode === "mono"\)/);
+});
