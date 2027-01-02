@@ -93,6 +93,25 @@ test('repeated wrong PINs are blocked', async () => {
   let last; for (let i = 0; i < 8; i++) last = await call('/api/mod/login', { body: { phone: '01711111111', pin: '000001' } });
   assert.equal(last.status, 429);
 });
+test('admin devices: listed without tokens, one or all others can be logged out', async () => {
+  const login = async (ua) => { const t = (await call('/api/admin/pin', { body: { pin: '482913' } })).data.ticket;
+    const r = await fetch(BASE + '/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': ua }, body: JSON.stringify({ ticket: t, email: 'a@example.com', password: 'longpassword' }) }); return r.headers.get('set-cookie').split(';')[0]; };
+  // আগের পরীক্ষার ভুল PIN-এর ব্লক এই IP-তে; আলাদা IP দেখিয়ে এড়ানো
+  const real = global.fetch; global.fetch = (u, o = {}) => real(u, { ...o, headers: { ...o.headers, 'X-Forwarded-For': '10.0.0.9' } });
+  try {
+    const a = await login('Mozilla/5.0 (Linux; Android 10; K) Chrome/130 Mobile'), b = await login('Mozilla/5.0 (Windows NT 10.0) Chrome/130');
+    await call('/api/admin/devices/here', { cookie: a, body: { app: true, model: 'SM-A155F', platform: 'Android 14' } });
+    assert.equal((await call('/api/admin/devices')).status, 401);
+    const r = await asAdmin('/api/admin/devices'), dev = r.data.list.find((x) => x.model === 'SM-A155F');
+    assert.equal(r.data.list.length, 3); assert.deepEqual(r.data.list.map((x) => x.current), [true, false, false]); assert.equal(dev.app, true); assert.equal(dev.ip, '10.0.0.9');
+    for (const c of [admin, a, b]) assert.ok(!r.text.includes(c.split('=')[1])); assert.ok(r.data.list.every((x) => x.id.length === 16));
+    assert.equal((await asAdmin('/api/admin/devices/logout', { body: { id: '' } })).status, 404);
+    assert.equal((await asAdmin('/api/admin/devices/logout', { body: { id: dev.id } })).data.removed, 1);
+    assert.equal((await call('/api/admin/devices', { cookie: a })).status, 401); assert.equal((await call('/api/admin/devices', { cookie: b })).status, 200);
+    assert.equal((await asAdmin('/api/admin/devices/logout', { body: { others: true } })).data.removed, 1);
+    assert.equal((await call('/api/admin/devices', { cookie: b })).status, 401); assert.equal((await asAdmin('/api/admin/devices')).data.list.length, 1);
+  } finally { global.fetch = real; }
+});
 test('the page is routed on both servers and kept out of search', () => {
   for (const f of ['server.mjs', 'cloudflare/src/worker.mjs']) assert.match(fs.readFileSync(path.join(ROOT, f), 'utf8'), /"\/moderator": "\/moderator\.html"/);
   assert.match(fs.readFileSync(path.join(ROOT, 'cloudflare/wrangler.jsonc'), 'utf8'), /"\/moderator"/);

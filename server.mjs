@@ -334,7 +334,7 @@ function setCreds({ pin, email, password }) {
 }
 function newLogin(res, role, sid) {
   const token = crypto.randomBytes(32).toString("hex");
-  logins.set(tokenKey(token), { role, sid, exp: Date.now() + SESSION_MS });
+  logins.set(tokenKey(token), { role, sid, at: Date.now(), exp: Date.now() + SESSION_MS });
   saveLogins();
   setLoginCookie(res, role, token);
 }
@@ -352,6 +352,26 @@ function clearLogin(req, res, role) {
   const s = getLogin(req, role);
   if (s) { logins.delete(s.key); saveLogins(); }
   res.setHeader("Set-Cookie", `sic_${role}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${res.secureCookie ? "; Secure" : ""}`);
+}
+// অ্যাডমিন কোন কোন ডিভাইসে লগইন আছে: প্রতিটা লগইনের সঙ্গে শেষ ব্যবহার, ব্রাউজার, IP আর ফোনের মডেল রাখা হয়। টোকেন বা পুরো হ্যাশ কখনো পাঠানো হয় না
+function noteAdminDevice(req, extra = null) {
+  const s = getLogin(req, "admin"), x = s && logins.get(s.key); if (!x) return null;
+  const now = Date.now(), ua = str(req.headers["user-agent"], 300), ip = clientIp(req);
+  if (extra || x.ua !== ua || x.ip !== ip || now - (x.seen || 0) > 2 * 60e3) { Object.assign(x, { ua, ip, seen: now }, extra || {}); loginsDirty = true; }
+  return s.key;
+}
+async function adminDevices(req, res, action) {
+  const mine = getLogin(req, "admin")?.key || "", m = req.method, idOf = (key) => key.slice(0, 16), all = () => [...logins].filter(([, v]) => v.role === "admin" && v.exp > Date.now());
+  if (!action && m === "GET") return send(res, 200, { list: all().map(([key, v]) => ({ id: idOf(key), current: key === mine, app: !!v.appAt, model: v.model || "", platform: v.platform || "", ua: v.ua || "", ip: v.ip || "", at: v.at || 0, seen: v.seen || 0 })).sort((a, b) => b.current - a.current || b.seen - a.seen) });
+  if (m !== "POST") return send(res, 405, { error: "এই কাজটি করা যাবে না" });
+  const b = await readBody(req, 2000);
+  if (action === "here") { noteAdminDevice(req, { model: str(b.model, 60), platform: str(b.platform, 40), ...(b.app === true ? { appAt: Date.now() } : {}) }); return send(res, 200, { ok: true }); }
+  if (action !== "logout") return send(res, 404, { error: "পাওয়া যায়নি" });
+  const id = str(b.id, 20), gone = all().filter(([key]) => (b.others === true ? key !== mine : id.length === 16 && idOf(key) === id));
+  if (!gone.length && b.others !== true) return send(res, 404, { error: "এই ডিভাইস আগেই লগআউট হয়েছে" });
+  for (const [key] of gone) logins.delete(key);
+  saveLogins();
+  return send(res, 200, { ok: true, removed: gone.length });
 }
 function tooManyFails(ip) {
   const f = loginFails.get(ip);
@@ -3719,6 +3739,9 @@ async function apiCore(req, res, url) {
   // ---- এখান থেকে নিচে শুধু অ্যাডমিন ----
   if (!p.startsWith("/api/admin/")) return send(res, 404, { error: "পাওয়া যায়নি" });
   if (ADMIN_LOCK && !getLogin(req, "admin", res)) return send(res, 401, { error: "লগইন করুন" });
+  noteAdminDevice(req);
+  const devm = p.match(/^\/api\/admin\/devices(?:\/(here|logout))?$/);
+  if (devm) return adminDevices(req, res, devm[1]);
 
   // অফলাইন মডিউলের শিক্ষার্থীদের অনলাইন মডিউলের অ্যাক্সেস: যাদের আগে থেকে ঐ অনলাইন মডিউল নেই তাদের ফি ০ দিয়ে ভর্তি (মেয়াদ আজ থেকে);
   // GET = কতজন পাবে তার হিসাব, POST = দেওয়া, DELETE = এই অফলাইন মডিউল থেকে দেওয়া অ্যাক্সেস তুলে নেওয়া

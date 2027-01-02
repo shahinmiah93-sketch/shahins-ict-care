@@ -11,3 +11,5 @@
 .md-page input[readonly]{background:#f1f5f3;color:#4b5b56}
 .md-rules{margin:10px 0 16px;padding-left:20px;line-height:1.7}.md-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:14px 0;border-top:1px solid #dfe8e4}.md-row small{display:block;color:var(--muted)}.md-row.off b{color:var(--muted)}.md-acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:600px){.md-who{display:none}.md-tabs{gap:8px;padding:12px 12px 0}.md-tabs a{flex-direction:column;gap:2px;min-height:72px;font-size:14px;padding:8px 4px}.md-tabs b{position:absolute;top:5px;right:5px;font-size:12px;padding:1px 7px}.md-acts .btn{flex:1 1 auto}}
+.dev-tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}.md-row small{overflow-wrap:anywhere}
+@media(max-width:600px){.dev-tags{flex-direction:column;align-items:flex-end}}

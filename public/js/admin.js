@@ -39,7 +39,7 @@
   const waLink = (phone, text) => `https://wa.me/88${String(phone || "").replace(/\D/g, "").replace(/^88/, "")}?text=${encodeURIComponent(text)}`;
   const balanceChip = (f) => (f.balance > 0 ? `<span class="chip bad">বকেয়া ${money(f.balance)}</span>` : f.balance < 0 ? `<span class="chip ok">অগ্রিম ${money(-f.balance)}</span>` : `<span class="chip ok">পরিশোধিত</span>`);
 
-  async function load() { DB = await api("/api/admin/db"); DB.batches.sort(U.compareBatchSchedule); U.extraLists = DB.lists || {}; updateChrome(); window.SICMonitor?.start(); }
+  async function load() { DB = await api("/api/admin/db"); DB.batches.sort(U.compareBatchSchedule); U.extraLists = DB.lists || {}; updateChrome(); window.SICMonitor?.start(); if (adminLock) window.SICDevices?.start(); }
   async function save(col, body, id) { return api(`/api/admin/c/${col}${id ? "/" + id : ""}`, { body }); }
   async function remove(col, id, what) {
     if (!confirm(`${what || "এটি"} মুছে ফেলবেন? এটা আর ফেরানো যাবে না।`)) return false;
@@ -4497,6 +4497,7 @@ ${list.map(receiptHtml).join("")}
     moveSettingsCard("#paySet2","payment");
     moveSettingsCard("#smsSet","sms");moveSettingsCard("#smsCost","sms");
     const loginCard=$(".grid2>.card",settingsRoot);if(loginCard)settingsPanels.get("security").append(loginCard);
+    if(adminLock)window.SICDevices.mount(settingsPanels.get("security"));
     moveSettingsCard("#clearSample","security");moveSettingsCard("#photoBackup","backup");
     window.SICModeratorAdmin({ openForm }).mount(settingsPanels.get("moderator"));
     $$(".grid2",settingsRoot).forEach(grid=>{if(!grid.children.length)grid.remove();});
