@@ -15,7 +15,7 @@ window.SICHomework = function (X) {
   const addDays = (d, n) => { const x = new Date(d + "T00:00:00"); x.setDate(x.getDate() + n); return x.toLocaleDateString("en-CA"); };
   const kindChip = (k) => `<span class="ex-type" style="--k:${KIND[k][1]}">${KIND[k][0]}</span>`;
 
-  const S = { tab: "list", f: { session: "", batch: "", kind: "" }, show: "all", checkId: "", form: null, month: "" };
+  const S = { tab: "list", f: { session: "", batch: "", kind: "" }, show: "all", checkId: "", form: null, month: "", q: "" };
   try { Object.assign(S.f, JSON.parse(localStorage.getItem("sicHwFilter") || "{}")); } catch {}
   S.f.kind = ""; // Start with both types visible, even after an older saved filter.
   const keepFilter = () => { try { localStorage.setItem("sicHwFilter", JSON.stringify(S.f)); } catch {} };
@@ -45,15 +45,33 @@ window.SICHomework = function (X) {
     if (!C) return;
     const all = DB().homework.filter((h) => h.session === session()), open = all.filter((h) => !h.dueDate || h.dueDate >= today());
     const toCheck = all.filter((h) => h.dueDate && h.dueDate <= today() && counts(h).pending > 0);
+    const dueToday = open.filter((h) => h.dueDate === today()).length;
     const listLabel = S.f.kind === "lesson" ? "দেওয়া পড়া" : S.f.kind === "homework" ? "দেওয়া বাড়ির কাজ" : "দেওয়া কাজ ও পড়া";
     const tabs = [["list", listLabel, list().length], ["new", S.form && S.form.id ? "সম্পাদনা" : "নতুন দিন"], ["edit", "✎ বদলান"], ["check", "কে করেছে / পেরেছে", toCheck.length], ["stats", "শিক্ষার্থীদের হিসাব"]];
     C.innerHTML = `<div class="ex-page hw-page">
-      <section class="hw-intro"><div><span class="eyebrow">ক্লাস ব্যবস্থাপনা</span><h2>বাড়ির কাজ ও ক্লাসের পড়া</h2><p>যা দিয়েছেন সব নিচে পাবেন। বাড়িতে লিখে আনার কাজ ও ক্লাসে শিখে আসার পড়া আলাদা করে দেখুন।</p></div><button type="button" class="btn gold" data-new>＋ কাজ / পড়া দিন</button></section>
+      <section class="hw-intro"><div class="hw-intro-t"><h2>বাড়ির কাজ ও ক্লাসের পড়া</h2><p>${esc(session())} · ${esc(U.dateWithWeekday(today()))}</p></div>
+        <div class="hw-today"><button type="button" data-jump="today"${dueToday ? "" : " disabled"}><b>${bn(dueToday)}</b><small>আজ জমা / পড়া</small></button><button type="button" data-jump="open"${open.length ? "" : " disabled"}><b>${bn(open.length)}</b><small>চলমান ও সামনে</small></button><button type="button" class="${toCheck.length ? "warn" : ""}" data-jump="check"${toCheck.length ? "" : " disabled"}><b>${bn(toCheck.length)}</b><small>যাচাই বাকি</small></button></div>
+        <div class="hw-add"><button type="button" class="btn gold" data-add-kind="homework">＋ বাড়ির কাজ দিন</button><button type="button" class="btn gold" data-add-kind="lesson">＋ পড়া দিন</button></div></section>
       <div class="ln-tabs hw-nav">${tabs.map(([k,t,n]) => `<button type="button" data-tab="${k}" class="${S.tab === k ? "on" : ""}">${t}${n !== undefined ? ` <i>${bn(n)}</i>` : ""}</button>`).join("")}</div>
-      ${S.tab === "new" ? "" : `<div class="hw-toolbar"><div class="hw-type-tabs" aria-label="তালিকায় দেখুন">${[["", "সব"], ["homework", "বাড়ির কাজ"], ["lesson", "ক্লাসের পড়া"]].map(([k,t]) => `<button type="button" data-kind="${k}" aria-pressed="${S.f.kind === k}" class="${S.f.kind === k ? "on" : ""}">${t}</button>`).join("")}</div>
-      <div class="ln-filter"><label>সেশন<select data-f="session">${X.opt(DB().sessions.map((s) => [s.name, s.name]), session())}</select></label><label>ব্যাচ<select data-f="batch">${X.opt([["", "সব ব্যাচ"], ...batches().map((b) => [b.id, U.batchLabel(b)])], S.f.batch)}</select></label></div></div>`}
+      ${S.tab === "new" ? "" : filterPanel()}
       ${({ new: formTab, list: listTab, edit: editTab, check: checkTab, stats: statsTab })[S.tab]()}</div>`;
     C.querySelectorAll("table").forEach(table => { const labels = [...table.querySelectorAll("thead th")].map(th => [...th.childNodes].map(n => n.textContent.trim()).filter(Boolean).join(" ")); table.querySelectorAll("tbody tr").forEach(tr => [...tr.cells].forEach((td,i) => { if(td.colSpan === 1) td.dataset.label = labels[i] || ""; })); });
+  }
+
+  // বাছাই: ধরন, সেশন, ব্যাচ সব ট্যাবে; তালিকায় সাথে খোঁজা ও সময়
+  function periods() {
+    const all = list().filter(matches);
+    return { all, open: all.filter((h) => !h.dueDate || h.dueDate >= today()).reverse(), past: all.filter((h) => h.dueDate && h.dueDate < today()) };
+  }
+  const matches = (h) => { const q = S.q.trim().toLowerCase(); return !q || [h.title, h.chapter, h.subject, h.details, whoText(h)].join(" ").toLowerCase().includes(q); };
+  function filterPanel() {
+    const isList = S.tab === "list", P = isList && periods();
+    return `<section class="card hw-panel"><div class="hw-toolbar${isList || S.tab === "edit" ? " has-q" : ""}">
+      <div class="hw-type-tabs" role="group" aria-label="কোন ধরন দেখবেন">${[["", "সব"], ["homework", "বাড়ির কাজ"], ["lesson", "ক্লাসের পড়া"]].map(([k,t]) => `<button type="button" data-kind="${k}" aria-pressed="${S.f.kind === k}" class="${S.f.kind === k ? "on" : ""}">${t}</button>`).join("")}</div>
+      <label>সেশন<select data-f="session">${X.opt(DB().sessions.map((s) => [s.name, s.name]), session())}</select></label><label>ব্যাচ<select data-f="batch">${X.opt([["", "সব ব্যাচ"], ...batches().map((b) => [b.id, U.batchLabel(b)])], S.f.batch)}</select></label>
+      ${isList || S.tab === "edit" ? `<label class="hw-q">খুঁজুন<input type="search" data-hwq value="${esc(S.q)}" placeholder="টপিক বা অধ্যায়" autocomplete="off"></label>` : ""}</div>
+      ${isList ? `<div class="hw-panel-bar"><div class="hw-period" role="group" aria-label="কোন সময়ের">${[["all","সব তারিখ"],["open","চলমান ও সামনে"],["past","আগের"]].map(([k,t]) => `<button type="button" data-show="${k}" aria-pressed="${S.show === k}" class="${S.show === k ? "on" : ""}">${t} <span>${bn(P[k].length)}</span></button>`).join("")}</div>
+        <div class="hw-list-heading"><p>${esc(session())} · ${S.f.batch ? esc(X.batchName(S.f.batch)) : "সব ব্যাচ"} · মোট ${bn(P.all.length)}টি</p></div></div>` : ""}</section>`;
   }
 
   // ================= কাজ দিন =================
@@ -138,11 +156,8 @@ window.SICHomework = function (X) {
 
   // ================= সব কাজ =================
   function topic(h) {
-    return `<div class="hw-topic">
-      ${h.subject ? `<span>বিষয় · ${esc(h.subject)}</span>` : ""}
-      ${h.chapter ? `<span class="hw-chapter">অধ্যায় · ${esc(h.chapter)}</span>` : ""}
-      <div class="hw-topic-title"><span>টপিক</span><b>${esc(h.title)}</b></div>
-    </div>`;
+    const chapter = h.chapter ? (/^অধ্যায়|^অধ্যায়/.test(h.chapter.trim()) ? h.chapter.trim() : "অধ্যায় " + h.chapter.trim()) : "";
+    return `<div class="hw-topic">${h.subject || chapter ? `<span class="hw-chapter">${esc([h.subject, chapter].filter(Boolean).join(" · "))}</span>` : ""}<div class="hw-topic-title"><b>${esc(h.title)}</b></div></div>`;
   }
   function dates(h) {
     if (h.kind === "lesson") {
@@ -153,7 +168,7 @@ window.SICHomework = function (X) {
       .filter(Boolean).map(esc).join(" · ");
   }
   function editTab() {
-    const entries = list();
+    const entries = list().filter(matches);
     return `<section class="card">
       <h3>কোন কাজ বা পড়া বদলাবেন?</h3>
       ${entries.length ? `<div class="tbl-wrap"><table class="exam-entry-table">
@@ -184,21 +199,21 @@ window.SICHomework = function (X) {
   }
   // শিক্ষার্থী প্যানেলের মতো: তারিখ ধরে কার্ড (নতুন তারিখ আগে), বাঁ দিকে তারিখ-ব্লক, ভেতরে পাশাপাশি বাড়ির কাজ আর ক্লাসের পড়া
   function dayItem(h) {
-    const c = counts(h);
-    const tags = c.done + c.not + c.absent ? `<span class="ln-tag done">✓ ${bn(c.done)}</span><span class="ln-tag" style="background:#fde3e8;color:#9b1c3c">✗ ${bn(c.not)}</span>${c.absent ? `<span class="ln-tag">অনু ${bn(c.absent)}</span>` : ""}` : "";
-    const given = h.givenDate ? `<small class="stu-hw-date">${h.kind === "lesson" ? "পড়া দেওয়ার তারিখ" : "কাজ দেওয়ার তারিখ"} <b>${esc(U.dateWithWeekday(h.givenDate))}</b></small>` : "";
+    const c = counts(h), [, , yes, no] = KIND[h.kind], checked = c.done + c.not + c.absent, late = c.pending && h.dueDate && h.dueDate <= today();
+    const w = (n) => (c.total ? (n / c.total) * 100 : 0);
+    // কতজন করেছে / করেনি / অনুপস্থিত / বাকি এক নজরে
+    const bar = checked ? `<div class="hw-prog"><i aria-hidden="true"><em class="ok" style="width:${w(c.done)}%"></em><em class="bad" style="width:${w(c.not)}%"></em><em class="abs" style="width:${w(c.absent)}%"></em></i>
+      <small><span class="ok">${yes} ${bn(c.done)}</span><span class="bad">${no} ${bn(c.not)}</span>${c.absent ? `<span>অনুপস্থিত ${bn(c.absent)}</span>` : ""}${c.pending ? `<span>বাকি ${bn(c.pending)}</span>` : ""}</small></div>` : "";
     return `<div class="stu-hw-item hw-ac">
       ${topic(h)}
-      ${h.details ? `<div class="ln-syl"><strong>নির্দেশনা</strong><div>${esc(h.details)}</div></div>` : ""}
-      <small class="hw-wholine">${esc(whoText(h))} · ${bn(c.total)} জন</small>
-      <span class="hw-status">${dueTag(h)}${tags}${c.pending && h.dueDate && h.dueDate <= today() ? `<span class="ln-tag today">যাচাই বাকি ${bn(c.pending)}</span>` : ""}</span>
-      ${given}
-      <span class="hw-acts"><button type="button" class="btn gold sm" data-check="${h.id}">✓ যাচাই</button><button type="button" class="icon-btn" data-edit="${h.id}" title="বদলান" aria-label="কাজ বদলান">✎ বদলান</button>${copyButton(h)}<button type="button" class="icon-btn" data-del="${h.id}" title="মুছুন" aria-label="কাজ মুছুন">✕ মুছুন</button></span>
+      ${h.details ? `<p class="hw-note">${esc(h.details)}</p>` : ""}
+      <small class="hw-wholine">${esc(whoText(h))} · ${bn(c.total)} জন${h.givenDate ? ` · দেওয়া ${esc(U.date(h.givenDate))}` : ""}</small>
+      ${bar}${!checked && late ? '<span class="hw-status"><span class="ln-tag today">যাচাই হয়নি</span></span>' : ""}
+      <span class="hw-acts"><button type="button" class="btn ${late ? "gold" : "line"} sm" data-check="${h.id}">✓ ${checked && !c.pending ? "যাচাই দেখুন" : "যাচাই"}</button><button type="button" class="icon-btn" data-edit="${h.id}" title="বদলান" aria-label="কাজ বদলান">বদলান</button>${copyButton(h)}<button type="button" class="icon-btn" data-del="${h.id}" title="মুছুন" aria-label="কাজ মুছুন">মুছুন</button></span>
     </div>`;
   }
   function listTab() {
-    const all = list(), open = all.filter((h) => !h.dueDate || h.dueDate >= today()).reverse(), past = all.filter((h) => h.dueDate && h.dueDate < today());
-    const show = S.show === "past" ? past : S.show === "open" ? open : all;
+    const show = periods()[S.show] || periods().all;
     const KT = { homework: ["বাড়ির কাজ", "খাতায় লিখে বা সমাধান করে আনবে · যাচাই: করেছে / করেনি"], lesson: ["ক্লাসের পড়া", "শিখে বা প্রস্তুতি নিয়ে আসবে · যাচাই: পেরেছে / পারেনি"] };
     const kinds = Object.keys(KT).filter((k) => !S.f.kind || k === S.f.kind);
     const dayKey = (h) => h.dueDate || h.givenDate || "";
@@ -213,10 +228,7 @@ window.SICHomework = function (X) {
       const cols = kinds.map((k) => `<div class="hw-col stu-hw-${k}"><h3>${KT[k][0]} <small>${bn(d[k].length)}টি</small></h3>${d[k].length ? d[k].map(dayItem).join("") : `<p class="empty">এই তারিখে ${KT[k][0]} নেই</p>`}</div>`).join("");
       return `<article class="ex-card hw-day${key === today() ? " today" : ""}"><div class="ex-date">${key ? `<b>${bn(dt.getDate())}</b><small>${dt.toLocaleDateString("bn-BD", { month: "long" })}</small><em>${dt.toLocaleDateString("bn-BD", { weekday: "long" })}</em>` : "<b>—</b><small>তারিখ নেই</small>"}</div><div class="ex-body"><div class="ex-top"><h3>${key ? esc(U.dateWithWeekday(key)) : "তারিখ ঠিক করা হয়নি"}</h3>${badge}</div><div class="hw-cols${kinds.length === 1 ? " one" : ""}">${cols}</div></div></article>`;
     };
-    return `<section class="card hw-panel"><div class="hw-list-heading"><h3>আপনার ${S.f.kind === "lesson" ? "দেওয়া পড়া" : S.f.kind === "homework" ? "দেওয়া বাড়ির কাজ" : "দেওয়া কাজ ও পড়া"}</h3><p>${esc(session())} · ${S.f.batch ? esc(X.batchName(S.f.batch)) : "সব ব্যাচ"} · মোট ${bn(all.length)}টি</p></div>
-      <div class="hw-panel-bar"><div class="hw-period">${[["all","সব তারিখ",all.length],["open","চলমান ও সামনে",open.length],["past","আগের",past.length]].map(([k,t,n]) => `<button type="button" data-show="${k}" class="${S.show === k ? "on" : ""}">${t} <span>${bn(n)}</span></button>`).join("")}</div>
-      <div class="hw-add">${kinds.map((k) => `<button type="button" class="btn line sm" data-add-kind="${k}">＋ ${k === "lesson" ? "পড়া দিন" : "কাজ দিন"}</button>`).join("")}</div></div></section>
-    ${keys.length ? keys.map(dayCard).join("") : `<section class="card">${empty("এই বাছাইয়ে কোনো কাজ বা পড়া নেই।")}</section>`}`;
+    return `${keys.length ? keys.map(dayCard).join("") : `<section class="card">${empty("এই বাছাইয়ে কোনো কাজ বা পড়া নেই।")}</section>`}`;
   }
 
   // ================= ✓ যাচাই =================
@@ -283,6 +295,12 @@ window.SICHomework = function (X) {
     if ((el = t("[data-kind]"))) { if (!leaveOk()) return; readFormSafe(); dirty = false; S.f.kind = el.dataset.kind; keepFilter(); return render(); }
     if ((el = t("[data-add-kind]"))) { if (!leaveOk()) return; dirty = false; S.form = draftFor(el.dataset.addKind); S.tab = "new"; return render(); }
     if (t("[data-new]")) { if (!leaveOk()) return; dirty = false; S.form = draftFor(S.f.kind || "homework"); S.tab = "new"; render(); return $('.hw-form [name="title"]', C).focus(); }
+    if ((el = t("[data-jump]"))) {
+      if (!leaveOk()) return; readFormSafe(); dirty = false; const to = el.dataset.jump; S.f.kind = ""; S.f.batch = ""; S.q = ""; keepFilter();
+      if (to === "check") { S.tab = "check"; S.checkId = ""; return render(); }
+      S.tab = "list"; S.show = "open"; render();
+      return (to === "today" && $(".hw-day.today", C) || $(".hw-panel", C)).scrollIntoView({ block: "start", behavior: "smooth" });
+    }
     if ((el = t("[data-show]"))) { S.show = el.dataset.show; return render(); }
     if ((el = t("[data-month]"))) { S.month = el.dataset.month; return render(); }
     if ((el = t("[data-check]"))) { S.checkId = el.dataset.check; S.tab = "check"; return render(); }
@@ -339,6 +357,7 @@ window.SICHomework = function (X) {
     C = c; dirty = false;
     if (!S.f.session) S.f.session = session();
     c.onclick = onClick; c.onchange = onChange;
+    c.oninput = (e) => { if (!e.target.matches("[data-hwq]")) return; S.q = e.target.value; const pos = e.target.selectionStart; render(); const i = $("[data-hwq]", C); i.focus(); i.setSelectionRange(pos, pos); };
     render();
   };
 };
