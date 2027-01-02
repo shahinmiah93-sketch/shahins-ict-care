@@ -48,7 +48,9 @@
   }
   async function refresh() { await load(); route(); }
 
+  let smsCounted = false;
   function updateChrome() {
+    if (!smsCounted) { smsCounted = true; window.SICSmsBalance.count(); } // মেনুতে ব্যর্থ SMS-এর সংখ্যা
     $$("[data-s=name]").forEach((el) => (el.textContent = DB.settings.name || "Shahin's ICT Care"));
     document.title = `অ্যাডমিন প্যানেল — ${DB.settings.name}`;
     const n = (DB.leads || []).filter((l) => l.status === "new").length; // নতুন সম্ভাব্য শিক্ষার্থী
@@ -613,6 +615,8 @@ ${list.map(receiptHtml).join("")}
   };
   // SMS প্যানেল (admin-sms.js) — ব্যাচ / আইডি ধরে নিজের লেখা বার্তা বা পরীক্ষার ফলাফল
   const autoSmsPage = (c,arg) => window.SICAutoSms(c,arg,DB);
+  // SMS-এর খরচ, ব্যর্থ বার্তা ও রিচার্জ (admin-smscost.js): একেকটা আলাদা পাতা
+  function smsAccounts(c, key) { c.innerHTML = '<div class="card" id="smsCost"></div>'; window.SICSmsCost({ get DB() { return DB; }, openForm, load }).mount($("#smsCost", c), key); }
   let smsCtx = null;
   const smsPage = (c, arg) => {
     smsCtx = smsCtx || window.SICSms({ get DB() { return DB; }, load, opt, batchName, liveSessions });
@@ -641,11 +645,12 @@ ${list.map(receiptHtml).join("")}
   };
 
   // মেনুর ৭টা ভাগ: প্রতিটার ভেতরের পাতাগুলো পাতার উপরে বোতাম হিসেবে — [পাতা, নাম, সংখ্যার badge-এর id]
-  const SEC_NAME = { admission: "ভর্তি", students: "শিক্ষার্থী", exams: "পরীক্ষা ও মূল্যায়ন", website: "ওয়েবসাইট", teachers: "সেটআপ" };
+  const SEC_NAME = { admission: "ভর্তি", students: "শিক্ষার্থী", exams: "পরীক্ষা ও মূল্যায়ন", website: "ওয়েবসাইট", sms: "SMS", teachers: "সেটআপ" };
   const SECTIONS = [
     ["admission", [["admission", "ভর্তি ফর্ম"], ["applications", "অনলাইন আবেদন", "appBadge"], ["onlineApps", "অনলাইন কোর্সে ভর্তি", "oaBadge"], ["leads", "সম্ভাব্য শিক্ষার্থী", "enqBadge"]]],
     ["exams", [["exams", "পরীক্ষা"], ["results", "পরীক্ষার ফলাফল"], ["evaluation", "শিক্ষার্থীর মূল্যায়ন"]]],
     ["website", [["banners", "বিজ্ঞাপন"], ["notices", "নোটিশ"], ["ebooks", "ই-বুক"], ["daily", "প্রতিদিন শিখি"], ["qna", "প্রশ্নোত্তর বক্স", "qnaBadge"], ["faqs", "সাধারণ প্রশ্ন (FAQ)"], ["gallery", "আমাদের দিনলিপি"], ["achievers", "সফল শিক্ষার্থী"], ["ratings", "শিক্ষার্থীদের মতামত"], ["learn", "ফ্রি ক্লাস", "learnBadge"]]],
+    ["sms", [["sms", "SMS পাঠান"], ["autoSms", "অটো SMS"], ["smsFailed", "ব্যর্থ SMS", "smsFailBadge"], ["smsExpense", "খরচ"], ["smsRecharge", "রিচার্জ"]]],
     ["teachers", [["teachers", "শিক্ষক ও একাডেমিক সহযোগী"], ["settings", "সেটিংস"]]],
   ];
   const SEC_ALIAS = { website: "banners", talent: "exams", quiz: "exams" }; // #website = ব্যানার; ট্যালেন্ট হান্ট ও অনলাইন কুইজ পরীক্ষার ভেতরে
@@ -658,7 +663,8 @@ ${list.map(receiptHtml).join("")}
     const k = SEC_ALIAS[key] || key, sec = SECTIONS.find(([, tabs]) => tabs.some(([t]) => t === k));
     if (!sec) return c;
     // সম্ভারুণের ধাঁচে: বাঁয়ে ভাগের নাম, তারপর প্রতিটা বোতাম আলাদা হালকা রঙে; খোলা পাতারটা উজ্জ্বল, সাদা রিং
-    c.innerHTML = `<nav class="sec-tabs no-print"><span class="sec-name">${SEC_NAME[sec[0]]}</span>${sec[1].map(([t, label, bid], i) => `<a href="#${t}" class="sec-b c${i % 6}${t === k ? " on" : ""}">${label}${badgeText(bid) ? ` <b class="sec-n">${esc(badgeText(bid))}</b>` : ""}</a>`).join("")}</nav><div class="ex-sub-page${sec[0] === "admission" ? " admission-pages" : ""}"></div>`;
+    c.innerHTML = `<nav class="sec-tabs no-print"><span class="sec-name">${SEC_NAME[sec[0]]}</span>${sec[1].map(([t, label, bid], i) => `<a href="#${t}" class="sec-b c${i % 6}${t === k ? " on" : ""}">${label}${badgeText(bid) ? ` <b class="sec-n">${esc(badgeText(bid))}</b>` : ""}</a>`).join("")}</nav>${sec[0] === "sms" ? '<div class="sms-strip no-print" id="smsStrip"></div>' : ""}<div class="ex-sub-page${sec[0] === "admission" ? " admission-pages" : ""}"></div>`;
+    if (sec[0] === "sms") window.SICSmsBalance.strip($("#smsStrip", c));
     return $(".ex-sub-page", c);
   }
 
@@ -681,8 +687,11 @@ ${list.map(receiptHtml).join("")}
     evaluation: ["শিক্ষার্থীর মূল্যায়ন", (c, arg) => resultsPage(c, arg, "eval")],
     homework: ["বাড়ির কাজ ও পড়া", (c, arg) => homeworkPage(c, arg)],
     books: ["বই ও শিট", booksPage],
-    sms: ["SMS প্যানেল", smsPage],
-    autoSms: ["অটো SMS নিয়ন্ত্রণ", autoSmsPage],
+    sms: ["SMS পাঠান", smsPage],
+    autoSms: ["অটো SMS", autoSmsPage],
+    smsFailed: ["ব্যর্থ SMS", (c) => smsAccounts(c, "retry")],
+    smsExpense: ["SMS খরচ", (c) => smsAccounts(c, "cost")],
+    smsRecharge: ["SMS রিচার্জ", (c) => smsAccounts(c, "recharge")],
     bloodbank: ["ব্লাড ব্যাংক", bloodBank],
     enquiries: ["ভর্তির খোঁজ", enquiries],
     leads: ["সম্ভাব্য শিক্ষার্থী", (c, arg) => leadsPage(c, arg)],
@@ -4412,8 +4421,7 @@ ${list.map(receiptHtml).join("")}
       <div class="card sms-service-card"><div class="card-head"><h2>SMS সার্ভিস (BulkSMSBD)</h2></div>
         <p style="margin:0 0 10px;color:var(--muted)">অতিথি অ্যাকাউন্ট খোলার সময় আর PIN ভুলে গেলে মোবাইলে যাচাই কোড (OTP) যায়। BulkSMSBD-র প্যানেল থেকে API key আর Sender ID এনে এখানে বসান।
           </p><div class="sms-connection-state"><span>সংযোগের অবস্থা</span><b id="smsState">দেখা হচ্ছে…</b></div>
-        <div data-sms-balance></div><div class="toolbar sms-service-actions" style="margin:0"><button type="button" class="btn gold" id="smsSet">SMS সেটিংস</button><button type="button" class="btn line" id="smsBal">ব্যালেন্স দেখুন</button><button type="button" class="btn line" id="smsTest">পরীক্ষার SMS পাঠান</button></div></div>
-      <div class="card" id="smsCost"></div>
+        <div class="toolbar sms-service-actions" style="margin:0"><button type="button" class="btn gold" id="smsSet">SMS সেটিংস</button><button type="button" class="btn line" id="smsTest">পরীক্ষার SMS পাঠান</button><a class="btn line" href="#sms">SMS প্যানেল খুলুন →</a></div></div>
       <div class="card"><div class="card-head"><h2>মেন্টরের ছবি (ওয়েবসাইটের উপরের বড় গোল ছবি)</h2></div>
         <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
           <img id="mentorPrev" src="${esc(S.mentorPhoto ? `/api/mentor-photo?v=${S.mentorPhoto.v}` : "/images/teachers/shahin-hero.webp")}" alt="মেন্টরের ছবি" style="width:120px;height:120px;border-radius:50%;object-fit:cover;object-position:50% 18%;border:3px solid #818cf8">
@@ -4447,7 +4455,7 @@ ${list.map(receiptHtml).join("")}
         </div></div>`;
     c.innerHTML = `<div class="setup-settings">${c.innerHTML}</div>`;
     const settingsRoot = $(".setup-settings", c);
-    const settingsGroups = [["general","প্রতিষ্ঠান ও ওয়েবসাইট","প্রতিষ্ঠানের পরিচিতি, যোগাযোগ ও মেন্টরের ছবি"],["payment","পেমেন্ট","পেমেন্ট মাধ্যম ও অনলাইন পেমেন্ট সেটিংস"],["sms","SMS সেটিংস","SMS সংযোগ, ব্যালেন্স, পরীক্ষামূলক SMS ও খরচ"],["moderator","মডারেটর","যারা কল, বই বিক্রি আর শিক্ষার্থীর তথ্য দেখার কাজ করবে"],["security","লগইন ও নিরাপত্তা","অ্যাডমিন লগইন ও তথ্য ব্যবস্থাপনা"],["backup","ব্যাকআপ","তথ্য ও ছবির ব্যাকআপ ডাউনলোড ও পুনরুদ্ধার"]];
+    const settingsGroups = [["general","প্রতিষ্ঠান ও ওয়েবসাইট","প্রতিষ্ঠানের পরিচিতি, যোগাযোগ ও মেন্টরের ছবি"],["payment","পেমেন্ট","পেমেন্ট মাধ্যম ও অনলাইন পেমেন্ট সেটিংস"],["sms","SMS সেটিংস","BulkSMSBD-র API key, Sender ID আর পরীক্ষামূলক SMS। পাঠানো, খরচ ও রিচার্জ বাঁ পাশের SMS মেনুতে"],["moderator","মডারেটর","যারা কল, বই বিক্রি আর শিক্ষার্থীর তথ্য দেখার কাজ করবে"],["security","লগইন ও নিরাপত্তা","অ্যাডমিন লগইন ও তথ্য ব্যবস্থাপনা"],["backup","ব্যাকআপ","তথ্য ও ছবির ব্যাকআপ ডাউনলোড ও পুনরুদ্ধার"]];
     const settingsNav = document.createElement("div");
     settingsNav.className="setup-settings-nav";settingsNav.setAttribute("role","tablist");settingsNav.setAttribute("aria-label","সেটিংসের বিভাগ");
     settingsNav.innerHTML=settingsGroups.map(([key,label])=>`<button type="button" role="tab" id="setup-tab-${key}" aria-controls="setup-pane-${key}" data-setup-tab="${key}">${label}</button>`).join("");
@@ -4457,7 +4465,7 @@ ${list.map(receiptHtml).join("")}
     const moveSettingsCard=(selector,key)=>{const card=$(selector,c)?.closest(".card");if(card)settingsPanels.get(key).append(card);};
     moveSettingsCard("#sForm","general");moveSettingsCard("#mentorPrev","general");
     moveSettingsCard("#paySet2","payment");
-    moveSettingsCard("#smsSet","sms");moveSettingsCard("#smsCost","sms");
+    moveSettingsCard("#smsSet","sms");
     const loginCard=$(".grid2>.card",settingsRoot);if(loginCard)settingsPanels.get("security").append(loginCard);
     if(adminLock)window.SICDevices.mount(settingsPanels.get("security"));
     moveSettingsCard("#clearSample","security");moveSettingsCard("#photoBackup","backup");
@@ -4470,7 +4478,7 @@ ${list.map(receiptHtml).join("")}
 
     $("#paySet2").onclick = () => paySettingsForm().catch((e) => toast(e.message, true));
     // SMS: অবস্থা দেখানো, সেটিংস, ব্যালেন্স, পরীক্ষার SMS
-    const smsState = () => api("/api/admin/sms-config").then((g) => { if (g.balance) window.SICSmsBalance.last($(".sms-service-card [data-sms-balance]", c), g); const el = $("#smsState"); if (el) el.textContent = g.live ? `চালু · Sender ID: ${g.senderId}` : g.hasKey ? "বন্ধ (API key দেওয়া আছে)" : "বন্ধ — API key দেওয়া হয়নি"; return g; });
+    const smsState = () => api("/api/admin/sms-config").then((g) => { const el = $("#smsState"); if (el) el.textContent = g.live ? `চালু · Sender ID: ${g.senderId}` : g.hasKey ? "বন্ধ (API key দেওয়া আছে)" : "বন্ধ — API key দেওয়া হয়নি"; return g; });
     smsState().catch(() => {});
     $("#smsSet").onclick = async () => {
       const g = await smsState().catch((e) => toast(e.message, true)); if (!g) return;
@@ -4490,8 +4498,6 @@ ${list.map(receiptHtml).join("")}
         },
       });
     };
-    window.SICSmsCost({ get DB() { return DB; }, openForm, load }).mount($("#smsCost"));
-    $("#smsBal").onclick = (e) => window.SICSmsBalance.check($(".sms-service-card [data-sms-balance]", c), e.currentTarget);
     $("#smsTest").onclick = () => openForm({
       title: "পরীক্ষার SMS",
       fields: [{ name: "phone", label: "কোন নম্বরে পাঠাবেন", type: "tel", required: true, placeholder: "01XXXXXXXXX" }],

@@ -1,4 +1,4 @@
-// অ্যাডমিন → সেটআপ → সেটিংস → "SMS খরচের হিসাব": কোন তারিখ থেকে কোন তারিখ (বা আজ / এই মাস / গত মাস / বছর) পর্যন্ত কয়টা SMS গেল, কত টাকা খরচ।
+// অ্যাডমিন → সেটআপ → সেটিংস → "SMS" মেনুর খরচ, ব্যর্থ SMS ও রিচার্জ পাতা: কোন তারিখ থেকে কোন তারিখ (বা আজ / এই মাস / গত মাস / বছর) পর্যন্ত কয়টা SMS গেল, কত টাকা খরচ।
 // তথ্য আসে SMS খাতা (smsLog) থেকে — গেটওয়ে হয়ে যাওয়া প্রতিটা SMS-এর একটা করে লেখা। খরচ = SMS-এর অংশ × প্রতি SMS-এর দাম (দাম নিজে বসাতে হয়)।
 // বাংলা SMS-এ ৭০ অক্ষরে ১ অংশ (বড় হলে ৬৭-তে ১), ইংরেজিতে ১৬০ (বড় হলে ১৫৩-এ ১); এখন থেকে প্রতিটা লেখায় আসল অংশ জমা থাকে, আগের লেখায় ধরনভেদে আনুমানিক অংশ ধরা হয়।
 window.SICSmsCost = function (X) {
@@ -10,23 +10,19 @@ window.SICSmsCost = function (X) {
   const EST = { Fee: 2, DueManual: 2, CallDue: 2, Absent: 2, CallAbsent: 2, Monthly: 3, Birthday: 2, Panel: 2, Result: 2 };
   const parts = (t) => { const n = [...String(t || "")].length, uni = /[^\x00-\x7f]/.test(t || ""); return !n ? 1 : uni ? (n <= 70 ? 1 : Math.ceil(n / 67)) : n <= 160 ? 1 : Math.ceil(n / 153); };
   // তিনটা মেনু, প্রতিটার নিজের আলাদা সময়; পাতা আবার আঁকা হলেও বাছাই থাকে
-  const TABS = { cost: "খরচ", retry: "ব্যর্থ SMS", recharge: "রিচার্জ" };
-  const ICONS = { // মেনুর আইকন
-    cost: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
-    retry: '<path d="M20 11a8 8 0 1 0-2.3 6.2"/><path d="M20 4v7h-7"/>',
-    recharge: '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M12 13v4M10 15h4"/>' };
-  const S = window.SICSmsCost.state || (window.SICSmsCost.state = { tab: "cost", view: "day", rate: null, span: {} });
+  const TABS = { cost: "খরচ", retry: "ব্যর্থ SMS", recharge: "রিচার্জের খাতা" };
+  const S = window.SICSmsCost.state || (window.SICSmsCost.state = { view: "day", rate: null, span: {} });
   const within = (key, date) => { const { from, to } = S.span[key]; return (!from || date >= from) && (!to || date <= to); };
   let box = null, retryRows=null, retrySending=false;
   const pane = (key) => box.querySelector(`[data-sc-pane="${key}"]`);
-  async function loadRetries(){try{retryRows=(await api('/api/admin/sms/retry')).rows||[];}catch(e){retryRows=retryRows||[];toast(e.message,true);}drawRetries();drawMenu();}
+  async function loadRetries(){try{retryRows=(await api('/api/admin/sms/retry')).rows||[];}catch(e){retryRows=retryRows||[];toast(e.message,true);}drawRetries();}
   function drawRetries(){
     const el=box?.querySelector('#scRetry');if(!el)return;
     const all=retryRows||[],rows=all.filter(r=>within('retry',r.date)).sort((x,y)=>String(y.date).localeCompare(String(x.date))),can=rows.filter(r=>r.available).length;
     if(!retryRows){el.innerHTML='<p class="empty">ব্যর্থ SMS আনা হচ্ছে…</p>';return;}
     el.innerHTML=`<div class="sc-recharge-summary"><div><small>এই সময়ে ব্যর্থ</small><b>${num(rows.length)}</b><span>টি SMS</span></div><div><small>আবার পাঠানো যায়</small><b>${num(can)}</b><span>${rows.length>can?num(rows.length-can)+'টির মূল বার্তা সংরক্ষিত নেই':'টি SMS'}</span></div></div>${rows.length?`<div class="sc-retry-actions"><label><input type="checkbox" data-sc-retry-all ${can?'':'disabled'}> পাঠানো যায় এমন সব বাছুন</label><span id="scRetryStatus" role="status"></span><button type="button" class="btn gold" data-sc-retry-send ${retrySending||!can?'disabled':''}>বাছাই করা SMS আবার পাঠান</button></div><div class="tbl-wrap"><table class="sc-retry-table"><thead><tr><th>বাছাই</th><th>তারিখ / নম্বর</th><th>বার্তা ও কারণ</th></tr></thead><tbody>${rows.map(r=>`<tr><td><input type="checkbox" aria-label="এই SMS বাছুন" data-sc-retry-id="${esc(r.id)}" ${r.available?'':'disabled'}></td><td>${esc(U.date(r.date))}<br>${esc(r.phone)}<br>${esc(KINDS[r.kind]||r.kind)}</td><td><b>${esc(r.reason)}</b><p>${esc(r.message||r.text)}</p><small>${r.rebuilt?'পুরোনো রেকর্ড: সংশ্লিষ্ট সময়ের হিসাব ও বর্তমান ফরম্যাট দিয়ে তৈরি। পাঠানোর আগে পড়ে নিন।':r.available?'সংরক্ষিত মূল বার্তা':'মূল বার্তা সংরক্ষিত নেই; এই তালিকা থেকে পাঠানো যাবে না।'}</small></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">এই সময়ে আবার পাঠানোর মতো ব্যর্থ SMS নেই।</p>'}`;
   }
-  async function retrySelected(){if(retrySending)return;const ids=[...box.querySelectorAll('[data-sc-retry-id]:checked')].map(el=>el.dataset.scRetryId);if(!ids.length)return toast('আগে SMS বাছুন',true);if(!confirm(num(ids.length)+'টি SMS আবার পাঠাবেন? SMS চার্জ প্রযোজ্য হবে।'))return;retrySending=true;box.querySelector('[data-sc-retry-send]').disabled=true;let sent=0,failed=0;try{for(const id of ids){const status=box.querySelector('#scRetryStatus');if(status)status.textContent=num(sent+failed+1)+' / '+num(ids.length)+' পাঠানো হচ্ছে…';try{const result=await api('/api/admin/sms/retry',{body:{id}});if(result.ok)sent++;else {failed++;toast(result.error,true);break;}}catch(e){failed++;toast(e.message,true);break;}}await X.load();toast(num(sent)+'টি গেটওয়ে গ্রহণ করেছে'+(failed?' · '+num(failed)+'টি যায়নি':''));}finally{retrySending=false;await loadRetries();draw();}}
+  async function retrySelected(){if(retrySending)return;const ids=[...box.querySelectorAll('[data-sc-retry-id]:checked')].map(el=>el.dataset.scRetryId);if(!ids.length)return toast('আগে SMS বাছুন',true);if(!confirm(num(ids.length)+'টি SMS আবার পাঠাবেন? SMS চার্জ প্রযোজ্য হবে।'))return;retrySending=true;box.querySelector('[data-sc-retry-send]').disabled=true;let sent=0,failed=0;try{for(const id of ids){const status=box.querySelector('#scRetryStatus');if(status)status.textContent=num(sent+failed+1)+' / '+num(ids.length)+' পাঠানো হচ্ছে…';try{const result=await api('/api/admin/sms/retry',{body:{id}});if(result.ok)sent++;else {failed++;toast(result.error,true);break;}}catch(e){failed++;toast(e.message,true);break;}}await X.load();toast(num(sent)+'টি গেটওয়ে গ্রহণ করেছে'+(failed?' · '+num(failed)+'টি যায়নি':''));}finally{retrySending=false;await loadRetries();draw();window.SICSmsBalance.strip(document.getElementById("smsStrip"));}}
 
 
   const pad = (n) => String(n).padStart(2, "0"), ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -77,7 +73,7 @@ window.SICSmsCost = function (X) {
   function draw() {
     if (!box) return;
     Object.keys(TABS).forEach(drawPeriod);
-    drawRetries(); drawRecharges(); drawMenu();
+    drawRetries(); drawRecharges();
     const { sum, list } = compute(), rate = Number(S.rate) || 0, cost = sum.seg * rate, max = Math.max(1, ...list.map((g) => g.seg));
     const label = (g) => S.view === "month" ? monthName(g.k) : S.view === "type" ? KINDS[g.k] || g.k : U.date(g.k);
     $("#scTiles", box).innerHTML = `<div class="sc-t gold"><small>মোট খরচ</small><b>${rate ? taka(cost) : "—"}</b><span>${rate ? `${num(sum.seg)} অংশ × ${taka(rate)}` : "নিচে প্রতি SMS-এর দাম বসান"}</span></div>
@@ -112,30 +108,15 @@ window.SICSmsCost = function (X) {
   }
   const timeline = (extra = "") => `<div class="sc-pres">${PRESETS.map(([k, l]) => `<button type="button" class="sc-pre" data-pre="${k}">${l}</button>`).join("")}</div>
       <div class="sc-range${extra ? " has-rate" : ""}"><label>বছর<select data-sc-year></select></label><label>মাস<select data-sc-month></select></label><label>শুরুর তারিখ<input type="date" data-sc-from></label><label>শেষ তারিখ<input type="date" data-sc-to></label>${extra}</div>`;
-  // মেনুর নিচের ছোট লেখায় এখনকার আসল হিসাব
-  function drawMenu() {
-    const month = U.today().slice(0, 7), rate = Number(S.rate) || 0, ok = entries().filter((e) => e.st === "ok" && e.date.startsWith(month)), failed = (retryRows || []).length;
-    const sub = (k, t) => { box.querySelector(`[data-sc-sub="${k}"]`).textContent = t; }, whole = (n) => "৳" + num(Math.round(n));
-    sub("cost", rate ? `এই মাসে ${whole(ok.reduce((n, e) => n + e.seg, 0) * rate)}` : `এই মাসে ${num(ok.length)}টি`);
-    sub("retry", !retryRows ? "…" : failed ? `${num(failed)}টি যায়নি` : "একটাও নেই");
-    sub("recharge", `মোট ${whole((DB().smsRecharges || []).reduce((n, x) => n + Number(x.amount), 0))}`);
-    box.querySelector('[data-sc-tab="retry"]').classList.toggle("has-bad", failed > 0);
-  }
-  function showTab(key) {
-    S.tab = key;
-    $$all("[data-sc-tab]", box).forEach((b) => { const on = b.dataset.scTab === key; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
-    $$all("[data-sc-pane]", box).forEach((p) => { p.hidden = p.dataset.scPane !== key; });
-  }
   const $$all = (s, r) => [...r.querySelectorAll(s)];
 
   function rechargeForm(item){
-    X.openForm({title:item?'রিচার্জের তথ্য বদলান':'SMS রিচার্জ যোগ করুন',fields:[{name:'date',label:'রিচার্জের তারিখ',type:'date',required:true,wide:true,value:U.today()},{name:'amount',label:'রিচার্জের টাকা (৳)',type:'number',required:true,min:0.01,step:0.01},{name:'method',label:'মাধ্যম',type:'select',options:[['','বেছে নিন'],['বিকাশ','বিকাশ'],['নগদ','নগদ'],['রকেট','রকেট'],['উপায়','উপায়'],['ব্যাংক','ব্যাংক'],['অন্যান্য','অন্যান্য']]},{name:'note',label:'নোট / লেনদেন নম্বর (ঐচ্ছিক)',wide:true}],values:item||{date:U.today()},saveText:'সংরক্ষণ করুন',onSave:async data=>{await api('/api/admin/c/smsRecharges'+(item?'/'+encodeURIComponent(item.id):''),{body:data});await X.load();if(!within('recharge',data.date))S.span.recharge={from:reportingStart(),to:U.today()};draw();toast('রিচার্জের হিসাব সংরক্ষণ হয়েছে');}});
+    X.openForm({title:item?'রিচার্জের তথ্য বদলান':'SMS রিচার্জ যোগ করুন',fields:[{name:'date',label:'রিচার্জের তারিখ',type:'date',required:true,wide:true,value:U.today()},{name:'amount',label:'রিচার্জের টাকা (৳)',type:'number',required:true,min:0.01,step:0.01},{name:'method',label:'মাধ্যম',type:'select',options:[['','বেছে নিন'],['বিকাশ','বিকাশ'],['নগদ','নগদ'],['রকেট','রকেট'],['উপায়','উপায়'],['ব্যাংক','ব্যাংক'],['অন্যান্য','অন্যান্য']]},{name:'note',label:'নোট / লেনদেন নম্বর (ঐচ্ছিক)',wide:true}],values:item||{date:U.today()},saveText:'সংরক্ষণ করুন',onSave:async data=>{await api('/api/admin/c/smsRecharges'+(item?'/'+encodeURIComponent(item.id):''),{body:data});await X.load();if(!within('recharge',data.date))S.span.recharge={from:reportingStart(),to:U.today()};draw();window.SICSmsBalance.strip(document.getElementById("smsStrip"), true);toast('রিচার্জের হিসাব সংরক্ষণ হয়েছে');}});
   }
-  async function mount(el) {
+  async function mount(el, key) { // key: cost / retry / recharge — শুধু সেই অংশটা দেখায়
     box = el;
     for (const key of Object.keys(TABS)) S.span[key] ||= { from: reportingStart(), to: U.today() }; // শুরুতে জানুয়ারি ২০২৬ থেকে সম্পূর্ণ হিসাব
-    box.innerHTML = `<div class="card-head"><h2>SMS-এর হিসাব</h2></div>
-      <div class="sc-menu" role="tablist">${Object.entries(TABS).map(([k, t]) => `<button type="button" role="tab" data-sc-tab="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg><span><b>${t}</b><small data-sc-sub="${k}">…</small></span></button>`).join("")}</div>
+    box.innerHTML = `<div class="card-head"><h2>${TABS[key]}</h2></div>
       <section data-sc-pane="cost" role="tabpanel">${timeline(`<label>প্রতি SMS-এর দাম (৳)<span class="sc-rate"><input type="number" id="scRate" min="0" step="0.01" inputmode="decimal" placeholder="যেমন: 0.35"><button type="button" class="btn sm gold" id="scRateSave">সেভ</button></span></label>`)}
         <div class="sc-tiles" id="scTiles"></div><p class="sc-note" id="scNote"></p>
         <div class="sc-views">${[["day", "দিন অনুযায়ী"], ["month", "মাস অনুযায়ী"], ["type", "ধরন অনুযায়ী"]].map(([k, l]) => `<button type="button" class="sc-view" data-view="${k}">${l}</button>`).join("")}</div>
@@ -143,11 +124,10 @@ window.SICSmsCost = function (X) {
       <section data-sc-pane="retry" role="tabpanel"><p class="sc-hint">নিশ্চিতভাবে প্রত্যাখ্যাত বার্তা বেছে আবার পাঠান। অনিশ্চিত ফল ও OTP এখানে নেই।</p>${timeline()}<div id="scRetry"></div></section>
       <section data-sc-pane="recharge" role="tabpanel"><div class="sc-recharge-head"><p>রিচার্জ করার পর এখানে লিখে রাখুন। এটি আপনার সংরক্ষিত হিসাব; গেটওয়ের ব্যালেন্স নয়।</p><button type="button" class="btn gold" data-sc-recharge-add>＋ রিচার্জ যোগ করুন</button></div>${timeline()}<div id="scRechargeSummary" class="sc-recharge-summary"></div><div id="scRechargeTable"></div></section>`;
     if (S.rate) box.querySelector("#scRate").value = S.rate;
-    showTab(S.tab);
+    $$all("[data-sc-pane]", box).forEach((p) => { p.hidden = p.dataset.scPane !== key; });
     const spanOf = (el) => el.closest("[data-sc-pane]")?.dataset.scPane;
     const setSpan = (key, [from, to]) => { S.span[key] = { from, to }; draw(); };
     box.onclick = (e) => {
-      const tab = e.target.closest("[data-sc-tab]"); if (tab) return showTab(tab.dataset.scTab);
       if(e.target.closest('[data-sc-retry-send]')){retrySelected();return;}
       if(e.target.closest('[data-sc-recharge-add]'))return rechargeForm();
       const edit=e.target.closest('[data-sc-recharge-edit]');if(edit)return rechargeForm((DB().smsRecharges||[]).find(r=>r.id===edit.dataset.scRechargeEdit));
