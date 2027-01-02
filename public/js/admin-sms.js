@@ -43,7 +43,7 @@ window.SICSms = function (X) {
       <section class="ln-banner"><div><span class="eyebrow">শিক্ষার্থী ও অভিভাবক</span><h2>SMS প্যানেল</h2>
         <p>ব্যাচ বা আইডি দিয়ে শিক্ষার্থী বেছে নিজের লেখা বার্তা বা পরীক্ষার ফলাফল পাঠান। পাঠানোর আগে তালিকায় দেখবেন কে কোন নম্বরে ঠিক কী পাবে।</p>
         <div class="ln-nums" id="smsNums"></div></div>
-        <span class="rs-btns"><button type="button" class="btn line" data-sms-bal>ব্যালেন্স দেখুন</button><a class="btn line" href="#settings">SMS সেটিংস</a></span></section>
+        <span class="rs-btns"><button type="button" class="btn line" data-sms-bal>ব্যালেন্স দেখুন</button><a class="btn line" href="#settings">SMS সেটিংস</a></span></section><div data-sms-balance></div>
       <p class="sms-off" id="smsOff" hidden>⚠ SMS সার্ভিস এখন বন্ধ — তালিকা দেখা যাবে, কিন্তু পাঠানো যাবে না। <a href="#settings">সেটআপ → সেটিংস</a> থেকে BulkSMSBD-এর API key আর Sender ID দিয়ে চালু করুন।</p>
 
       <div class="sms-grid">
@@ -174,7 +174,7 @@ window.SICSms = function (X) {
     if ((el = t("[data-tag]"))) return insertTag(el.dataset.tag);
     if ((el = t("[data-tpl]"))) { const ta = $("[data-text]", C); if (S.text.trim() && !confirm("লেখা বার্তাটা নমুনা দিয়ে বদলে যাবে। ঠিক আছে?")) return; S.text = TEMPLATES[+el.dataset.tpl][1]; if (ta) ta.value = S.text; count(); return refresh(0); }
     if ((el = t("[data-send]"))) return sendAll(el);
-    if (t("[data-sms-bal]")) return api("/api/admin/sms-balance").then((r) => toast(`BulkSMSBD ব্যালেন্স: ${r.balance}`)).catch((er) => toast(er.message, true));
+    if (t("[data-sms-bal]")) return window.SICSmsBalance.check(document.querySelector("#content [data-sms-balance]"), t("[data-sms-bal]"));
   }
   function onChange(e) {
     const d = e.target.dataset;

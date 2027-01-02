@@ -578,3 +578,11 @@ body.dash-dark #content .setup-settings-heading p{color:#c9d8ee}
 /* ভর্তি ফর্মের সংযুক্তি: লেখা দুই পাশে সমান, উপরের বাটন থেকে ফাঁক */
 .adm-files-note{text-align:justify!important;text-align-last:left!important;hyphens:none}
 #modalBody>.admission-files{margin-top:14px}
+/* SMS ব্যালেন্সের কার্ড */
+.sms-bal{--c:#187460;--b:#bfe0d4;--f:#f0f9f5;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:0 0 18px;border:1px solid var(--b);border-left:5px solid var(--c);border-radius:14px;background:var(--f);color:#1d3b34;overflow:hidden}
+.sms-bal.low{--c:#b7791f;--b:#efd9a7;--f:#fffaee}.sms-bal.empty{--c:#b3213a;--b:#f0bfc8;--f:#fff4f5}
+.sms-bal>div{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-width:0;padding:16px 18px}
+.sms-bal small{color:#5d746c;font-size:13px}.sms-bal-main strong{color:var(--c);font-size:32px;line-height:1.25}.sms-bal-tag{padding:3px 11px;border-radius:999px;background:var(--c);color:#fff;font-size:12.5px;font-weight:600}
+.sms-bal-side{border-left:1px solid var(--b)}.sms-bal-side b{font-size:19px;line-height:1.5}.sms-bal-side span{color:#5d746c;font-size:12.5px;line-height:1.6}
+.sms-bal .sms-bal-foot{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;margin:0;padding:10px 18px;border-top:1px solid var(--b);color:#5d746c;font-size:13px;line-height:1.6}.sms-bal-foot b{color:var(--c)}
+@media(max-width:600px){.sms-bal{grid-template-columns:minmax(0,1fr)}.sms-bal-side{border-left:0;border-top:1px solid var(--b)}.sms-bal>div{align-items:center;text-align:center}.sms-bal .sms-bal-foot{justify-content:center;text-align:center}}

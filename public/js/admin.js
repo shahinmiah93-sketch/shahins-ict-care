@@ -4452,7 +4452,7 @@ ${list.map(receiptHtml).join("")}
       <div class="card sms-service-card"><div class="card-head"><h2>SMS সার্ভিস (BulkSMSBD)</h2></div>
         <p style="margin:0 0 10px;color:var(--muted)">অতিথি অ্যাকাউন্ট খোলার সময় আর PIN ভুলে গেলে মোবাইলে যাচাই কোড (OTP) যায়। BulkSMSBD-র প্যানেল থেকে API key আর Sender ID এনে এখানে বসান।
           </p><div class="sms-connection-state"><span>সংযোগের অবস্থা</span><b id="smsState">দেখা হচ্ছে…</b></div>
-        <div class="toolbar sms-service-actions" style="margin:0"><button type="button" class="btn gold" id="smsSet">SMS সেটিংস</button><button type="button" class="btn line" id="smsBal">ব্যালেন্স দেখুন</button><button type="button" class="btn line" id="smsTest">পরীক্ষার SMS পাঠান</button></div></div>
+        <div data-sms-balance></div><div class="toolbar sms-service-actions" style="margin:0"><button type="button" class="btn gold" id="smsSet">SMS সেটিংস</button><button type="button" class="btn line" id="smsBal">ব্যালেন্স দেখুন</button><button type="button" class="btn line" id="smsTest">পরীক্ষার SMS পাঠান</button></div></div>
       <div class="card" id="smsCost"></div>
       <div class="card"><div class="card-head"><h2>মেন্টরের ছবি (ওয়েবসাইটের উপরের বড় গোল ছবি)</h2></div>
         <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
@@ -4510,7 +4510,7 @@ ${list.map(receiptHtml).join("")}
 
     $("#paySet2").onclick = () => paySettingsForm().catch((e) => toast(e.message, true));
     // SMS: অবস্থা দেখানো, সেটিংস, ব্যালেন্স, পরীক্ষার SMS
-    const smsState = () => api("/api/admin/sms-config").then((g) => { const el = $("#smsState"); if (el) el.textContent = g.live ? `চালু · Sender ID: ${g.senderId}` : g.hasKey ? "বন্ধ (API key দেওয়া আছে)" : "বন্ধ — API key দেওয়া হয়নি"; return g; });
+    const smsState = () => api("/api/admin/sms-config").then((g) => { if (g.balance) window.SICSmsBalance.last($(".sms-service-card [data-sms-balance]", c), g); const el = $("#smsState"); if (el) el.textContent = g.live ? `চালু · Sender ID: ${g.senderId}` : g.hasKey ? "বন্ধ (API key দেওয়া আছে)" : "বন্ধ — API key দেওয়া হয়নি"; return g; });
     smsState().catch(() => {});
     $("#smsSet").onclick = async () => {
       const g = await smsState().catch((e) => toast(e.message, true)); if (!g) return;
@@ -4531,7 +4531,7 @@ ${list.map(receiptHtml).join("")}
       });
     };
     window.SICSmsCost({ get DB() { return DB; }, openForm, load }).mount($("#smsCost"));
-    $("#smsBal").onclick = async () => { try { const r = await api("/api/admin/sms-balance"); toast(`BulkSMSBD ব্যালেন্স: ${r.balance}`); } catch (e) { toast(e.message, true); } };
+    $("#smsBal").onclick = (e) => window.SICSmsBalance.check($(".sms-service-card [data-sms-balance]", c), e.currentTarget);
     $("#smsTest").onclick = () => openForm({
       title: "পরীক্ষার SMS",
       fields: [{ name: "phone", label: "কোন নম্বরে পাঠাবেন", type: "tel", required: true, placeholder: "01XXXXXXXXX" }],

@@ -3923,7 +3923,7 @@ async function apiCore(req, res, url) {
       smsCfg = { ...smsCfg, apiKey: b.apiKey ? str(b.apiKey, 200) : smsCfg.apiKey, senderId: b.senderId !== undefined ? str(b.senderId, 40) : smsCfg.senderId, enabled: b.enabled !== undefined ? !!b.enabled : smsCfg.enabled, rate: b.rate !== undefined ? Math.min(100, Math.max(0, Math.round(num(b.rate) * 1000) / 1000)) : smsCfg.rate };
       writeJsonAtomic(SMS_FILE, smsCfg);
     }
-    return send(res, 200, { senderId: smsCfg.senderId, hasKey: !!smsCfg.apiKey, enabled: smsCfg.enabled, live: smsOn(), rate: Number(smsCfg.rate) || 0 });
+    return send(res, 200, { senderId: smsCfg.senderId, hasKey: !!smsCfg.apiKey, enabled: smsCfg.enabled, live: smsOn(), rate: Number(smsCfg.rate) || 0, balance: monitorStore.balance || null });
   }
   if (p === "/api/admin/sms-test" && m === "POST") {
     const b = await readBody(req, 2000), phone = phoneOf(b.phone);
@@ -3938,7 +3938,7 @@ async function apiCore(req, res, url) {
       const j = await r.json().catch(() => ({}));
       if (j.balance === undefined) return send(res, 400, { error: SMS_CODES[Number(j.response_code)] || j.error_message || "ব্যালেন্স জানা যায়নি" });
       if(Number.isFinite(Number(j.balance))){monitorStore.balance={value:Number(j.balance),at:new Date().toISOString()};try{persistMonitor();}catch{}}
-      return send(res, 200, { balance: j.balance });
+      return send(res, 200, { balance: j.balance, at: new Date().toISOString(), rate: Number(smsCfg.rate) || 0 });
     } catch { return send(res, 502, { error: "BulkSMSBD-তে পৌঁছানো যায়নি" }); }
   }
   if (p === "/api/admin/payment-config") {
