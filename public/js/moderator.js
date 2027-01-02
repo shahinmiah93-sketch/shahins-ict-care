@@ -63,6 +63,8 @@
   addEventListener("hashchange", () => { moved++; route(); });
   // সেভের পর উপরের সংখ্যাও ঠিক থাকে
   new MutationObserver(() => { if (DB) counts(); }).observe($("#content"), { childList: true, subtree: true });
+  // মেনু উপরের বারের ঠিক নিচে আটকে থাকে: বারের আসল উচ্চতা মেপে নেওয়া
+  new ResizeObserver(([e]) => document.documentElement.style.setProperty("--md-top", (getComputedStyle(e.target).position === "sticky" ? Math.round(e.target.offsetHeight) : 0) + "px")).observe($(".md-top"));
   async function enter() { await load(); $("#modName").textContent = name; $("#loginScreen").hidden = true; $("#app").hidden = false; route(); }
 
   $("#loginForm").onsubmit = async (e) => {
