@@ -10,13 +10,21 @@ window.SICModeratorAdmin = function (X) {
   const draw = () => {
     const box = $("#modList", host); if (!box) return;
     box.innerHTML = list.length ? list.map((x) => `<article class="md-row${x.active ? "" : " off"}"><div><b>${esc(x.name)}</b><small>${esc(x.phone)} · শেষ লগইন: ${esc(when(x.lastLogin))}</small></div><span class="chip ${x.active ? "ok" : "bad"}">${x.active ? "চালু" : "বন্ধ"}</span>
-      <div class="md-acts"><button type="button" class="btn sm line" data-md-edit="${esc(x.id)}">নাম / PIN বদলান</button><button type="button" class="btn sm ${x.active ? "line" : "gold"}" data-md-toggle="${esc(x.id)}">${x.active ? "বন্ধ করুন" : "চালু করুন"}</button><button type="button" class="btn sm line danger" data-md-del="${esc(x.id)}">মুছুন</button></div></article>`).join("") : '<p class="empty">এখনো কোনো মডারেটর নেই।</p>';
+      <div class="md-pin" data-md-pinbox="${esc(x.id)}" aria-live="polite" hidden></div><div class="md-acts"><button type="button" class="btn sm line" data-md-pin="${esc(x.id)}">PIN দেখুন</button><button type="button" class="btn sm line" data-md-edit="${esc(x.id)}">নাম / PIN বদলান</button><button type="button" class="btn sm ${x.active ? "line" : "gold"}" data-md-toggle="${esc(x.id)}">${x.active ? "বন্ধ করুন" : "চালু করুন"}</button><button type="button" class="btn sm line danger" data-md-del="${esc(x.id)}">মুছুন</button></div></article>`).join("") : '<p class="empty">এখনো কোনো মডারেটর নেই।</p>';
   };
+  // PIN শুধু চাপলে আনা হয়, আধা মিনিট পর নিজে থেকে ঢেকে যায়
+  const hidePin = (box) => { clearTimeout(box._t); box.hidden = true; box.textContent = ""; const b = $(`[data-md-pin="${box.dataset.mdPinbox}"]`, host); if (b) b.textContent = "PIN দেখুন"; };
+  async function showPin(x, button) {
+    const box = $(`[data-md-pinbox="${x.id}"]`, host); if (!box.hidden) return hidePin(box);
+    const { pin } = await api(`/api/admin/moderators/${x.id}/pin`);
+    box.innerHTML = pin ? `<span>PIN</span><b>${esc(pin)}</b><button type="button" class="btn sm line" data-md-copy="${esc(pin)}">কপি</button>` : `<span>এই PIN আগে দেওয়া, তখন দেখার মতো করে রাখা হতো না। নতুন PIN দিন, অথবা তিনি একবার লগইন করলে এখানে দেখা যাবে।</span><button type="button" class="btn sm gold" data-md-edit="${esc(x.id)}">নতুন PIN দিন</button>`;
+    box.hidden = false; button.textContent = "PIN লুকান"; clearTimeout(box._t); box._t = setTimeout(() => hidePin(box), 30000);
+  }
   const form = (x) => X.openForm({
     title: x ? `মডারেটর — ${x.name}` : "নতুন মডারেটর", saveText: x ? "সেভ করুন" : "মডারেটর যোগ করুন",
     fields: [{ name: "name", label: "নাম", required: true }, { name: "phone", label: "মোবাইল (এটাই লগইন)", type: "tel", required: true, placeholder: "01XXXXXXXXX" },
       { name: "pin", label: x ? "নতুন PIN (৬ সংখ্যা) — না বদলালে ফাঁকা" : "PIN (৬ সংখ্যা)", required: !x, wide: true },
-      { type: "html", html: `<p class="muted" style="margin:0">${x ? "PIN বদলালে তিনি সব ফোন থেকে বের হয়ে যাবেন।" : "PIN নিজে থেকে বানানো হয়েছে, চাইলে বদলান। সেভের পর আর দেখা যাবে না, তাই আগে লিখে রাখুন।"}</p>` }],
+      { type: "html", html: `<p class="muted" style="margin:0">${x ? "PIN বদলালে তিনি সব ফোন থেকে বের হয়ে যাবেন।" : "PIN নিজে থেকে বানানো হয়েছে, চাইলে বদলান। পরে “PIN দেখুন” চাপলে আবার দেখা যাবে।"}</p>` }],
     values: x ? { name: x.name, phone: x.phone } : { pin: newPin() },
     onSave: async (d) => { await api("/api/admin/moderators" + (x ? "/" + x.id : ""), { body: d }); await load(); toast(x ? "সেভ হয়েছে" : "মডারেটর যোগ হয়েছে"); },
   });
@@ -31,7 +39,9 @@ window.SICModeratorAdmin = function (X) {
         if (t("[data-md-new]")) return form(null);
         if ((b = t("[data-md-edit]"))) return form(by(b, "mdEdit"));
         try {
-          if ((b = t("[data-md-toggle]"))) { const x = by(b, "mdToggle"); if (x.active && !confirm(`${x.name}-এর প্রবেশ বন্ধ করবেন? তিনি এখনই বের হয়ে যাবেন।`)) return; await api("/api/admin/moderators/" + x.id, { body: { active: !x.active } }); await load(); toast(x.active ? "বন্ধ করা হয়েছে" : "চালু করা হয়েছে"); }
+          if ((b = t("[data-md-pin]"))) await showPin(by(b, "mdPin"), b);
+          else if ((b = t("[data-md-copy]"))) { await navigator.clipboard.writeText(b.dataset.mdCopy); toast("PIN কপি হয়েছে"); }
+          else if ((b = t("[data-md-toggle]"))) { const x = by(b, "mdToggle"); if (x.active && !confirm(`${x.name}-এর প্রবেশ বন্ধ করবেন? তিনি এখনই বের হয়ে যাবেন।`)) return; await api("/api/admin/moderators/" + x.id, { body: { active: !x.active } }); await load(); toast(x.active ? "বন্ধ করা হয়েছে" : "চালু করা হয়েছে"); }
           else if ((b = t("[data-md-del]"))) { const x = by(b, "mdDel"); if (!confirm(`${x.name}-কে মডারেটর থেকে মুছবেন? তাঁর করা কল ও বিক্রির হিসাব থাকবে।`)) return; await api("/api/admin/moderators/" + x.id, { method: "DELETE" }); await load(); toast("মুছে ফেলা হয়েছে"); }
         } catch (er) { toast(er.message, true); }
       };

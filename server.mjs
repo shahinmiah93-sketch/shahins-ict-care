@@ -2798,19 +2798,21 @@ async function api(req,res,url){
 // ---------- End admin monitoring ----------
 
 // ---------- মডারেটর: আলাদা লগইন, শুধু বকেয়া কল, অনুপস্থিতি কল, বই বিক্রি ও বুকিংয়ের বই দেওয়া ----------
-// নিরাপত্তা: মডারেটরের কাজ শুধু নিচের modApi-তে; /api/admin/-এর কোনো কিছু এই লগইনে খোলে না। PIN শুধু হ্যাশ, আলাদা ফাইলে (ব্যাকআপে বা /db-তে যায় না)
+// নিরাপত্তা: মডারেটরের কাজ শুধু নিচের modApi-তে; /api/admin/-এর কোনো কিছু এই লগইনে খোলে না।
+// PIN আলাদা ফাইলে: মেলানো হয় হ্যাশ দিয়ে; অ্যাডমিন চাইলে দেখতে পারেন, কিন্তু তালিকা, ব্যাকআপ বা /db-তে যায় না
 const MOD_FILE = path.join(DATA, "moderators.json");
-let moderators = readJson(MOD_FILE, []); // [{ id, name, phone, salt, hash, active, createdAt, lastLogin }]
+let moderators = readJson(MOD_FILE, []); // [{ id, name, phone, salt, hash, pin, active, createdAt, lastLogin }]
 const saveModerators = () => writeJsonAtomic(MOD_FILE, moderators);
-const modView = (x) => ({ id: x.id, name: x.name, phone: x.phone, active: x.active !== false, createdAt: x.createdAt, lastLogin: x.lastLogin || "" });
+const modView = (x) => ({ id: x.id, name: x.name, phone: x.phone, active: x.active !== false, createdAt: x.createdAt, lastLogin: x.lastLogin || "", hasPin: !!x.pin });
 const modOf = (req, res) => { const s = getLogin(req, "mod", res); return (s && moderators.find((x) => x.id === s.sid && x.active !== false)) || null; };
 const dropModLogins = (id) => { for (const [k, v] of logins) if (v.role === "mod" && v.sid === id) logins.delete(k); saveLogins(); };
 const weakPin = (p) => /^(\d)\1+$/.test(p) || "01234567890".includes(p) || "09876543210".includes(p);
 // অ্যাডমিন: মডারেটর যোগ, বদল, বন্ধ / চালু, মোছা। বন্ধ, মোছা বা PIN বদলালে তখনই তার সব লগইন বাতিল
-async function moderatorsAdmin(req, res, id) {
+async function moderatorsAdmin(req, res, id, sub) {
   const m = req.method, x = id && moderators.find((v) => v.id === id);
   if (id && !x) return send(res, 404, { error: "মডারেটর পাওয়া যায়নি" });
   if (m === "GET" && !id) return send(res, 200, { list: moderators.map(modView) });
+  if (sub === "pin") return m === "GET" ? send(res, 200, { pin: x.pin || "" }) : send(res, 405, { error: "এই কাজটি করা যাবে না" });
   if (m === "DELETE" && x) { moderators = moderators.filter((v) => v !== x); saveModerators(); dropModLogins(x.id); return send(res, 200, { ok: true }); }
   if (m !== "POST") return send(res, 405, { error: "এই কাজটি করা যাবে না" });
   const b = await readBody(req, 5000), name = str(b.name ?? x?.name, 60), phone = phoneOf(b.phone ?? x?.phone), pin = enDigits(str(b.pin, 10));
@@ -2823,7 +2825,7 @@ async function moderatorsAdmin(req, res, id) {
   const relogin = x && (pin || phone !== x.phone || b.active === false);
   Object.assign(item, { name, phone });
   if (typeof b.active === "boolean") item.active = b.active;
-  if (pin) { item.salt = crypto.randomBytes(16).toString("hex"); item.hash = hashPassword(pin, item.salt); }
+  if (pin) { item.salt = crypto.randomBytes(16).toString("hex"); item.hash = hashPassword(pin, item.salt); item.pin = pin; }
   if (!x) moderators.push(item);
   saveModerators();
   if (relogin) dropModLogins(item.id);
@@ -2858,7 +2860,7 @@ async function modApi(req, res, p, m, ip) {
     const x = moderators.find((v) => v.phone === phone), ok = sameHash(hashPassword(pin, x?.salt || "none"), x?.hash || "00");
     if (!x || !ok || x.active === false) { noteFail(ip); if (x) noteFail(lock); return send(res, 401, { error: "মোবাইল নম্বর বা PIN মেলেনি" }); }
     loginFails.delete(lock);
-    x.lastLogin = new Date().toISOString(); saveModerators();
+    x.lastLogin = new Date().toISOString(); x.pin = pin; saveModerators(); // আগের মডারেটরের PIN জমা ছিল না, ঠিক PIN দিয়ে ঢুকলে জমা হয়
     newLogin(res, "mod", x.id);
     return send(res, 200, { ok: true, name: x.name });
   }
@@ -3869,8 +3871,8 @@ async function apiCore(req, res, url) {
     return send(res, 200, { ...db, batches: [...db.batches].sort(compareBatchSchedule), students, bookMeta: { geo: BD_GEO, ship: bookShip(), methods: BOOK_METHODS, status: BOOK_STATUS } });
   }
   // সেটআপ পাতা থেকে PIN / ইমেইল / পাসওয়ার্ড বদলানো — বর্তমান পাসওয়ার্ড লাগবে; ফাঁকা ঘর আগের মতো থাকে
-  const modm = p.match(/^\/api\/admin\/moderators(?:\/([\w-]+))?$/);
-  if (modm) return moderatorsAdmin(req, res, modm[1]);
+  const modm = p.match(/^\/api\/admin\/moderators(?:\/([\w-]+)(?:\/(pin))?)?$/);
+  if (modm) return moderatorsAdmin(req, res, modm[1], modm[2]);
   if (p === "/api/admin/creds" && m === "GET") return send(res, 200, { email: auth ? auth.email || "" : "" });
   if (p === "/api/admin/password" && m === "POST") {
     const b = await readBody(req);

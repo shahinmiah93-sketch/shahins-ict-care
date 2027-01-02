@@ -35,6 +35,7 @@ test('only the admin can add a moderator; weak or malformed PINs are refused; no
 });
 test('login needs the right PIN', async () => {
   assert.equal((await call('/api/mod/db')).status, 401);
+  const seen = await asAdmin(`/api/admin/moderators/${modId}/pin`); assert.equal(seen.data.pin, '739251'); assert.equal((await call(`/api/admin/moderators/${modId}/pin`)).status, 401);
   assert.equal((await call('/api/mod/login', { body: { phone: '01711111111', pin: '739252' } })).status, 401);
   const r = await call('/api/mod/login', { body: { phone: '০১৭১১১১১১১১', pin: '739251' } }); assert.equal(r.status, 200); mod = r.cookie; assert.match(mod, /^sic_mod=/);
 });
