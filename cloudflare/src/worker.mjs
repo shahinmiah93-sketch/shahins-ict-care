@@ -73,14 +73,15 @@ export class School extends DurableObject {
         this.app ||= createApplication(this.fs, this.env);
         await this.app.api(nodeRequest(request), res, url);
         const response = await completed;
-        await this.app.settle();
+        const rest = this.app.later();
+        if (rest) this.ctx.waitUntil(rest);
         if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(Date.now() + 60000);
         return response;
       } catch (e) {
         console.error("School request failed:", e.message);
         try{this.app?.recordSystemIssue('worker-request','system','সার্ভার অনুরোধ সম্পন্ন করতে পারেনি','কাজটি সংরক্ষিত হয়েছে কি না যাচাই করুন।');}catch{}
         // Reload the canonical persisted state after any failed mutation.
-        this.app = null;
+        this.app?.retire(); this.app = null;
         const status = e.message === "too large" ? 413 : e.message === "bad json" ? 400 : 500;
         return json({ error: status === 413 ? "ফাইল অনেক বড় — সর্বোচ্চ ২০ MB" : status === 400 ? "সঠিক তথ্য পাঠান" : "সার্ভারে সমস্যা হয়েছে" }, status);
       }
@@ -92,7 +93,7 @@ export class School extends DurableObject {
       try {
         this.app ||= createApplication(this.fs, this.env);
         await this.app.scheduled();
-      } catch (e) { this.app = null; console.error("School schedule failed:", e.message); }
+      } catch (e) { this.app?.retire(); this.app = null; console.error("School schedule failed:", e.message); }
       finally { await this.ctx.storage.setAlarm(Date.now() + 60000); }
     });
   }

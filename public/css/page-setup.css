@@ -1,0 +1,24 @@
+/* শুধু এই পাতাগুলোর নিয়ম: সেটআপ। :has() নিয়ম সব পাতায় চালু থাকলে প্রতিটা অক্ষর টাইপে পুরো পাতার সাজ নতুন করে হিসাব হয়,
+   তাই admin.js → pageStyles() পাতা খুললে তবেই চালু করে (admin.html-এর data-pages) */
+@media(max-width:650px){
+body:has(.setup-settings,.setup-teachers) #modal{width:calc(100vw - 24px);max-width:calc(100vw - 24px)}
+body:has(.setup-settings,.setup-teachers) #modal .fgrid{grid-template-columns:minmax(0,1fr);gap:13px}
+body:has(.setup-settings,.setup-teachers) #modal label{min-width:0;font-size:13px}
+body:has(.setup-settings,.setup-teachers) #modal .fgrid .wide{grid-column:1/-1}
+body:has(.setup-settings,.setup-teachers) #modal :is(input,select,textarea){min-width:0;max-width:100%}
+body:has(.setup-settings,.setup-teachers) #modalFoot{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px}
+body:has(.setup-settings,.setup-teachers) #modalErr{grid-column:1/-1;margin:0}
+body:has(.setup-settings,.setup-teachers) #modalErr:empty{display:none}
+body:has(.setup-settings,.setup-teachers) #modalFoot .btn{width:100%;margin:0;min-height:44px;white-space:normal}
+}
+#content:has(#sForm) .card{padding:24px;border:1px solid #dce6e1;border-radius:15px;margin-bottom:18px}
+#content:has(#sForm) .card-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding-bottom:14px;margin-bottom:18px;border-bottom:1px solid #e3eae6}
+#content:has(#sForm) .card-head h2{margin:0;font-size:20px;line-height:1.5}
+#content:has(#sForm) :is(.btn,label.btn){display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:10px 17px;border-radius:10px;font-size:14px;line-height:1.5;box-sizing:border-box}
+#content:has(#sForm) .toolbar{display:flex;align-items:stretch;flex-wrap:wrap;gap:10px}
+#content:has(#sForm) .card>p{line-height:1.8;font-size:14px}
+@media(max-width:650px){
+#content:has(#sForm) .card{padding:16px}
+#content:has(#sForm) .card-head>.btn{width:100%}
+#content:has(#sForm) .toolbar>.btn{flex:1;min-width:130px}
+}

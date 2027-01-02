@@ -38,17 +38,14 @@
   /* আগের কার্ড-টেবিল: মুছুন / বদলান বাটনে ঘর, ভেতরের বাড়তি বর্ডার বাদ */
   #content table:not(.ma-cards) tbody td:last-child>.icon-btn{border:1px solid #d3e0da;border-radius:10px;background:#f7faf8;min-height:42px}
   #content table:not(.ma-cards) tbody td:last-child>.icon-btn:is([data-del],[data-dd],[data-dt],[title^="মুছ"]){background:#fff3f4;border-color:#f0c6cb;color:#b02c45}
-  #content :is(.hw-page,.daily-admin,.setup-teachers) .tbl-wrap,#content .tbl-wrap:has(#bbRows){border:0;background:none;overflow:visible;box-shadow:none}
   #content :is(.hw-page,.daily-admin,.setup-teachers) .tbl-wrap tbody tr{margin:0 0 12px}
 
   /* "এই অংশ প্রিন্ট" ও একা বাটন — পুরো লাইন */
   #content .card>div:has(>button[title^="শুধু এই অংশটা"]){display:block;margin-top:12px}#content button[title^="শুধু এই অংশটা"]{width:100%;min-height:42px}
   #content #autoMaster>.btn,#content .bk-booking-list-search>.btn{width:100%;justify-self:stretch;min-height:44px}
-  #content .card>.toolbar:has(#ecsv){display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:9px;align-items:stretch}#content .toolbar:has(#ecsv)>.grow{display:none}#content .toolbar:has(#ecsv)>*{width:100%;min-width:0;min-height:44px;margin:0}
 
   /* ট্যাব ও চিপ */
   #content .qn-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:6px}#content .qn-tabs button{width:100%;min-width:0;min-height:42px;margin:0;text-align:center}
-  #content .qn-tabs:has(>button:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}#content .qn-tabs:has(>button:nth-child(3):last-child) button{padding-left:4px;padding-right:4px}
   #content .rs-page>.ln-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;overflow:visible}#content .rs-page>.ln-tabs>button{width:100%;min-width:0;margin:0;white-space:normal}
   #content .hw-page .hw-nav{gap:7px}
   #content .gl-chips{gap:7px}#content .gl-chips>button{min-width:56px;border-radius:10px}
@@ -68,13 +65,6 @@
   /* ব্যাচ পরিবর্তন: বাছাইয়ের ঘর এক লাইনে */
   body[data-admin-page=batchmove] #content .mobile-record-table tbody td:first-child:not([colspan]){flex-direction:row-reverse;align-items:center;justify-content:flex-end;gap:9px}
   body[data-admin-page=batchmove] #content .mobile-record-table tbody td:first-child:not([colspan])::before{font-size:14px;color:#2c5346}body[data-admin-page=batchmove] #content .mobile-record-table tbody td:first-child input{margin:0}
-
-  /* ই-বুক: কভার না থাকলে ফাঁকা ঘর নয় */
-  body[data-admin-page=ebooks] #content .mobile-record-table tbody tr:not(:has(td:first-child img)):has(td:not([colspan])){grid-template-columns:repeat(2,minmax(0,1fr))}
-  body[data-admin-page=ebooks] #content .mobile-record-table tbody tr:not(:has(td:first-child img)) td:first-child:not([colspan]){display:none}
-
-  /* ওয়েবসাইটের পাতা */
-  #content .daily-admin .card-head,#content .card-head:has(#addDaily){grid-template-columns:minmax(0,1fr);display:grid}#content .card-head:has(#addDaily)>div{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))!important}#content .card-head:has(#addDaily) .btn{width:100%;margin:0}
   #content .daily-admin tbody td:nth-child(2):not([colspan]){display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;justify-items:end}#content .daily-admin tbody td:nth-child(2)::before{grid-row:1/span 2;justify-self:start}#content .daily-admin tbody td:nth-child(2)>*{grid-column:2;margin:0}
   #content .daily-admin tbody td:last-child:not([colspan]){gap:8px}#content .daily-admin tbody td:last-child::before{display:none}#content .daily-admin tbody td:last-child>*{flex:1;display:flex;align-items:center;justify-content:center;min-height:42px;border:1px solid #d3e0da;border-radius:10px;background:#f7faf8;text-decoration:none}
   #content .bn-sec input{box-sizing:border-box;width:100%;min-height:46px;padding:10px 13px;border:1px solid #c9dad2;border-radius:10px;background:#fff;font:inherit}
@@ -129,3 +119,4 @@
   #content .student-list-filters>:is(#fse,#fbWrap){grid-column:1/-1}
   #content .student-list-filters>:is(input,select),#content .student-list-filters #fbWrap>*{height:46px;min-height:46px;margin:0;box-sizing:border-box}
 }
+@media(max-width:650px){#content :is(.hw-page,.daily-admin,.setup-teachers) .tbl-wrap,#content .tbl-wrap:has(#bbRows){border:0;background:none;overflow:visible;box-shadow:none}}

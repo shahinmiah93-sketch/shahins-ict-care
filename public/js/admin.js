@@ -729,6 +729,8 @@ ${list.map(receiptHtml).join("")}
     const c = $("#content");
     window.SICMonitor?.leave?.();
     document.body.dataset.adminPage = key;
+    // পাতাভিত্তিক CSS (data-pages): বাকি পাতায় বন্ধ থাকে, নইলে প্রতিটা অক্ষর টাইপে পুরো পাতার সাজ নতুন করে হিসাব হয়
+    document.querySelectorAll("link[data-pages]").forEach((l) => { l.media = l.dataset.pages.split(" ").includes(key) ? "all" : "not all"; });
     c.classList.toggle("mobile-audit-page", ["gallery","classMoments","achievers","ratings","notices","faqs","ebooks","learn","access","qna","quiz","autoSms","batchmove"].includes(key));
     c.innerHTML = "";
     c.onclick = c.onchange = c.oninput = c.onkeydown = c.onsubmit = null;

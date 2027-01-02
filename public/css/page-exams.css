@@ -1,0 +1,16 @@
+/* শুধু এই পাতাগুলোর নিয়ম: পরীক্ষা, ফলাফল, মূল্যায়ন, কুইজ ও বাড়ির কাজ। :has() নিয়ম সব পাতায় চালু থাকলে প্রতিটা অক্ষর টাইপে পুরো পাতার সাজ নতুন করে হিসাব হয়,
+   তাই admin.js → pageStyles() পাতা খুললে তবেই চালু করে (admin.html-এর data-pages) */
+.ex-abs-t:has(input:checked){background:#fde3e8;border-color:#f0b5c0;color:#9b1c3c}
+tr:has(.abs:checked) td{background:#fdf7f8}
+.exam-student-choice:has(input:checked){border-color:#67ad99;background:#e4f5ef}
+.th-marks tr:has([data-abs]:checked) td{opacity:.6}
+.ek-sheet th.ek-subject:has(.ek-gk-title){min-width:165px}
+.exam-builder-dialog .exam-time-field:has(input[hidden]){grid-template-columns:1fr}
+@media(min-width:701px){
+.exam-builder-dialog .exam-builder-more:has(>.builder-pass-cq[hidden]),.exam-builder-dialog .exam-builder-more:has(>.builder-pass-mcq[hidden]){grid-template-columns:minmax(0,1.4fr) minmax(0,2fr) minmax(95px,.9fr)}
+}
+@media(max-width:650px){
+.hw-page .exam-entry-table td:has([data-edit]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;background:none;padding:8px 0 0;border-top:1px solid #e4ece7}
+.hw-page .exam-entry-table td:has([data-edit])::before{display:none}
+.hw-page .exam-entry-table td:has([data-edit]) button{width:100%;margin:0;font-size:12px}
+}

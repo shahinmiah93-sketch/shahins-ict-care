@@ -825,6 +825,14 @@ function closureCap(rate, wd, month, closed, presentDates) {
   const [y, m] = month.split("-").map(Number), r = monthFee(rate, wd, y, m - 1, 1, shutDates);
   return r.shut && r.fee < rate ? { fee: r.fee, openClasses: r.got, classTotal: r.total, shutClasses: r.shut } : null;
 }
+// শিক্ষার্থী → উপস্থিত থাকার তারিখগুলো। সবার ফি একসাথে হিসাবের সময় একবার বানিয়ে context.present-এ দেওয়া হয়, নইলে প্রতিজনের প্রতি মাসে পুরো হাজিরা ঘাঁটতে হয়
+function presentIndex() {
+  const out = new Map();
+  for (const [key, marks] of Object.entries(db.attendance || {})) for (const sid in marks) if (marks[sid] === "P") { const l = out.get(sid); if (l) l.push(key.slice(0, 10)); else out.set(sid, [key.slice(0, 10)]); }
+  return out;
+}
+const dayNames = new Map(); // "2027-01-06" → "৬ জানুয়ারি" (তারিখ বাংলায় লেখা ধীর কাজ, তাই একবারই)
+const dayBn = (d) => { let t = dayNames.get(d); if (t === undefined) dayNames.set(d, t = new Date(d + "T00:00:00").toLocaleDateString("bn-BD", { day: "numeric", month: "long" })); return t; };
 function enrollmentDue(e, context = {}) {
   const c = context.course || db.courses.find((x) => x.id === e.courseId) || {};
   const net = Math.max(0, num(e.fee) - num(e.discount));
@@ -839,6 +847,8 @@ function enrollmentDue(e, context = {}) {
   let due = 0, firstNet = net, firstClasses, firstTotal;
   const adjust = [], breakdown = []; // প্রতিটি মাসের স্পষ্ট হিসাব, এবং কমানো ফি
   const pz = pausedMonths(s);
+  let mine; // এই শিক্ষার্থীর উপস্থিতির তারিখ (দরকার হলে তবেই)
+  const presentDays = () => (mine ||= context.present ? context.present.get(s.id) || [] : Object.entries(db.attendance || {}).filter(([, marks]) => marks[s.id] === "P").map(([key]) => key.slice(0, 10)));
   const pauseDates = (s?.pauses || []).filter(p => p.from && !p.startPending && !(p.to && !p.endPending && p.to <= today() && p.to.slice(0, 7) === p.from.slice(0, 7))).map(p => p.from).sort();
   for (let i = 0; i < months; i++) {
     const md = new Date(start.getFullYear(), start.getMonth() + i, 1), Y = md.getFullYear(), M = md.getMonth();
@@ -846,10 +856,7 @@ function enrollmentDue(e, context = {}) {
     const pause = pauseDates.find(date => date.startsWith(month + "-"));
     if (pz.has(month) && !pause) { const row = { month, fee: 0, got: 0, total: 0, shut: 0, late: false, paused: true, reasons: ["পড়া বন্ধ"] }; adjust.push(row); breakdown.push(row); if (i === 0) firstNet = 0; continue; }
     if (pause) {
-      const presentDates = Object.entries(db.attendance || {}).filter(([key, marks]) => {
-        const date = key.split("|")[0];
-        return date.startsWith(month + "-") && date >= e.startDate && date <= pause && marks[s.id] === "P";
-      }).map(([key]) => key.split("|")[0]);
+      const presentDates = presentDays().filter((date) => date.startsWith(month + "-") && date >= e.startDate && date <= pause);
       const monthlyRate = monthlyFeeFor(c, e, month);
       const total = wd.length ? monthFee(monthlyRate, wd, Y, M, 1, new Set()).total : STD_CLASSES;
       const row = { month, ...stoppedMonthFee(monthlyRate, presentDates, pause, total) };
@@ -862,7 +869,7 @@ function enrollmentDue(e, context = {}) {
     if (i > 0 && month >= "2026-11" && s && (s.status !== "inactive" || pauseDates.some(date => date.slice(0, 7) > month)) && b && wd.length) {
       const monthEnd = ymd(new Date(Y, M + 1, 0));
       const cutoff = [monthEnd, end, today()].sort()[0];
-      const dates = Object.entries(db.attendance || {}).filter(([key, marks]) => key.slice(0, 7) === month && key.slice(0, 10) >= e.startDate && key.slice(0, 10) <= cutoff && marks[s.id] === "P").map(([key]) => key.slice(0, 10));
+      const dates = presentDays().filter((date) => date.slice(0, 7) === month && date >= e.startDate && date <= cutoff);
       const monthlyRate = monthlyFeeFor(c, e, month);
       const settled = activeMonthFee(monthlyRate, dates, monthEnd);
       const cap = closureCap(monthlyRate, wd, month, fc.dates, dates);
@@ -883,7 +890,7 @@ function enrollmentDue(e, context = {}) {
     // ভর্তির মাস শেষ হলে (ডিসেম্বর ২০২৬ থেকে) উপস্থিতির হিসাবও দেখা হয়; ভর্তির তারিখের হিসাব আর উপস্থিতির হিসাবের মধ্যে যেটা কম সেটাই ফি
     if (i === 0 && month >= ADMISSION_ATTENDANCE_FROM && month < today().slice(0, 7) && s && (s.status !== "inactive" || pauseDates.some(date => date.slice(0, 7) > month)) && b && wd.length) {
       const monthEnd = ymd(new Date(Y, M + 1, 0)), cutoff = end < monthEnd ? end : monthEnd;
-      const dates = Object.entries(db.attendance || {}).filter(([key, marks]) => key.slice(0, 7) === month && key.slice(0, 10) >= e.startDate && key.slice(0, 10) <= cutoff && marks[s.id] === "P").map(([key]) => key.slice(0, 10));
+      const dates = presentDays().filter((date) => date.slice(0, 7) === month && date >= e.startDate && date <= cutoff);
       const settled = activeMonthFee(monthNet, dates, monthEnd);
       if (settled.fee < r.fee) {
         const row = { month, ...settled };
@@ -913,7 +920,6 @@ function enrollmentDue(e, context = {}) {
     if (row.month === breakdown[0]?.month) firstNet = row.fee;
   }
   // পড়া বন্ধের তথ্য: বন্ধের সময় যে মাসে পড়ে, সেই মাসের সারিতে লেখা থাকে (ফি-র হিসাব বদলায় না)
-  const dayBn = (d) => new Date(d + "T00:00:00").toLocaleDateString("bn-BD", { day: "numeric", month: "long" });
   const stopNoteOf = (row) => {
     const [y, m] = row.month.split("-").map(Number), first = row.month + "-01", last = row.month + "-" + String(new Date(y, m, 0).getDate()).padStart(2, "0");
     // ব্যাচ বন্ধ (পরীক্ষা, ছুটি ইত্যাদি)
@@ -939,10 +945,10 @@ function enrollmentDue(e, context = {}) {
   for (const row of [...breakdown, ...adjust]) { const note = stopNoteOf(row); if (note) row.stopNote = note; }
   return { due, months, monthly: true, net, firstNet, firstClasses, firstTotal, adjust, breakdown };
 }
-function feeSummary(s) {
+function feeSummary(s, context = {}) {
   const items = db.enrollments.filter((e) => e.studentId === s.id).map((e) => {
     const c = db.courses.find((x) => x.id === e.courseId) || {};
-    return { enrollmentId: e.id, courseId: e.courseId, course: e.kind === "previous_due" ? "পূর্বের বকেয়া" : c.name || "", kind: e.kind, note: e.note || "", status: e.status, chapters: e.chapters || [], fee: e.fee, feeLocked: !!e.feeLocked, discount: e.discount, discountPct: num(e.discountPct) || 0, startDate: e.startDate, ...enrollmentDue(e) };
+    return { enrollmentId: e.id, courseId: e.courseId, course: e.kind === "previous_due" ? "পূর্বের বকেয়া" : c.name || "", kind: e.kind, note: e.note || "", status: e.status, chapters: e.chapters || [], fee: e.fee, feeLocked: !!e.feeLocked, discount: e.discount, discountPct: num(e.discountPct) || 0, startDate: e.startDate, ...enrollmentDue(e, { present: context.present }) };
   });
   const totalDue = items.reduce((t, i) => t + i.due, 0);
   const mine = db.payments.filter((p) => p.studentId === s.id); // ছাড় (discount) নগদ জমা নয়, কিন্তু বকেয়া কমায়
@@ -1252,6 +1258,12 @@ async function smsLogin(x, message, log, phones) {
 const receiptToken = () => crypto.randomBytes(18).toString("base64url");
 const paymentCode = (p) => "SIC" + p.date.replace(/-/g, "").slice(2) + String(p.receiptNo).padStart(4, "0");
 
+// SMS-এর মতো ধীর কাজ: হিসাব সেভ হয়ে গেছে, তাই পর্দাকে অপেক্ষা না করিয়ে পেছনে চলে (Cloudflare-এ worker.mjs শেষ পর্যন্ত ধরে রাখে)
+const backgroundTasks = new Set();
+function inBackground(task, label) {
+  const t = Promise.resolve(task).catch((e) => console.error(label + ":", e.message)).finally(() => backgroundTasks.delete(t));
+  backgroundTasks.add(t);
+}
 async function notifyPaymentReceipts(items) {
   if (!smsOn() || !autoSmsOn("payment")) return;
   const deliveries = [];
@@ -2820,8 +2832,9 @@ async function moderatorsAdmin(req, res, id) {
 // মডারেটর যতটুকু তথ্য পায়: PIN, আদায়ের হিসাব, পেমেন্টের তালিকা, বিক্রির খাতা, পরীক্ষা, সেটিংসের গোপন কিছু নেই
 function modDb() {
   const from = new Date(Date.now() - 125 * 864e5).toISOString().slice(0, 10), pick = (o, keys) => Object.fromEntries(keys.filter((k) => o[k] !== undefined).map((k) => [k, o[k]]));
+  const all = { present: presentIndex() };
   const list = db.students.filter((s) => s.status !== "inactive").map((s) => {
-    const f = feeSummary(s), due = f.balance > 0;
+    const f = feeSummary(s, all), due = f.balance > 0;
     return { ...pick(s, ["id", "name", "nameEn", "phone", "guardianName", "guardianRelation", "guardianPhone", "fatherName", "fatherPhone", "motherName", "motherPhone", "session", "batchId", "status"]),
       pauses: (s.pauses || []).map((p) => pick(p, ["from", "to", "startPending"])), fees: due ? pick(f, ["totalDue", "paid", "discounts", "balance"]) : { totalDue: 0, paid: 0, discounts: 0, balance: 0 } };
   });
@@ -2900,7 +2913,7 @@ async function modApi(req, res, p, m, ip) {
     if (r.error) return send(res, 400, { error: r.error });
     Object.assign(r.sale, { soldBy: me.name, soldById: me.id }); item.deliveredBy = me.name;
     saveDb();
-    await smsBookBooking(item, "bookDelivery", r.sale);
+    inBackground(smsBookBooking(item, "bookDelivery", r.sale), "বইয়ের SMS");
     return send(res, 200, { ok: true, item, sale: r.sale });
   }
   return send(res, 403, { error: "মডারেটর এই কাজ করতে পারবেন না" });
@@ -3851,7 +3864,8 @@ async function apiCore(req, res, url) {
     persistMonitor();return send(res,200,{ok:true});
   }
   if (p === "/api/admin/db" && m === "GET") {
-    const students = [...db.students].sort((a,b) => String(a.admissionDate || "9999").localeCompare(String(b.admissionDate || "9999")) || String(a.id).localeCompare(String(b.id))).map((s) => ({ ...s, fees: feeSummary(s) }));
+    const all = { present: presentIndex() };
+    const students = [...db.students].sort((a,b) => String(a.admissionDate || "9999").localeCompare(String(b.admissionDate || "9999")) || String(a.id).localeCompare(String(b.id))).map((s) => ({ ...s, fees: feeSummary(s, all) }));
     return send(res, 200, { ...db, batches: [...db.batches].sort(compareBatchSchedule), students, bookMeta: { geo: BD_GEO, ship: bookShip(), methods: BOOK_METHODS, status: BOOK_STATUS } });
   }
   // সেটআপ পাতা থেকে PIN / ইমেইল / পাসওয়ার্ড বদলানো — বর্তমান পাসওয়ার্ড লাগবে; ফাঁকা ঘর আগের মতো থাকে
@@ -3987,7 +4001,7 @@ async function apiCore(req, res, url) {
       return item;
     });
     saveDb();
-    await notifyPaymentReceipts(items);
+    inBackground(notifyPaymentReceipts(items), "পেমেন্টের SMS");
     return send(res, 200, { ok: true, items });
   }
   // বকেয়া ফি-র জন্য অভিভাবককে কল — প্রতিজন শিক্ষার্থীর সর্বশেষ কলের অবস্থা, কারণ, নোট, ফোন করার / টাকা দেওয়ার তারিখ আর কলের ইতিহাস
@@ -4581,8 +4595,8 @@ async function apiCore(req, res, url) {
       if(result.error)return send(res,400,result);
       saveDb();
     } catch(error){Object.assign(db,JSON.parse(backup));throw error;}
-    if(!bookingRoute[1]) await smsBookBooking(result.item,"bookBooking");
-    else if(body.action==="deliver") await smsBookBooking(result.item,"bookDelivery",result.sale);
+    if(!bookingRoute[1]) inBackground(smsBookBooking(result.item,"bookBooking"),"বইয়ের SMS");
+    else if(body.action==="deliver") inBackground(smsBookBooking(result.item,"bookDelivery",result.sale),"বইয়ের SMS");
     return send(res,200,{ok:true,...result});
   }
   if (p === "/api/admin/books/sale" && m === "POST") {
@@ -5090,7 +5104,7 @@ async function apiCore(req, res, url) {
       if (col === "quizzes") syncQuizNotice(item);
       if (col === "ebooks") ebookSyncBuyers(item);
       saveDb();
-      if (col === "payments") await notifyPaymentReceipts([item]);
+      if (col === "payments") inBackground(notifyPaymentReceipts([item]), "পেমেন্টের SMS");
       return send(res, 200, { ok: true, item });
     }
   }
