@@ -836,8 +836,6 @@ ${list.map(receiptHtml).join("")}
         <a class="tile k4" href="#fees/dues" id="dashDues"><i></i><small>মোট বকেয়া</small><b>${money(totalDue)}</b><em>${bn(dues.length)} জনের কাছে</em></a>
         <a class="tile k5" href="#applications"><i></i><small>নতুন অনলাইন আবেদন</small><b>${bn(newApps.length)}</b><em>দেখার অপেক্ষায়</em></a>
         <a class="tile k6" href="#leads/follow"><i></i><small>আজ যাদের ফোন করতে হবে</small><b>${bn((DB.leads || []).filter((l) => l.followUp && l.followUp <= U.today() && !["admitted", "notinterested", "wrong", "dnc"].includes(l.status)).length)}</b><em>লিডের ফলো-আপ</em></a>
-        <a class="tile k7" href="#books/bookings"><i></i><small>বই দেওয়া বাকি</small><b>${bn((DB.bookBookings || []).filter(b=>!["delivered","cancelled"].includes(b.status)).length)}</b><em>প্রি-বুকিং থেকে বই দিতে হবে</em></a>
-        <a class="tile k8" href="#qna"><i></i><small>উত্তরের অপেক্ষায় প্রশ্ন</small><b>${bn((DB.qna || []).filter(q=>q.status!=="answered").length)}</b><em>প্রশ্নোত্তর বক্সে উত্তর দিন</em></a>
       </div>
       <div class="toolbar" style="margin:0"><a class="btn gold" href="#admission">＋ নতুন ভর্তি</a><a class="btn line" href="#attendance">✓ আজকের হাজিরা</a><a class="btn line" href="#fees">৳ পেমেন্ট নিন</a></div>
       ${dashCharts(act)}
