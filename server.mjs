@@ -271,7 +271,9 @@ const SECURITY_FILE = path.join(DATA, "owner-security.json");
 const ownerSecurity = readJson(SECURITY_FILE, { enabled: false, challenges: {}, sent: [] });
 const saveOwnerSecurity = () => writeJsonAtomic(SECURITY_FILE, ownerSecurity);
 function ownerError(message, status=400) { const e=new Error(message); e.status=status; return e; }
-const ownerBound = (req,purpose) => purpose === "login" ? clientIp(req) : getLogin(req,"admin")?.key;
+// লগইনের কোড যে ব্রাউজারে শুরু, সেখানেই চলে (HttpOnly কুকি)। আগে IP ধরা হতো: মোবাইল নেটওয়ার্ক / ওয়াইফাই IP বদলালে সঠিক কোডও বাতিল হতো
+const ownerBound = (req,purpose) => purpose === "login" ? (req.ownerBrowser || (String(req.headers?.cookie || "").match(/(?:^|;\s*)sic_verify=([a-f0-9]{48})/) || [])[1]) : getLogin(req,"admin")?.key;
+function ownerBrowser(req,res) { req.ownerBrowser=crypto.randomBytes(24).toString("hex"); res.setHeader("Set-Cookie",`sic_verify=${req.ownerBrowser}; HttpOnly; SameSite=Strict; Path=/api/admin/; Max-Age=1800${res.secureCookie?"; Secure":""}`); }
 async function ownerStart(req,purpose) {
   if (!SECURITY_ENV.RESEND_API_KEY || !SECURITY_ENV.SECURITY_EMAIL_FROM) throw ownerError("ইমেইল পাঠানোর সংযোগ এখনো চালু হয়নি। তথ্য মোছা বন্ধ আছে।",503);
   if (!smsOn()) throw ownerError("SMS সার্ভিস চালু নেই। যাচাই শুরু করা যায়নি।",503);
@@ -284,16 +286,21 @@ async function ownerStart(req,purpose) {
   ownerSecurity.sent.push(now); saveOwnerSecurity();
   const label=purpose==="delete"?"DELETE ALL STUDENT DATA":purpose==="activate"?"ENABLE ADMIN LOGIN SECURITY":"ADMIN LOGIN";
   let r;
-  try { r=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+SECURITY_ENV.RESEND_API_KEY,"Content-Type":"application/json","Idempotency-Key":ticket},body:JSON.stringify({from:SECURITY_ENV.SECURITY_EMAIL_FROM,to:[OWNER_EMAIL],subject:"Shahin ICT Care: "+label+" verification",text:label+" verification code: "+code+". Valid for 5 minutes. Do not share. If you did not request this, ignore this message."}),signal:AbortSignal.timeout(15000)}); } catch { throw ownerError("ইমেইল পাঠানো নিশ্চিত হয়নি। একটু পরে নতুন করে চেষ্টা করুন।",502); }
+  try { r=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+SECURITY_ENV.RESEND_API_KEY,"Content-Type":"application/json","Idempotency-Key":ticket},body:JSON.stringify({from:SECURITY_ENV.SECURITY_EMAIL_FROM,to:[OWNER_EMAIL],subject:"Shahin ICT Care: "+label+" verification",text:label+" verification code: "+code+". Valid for 10 minutes. Do not share. If you did not request this, ignore this message."}),signal:AbortSignal.timeout(15000)}); } catch { throw ownerError("ইমেইল পাঠানো নিশ্চিত হয়নি। একটু পরে নতুন করে চেষ্টা করুন।",502); }
   if(!r.ok) throw ownerError("ইমেইল পাঠানো যায়নি। ইমেইল সার্ভিসের সংযোগ পরীক্ষা করুন।",502);
-  ownerSecurity.challenges[tokenKey(ticket)]={purpose,bound,stage:"email",salt,hash:tokenKey(salt+code),tries:0,exp:now+300000}; saveOwnerSecurity();
+  ownerSecurity.challenges[tokenKey(ticket)]={purpose,bound,stage:"email",salt,hash:tokenKey(salt+code),tries:0,exp:now+600000}; saveOwnerSecurity();
   return {challenge:ticket,stage:"email",destination:"sh***@gmail.com"};
 }
 async function ownerVerify(req,body) {
   const id=tokenKey(str(body.challenge,100)), c=ownerSecurity.challenges[id];
-  if(!c || c.exp<=Date.now() || c.bound!==ownerBound(req,c.purpose) || !["email","sms"].includes(c.stage)) throw ownerError("যাচাইয়ের সময় শেষ বা অনুরোধটি সঠিক নয়। নতুন করে শুরু করুন।",401);
-  c.tries++; saveOwnerSecurity();
+  if(!c || c.exp<=Date.now()) throw ownerError("কোডের সময় শেষ। বাতিল চেপে আবার লগইন করুন, নতুন কোড যাবে।",401);
+  if(c.bound!==ownerBound(req,c.purpose)) throw ownerError("যে ব্রাউজার বা অ্যাপ থেকে লগইন শুরু করেছেন, সেখানেই কোড দিন।",401);
+  if(c.stage==="sending") throw ownerError("মোবাইলে SMS পাঠানো হচ্ছে। একটু পরে আবার চাপুন।",409);
+  if(!["email","sms"].includes(c.stage)) throw ownerError("এই যাচাই শেষ হয়ে গেছে। নতুন করে শুরু করুন।",401);
   const code=enDigits(str(body.code,10));
+  // আগের উত্তর ফোনে না পৌঁছালে একই ইমেইলের কোড আবার দিলেও দ্বিতীয় ধাপেই থাকে (নতুন SMS যায় না)
+  if(c.stage==="sms" && c.emailHash && sameHash(tokenKey(c.salt+code),c.emailHash)) return {stage:"sms",destination:"017****5902"};
+  c.tries++; saveOwnerSecurity();
   if(!/^\d{6}$/.test(code) || !sameHash(tokenKey(c.salt+code),c.hash)) {
     if(c.tries>=5) delete ownerSecurity.challenges[id]; saveOwnerSecurity();
     throw ownerError(c.tries>=5?"৫ বার ভুল হয়েছে। নতুন করে শুরু করুন।":"কোড মেলেনি। আবার লিখুন।",400);
@@ -302,8 +309,8 @@ async function ownerVerify(req,body) {
     c.stage="sending"; saveOwnerSecurity();
     const next=String(crypto.randomInt(100000,1000000));
     try { await sendSms(OWNER_PHONE,"Shahin ICT Care "+(c.purpose==="delete"?"DELETE DATA":c.purpose==="activate"?"ENABLE LOGIN SECURITY":"ADMIN LOGIN")+" OTP: "+next+". Valid 5 minutes. Do not share.","Owner security OTP [hidden]","SECURITY"); }
-    catch { delete ownerSecurity.challenges[id]; saveOwnerSecurity(); saveDb(); throw ownerError("SMS পাঠানো যায়নি। নতুন করে যাচাই শুরু করুন।",502); }
-    saveDb(); c.stage="sms"; c.hash=tokenKey(c.salt+next); c.tries=0; c.exp=Date.now()+300000; saveOwnerSecurity();
+    catch { if(c.tries>=5) delete ownerSecurity.challenges[id]; else c.stage="email"; saveOwnerSecurity(); saveDb(); throw ownerError(c.tries>=5?"SMS পাঠানো যায়নি। নতুন করে শুরু করুন।":"ইমেইলের কোড ঠিক আছে, কিন্তু মোবাইলে SMS পাঠানো যায়নি। একটু পরে আবার চাপুন।",502); }
+    saveDb(); c.stage="sms"; c.emailHash=c.hash; c.hash=tokenKey(c.salt+next); c.tries=0; c.exp=Date.now()+300000; saveOwnerSecurity();
     return {stage:"sms",destination:"017****5902"};
   }
   if(c.purpose==="delete") { c.stage="verified"; c.exp=Date.now()+60000; delete c.hash; saveOwnerSecurity(); return {stage:"done"}; }
@@ -3501,7 +3508,7 @@ async function apiCore(req, res, url) {
     if (!okEmail || !checkPassword(str(b.password, 200))) { noteFail(ip); return send(res, 401, { error: "Wrong email or password" }); }
     pinTickets.delete(str(b.ticket, 100));
     loginFails.delete(ip);
-    if (ownerSecurity.enabled) { try { return send(res,200,await ownerStart(req,"login")); } catch(e) { return send(res,e.status||503,{error:e.message}); } }
+    if (ownerSecurity.enabled) { ownerBrowser(req,res); try { return send(res,200,await ownerStart(req,"login")); } catch(e) { return send(res,e.status||503,{error:e.message}); } }
     newLogin(res, "admin");
     return send(res, 200, { ok: true });
   }

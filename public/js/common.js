@@ -960,7 +960,7 @@ U.adminVerify = function(initial) {
   function draw(){hint.textContent=state.stage==='email'?'ধাপ ১/২ — '+state.destination+' ইমেইলে পাঠানো কোড দিন।':'ধাপ ২/২ — '+state.destination+' নম্বরে পাঠানো SMS OTP দিন।';form.code.value='';form.code.focus();}
   dlg.querySelector('[data-cancel]').onclick=()=>dlg.close();
   dlg.addEventListener('close',()=>{dlg.remove();if(!finished)reject(new Error('যাচাই বাতিল হয়েছে'));});
-  form.onsubmit=async e=>{e.preventDefault();button.disabled=true;error.textContent='';try{
+  form.onsubmit=async e=>{e.preventDefault();if(button.disabled)return;button.disabled=true;error.textContent='';try{
    state=await U.api('/api/admin/security/verify',{body:{challenge:initial.challenge,code:form.code.value}});
    if(state.stage==='done'){finished=true;dlg.close();resolve(initial.challenge);}else draw();
   }catch(e){error.textContent=e.message;}finally{button.disabled=false;}};
