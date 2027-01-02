@@ -14,3 +14,10 @@
   #oaSend{width:100%;justify-content:center;text-align:center}
   #oaForm h3,.ap-card form>h3,.ap-card h3+.ap-mods{margin-bottom:10px}
 }
+/* Career Achievers: ছবির ফ্রেম ও বর্ডার শিরোনামের নীল রঙে (University-র সোনালি তার নিজের সোনালি শিরোনামের সাথেই মেলে) */
+.home #achievers .ach-row[data-g="career"] .ach-card{background:linear-gradient(135deg,#3d9bff,#c9f2ff 22%,#7fd3f5 42%,#2b78d6 62%,#c9f2ff 82%,#3d9bff);box-shadow:0 0 0 1px rgba(127,211,245,.45),0 8px 26px rgba(61,155,255,.28)}
+.home #achievers .ach-row[data-g="career"] .ach-cap{border-top-color:rgba(127,211,245,.55)}
+.home #achievers .ach-row[data-g="career"] .ach-badge{border-color:#7fd3f5;background:rgba(6,18,34,.85);color:#d9f5ff}
+.home #achievers .ach-row[data-g="career"] .ach-controls button{border-color:#4aa5f5;background:#0e1b2b;color:#c9f2ff}
+.home #achievers .ach-row[data-g="career"] .ach-ribbon{scrollbar-color:#3d9bff #10151c}
+.home #achievers .ach-row[data-g="career"] :is(.ach-ribbon,.ach-controls button):focus-visible{outline-color:#c9f2ff}
