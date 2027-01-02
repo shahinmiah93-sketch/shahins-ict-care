@@ -2793,7 +2793,7 @@ ${list.map(receiptHtml).join("")}
   // সব ব্যাচের বেতন কার্ডের ZIP: ফি-র মূল মেনু থেকে। কার্ড বানায় ব্যাচ ভিত্তিক পেমেন্টের একই হিসাব; সে পাতা খোলা না থাকলে আড়ালে খুলে নেওয়া হয়
   function salaryZipForm(btn, unpaid) {
     openForm({
-      title: unpaid ? "আনপেইড বেতন কার্ড (ZIP)" : "সব ব্যাচের বেতন কার্ড (ZIP)", saveText: "ZIP নামান",
+      title: unpaid ? "সব ব্যাচের আনপেইড বেতন কার্ড (ZIP)" : "সব ব্যাচের বেতন কার্ড (ZIP)", saveText: "ZIP নামান",
       fields: [{ name: "month", label: "কোন মাসের কার্ড", type: "month", required: true, wide: true },
         { type: "html", html: `<p class="muted wide" style="margin:0">${unpaid ? "শুধু যাদের বকেয়া আছে তাদের কার্ড: রঙিন, প্রিন্টের, আর সব ব্যাচের প্রিন্ট এক PDF-এ।" : "প্রতি ব্যাচের রঙিন ও প্রিন্টের আলাদা PDF।"} তৈরি হতে কয়েক মিনিট লাগতে পারে, ততক্ষণ এই পাতা বন্ধ করবেন না।</p>` }],
       values: { month: $("#bpM")?.value || thisMonth() },
@@ -3312,7 +3312,7 @@ ${list.map(receiptHtml).join("")}
           <a class="btn ${tab === "batch" ? "" : "gold"}" href="#fees/batch">+ ব্যাচ ভিত্তিক পেমেন্ট</a>
           <button type="button" class="btn gold" id="newPreviousDue">＋ পূর্বের বকেয়া যোগ করুন</button>
           <button type="button" class="btn line fee-zip" id="bpZip" title="সব ব্যাচের রঙিন ও প্রিন্টের বেতন কার্ড — প্রতি ব্যাচের আলাদা PDF, এক ZIP-এ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14"/></svg><span>সব ব্যাচের বেতন কার্ড (ZIP)</span></button>
-          <button type="button" class="btn line fee-zip" id="bpZipDue" title="শুধু যাদের বকেয়া আছে — রঙিন, প্রিন্টের, আর সব ব্যাচের প্রিন্ট এক PDF-এ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14"/></svg><span>আনপেইড বেতন কার্ড (ZIP)</span></button>
+          <button type="button" class="btn line fee-zip" id="bpZipDue" title="শুধু যাদের বকেয়া আছে — রঙিন, প্রিন্টের, আর সব ব্যাচের প্রিন্ট এক PDF-এ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14"/></svg><span>সব ব্যাচের আনপেইড বেতন কার্ড (ZIP)</span></button>
         </div>
         <div class="toolbar fee-top fee-views">
           <a class="btn ${!tab ? "" : "line"}" href="#fees">পেমেন্টের তালিকা</a>
