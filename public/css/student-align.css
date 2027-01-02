@@ -30,3 +30,9 @@ html.mod-view .stu-top .bar,html.mod-tab .stu-top{display:none!important}html.mo
 @media(max-width:360px){#panel #sMeta .student-info-item{padding:9px;column-gap:8px}#panel #sMeta .student-info-item>i{width:30px;height:30px;border-radius:9px}#panel #sMeta .student-info-item>i svg{width:18px;height:18px}}
 #panel .student-profile-prompt .spp-eyebrow{color:#7a4a0c!important;-webkit-text-fill-color:currentColor;text-shadow:none!important;font-size:13px}#panel .student-profile-prompt p{color:#4d5d66!important;font-size:12.5px!important}
 @media(min-width:651px) and (max-width:1100px){#panel .student-profile-prompt{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;max-width:none;margin-top:12px;padding:10px 14px}#panel .student-profile-prompt[hidden]{display:none}#panel .student-profile-prompt p{margin:0!important}#panel .student-profile-prompt button{margin:0 0 0 auto!important}}
+/* শিক্ষার্থীর নিজের প্যানেল: লগআউট সব পর্দায় নামের পাশে, উপরে ডান কোণে */
+html.stu-live #stuPrint{display:none!important}
+html.stu-live .stu-top .bar{flex-wrap:nowrap;gap:10px}html.stu-live .stu-top .brand{flex:1 1 auto;min-width:0}html.stu-live .stu-top .bar>span{flex:none;margin-left:auto}
+html.stu-live #logout{white-space:nowrap}
+@media(max-width:560px){html.stu-live .brand-t b{font-size:16px}html.stu-live #logout{min-height:36px;padding:6px 11px;font-size:13px}}
+@media(max-width:375px){html.stu-live .stu-top .brand img{width:56px}html.stu-live .stu-top .brand{gap:8px}html.stu-live .brand-t{padding-left:8px}html.stu-live .brand-t b{font-size:14px}html.stu-live #logout{padding:6px 9px;font-size:12.5px}}

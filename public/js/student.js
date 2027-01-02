@@ -782,7 +782,7 @@ ${AS && EMBED && !MODV ? '<button type="button" class="btn fee-action-print" dat
     D = await api("/api/student/me" + Q);
     schedulePanelGreeting();
     document.documentElement.classList.add("embed"); // শিক্ষার্থীর প্যানেলেও অ্যাডমিন ভিউয়ের রঙিন নকশা
-    if (!EMBED) document.documentElement.classList.add("stu-live");
+    if (!EMBED) { document.documentElement.classList.add("stu-live"); $("#stuPrint").hidden = true; } // প্রিন্ট শুধু অ্যাডমিন ভিউয়ে; শিক্ষার্থীর উপরে কেবল লগআউট
     if (AS) {
       document.title = D.profile.name + " — শিক্ষার্থী প্যানেল (অ্যাডমিন ভিউ)";
       $("#logout").hidden = true;
