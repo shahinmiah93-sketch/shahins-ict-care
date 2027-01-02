@@ -75,7 +75,7 @@
     const rows = (i.breakdown || []).map(a => {
       const month = new Date(a.month + "-01T00:00:00").toLocaleDateString("bn-BD", { month: "long", year: "numeric" });
       const [stop, base] = monthFeeNote(a), note = [stop, base].filter(Boolean).join(stop && base === "ফি নেই" ? " — " : " · ");
-      return `<div class="sf-month"><div><b>${esc(month)}</b><small>${esc(note)}</small></div><div class="sf-month-rate"><small>মাসিক ফি${i.discount ? " (ছাড় বাদে)" : ""}</small><span>${a.paused ? "—" : money(a.monthlyRate)}</span></div><strong class="sf-month-total"><span class="sf-month-amount">${money(a.fee)}</span>${AS && EMBED ? `<button type="button" class="sf-edit-month no-print" data-month-fee="${esc(i.enrollmentId)}" data-fee-month="${esc(a.month)}"><span aria-hidden="true">✎</span> ফি সংশোধন</button>` : ""}</strong></div>`;
+      return `<div class="sf-month"><div><b>${esc(month)}</b><small>${esc(note)}</small></div><div class="sf-month-rate"><small>মাসিক ফি${i.discount ? " (ছাড় বাদে)" : ""}</small><span>${a.paused ? "—" : money(a.monthlyRate)}</span></div><strong class="sf-month-total"><span class="sf-month-amount">${money(a.fee)}</span>${AS && EMBED && !MODV ? `<button type="button" class="sf-edit-month no-print" data-month-fee="${esc(i.enrollmentId)}" data-fee-month="${esc(a.month)}"><span aria-hidden="true">✎</span> ফি সংশোধন</button>` : ""}</strong></div>`;
     }).join("");
     return `<article class="sf-module"><header><div><h3>${esc(i.course)}</h3><p>শুরু: ${U.date(i.startDate)}${i.monthly ? ` · ${bn(i.months)} মাসের হিসাব` : ""}</p></div><span class="sf-status">${i.status === "ended" ? "কোর্স শেষ" : "চলমান"}</span></header><div class="sf-meta"><span>${i.feeLocked ? "আপনার নির্ধারিত ফি" : "মূল ফি"} <b>${money(i.fee)}${i.monthly ? "/মাস" : ""}</b></span>${i.discountPct ? `<span>ছাড় <b>${bn(i.discountPct)}%</b></span>` : i.discount ? `<span>ছাড় <b>${money(i.discount)}${i.monthly ? "/মাস" : ""}</b></span>` : ""}${i.chapters?.length ? `<span>অধ্যায় ${esc(i.chapters.join(", "))}</span>` : ""}</div>${i.monthly ? `<div class="sf-months">${rows || `<p>মাসভিত্তিক হিসাব দেখতে পেজ রিফ্রেশ করুন।</p>`}</div>` : `<div class="sf-once">এককালীন কোর্স ফি <b>${money(i.due)}</b></div>`}<footer><span>এই মডিউলের মোট ফি</span><strong>${money(i.due)}</strong></footer></article>`;
   }
@@ -502,11 +502,11 @@ ${inner}
         </div>
         <section class="student-module-fees"><h2>মডিউল অনুযায়ী বেতনের হিসাব</h2><p class="sf-intro">কোন মাসে কত ফি ধরা হয়েছে, নিচে আলাদা করে দেখুন।</p>${f.items.map(moduleFeeCard).join('') || '<p class="empty">কোনো মডিউল নেই</p>'}</section>
         <div class="card pay-hist"><h2>পেমেন্টের ইতিহাস</h2><div class="tbl-wrap" style="margin-top:12px"><table><thead><tr><th>রসিদ</th><th>তারিখ</th><th>মাস</th><th>মাধ্যম</th><th class="num" style="text-align:left">টাকা</th><th class="num no-print pay-act" style="text-align:left">রসিদ প্রিন্ট</th></tr></thead><tbody>
-          ${D.payments.map((p) => `<tr><td class="pay-no" data-l="রসিদ">#${bn(p.receiptNo)}</td><td data-l="তারিখ">${U.date(p.date)}</td><td data-l="মাস">${U.month(p.month)}</td><td data-l="মাধ্যম">${esc(p.method)}</td><td class="num" data-l="টাকা" style="text-align:left"><b>${money(p.amount)}</b>${p.discount > 0 ? `<small>+ ছাড় ${money(p.discount)}</small>` : ""}</td><td class="num no-print pay-act" style="text-align:left"><a class="pay-receipt" target="_blank" rel="noopener" href="/api/student/receipt/${encodeURIComponent(p.id)}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg><span>রসিদ প্রিন্ট</span></a></td></tr>`).join("") || '<tr><td colspan="6" class="empty">কোনো পেমেন্ট নেই</td></tr>'}
+          ${D.payments.map((p) => `<tr><td class="pay-no" data-l="রসিদ">#${bn(p.receiptNo)}</td><td data-l="তারিখ">${U.date(p.date)}</td><td data-l="মাস">${U.month(p.month)}</td><td data-l="মাধ্যম">${esc(p.method)}</td><td class="num" data-l="টাকা" style="text-align:left"><b>${money(p.amount)}</b>${p.discount > 0 ? `<small>+ ছাড় ${money(p.discount)}</small>` : ""}</td><td class="num no-print pay-act" style="text-align:left"><a class="pay-receipt" target="_blank" rel="noopener" href="/api/student/receipt/${encodeURIComponent(p.id)}${Q}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg><span>রসিদ প্রিন্ট</span></a></td></tr>`).join("") || '<tr><td colspan="6" class="empty">কোনো পেমেন্ট নেই</td></tr>'}
         </tbody></table></div></div>
 <div class="student-fee-actions no-print">
 <button type="button" class="btn fee-action-print" data-pcard="fee">▤ ফি-র রিপোর্ট প্রিন্ট</button>
-${AS && EMBED ? '<button type="button" class="btn fee-action-print" data-as-previous-due>＋ পূর্বের বকেয়া যোগ করুন</button><button type="button" class="btn fee-action-pay" data-as-pay>৳ পেমেন্ট নিন</button>' : ""}
+${AS && EMBED && !MODV ? '<button type="button" class="btn fee-action-print" data-as-previous-due>＋ পূর্বের বকেয়া যোগ করুন</button><button type="button" class="btn fee-action-pay" data-as-pay>৳ পেমেন্ট নিন</button>' : ""}
 </div>`;
     },
     // অনলাইন কুইজ: চলমান (শুরু করো), সামনে, আগে দেওয়া (নম্বর ও উত্তর)
@@ -777,7 +777,7 @@ ${AS && EMBED ? '<button type="button" class="btn fee-action-print" data-as-prev
 
   // অ্যাডমিন প্যানেল থেকে "?as=আইডি" দিয়ে খুললে: ঐ শিক্ষার্থীর প্যানেল শুধু দেখার জন্য (লগইন / লগআউট / কুইজ দেওয়া বন্ধ)
   const AS = new URLSearchParams(location.search).get("as") || "", Q = AS ? "?as=" + encodeURIComponent(AS) : "";
-  const EMBED = !!AS && new URLSearchParams(location.search).has("embed"); // অ্যাডমিন প্যানেলের ভেতরে দেখানো হলে উপরের হলুদ বার লাগে না
+  const EMBED = !!AS && new URLSearchParams(location.search).has("embed"), MODV = EMBED && new URLSearchParams(location.search).has("mod"); // MODV = মডারেটরের চোখে: সম্পাদনা ও পেমেন্টের বোতাম নেই · অ্যাডমিন প্যানেলের ভেতরে দেখানো হলে উপরের হলুদ বার লাগে না
   async function openPanel() {
     D = await api("/api/student/me" + Q);
     schedulePanelGreeting();
@@ -788,10 +788,10 @@ ${AS && EMBED ? '<button type="button" class="btn fee-action-print" data-as-prev
       $("#logout").hidden = true;
       if (EMBED) {
         document.documentElement.classList.add("embed");
-        if (!$("#tabs [data-t=\"eval\"]")) $("#tabs [data-t=\"home\"]").insertAdjacentHTML("afterend", '<button data-t="eval" class="tab-eval">📊 মূল্যায়ন প্রতিবেদন</button>');
+        if (!MODV && !$("#tabs [data-t=\"eval\"]")) $("#tabs [data-t=\"home\"]").insertAdjacentHTML("afterend", '<button data-t="eval" class="tab-eval">📊 মূল্যায়ন প্রতিবেদন</button>');
         document.addEventListener("click", (ev) => { const monthFee = ev.target.closest("[data-month-fee]"); if (monthFee) parent.postMessage({sicAct:"monthFee",id:AS,enrollmentId:monthFee.dataset.monthFee,month:monthFee.dataset.feeMonth},location.origin); if (ev.target.closest("[data-as-previous-due]")) parent.postMessage({ sicAct: "previousDue", id: AS }, location.origin); if (ev.target.closest("[data-as-pay]")) parent.postMessage({ sicAct: "pay", id: AS }, location.origin); if (ev.target.closest("[data-as-eval]")) parent.postMessage({ sicAct: "eval", id: AS }, location.origin); });
         // অ্যাডমিন প্যানেলের বোতাম: নাম / তথ্য সম্পাদনা আর কোর্স (মডিউল) বদল — কাজটা অ্যাডমিন পাতা করে
-        if (!$(".as-acts")) { $("#logout").insertAdjacentHTML("beforebegin", `<span class="as-acts no-print"><button type="button" class="btn sm gold" data-as="eval">📊 মূল্যায়ন প্রতিবেদন</button><button type="button" class="btn sm line" data-as="report">📋 স্টুডেন্ট রিপোর্ট</button><button type="button" class="btn sm gold" data-as="edit">✎ Edit</button><button type="button" class="btn sm gold" data-as="previousDue">＋ পূর্বের বকেয়া যোগ করুন</button><button type="button" class="btn sm line" data-as="course">📚 কোর্স / মডিউল</button><button type="button" class="btn sm line" data-as="sms">📩 আইডি ও PIN SMS</button><button type="button" class="btn sm line" data-as="pause" data-study-state="${D.profile.status === "inactive" ? "inactive" : "active"}">${D.profile.status === "inactive" ? "▶ পড়া আবার চালু" : "⏸ পড়া বন্ধ রাখুন"}</button><button type="button" class="btn sm line" data-as="batch">⇄ ব্যাচ পরিবর্তন</button><button type="button" class="btn sm line" data-as="delete" style="color:#a82035;border-color:#e9a6b1;background:#fff0f2">✕ শিক্ষার্থী মুছুন</button></span>`);
+        if (!MODV && !$(".as-acts")) { $("#logout").insertAdjacentHTML("beforebegin", `<span class="as-acts no-print"><button type="button" class="btn sm gold" data-as="eval">📊 মূল্যায়ন প্রতিবেদন</button><button type="button" class="btn sm line" data-as="report">📋 স্টুডেন্ট রিপোর্ট</button><button type="button" class="btn sm gold" data-as="edit">✎ Edit</button><button type="button" class="btn sm gold" data-as="previousDue">＋ পূর্বের বকেয়া যোগ করুন</button><button type="button" class="btn sm line" data-as="course">📚 কোর্স / মডিউল</button><button type="button" class="btn sm line" data-as="sms">📩 আইডি ও PIN SMS</button><button type="button" class="btn sm line" data-as="pause" data-study-state="${D.profile.status === "inactive" ? "inactive" : "active"}">${D.profile.status === "inactive" ? "▶ পড়া আবার চালু" : "⏸ পড়া বন্ধ রাখুন"}</button><button type="button" class="btn sm line" data-as="batch">⇄ ব্যাচ পরিবর্তন</button><button type="button" class="btn sm line" data-as="delete" style="color:#a82035;border-color:#e9a6b1;background:#fff0f2">✕ শিক্ষার্থী মুছুন</button></span>`);
           $$(".as-acts [data-as]").forEach((b) => (b.onclick = () => parent.postMessage({ sicAct: b.dataset.as, id: AS }, location.origin))); }
         const actions = $(".as-acts")?.parentElement;
         if (actions && !$("#adminActionsToggle")) {
@@ -811,7 +811,7 @@ ${AS && EMBED ? '<button type="button" class="btn fee-action-print" data-as-prev
     $("#av").style.cssText = `background:url('${p.photo ? "/api/student/photo" + Q : U.avatarSrc(p.gender)}') center/cover`; // ছবি না থাকলে ছেলে/মেয়ের আইকন
     $("#av").disabled = !!AS && !p.photo; $("#av").title = AS ? "মূল ছবি বড় করে দেখুন / সেভ করুন" : ""; if (AS) $("#av").setAttribute("aria-label", "মূল ছবি বড় করে দেখুন");
     $("#av").innerHTML = AS ? (p.photo ? '<span class="av-cam" aria-hidden="true">🔍</span><span class="av-tip" aria-hidden="true">মূল ছবি</span>' : "") : '<span class="av-cam" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></span><span class="av-tip" aria-hidden="true">ছবি বদলান</span>';
-    $("#av").onclick = AS ? () => { if (p.photo) window.open(`/api/admin/photo/o/${encodeURIComponent(p.id)}`, "_blank", "noopener"); } : requestProfilePhoto; // অ্যাডমিনের চোখে: ক্লিকে মূল ছবি নতুন ট্যাবে (সেখান থেকে সেভ করা যায়)
+    $("#av").onclick = AS ? () => { if (p.photo) window.open(MODV ? `/api/student/photo-original${Q}` : `/api/admin/photo/o/${encodeURIComponent(p.id)}`, "_blank", "noopener"); } : requestProfilePhoto; // অ্যাডমিনের চোখে: ক্লিকে মূল ছবি নতুন ট্যাবে (সেখান থেকে সেভ করা যায়)
     $("#studentPhotoStatus").textContent = p.pendingPhoto ? "নতুন ছবি অ্যাডমিনের অনুমোদনের অপেক্ষায়।" : p.photoReview?.status === "rejected" ? "আগের ছবিটি অনুমোদিত হয়নি। পরিষ্কার ছবি আবার পাঠান।" : "";
     const completion = D.profileCompletion;
     const prompt = $("#studentProfilePrompt");
@@ -830,7 +830,7 @@ ${AS && EMBED ? '<button type="button" class="btn fee-action-print" data-as-prev
     else if (!(D.videos || []).length && vt) vt.remove();
     $("#loginScreen").hidden = true;
     $("#panel").hidden = false;
-    show("home");
+    const firstTab = MODV && new URLSearchParams(location.search).get("tab"); if (MODV) document.documentElement.classList.add("mod-view", firstTab ? "mod-tab" : "mod-all"); show(firstTab && TABS[firstTab] && $(`#tabs [data-t="${CSS.escape(firstTab)}"]`) ? firstTab : "home");
   }
 
   $("#loginForm").onsubmit = async (e) => {

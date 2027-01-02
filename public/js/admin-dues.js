@@ -76,7 +76,7 @@ window.SICDues = function (X) {
     const log = (c.log || []).slice().reverse();
     return `<div class="ab-row ab-dues-row${pr === 6 ? " done" : ""}${pr <= 1 ? " fu" : ""}" data-saved-status="${esc(c.status || "")}" data-sid="${esc(s.id)}">
       <div class="ab-top">
-        <div class="ab-stu"><b>${esc(s.name)}</b><small>${esc(s.id)} · ${esc(X.batchName(s.batchId))}</small>
+        <div class="ab-stu"><b>${X.moderator ? `<a class="md-stu" href="#students/${encodeURIComponent(s.id)}/fees" title="ফি ও পেমেন্টের হিসাব দেখুন">${esc(s.name)}</a>` : esc(s.name)}</b><small>${esc(s.id)} · ${esc(X.batchName(s.batchId))}</small>
           <small class="ab-dues-facts ab-dues-summary">${absChip}<span class="chip bad" title="মোট ফি ${esc(money(f.totalDue))} · জমা ${esc(money(f.paid))}">বকেয়া ${money(f.balance)}</span> <span class="chip">মোট ${money(f.totalDue)} · জমা ${money(f.paid)}</span>${f.discounts > 0 ? ` <span class="chip">ছাড় ${money(f.discounts)}</span>` : ""}${lp ? ` <span class="chip">শেষ পেমেন্ট ${esc(U.date(lp.date))} · ${money(lp.amount)}</span>` : ` <span class="chip warn">এখনো কোনো পেমেন্ট নেই</span>`}</small>
           <small class="ab-dues-facts">${promise}${follow}${last}${smsChip(s)}</small>${stBtns}</div>
         ${contact}

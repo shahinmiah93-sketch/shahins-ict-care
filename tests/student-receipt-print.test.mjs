@@ -5,7 +5,7 @@ const server = fs.readFileSync(new URL('../server.mjs', import.meta.url), 'utf8'
 const client = fs.readFileSync(new URL('../public/js/student.js', import.meta.url), 'utf8');
 
 test('Student fee table has a receipt print link for every payment, opening the student-only receipt route', () => {
-  assert.match(client, /href="\/api\/student\/receipt\/\$\{encodeURIComponent\(p\.id\)\}"/);
+  assert.match(client, /href="\/api\/student\/receipt\/\$\{encodeURIComponent\(p\.id\)\}\$\{Q\}"/);
   assert.match(client, /target="_blank" rel="noopener"/);
   assert.match(client, /<td colspan="6" class="empty">কোনো পেমেন্ট নেই/);
 });

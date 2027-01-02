@@ -33,7 +33,7 @@ window.SICModeratorAdmin = function (X) {
       host = document.createElement("div"); host.className = "card md-card"; el.append(host);
       host.innerHTML = `<div class="card-head"><h2>মডারেটর</h2><button type="button" class="btn gold" data-md-new>＋ নতুন মডারেটর</button></div>
         <p class="muted">মডারেটর ঢুকবেন <b>${esc(location.host)}/moderator</b> ঠিকানায়, মোবাইল ও PIN দিয়ে।</p>
-        <ul class="md-rules"><li><b>পারবেন:</b> বকেয়া কল, অনুপস্থিতি কল, বই বিক্রি, বুকিংয়ের বই দেওয়া</li><li><b>পারবেন না:</b> স্টক যোগ, দাম বা ছাড় বদল, পেমেন্ট সম্পাদনা, বিক্রি বাতিল, SMS পাঠানো, অন্য কোনো পাতা</li></ul><div id="modList" aria-live="polite"><p class="muted">দেখা হচ্ছে…</p></div>`;
+        <ul class="md-rules"><li><b>পারবেন:</b> বকেয়া কল, অনুপস্থিতি কল, বই বিক্রি, বিক্রির বাকি জমা, প্রি-বুকিং, অনলাইন অর্ডারের বই দেওয়া</li><li><b>শুধু দেখতে পারবেন:</b> স্টক, বিক্রির খাতা, শিক্ষার্থীর সব তথ্য ও PIN, হাজিরা, ফি-র হিসাব, ব্লাড ব্যাংক</li><li><b>পারবেন না:</b> কোনো সম্পাদনা, দাম বা ছাড় বদল, স্টক যোগ, বাতিল, টাকা ফেরত, শিক্ষার্থীর পেমেন্ট নেওয়া, SMS পাঠানো</li></ul><div id="modList" aria-live="polite"><p class="muted">দেখা হচ্ছে…</p></div>`;
       host.onclick = async (e) => {
         const t = (s) => e.target.closest(s), by = (el, k) => list.find((x) => x.id === el.dataset[k]); let b;
         if (t("[data-md-new]")) return form(null);

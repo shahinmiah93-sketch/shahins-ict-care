@@ -2787,65 +2787,8 @@ ${list.map(receiptHtml).join("")}
     monthInput.addEventListener("change", () => { if (!touched) amt.value = ""; info(true); });
     info();
   }
-  // ---------- ব্লাড ব্যাংক: শিক্ষার্থীর তথ্য থেকে — রক্তের গ্রুপ আর শিক্ষার্থী / অভিভাবক / বাবা / মায়ের নম্বর ----------
-  const bb = { q: "", g: "", sess: "", batch: "", old: false };
-  function bloodBank(c) {
-    const GROUPS = U.BLOOD_GROUPS.filter((x) => /^(A|B|AB|O)[+-]$/.test(x));
-    const norm = (v) => String(v || "").toUpperCase().replace(/\s+/g, "").replace("−", "-");
-    const groupOf = (s) => (GROUPS.includes(norm(s.bloodGroup)) ? norm(s.bloodGroup) : "");
-    const pool = () => DB.students.filter((s) => bb.old || s.status !== "inactive");
-    const sessions = [...new Set(DB.students.map((s) => s.session).filter(Boolean))].sort();
-    c.innerHTML = `<div class="card bb">
-      <div class="card-head"><div><h2>ব্লাড ব্যাংক</h2><small class="muted">শিক্ষার্থীর ভর্তির তথ্য থেকে — রক্তের গ্রুপ বদলাতে শিক্ষার্থীর তথ্য সম্পাদনা করুন</small></div>
-        <div class="toolbar" style="margin:0"><button type="button" class="btn line" id="bbPrint">প্রিন্ট / PDF</button><button type="button" class="btn line" id="bbXl">Excel</button></div></div>
-      <div class="bb-groups" id="bbGroups"></div>
-      <div class="toolbar bb-bar">
-        <input class="grow" id="bbQ" placeholder="নাম, আইডি বা মোবাইল" value="${esc(bb.q)}">
-        <select id="bbS">${opt([["", "সব সেশন"], ...sessions.map((x) => [x, x])], bb.sess)}</select>
-        <select id="bbB"></select>
-        <label class="check bb-old"><input type="checkbox" id="bbOld"${bb.old ? " checked" : ""}> নিষ্ক্রিয় শিক্ষার্থীসহ</label>
-      </div>
-      <div class="tbl-wrap"><table class="bb-tbl"><thead><tr><th class="c">নং</th><th>শিক্ষার্থী</th><th class="c">রক্তের গ্রুপ</th><th>শিক্ষার্থীর নম্বর</th><th>অভিভাবকের নম্বর</th><th>বাবার নম্বর</th><th>মায়ের নম্বর</th></tr></thead><tbody id="bbRows"></tbody></table></div>
-    </div>`;
-    const batchOpts = () => { const L = DB.batches.filter((b) => !bb.sess || b.session === bb.sess); if (!L.some((b) => b.id === bb.batch)) bb.batch = ""; return opt([["", "সব ব্যাচ"], ...L.map((b) => [b.id, U.batchLabel(b)])], bb.batch); };
-    const list = () => {
-      const q = bb.q.trim().toLowerCase();
-      return pool().filter((s) => (!bb.sess || s.session === bb.sess) && (!bb.batch || s.batchId === bb.batch)
-        && (!bb.g || (bb.g === "?" ? !groupOf(s) : groupOf(s) === bb.g))
-        && (!q || window.SICStudentSearch.match(s, q)))
-        .sort((a, b) => (groupOf(a) || "zz").localeCompare(groupOf(b) || "zz") || a.id.localeCompare(b.id));
-    };
-    const tel = (n, who) => n ? `<a class="bb-tel" href="tel:${esc(n)}">${esc(n)}</a>${who ? `<small>${esc(who)}</small>` : ""}` : '<span class="muted">—</span>';
-    const draw = () => {
-      // গ্রুপের ঘর: সেশন / ব্যাচ ফিল্টার মেনে কতজন
-      const base = pool().filter((s) => (!bb.sess || s.session === bb.sess) && (!bb.batch || s.batchId === bb.batch));
-      const cnt = (g) => base.filter((s) => (g === "?" ? !groupOf(s) : groupOf(s) === g)).length;
-      $("#bbGroups").innerHTML = [["", "সব", base.length], ...GROUPS.map((g) => [g, g, cnt(g)]), ["?", "জানা নেই", cnt("?")]]
-        .map(([g, l, n]) => `<button type="button" class="bb-g${bb.g === g ? " on" : ""}${g === "?" ? " unk" : ""}" data-g="${g}"><b>${l}</b><small>${bn(n)} জন</small></button>`).join("");
-      const L = list();
-      $("#bbRows").innerHTML = L.map((s, i) => `<tr${s.status === "inactive" ? ' class="off"' : ""}><td class="c">${bn(i + 1)}</td>
-        <td><b>${esc(s.name)}</b><small>${esc(s.id)} · ${esc([s.session, batchName(s.batchId)].filter(Boolean).join(" · ") || "—")}${s.status === "inactive" ? " · নিষ্ক্রিয়" : ""}</small></td>
-        <td class="c">${groupOf(s) ? `<span class="bb-badge">${groupOf(s)}</span>` : '<span class="muted">জানা নেই</span>'}</td>
-        <td>${tel(s.phone)}</td><td>${tel(s.guardianPhone, [s.guardianName, s.guardianRelation && "(" + s.guardianRelation + ")"].filter(Boolean).join(" "))}</td>
-        <td>${tel(s.fatherPhone, s.fatherName)}</td><td>${tel(s.motherPhone, s.motherName)}</td></tr>`).join("")
-        || '<tr><td colspan="7" class="empty">এই খোঁজে কেউ নেই</td></tr>';
-      document.querySelectorAll("#bbRows tr").forEach(tr => [...tr.cells].forEach((td,i) => { if(td.colSpan === 1) td.dataset.label = ["নং","শিক্ষার্থী","রক্তের গ্রুপ","শিক্ষার্থী","অভিভাবক","বাবা","মা"][i]; }));
-    };
-    $("#bbB").innerHTML = batchOpts();
-    $("#bbGroups").onclick = (e) => { const t = e.target.closest("[data-g]"); if (t) { bb.g = t.dataset.g; draw(); } };
-    $("#bbQ").oninput = (e) => { bb.q = e.target.value; draw(); };
-    $("#bbS").onchange = (e) => { bb.sess = e.target.value; $("#bbB").innerHTML = batchOpts(); draw(); };
-    $("#bbB").onchange = (e) => { bb.batch = e.target.value; draw(); };
-    $("#bbOld").onchange = (e) => { bb.old = e.target.checked; draw(); };
-    $("#bbPrint").onclick = () => printPage($(".bb", c));
-    $("#bbXl").onclick = () => {
-      const L = list();
-      if (!L.length) return toast("এই খোঁজে কেউ নেই", true);
-      U.xlsx(`blood-bank-${bb.g ? bb.g.replace("+", "pos").replace("-", "neg") + "-" : ""}${U.today()}.xlsx`, ["আইডি", "নাম", "সেশন", "ব্যাচ", "রক্তের গ্রুপ", "শিক্ষার্থীর নম্বর", "অভিভাবক", "অভিভাবকের নম্বর", "বাবা", "বাবার নম্বর", "মা", "মায়ের নম্বর"],
-        L.map((s) => [s.id, s.name, s.session || "", batchName(s.batchId), groupOf(s) || "জানা নেই", s.phone || "", s.guardianName || "", s.guardianPhone || "", s.fatherName || "", s.fatherPhone || "", s.motherName || "", s.motherPhone || ""]));
-    };
-    draw();
-  }
+  // ব্লাড ব্যাংক: admin-blood.js (মডারেটর প্যানেলেও একই পাতা)
+  function bloodBank(c) { return (bloodBank.page ||= window.SICBlood({ get DB() { return DB; }, opt, batchName, printPage }))(c); }
 
   // ব্যাচ ভিত্তিক পেমেন্ট: ব্যাচ + মাস বাছলে পুরো ব্যাচের তালিকা; টিক দেওয়া সবার পেমেন্ট একসাথে সেভ
   let bpBatch = "", bpSess = "", remindTo = "guardian";
@@ -4487,7 +4430,7 @@ ${list.map(receiptHtml).join("")}
         </div></div>`;
     c.innerHTML = `<div class="setup-settings">${c.innerHTML}</div>`;
     const settingsRoot = $(".setup-settings", c);
-    const settingsGroups = [["general","প্রতিষ্ঠান ও ওয়েবসাইট","প্রতিষ্ঠানের পরিচিতি, যোগাযোগ ও মেন্টরের ছবি"],["payment","পেমেন্ট","পেমেন্ট মাধ্যম ও অনলাইন পেমেন্ট সেটিংস"],["sms","SMS সেটিংস","SMS সংযোগ, ব্যালেন্স, পরীক্ষামূলক SMS ও খরচ"],["moderator","মডারেটর","যারা শুধু বকেয়া কল, অনুপস্থিতি কল আর বই বিক্রি করবে"],["security","লগইন ও নিরাপত্তা","অ্যাডমিন লগইন ও তথ্য ব্যবস্থাপনা"],["backup","ব্যাকআপ","তথ্য ও ছবির ব্যাকআপ ডাউনলোড ও পুনরুদ্ধার"]];
+    const settingsGroups = [["general","প্রতিষ্ঠান ও ওয়েবসাইট","প্রতিষ্ঠানের পরিচিতি, যোগাযোগ ও মেন্টরের ছবি"],["payment","পেমেন্ট","পেমেন্ট মাধ্যম ও অনলাইন পেমেন্ট সেটিংস"],["sms","SMS সেটিংস","SMS সংযোগ, ব্যালেন্স, পরীক্ষামূলক SMS ও খরচ"],["moderator","মডারেটর","যারা কল, বই বিক্রি আর শিক্ষার্থীর তথ্য দেখার কাজ করবে"],["security","লগইন ও নিরাপত্তা","অ্যাডমিন লগইন ও তথ্য ব্যবস্থাপনা"],["backup","ব্যাকআপ","তথ্য ও ছবির ব্যাকআপ ডাউনলোড ও পুনরুদ্ধার"]];
     const settingsNav = document.createElement("div");
     settingsNav.className="setup-settings-nav";settingsNav.setAttribute("role","tablist");settingsNav.setAttribute("aria-label","সেটিংসের বিভাগ");
     settingsNav.innerHTML=settingsGroups.map(([key,label])=>`<button type="button" role="tab" id="setup-tab-${key}" aria-controls="setup-pane-${key}" data-setup-tab="${key}">${label}</button>`).join("");

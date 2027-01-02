@@ -1,4 +1,4 @@
-// মডারেটর প্যানেল (/moderator): বকেয়া কল, অনুপস্থিতি কল, বই বিক্রি। পর্দাগুলো অ্যাডমিনের একই ফাইল (admin-dues / admin-absence / admin-books),
+// মডারেটর প্যানেল (/moderator): বকেয়া কল, অনুপস্থিতি কল, বই ও শিট, শিক্ষার্থী (শুধু দেখা), ব্লাড ব্যাংক। পর্দাগুলো অ্যাডমিনের একই ফাইল (admin-dues / admin-absence / admin-books),
 // শুধু বাড়তি বোতাম ছাড়া; সব অনুরোধ যায় /api/mod/-এ, আর সীমা সার্ভারেই বাঁধা (server.mjs → modApi)
 (() => {
   "use strict";
@@ -18,7 +18,7 @@
     if (f.type === "html") return `<div class="wide">${f.html}</div>`;
     const val = v ?? "", req = f.required ? " required" : "";
     const input = f.type === "select" ? `<select name="${f.name}"${req}>${opt(f.options, val)}</select>` : f.type === "textarea" ? `<textarea name="${f.name}" rows="${f.rows || 3}"${req}>${esc(val)}</textarea>`
-      : `<input name="${f.name}" type="${f.type || "text"}" value="${esc(val)}"${req}${f.min !== undefined ? ` min="${f.min}"` : ""}${f.max !== undefined ? ` max="${f.max}"` : ""}>`;
+      : `<input name="${f.name}" type="${f.type || "text"}" value="${esc(val)}"${req}${f.placeholder ? ` placeholder="${esc(f.placeholder)}"` : ""}${f.min !== undefined ? ` min="${f.min}"` : ""}${f.max !== undefined ? ` max="${f.max}"` : ""}>`;
     return `<label${f.wide ? ' class="wide"' : ""}>${esc(f.label)}${input}</label>`;
   };
   function openForm({ title, fields, values = {}, saveText = "সেভ করুন", onSave }) {
@@ -39,25 +39,28 @@
   }
 
   // ---------- তিনটা পাতা ----------
-  const X = { get DB() { return DB; }, moderator: true, load, opt, openForm, printDoc, batchName };
-  let due = null, abs = null, books = null;
+  let moved = 0; // প্যানেলের ভেতরে কতবার পাতা বদলেছে (ফিরে যাওয়ার বোতামের জন্য)
+  const X = { get DB() { return DB; }, moderator: true, cameFrom: () => moved > 0, load, opt, openForm, printDoc, batchName };
+  let due = null, abs = null, books = null, students = null, blood = null;
   const PAGES = {
     dues: ["বকেয়া কল তালিকা", "fees", (c) => (due ||= SICDues(X))(c)],
     absence: ["অনুপস্থিতি কল তালিকা", "attendance", (c) => (abs ||= SICAbsence(X))(c)],
-    books: ["বই বিক্রি", "books", (c) => (books ||= SICBooks(X))(c)],
+    books: ["বই ও শিট", "books", (c) => (books ||= SICBooks(X))(c)],
+    students: ["শিক্ষার্থী", "students", (c, id, tab) => (students ||= SICModStudents(X))(c, id, tab)],
+    blood: ["ব্লাড ব্যাংক", "bloodbank", (c) => (blood ||= SICBlood(X))(c)],
   };
   function counts() {
-    const n = { dues: (due ||= SICDues(X)).pending(), absence: (abs ||= SICAbsence(X)).pending(), books: DB.bookBookings.length };
+    const n = { dues: (due ||= SICDues(X)).pending(), absence: (abs ||= SICAbsence(X)).pending(), books: DB.bookBookings.filter((b) => !["delivered", "cancelled"].includes(b.status)).length + DB.bookOrders.filter((o) => o.status === "new").length };
     for (const [k, v] of Object.entries(n)) { const b = $(`#md-n-${k}`); b.textContent = v ? bn(v) : ""; b.hidden = !v; }
   }
   function route() {
     if (!DB) return;
-    const key = PAGES[location.hash.slice(1)] ? location.hash.slice(1) : "dues", [title, page, draw] = PAGES[key];
+    const [want, id = "", tab = ""] = location.hash.slice(1).split("/").map(decodeURIComponent), key = PAGES[want] ? want : "dues", [title, page, draw] = PAGES[key];
     document.body.dataset.adminPage = page; document.title = title + " — মডারেটর"; $("#pageTitle").textContent = title;
     $$(".md-tabs a").forEach((a) => { const on = a.hash === "#" + key; a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
-    const c = $("#content"), host = document.createElement("div"); host.className = "md-page"; c.replaceChildren(host); draw(host); scrollTo(0, 0);
+    const c = $("#content"), host = document.createElement("div"); host.className = "md-page"; c.replaceChildren(host); draw(host, id, tab); scrollTo(0, 0);
   }
-  addEventListener("hashchange", route);
+  addEventListener("hashchange", () => { moved++; route(); });
   // সেভের পর উপরের সংখ্যাও ঠিক থাকে
   new MutationObserver(() => { if (DB) counts(); }).observe($("#content"), { childList: true, subtree: true });
   async function enter() { await load(); $("#modName").textContent = name; $("#loginScreen").hidden = true; $("#app").hidden = false; route(); }

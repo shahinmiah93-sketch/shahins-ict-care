@@ -46,16 +46,18 @@ test('a moderator cookie opens nothing under /api/admin, even renamed', async ()
     for (const cookie of [mod, mod.replace('sic_mod', 'sic_admin')]) for (const o of [{}, { body: {} }, { method: 'DELETE' }]) assert.equal((await call(p, { ...o, cookie })).status, 401, p);
 });
 test('every other moderator address is refused', async () => {
-  for (const p of ['books/stock', 'books/bookings', 'books/settings', 'books/sales/x/pay', 'books/orders/x', 'payments', 'call-sms', 'due-sms', 'students/270001/pause', 'c/books', 'settings'])
+  for (const p of ['books/stock', 'books/settings', 'books/sales/x', 'books/sales/x/change-return', 'students', 'student/270001', 'payments', 'call-sms', 'due-sms', 'students/270001/pause', 'c/books', 'settings'])
     for (const o of [{ body: {} }, { method: 'DELETE' }, { method: 'PUT' }]) assert.ok([403, 404].includes((await asMod('/api/mod/' + p, o)).status), p);
 });
-test('the data sent has no PIN, collection totals, settings or sales ledger', async () => {
+test('the data sent has no PIN, collection totals, settings or book cost', async () => {
   const r = await asMod('/api/mod/db'); assert.equal(r.status, 200);
   const s = r.data.students[0]; assert.ok(r.data.students.length);
   for (const k of ['pin', 'address', 'birthDate', 'enrollments']) assert.ok(!(k in s), k);
   assert.ok(r.data.students.every((x) => x.status !== 'inactive' && !('items' in x.fees)));
   assert.deepEqual(Object.keys(r.data.settings).filter((k) => !['name', 'shortName', 'nameBn', 'phone', 'address', 'email'].includes(k)), []);
-  assert.deepEqual([r.data.bookSales, r.data.bookMoves, r.data.bookOrders], [[], [], []]);
+  assert.ok(Array.isArray(r.data.bookSales) && Array.isArray(r.data.bookMoves) && Array.isArray(r.data.bookOrders));
+  assert.ok([...r.data.books, ...r.data.bookMoves].every((x) => !('cost' in x)));
+  assert.ok(r.data.inactiveStudents.every((x) => x.status === 'inactive' && !('pin' in x)));
   for (const k of ['enrollments', 'exams', 'leads', 'applications', 'quizGuests', 'onlineApps']) assert.ok(!(k in r.data), k);
 });
 test('calls are saved with the moderator name; studies cannot be stopped; others\' records stay', async () => {
@@ -78,11 +80,43 @@ test('a sale uses the list price and today; discount, free, price and date from 
   assert.equal((await db()).books.find((b) => b.id === book.id).stock, 3);
   // বুকিং: শুধু বই দেওয়া যায়
   const bk = (await asAdmin('/api/admin/books/bookings', { body: { name: 'করিম', phone: '01733333333', items: [{ bookId: book.id, qty: 1, price: 150 }], advance: 100 } })).data.item;
-  for (const action of ['edit', 'cancel', 'refund', 'ready', 'resendSms', '']) assert.equal((await asMod(`/api/mod/books/bookings/${bk.id}`, { body: { action, reason: 'x', revision: 0, items: [{ bookId: book.id, qty: 1, price: 1 }] } })).status, 403, action);
+  for (const action of ['edit', 'cancel', 'refund', 'resendSms', '']) assert.equal((await asMod(`/api/mod/books/bookings/${bk.id}`, { body: { action, reason: 'x', revision: 0, items: [{ bookId: book.id, qty: 1, price: 1 }] } })).status, 403, action);
   const dl = await asMod(`/api/mod/books/bookings/${bk.id}`, { body: { action: 'deliver', amount: 50 } }); assert.equal(dl.status, 200, dl.text);
   assert.deepEqual([dl.data.item.status, dl.data.item.deliveredBy, dl.data.sale.total, dl.data.sale.soldBy], ['delivered', 'রহিম', 150, 'রহিম']);
   assert.equal((await asMod(`/api/mod/books/bookings/${bk.id}`, { body: { action: 'deliver' } })).status, 400);
   assert.equal((await db()).books.find((b) => b.id === book.id).stock, 2);
+});
+test('stock, bookings, orders: a moderator can sell, collect and hand over, never edit, cancel or refund', async () => {
+  const book = (await asAdmin('/api/admin/c/books', { body: { title: 'Sheet', kind: 'sheet', price: 100, cost: 40, active: true, online: true } })).data.item;
+  await asAdmin('/api/admin/books/stock', { body: { bookId: book.id, qty: 10, cost: 400 } });
+  assert.ok(!('cost' in (await asMod('/api/mod/db')).data.books.find((b) => b.id === book.id)));
+  // বাকি রেখে বিক্রি, পরে জমা: তারিখ আজ, বেশি নয়
+  const sale = (await asMod('/api/mod/books/sale', { body: { buyerType: 'outside', name: 'ক', items: [{ bookId: book.id, qty: 1 }], paid: 30 } })).data.item;
+  assert.equal((await asMod(`/api/mod/books/sales/${sale.id}/pay`, { body: { amount: 71 } })).status, 400);
+  const paid = (await asMod(`/api/mod/books/sales/${sale.id}/pay`, { body: { amount: 70, date: '2020-01-01' } })).data.item;
+  assert.equal(paid.payments[1].by, 'রহিম'); assert.notEqual(paid.payments[1].date, '2020-01-01');
+  assert.equal((await asMod(`/api/mod/books/sales/${sale.id}`, { method: 'DELETE' })).status, 403);
+  // প্রি-বুকিং: তালিকার দাম, তারিখ আজ
+  const bk = (await asMod('/api/mod/books/bookings', { body: { name: 'খ', phone: '01733333333', items: [{ bookId: book.id, qty: 2, price: 1 }], advance: 50, date: '2020-01-01' } })).data.item;
+  assert.deepEqual([bk.total, bk.advance, bk.bookedBy], [200, 50, 'রহিম']); assert.notEqual(bk.date, '2020-01-01');
+  assert.equal((await asMod(`/api/mod/books/bookings/${bk.id}`, { body: { action: 'ready' } })).data.item.status, 'ready');
+  // অনলাইন অর্ডার: বই দিলে বাকি টাকা জমা; বাতিল, ফেরত, যাচাই, আবার খোলা নিষেধ
+  const o = await call('/api/books/order', { body: { name: 'গাজী', phone: '01744444444', pickup: true, division: 'ঢাকা', district: 'ঢাকা', items: [{ id: book.id, qty: 1 }], paymentMode: 'cod' } });
+  const list = (await db()).bookOrders; if (!list.length) return assert.fail('order not created: ' + o.status + o.text);
+  const id = list.at(-1).id;
+  for (const action of ['cancel', 'refundPayment', 'verifyPayment', 'rejectPayment', 'reopen', '']) assert.equal((await asMod(`/api/mod/books/orders/${id}`, { body: { action } })).status, 403, action);
+  const d = await asMod(`/api/mod/books/orders/${id}`, { body: { action: 'deliver', method: 'বিকাশ', discount: 90 } }); assert.equal(d.status, 200, d.text);
+  const done = (await db()).bookSales.find((x) => x.orderId === id);
+  assert.deepEqual([d.data.item.status, d.data.item.deliveredBy, done.discount, done.soldBy, done.payments[0].amount, done.payments[0].method], ['delivered', 'রহিম', 0, 'রহিম', 100, 'বিকাশ']);
+  assert.equal((await asMod(`/api/mod/books/orders/${id}`, { body: { action: 'ship' } })).status, 400);
+});
+test('students are view only: list without PINs, one student with PIN, the panel opens by GET alone', async () => {
+  const l = await asMod('/api/mod/students'); assert.equal(l.status, 200); assert.doesNotMatch(l.text, /"pin"/);
+  const sid = l.data.students[0].id, one = await asMod('/api/mod/student/' + sid), real = (await db()).students.find((x) => x.id === sid);
+  assert.equal(one.data.profile.pin, real.pin); assert.equal((await asMod('/api/mod/student/nope')).status, 404);
+  for (const p of ['/api/mod/students', '/api/mod/student/' + sid, '/api/student/me?as=' + sid]) assert.equal((await call(p)).status, 401, p);
+  const me = await asMod('/api/student/me?as=' + sid); assert.equal(me.status, 200); assert.ok(me.data.fees && me.data.attendance && !('pin' in me.data.profile));
+  for (const p of ['profile', 'photo-request', 'photo-adjust', 'rating']) assert.notEqual((await asMod(`/api/student/${p}?as=${sid}`, { body: { name: 'x', stars: 5 } })).status, 200, p);
 });
 test('turning a moderator off or changing the PIN logs them out at once', async () => {
   await asAdmin(`/api/admin/moderators/${modId}`, { body: { pin: '602817' } }); assert.equal((await asMod('/api/mod/db')).status, 401);
@@ -122,4 +156,8 @@ test('the moderator page installs as its own app, separate from the admin app', 
   const read = (f) => fs.readFileSync(path.join(ROOT, 'public', f), 'utf8'), a = JSON.parse(read('admin.webmanifest')), m = JSON.parse(read('moderator.webmanifest'));
   assert.deepEqual([m.id, m.scope, m.start_url], ['/moderator', '/moderator', '/moderator?source=app']);
   assert.notEqual(m.id, a.id); assert.match(read('moderator.html'), /rel="manifest" href="\/moderator\.webmanifest"/); assert.match(read('moderator.html'), /data-moderator-app="true"/);
+});
+test('the shared blood bank page is a hoisted function in the admin panel (PAGES uses it before its place in the file)', () => {
+  const js = fs.readFileSync(new URL('../public/js/admin.js', import.meta.url), 'utf8');
+  assert.match(js, /function bloodBank\(c\)/); assert.doesNotMatch(js, /(const|let) bloodBank/);
 });

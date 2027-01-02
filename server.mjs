@@ -1534,6 +1534,52 @@ function makeSale(b, extra = {}) {
   db.bookSales.push(sale);
   return { sale };
 }
+// অনলাইন অর্ডারের কাজ (অ্যাডমিন ও মডারেটর একই নিয়মে); by = কে করলেন
+function bookOrderAction(o, b, act, by = {}) {
+  let sale = o.saleId && db.bookSales.find((x) => x.id === o.saleId);
+  const ensureSale = () => {
+    if (sale) return "";
+    if((["bkash","nagad","rocket","upay"].includes(o.paymentMode) || o.preorder) && o.pay?.status!=="paid")return "পেমেন্ট আগে যাচাই করে অনুমোদন করুন";
+    if(o.pay?.status==="paid" && Number(b.discount)>0)return "পরিশোধিত অর্ডারে এখন অতিরিক্ত ছাড় দেওয়া যাবে না";
+    const r = makeSale({ buyerType: o.studentId ? "student" : "outside", studentId: o.studentId, name: o.name, phone: o.phone, address: o.pickup ? "অফিস থেকে নেবে" : [o.address, o.area, o.district, o.division].filter(Boolean).join(", "),
+      items: o.lines.map((l) => ({ bookId: l.bookId, qty: l.qty, price: l.price })), delivery: o.delivery, discount: Math.round(num(b.discount)), method: o.pay?.status==="paid"?({bkash:"বিকাশ",nagad:"নগদ (Nagad)",rocket:"রকেট",upay:"উপায়"}[o.pay.method]||"বিকাশ"):"ক্যাশ অন ডেলিভারি", note: `অনলাইন অর্ডার #${o.orderNo}` }, { fields: { orderId: o.id, ...by } });
+    if (r.error) return r.error;
+    sale = r.sale;
+    if(o.pay?.status==="paid")sale.payments.push({id:uid("bpy"),date:o.pay.date || o.pay.submittedAt.slice(0,10),amount:o.pay.amount,method:({bkash:"বিকাশ",nagad:"নগদ (Nagad)",rocket:"রকেট",upay:"উপায়"}[o.pay.method]||"বিকাশ"),trxId:o.pay.trxId});
+    o.saleId = sale.id; return "";
+  };
+  if(["verifyPayment","rejectPayment"].includes(act)){const result=reviewBookOrderPayment(o,act);if(result.error)return result;}
+  else if (act === "confirm" || act === "ship") { const e = ensureSale(); if (e) return { error: e }; o.status = act === "ship" ? "shipped" : "confirmed"; if(act==="ship")o.shippedAt=new Date().toISOString(); }
+  else if (act === "deliver") {
+    const e = ensureSale(); if (e) return { error: e };
+    const due = saleDue(sale);
+    if (due && b.paid !== false) sale.payments.push({ id: uid("bpy"), date: today(), amount: due, method: BOOK_METHODS.includes(b.method) ? b.method : "ক্যাশ অন ডেলিভারি" });
+    if(o.status!=="delivered")o.deliveredAt=new Date().toISOString();
+    o.status = "delivered";
+  } else if(act==="refundPayment"){
+    if(o.pay?.status!=="paid" || o.status==="delivered")return {error:"এই পেমেন্ট ফেরতের হিসাব করা যাবে না"};
+    if(sale && salePaid(sale)>o.pay.amount)return {error:"বিক্রিতে আরও জমা আছে। আগে বিক্রির হিসাব মিলিয়ে নিন"};
+    if(sale){dropSale(sale);o.saleId="";}
+    o.pay.status="refunded";o.pay.refundAmount=o.pay.amount;o.pay.refundedAt=new Date().toISOString();o.status="cancelled";
+  } else if (act === "cancel") {
+    if(o.pay?.status==="paid")return {error:"অগ্রিম পেমেন্ট আছে। টাকা ফেরত দিয়ে ফেরতের বোতামে হিসাব রাখুন"};
+    if (sale && salePaid(sale)) return { error: "এই অর্ডারের টাকা জমা হয়ে গেছে — আগে বিক্রির খাতা থেকে হিসাব ঠিক করুন" };
+    if (sale) { dropSale(sale); o.saleId = ""; }
+    o.status = "cancelled";
+  } else if (act === "reopen") o.status = o.saleId ? "confirmed" : "new";
+  else return { error: "কী করবেন বোঝা যায়নি" };
+  if (str(b.adminNote, 300)) o.adminNote = str(b.adminNote, 300);
+  o.updatedAt = new Date().toISOString();
+  return { item: o };
+}
+// বিক্রির বাকি টাকা জমা
+function payBookSale(sale, b, by = {}) {
+  const amount = Math.round(num(b.amount)), due = saleDue(sale);
+  if (amount <= 0) return { error: "টাকার পরিমাণ দিন" };
+  if (amount > due) return { error: `বাকি আছে ৳${due} — এর বেশি জমা নেওয়া যাবে না` };
+  sale.payments.push({ id: uid("bpy"), date: /^\d{4}-\d{2}-\d{2}$/.test(str(b.date, 10)) ? str(b.date, 10) : today(), amount, method: BOOK_METHODS.includes(b.method) ? b.method : BOOK_METHODS[0], ...by });
+  return { item: sale };
+}
 function dropSale(sale) {
   moveStock(sale.lines, +1);
   db.bookSales = db.bookSales.filter((x) => x.id !== sale.id);
@@ -2797,7 +2843,7 @@ async function api(req,res,url){
 }
 // ---------- End admin monitoring ----------
 
-// ---------- মডারেটর: আলাদা লগইন, শুধু বকেয়া কল, অনুপস্থিতি কল, বই বিক্রি ও বুকিংয়ের বই দেওয়া ----------
+// ---------- মডারেটর: আলাদা লগইন, বকেয়া কল, অনুপস্থিতি কল, বই ও শিট (সম্পাদনা ছাড়া), ব্লাড ব্যাংক ----------
 // নিরাপত্তা: মডারেটরের কাজ শুধু নিচের modApi-তে; /api/admin/-এর কোনো কিছু এই লগইনে খোলে না।
 // PIN আলাদা ফাইলে: মেলানো হয় হ্যাশ দিয়ে; অ্যাডমিন চাইলে দেখতে পারেন, কিন্তু তালিকা, ব্যাকআপ বা /db-তে যায় না
 const MOD_FILE = path.join(DATA, "moderators.json");
@@ -2831,13 +2877,13 @@ async function moderatorsAdmin(req, res, id, sub) {
   if (relogin) dropModLogins(item.id);
   return send(res, 200, { ok: true, item: modView(item) });
 }
-// মডারেটর যতটুকু তথ্য পায়: PIN, আদায়ের হিসাব, পেমেন্টের তালিকা, বিক্রির খাতা, পরীক্ষা, সেটিংসের গোপন কিছু নেই
+// মডারেটর যতটুকু তথ্য পায়: PIN, বইয়ের কেনা দাম, পেমেন্টের তালিকা, পরীক্ষা, সেটিংসের গোপন কিছু নেই
 function modDb() {
   const from = new Date(Date.now() - 125 * 864e5).toISOString().slice(0, 10), pick = (o, keys) => Object.fromEntries(keys.filter((k) => o[k] !== undefined).map((k) => [k, o[k]]));
   const all = { present: presentIndex() };
   const list = db.students.filter((s) => s.status !== "inactive").map((s) => {
     const f = feeSummary(s, all), due = f.balance > 0;
-    return { ...pick(s, ["id", "name", "nameEn", "phone", "guardianName", "guardianRelation", "guardianPhone", "fatherName", "fatherPhone", "motherName", "motherPhone", "session", "batchId", "status"]),
+    return { ...pick(s, ["id", "name", "nameEn", "phone", "guardianName", "guardianRelation", "guardianPhone", "fatherName", "fatherPhone", "motherName", "motherPhone", "session", "batchId", "status", "bloodGroup"]),
       pauses: (s.pauses || []).map((p) => pick(p, ["from", "to", "startPending"])), fees: due ? pick(f, ["totalDue", "paid", "discounts", "balance"]) : { totalDue: 0, paid: 0, discounts: 0, balance: 0 } };
   });
   const due = new Set(list.filter((s) => s.fees.balance > 0).map((s) => s.id)), last = new Map();
@@ -2848,10 +2894,31 @@ function modDb() {
     batches: [...db.batches].sort(compareBatchSchedule).map((b) => pick(b, ["id", "name", "session", "days", "time", "active"])), students: list, payments: [...last.values()],
     attendance: Object.fromEntries(Object.entries(db.attendance || {}).filter(([k]) => k.slice(0, 10) >= from)), closures: db.closures.map((c) => pick(c, ["id", "batchIds", "from", "to", "reason"])),
     dueCalls: db.dueCalls, absenceCalls: db.absenceCalls, smsLog: (db.smsLog || []).filter((l) => l.date === t && l.ok && sms.includes(l.filter)).map((l) => pick(l, ["filter", "ok", "date", "text"])),
-    books: db.books.filter((b) => b.active !== false).map((b) => pick(b, ["id", "title", "titleEn", "kind", "author", "price", "preorderPrice", "orderStage", "stock", "order", "active"])),
-    bookBookings: db.bookBookings.filter((b) => !["delivered", "cancelled"].includes(b.status)).map((b) => pick(b, ["id", "bookingNo", "buyerType", "studentId", "name", "phone", "date", "status", "lines", "total", "advance", "method", "note"])),
-    bookSales: [], bookOrders: [], bookMoves: [], bookMeta: { methods: BOOK_METHODS.filter((x) => x !== "ক্যাশ অন ডেলিভারি") },
+    // বন্ধ শিক্ষার্থী: শুধু ব্লাড ব্যাংকের জন্য
+    inactiveStudents: db.students.filter((x) => x.status === "inactive").map((x) => pick(x, ["id", "name", "nameEn", "phone", "guardianName", "guardianRelation", "guardianPhone", "fatherName", "fatherPhone", "motherName", "motherPhone", "session", "batchId", "status", "bloodGroup"])),
+    books: db.books.map((b) => { const { cost, ...x } = b; return x; }), bookMoves: db.bookMoves.map((x) => pick(x, ["id", "bookId", "qty", "note", "date", "createdAt"])),
+    bookSales: db.bookSales, bookOrders: db.bookOrders, bookBookings: db.bookBookings,
+    bookMeta: { ship: bookShip(), status: BOOK_STATUS, methods: BOOK_METHODS.filter((x) => x !== "ক্যাশ অন ডেলিভারি") },
   };
+}
+// মডারেটরের শিক্ষার্থী প্যানেল: শুধু দেখা। PIN তালিকায় একসাথে যায় না, একজনের পাতা খুললে যায়
+function modStudents() {
+  const online = new Set(db.courses.filter((c) => c.mode === "online").map((c) => c.id)), on = new Set(), off = new Set();
+  for (const e of db.enrollments) (online.has(e.courseId) ? on : off).add(e.studentId);
+  return {
+    students: db.students.map((s) => ({ id: s.id, name: s.name, nameEn: s.nameEn, phone: s.phone, guardianPhone: s.guardianPhone, session: s.session, batchId: s.batchId, status: s.status === "inactive" ? "inactive" : "active", online: on.has(s.id), offline: off.has(s.id) || !on.has(s.id) })),
+    learners: db.learners.filter((l) => db.ocEnrolls.some((e) => e.learnerId === l.id)).map((l) => ({ id: l.id, name: l.name, phone: l.phone, klass: l.klass, college: l.college, courses: learnerCourses(l.id) })),
+  };
+}
+const learnerCourses = (id) => db.ocEnrolls.filter((e) => e.learnerId === id).map((e) => ({ title: db.onlineCourses.find((c) => c.id === e.courseId)?.title || "অনলাইন কোর্স", status: e.status }));
+function modLearner(id) {
+  const l = db.learners.find((x) => x.id === id);
+  return l && { learner: true, profile: { id: l.id, name: l.name, phone: l.phone, klass: l.klass, college: l.college, pin: l.pin }, courses: learnerCourses(id) };
+}
+function modStudent(id) {
+  const s = db.students.find((x) => x.id === id);
+  return s && { profile: { id: s.id, name: s.name, nameEn: s.nameEn || "", pin: s.pin, status: s.status === "inactive" ? "inactive" : "active", session: s.session, batchId: s.batchId, admissionDate: s.admissionDate },
+    info: Object.entries(PROFILE_LABELS).map(([k, label]) => [label, k === "gender" ? { M: "ছেলে", F: "মেয়ে", O: "অন্যান্য" }[s.gender] || "" : k === "permanentAddress" && s.sameAddress ? s.address || "" : s[k]]).filter(([, v]) => typeof v === "string" && v) };
 }
 async function modApi(req, res, p, m, ip) {
   if (p === "/api/mod/login" && m === "POST") {
@@ -2869,6 +2936,12 @@ async function modApi(req, res, p, m, ip) {
   if (p === "/api/mod/status" && m === "GET") return send(res, 200, me ? { loggedIn: true, name: me.name } : { loggedIn: false });
   if (!me) return send(res, 401, { error: "লগইন করুন" });
   if (p === "/api/mod/db" && m === "GET") return send(res, 200, modDb());
+  if (p === "/api/mod/students" && m === "GET") return send(res, 200, modStudents());
+  const sv = m === "GET" && p.match(/^\/api\/mod\/(student|learner)\/([\w-]+)$/);
+  if (sv) {
+    const item = sv[1] === "student" ? modStudent(sv[2]) : modLearner(sv[2]);
+    return item ? send(res, 200, item) : send(res, 404, { error: "শিক্ষার্থী পাওয়া যায়নি" });
+  }
   if (m !== "POST") return send(res, 403, { error: "মডারেটর এই কাজ করতে পারবেন না" });
   const day = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v || "") ? v : ""), at = new Date().toISOString(), by = { by: me.name, byId: me.id };
   // কলের হিসাব: পড়া বন্ধ / চালু করার সুবিধা এখানে নেই; অন্যের লেখা হিসাব মোছা যায় না
@@ -2906,10 +2979,45 @@ async function modApi(req, res, p, m, ip) {
     saveDb();
     return send(res, 200, { ok: true, item: r.sale });
   }
+  // বিক্রির বাকি টাকা জমা: তারিখ আজ। বিক্রি বাতিল, সম্পাদনা, টাকা ফেরত নেই
+  const pay = p.match(/^\/api\/mod\/books\/sales\/([\w-]+)\/pay$/);
+  if (pay) {
+    const b = await readBody(req, 5000), sale = db.bookSales.find((x) => x.id === pay[1]);
+    if (!sale) return send(res, 404, { error: "বিক্রি পাওয়া যায়নি" });
+    const r = payBookSale(sale, { amount: b.amount, method: b.method }, by);
+    if (r.error) return send(res, 400, r);
+    saveDb();
+    return send(res, 200, { ok: true, item: sale });
+  }
+  // অনলাইন অর্ডার: নিশ্চিত, পাঠানো, বই দেওয়া (বাকি টাকা নিয়ে)। পেমেন্ট যাচাই, বাতিল, ফেরত, আবার খোলা নেই
+  const ord = p.match(/^\/api\/mod\/books\/orders\/([\w-]+)$/);
+  if (ord) {
+    const b = await readBody(req, 5000), act = str(b.action, 20), o = db.bookOrders.find((x) => x.id === ord[1]), from = { confirm: ["new"], ship: ["new", "confirmed"], deliver: ["new", "confirmed", "shipped"] }[act];
+    if (!o) return send(res, 404, { error: "অর্ডার পাওয়া যায়নি" });
+    if (!from) return send(res, 403, { error: "মডারেটর এই কাজ করতে পারবেন না" });
+    if (!from.includes(o.status)) return send(res, 400, { error: "অর্ডারের অবস্থা বদলেছে। পাতা রিফ্রেশ করে আবার দেখুন" });
+    const r = bookOrderAction(o, { method: b.method }, act, { soldBy: me.name, soldById: me.id });
+    if (r.error) return send(res, 400, r);
+    o[{ confirm: "confirmedBy", ship: "shippedBy", deliver: "deliveredBy" }[act]] = me.name;
+    saveDb();
+    return send(res, 200, { ok: true, item: o });
+  }
+  // নতুন প্রি-বুকিং: দাম বইয়ের তালিকার, তারিখ আজ
+  if (p === "/api/mod/books/bookings") {
+    const b = await readBody(req, 20000), items = (Array.isArray(b.items) ? b.items : []).map((i) => ({ bookId: str(i?.bookId, 60), qty: i?.qty }));
+    if (items.some((i) => bookById(i.bookId)?.active === false)) return send(res, 400, { error: "এই বই এখন বিক্রি বন্ধ" });
+    const r = createBookBooking({ studentId: b.studentId, name: b.name, phone: b.phone, items, advance: b.advance, method: b.method, note: b.note });
+    if (r.error) return send(res, 400, r);
+    r.item.bookedBy = me.name;
+    saveDb();
+    inBackground(smsBookBooking(r.item, "bookBooking"), "বইয়ের SMS");
+    return send(res, 200, { ok: true, item: r.item });
+  }
   const bk = p.match(/^\/api\/mod\/books\/bookings\/([\w-]+)$/);
-  if (bk) { // বুকিংয়ের বই দেওয়া; সম্পাদনা, বাতিল, ফেরত, নতুন বুকিং নেই
+  if (bk) { // বুকিংয়ের বই প্রস্তুত / দেওয়া; সম্পাদনা, বাতিল, ফেরত নেই
     const b = await readBody(req, 5000), item = db.bookBookings.find((x) => x.id === bk[1]);
     if (!item) return send(res, 404, { error: "বুকিং পাওয়া যায়নি" });
+    if (b.action === "ready") { const r = updateBookBooking(item, { action: "ready" }); if (r.error) return send(res, 400, r); saveDb(); return send(res, 200, { ok: true, item }); }
     if (b.action !== "deliver") return send(res, 403, { error: "মডারেটর এই কাজ করতে পারবেন না" });
     const r = updateBookBooking(item, { action: "deliver", amount: b.amount, method: b.method });
     if (r.error) return send(res, 400, { error: r.error });
@@ -3533,10 +3641,10 @@ async function apiCore(req, res, url) {
   }
   if (p === "/api/admin/logout" && m === "POST") { clearLogin(req, res, "admin"); return send(res, 200, { ok: true }); }
 
-  // শিক্ষার্থী প্যানেলের ডেটা কার: নিজের লগইন, অথবা অ্যাডমিন "?as=আইডি" দিয়ে কোনো শিক্ষার্থীর প্যানেল দেখছে (শুধু দেখা)
+  // শিক্ষার্থী প্যানেলের ডেটা কার: নিজের লগইন, অথবা অ্যাডমিন / মডারেটর "?as=আইডি" দিয়ে কোনো শিক্ষার্থীর প্যানেল দেখছে (শুধু দেখা)
   const panelStudent = (r2) => {
     const as = url.searchParams.get("as");
-    if (as) return ADMIN_LOCK && !getLogin(req, "admin") ? null : db.students.find((x) => x.id === as) || null;
+    if (as) return m !== "GET" || (ADMIN_LOCK && !getLogin(req, "admin") && !modOf(req)) ? null : db.students.find((x) => x.id === as) || null;
     const sess = getLogin(req, "student", r2);
     return (sess && db.students.find((x) => x.id === sess.sid)) || null;
   };
@@ -4618,10 +4726,8 @@ async function apiCore(req, res, url) {
       (sale.changeReturns||=[]).push({id:uid("bcr"),amount,date:/^\d{4}-\d{2}-\d{2}$/.test(str(body.date,10))?body.date:today(),method:BOOK_METHODS.includes(body.method)?body.method:BOOK_METHODS[0],at:new Date().toISOString()});saveDb();return send(res,200,{ok:true,item:sale});
     }
     if (bsm[2]==="/pay" && m === "POST") { // বাকি টাকা জমা
-      const b = await readBody(req), amount = Math.round(num(b.amount)), due = saleDue(sale);
-      if (amount <= 0) return send(res, 400, { error: "টাকার পরিমাণ দিন" });
-      if (amount > due) return send(res, 400, { error: `বাকি আছে ৳${due} — এর বেশি জমা নেওয়া যাবে না` });
-      sale.payments.push({ id: uid("bpy"), date: /^\d{4}-\d{2}-\d{2}$/.test(str(b.date, 10)) ? str(b.date, 10) : today(), amount, method: BOOK_METHODS.includes(b.method) ? b.method : BOOK_METHODS[0] });
+      const r = payBookSale(sale, await readBody(req));
+      if (r.error) return send(res, 400, r);
       saveDb();
       return send(res, 200, { ok: true, item: sale });
     }
@@ -4640,40 +4746,8 @@ async function apiCore(req, res, url) {
   if (bom && m === "POST") {
     const o = db.bookOrders.find((x) => x.id === bom[1]), b = await readBody(req), act = str(b.action, 20);
     if (!o) return send(res, 404, { error: "অর্ডার পাওয়া যায়নি" });
-    let sale = o.saleId && db.bookSales.find((x) => x.id === o.saleId);
-    const ensureSale = () => {
-      if (sale) return "";
-      if((["bkash","nagad","rocket","upay"].includes(o.paymentMode) || o.preorder) && o.pay?.status!=="paid")return "পেমেন্ট আগে যাচাই করে অনুমোদন করুন";
-      if(o.pay?.status==="paid" && Number(b.discount)>0)return "পরিশোধিত অর্ডারে এখন অতিরিক্ত ছাড় দেওয়া যাবে না";
-      const r = makeSale({ buyerType: o.studentId ? "student" : "outside", studentId: o.studentId, name: o.name, phone: o.phone, address: o.pickup ? "অফিস থেকে নেবে" : [o.address, o.area, o.district, o.division].filter(Boolean).join(", "),
-        items: o.lines.map((l) => ({ bookId: l.bookId, qty: l.qty, price: l.price })), delivery: o.delivery, discount: Math.round(num(b.discount)), method: o.pay?.status==="paid"?({bkash:"বিকাশ",nagad:"নগদ (Nagad)",rocket:"রকেট",upay:"উপায়"}[o.pay.method]||"বিকাশ"):"ক্যাশ অন ডেলিভারি", note: `অনলাইন অর্ডার #${o.orderNo}` }, { fields: { orderId: o.id } });
-      if (r.error) return r.error;
-      sale = r.sale;
-      if(o.pay?.status==="paid")sale.payments.push({id:uid("bpy"),date:o.pay.date || o.pay.submittedAt.slice(0,10),amount:o.pay.amount,method:({bkash:"বিকাশ",nagad:"নগদ (Nagad)",rocket:"রকেট",upay:"উপায়"}[o.pay.method]||"বিকাশ"),trxId:o.pay.trxId});
-      o.saleId = sale.id; return "";
-    };
-    if(["verifyPayment","rejectPayment"].includes(act)){const result=reviewBookOrderPayment(o,act);if(result.error)return send(res,400,result);}
-    else if (act === "confirm" || act === "ship") { const e = ensureSale(); if (e) return send(res, 400, { error: e }); o.status = act === "ship" ? "shipped" : "confirmed"; if(act==="ship")o.shippedAt=new Date().toISOString(); }
-    else if (act === "deliver") {
-      const e = ensureSale(); if (e) return send(res, 400, { error: e });
-      const due = saleDue(sale);
-      if (due && b.paid !== false) sale.payments.push({ id: uid("bpy"), date: today(), amount: due, method: BOOK_METHODS.includes(b.method) ? b.method : "ক্যাশ অন ডেলিভারি" });
-      if(o.status!=="delivered")o.deliveredAt=new Date().toISOString();
-      o.status = "delivered";
-    } else if(act==="refundPayment"){
-      if(o.pay?.status!=="paid" || o.status==="delivered")return send(res,400,{error:"এই পেমেন্ট ফেরতের হিসাব করা যাবে না"});
-      if(sale && salePaid(sale)>o.pay.amount)return send(res,400,{error:"বিক্রিতে আরও জমা আছে। আগে বিক্রির হিসাব মিলিয়ে নিন"});
-      if(sale){dropSale(sale);o.saleId="";}
-      o.pay.status="refunded";o.pay.refundAmount=o.pay.amount;o.pay.refundedAt=new Date().toISOString();o.status="cancelled";
-    } else if (act === "cancel") {
-      if(o.pay?.status==="paid")return send(res,400,{error:"অগ্রিম পেমেন্ট আছে। টাকা ফেরত দিয়ে ফেরতের বোতামে হিসাব রাখুন"});
-      if (sale && salePaid(sale)) return send(res, 400, { error: "এই অর্ডারের টাকা জমা হয়ে গেছে — আগে বিক্রির খাতা থেকে হিসাব ঠিক করুন" });
-      if (sale) { dropSale(sale); o.saleId = ""; }
-      o.status = "cancelled";
-    } else if (act === "reopen") o.status = o.saleId ? "confirmed" : "new";
-    else return send(res, 400, { error: "কী করবেন বোঝা যায়নি" });
-    if (str(b.adminNote, 300)) o.adminNote = str(b.adminNote, 300);
-    o.updatedAt = new Date().toISOString();
+    const r = bookOrderAction(o, b, act);
+    if (r.error) return send(res, 400, r);
     saveDb();
     return send(res, 200, { ok: true, item: o });
   }
