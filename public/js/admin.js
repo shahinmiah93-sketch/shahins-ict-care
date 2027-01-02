@@ -2790,6 +2790,22 @@ ${list.map(receiptHtml).join("")}
   // ব্লাড ব্যাংক: admin-blood.js (মডারেটর প্যানেলেও একই পাতা)
   function bloodBank(c) { return (bloodBank.page ||= window.SICBlood({ get DB() { return DB; }, opt, batchName, printPage }))(c); }
 
+  // সব ব্যাচের বেতন কার্ডের ZIP: ফি-র মূল মেনু থেকে। কার্ড বানায় ব্যাচ ভিত্তিক পেমেন্টের একই হিসাব; সে পাতা খোলা না থাকলে আড়ালে খুলে নেওয়া হয়
+  function salaryZipForm(btn, unpaid) {
+    openForm({
+      title: unpaid ? "আনপেইড বেতন কার্ড (ZIP)" : "সব ব্যাচের বেতন কার্ড (ZIP)", saveText: "ZIP নামান",
+      fields: [{ name: "month", label: "কোন মাসের কার্ড", type: "month", required: true, wide: true },
+        { type: "html", html: `<p class="muted wide" style="margin:0">${unpaid ? "শুধু যাদের বকেয়া আছে তাদের কার্ড: রঙিন, প্রিন্টের, আর সব ব্যাচের প্রিন্ট এক PDF-এ।" : "প্রতি ব্যাচের রঙিন ও প্রিন্টের আলাদা PDF।"} তৈরি হতে কয়েক মিনিট লাগতে পারে, ততক্ষণ এই পাতা বন্ধ করবেন না।</p>` }],
+      values: { month: $("#bpM")?.value || thisMonth() },
+      onSave: async (d) => {
+        let host = null;
+        if (!$("#bpM")) { host = document.createElement("div"); host.hidden = true; $("#content").append(host); batchPay(host); }
+        const field = $("#bpM"), before = field.value; field.value = d.month;
+        try { batchPay.zip(btn, unpaid); } // কার্ডের লেখা সাথে সাথেই তৈরি হয়, PDF বানানো চলে পেছনে
+        finally { if (host) host.remove(); else field.value = before; }
+      },
+    });
+  }
   // ব্যাচ ভিত্তিক পেমেন্ট: ব্যাচ + মাস বাছলে পুরো ব্যাচের তালিকা; টিক দেওয়া সবার পেমেন্ট একসাথে সেভ
   let bpBatch = "", bpSess = "", remindTo = "guardian";
   let remindMsg = "আসসালামু আলাইকুম। {নাম} (আইডি {আইডি})-এর ফি বাবদ {বকেয়া} টাকা বকেয়া আছে{মাসসমূহ}। অনুগ্রহ করে দ্রুত পরিশোধ করুন। — {প্রতিষ্ঠান}";
@@ -2813,9 +2829,7 @@ ${list.map(receiptHtml).join("")}
         <button type="button" class="btn line bp-pdf" id="bpCard" title="প্রত্যেকের বেতন কার্ড — A4-এ ৩টি করে, কেটে রসিদের মতো দেওয়ার জন্য">বেতন কার্ড (PDF)</button>
         <button type="button" class="btn line bp-pdf" id="bpCardPrint" title="কালো লেখা ও সাদা পটভূমিতে প্রিন্টের উপযোগী বেতন কার্ড">বেতন কার্ড প্রিন্ট</button>
         <button type="button" class="btn gold bp-pdf" id="bpDues">ব্যাচের বকেয়া দেখুন</button>
-        <button type="button" class="btn line bp-pdf" id="bpRemind" title="বকেয়া আছে যাদের — WhatsApp বা Bulk SMS (Excel)">বকেয়ার তাগাদা</button>
-        <button type="button" class="btn bp-pdf bp-zip" id="bpZip" title="সব ব্যাচের রঙিন ও প্রিন্টের বেতন কার্ড — প্রতি ব্যাচের আলাদা PDF, এক ZIP-এ">⬇ সব ব্যাচের বেতন কার্ড (ZIP)</button>
-        <button type="button" class="btn bp-pdf bp-zip bp-zip-due" id="bpZipDue" title="শুধু যাদের বকেয়া আছে — রঙিন, প্রিন্টের, আর সব ব্যাচের প্রিন্ট এক PDF-এ">⬇ সব ব্যাচের আনপেইড বেতন কার্ড (ZIP)</button></div>
+        <button type="button" class="btn line bp-pdf" id="bpRemind" title="বকেয়া আছে যাদের — WhatsApp বা Bulk SMS (Excel)">বকেয়ার তাগাদা</button></div>
       </div>
       <p class="bp-due-summary" id="bpDueSummary" aria-live="polite"></p>
       <p class="bp-hint">যে টাকা দিচ্ছে তার Pay ঘরে টাকা লিখুন — শুধু তাদেরই পেমেন্ট সেভ হবে। Due = মোট বকেয়া থেকে Pay বাদে বাকি।</p>
@@ -3100,7 +3114,7 @@ ${list.map(receiptHtml).join("")}
     // সব ব্যাচের বেতন কার্ড এক ZIP-এ: Color (রঙিন) ও Print (সাদাকালো) ফোল্ডারে প্রতি ব্যাচের আলাদা PDF — salary-pack.js
     // unpaid: শুধু যাদের বকেয়া আছে তাদের কার্ড, সঙ্গে সব ব্যাচের প্রিন্টের কার্ড একসাথে আরেকটা PDF
     const salaryZip = async (btn, unpaid) => {
-      const label = btn.textContent, mo = $("#bpM").value || thisMonth(), both = $$("#bpZip, #bpZipDue");
+      const text = $("span", btn), label = text.textContent, mo = $("#bpM").value || thisMonth(), both = $$("#bpZip, #bpZipDue");
       const names = new Map(); for (const b of batches) names.set(b.name, (names.get(b.name) || 0) + 1);
       const list = batches.map((b) => ({
         name: names.get(b.name) > 1 ? `${b.session} ${b.name}` : b.name, unpaid,
@@ -3110,19 +3124,18 @@ ${list.map(receiptHtml).join("")}
       if (!list.length) return toast("কোনো ব্যাচে শিক্ষার্থী নেই", true);
       const cards = list.map((b) => ({ name: b.name, html: printSalaryCards(false, b), count: b.count })).filter((b) => b.html);
       if (!cards.length) return toast(`${U.month(mo)} পর্যন্ত কোনো ব্যাচে কারও বকেয়া নেই`);
-      both.forEach((x) => { x.disabled = true; }); btn.textContent = "প্রস্তুত হচ্ছে…";
+      both.forEach((x) => { x.disabled = true; }); text.textContent = "প্রস্তুত হচ্ছে…";
       try {
         const pack = await import("/js/salary-pack.js?v=salary-zip-v239");
-        const r = await pack.salaryCardsZip(cards, (done, all, name) => { btn.textContent = done < all ? `${bn(done + 1)}/${bn(all)} · ${name} তৈরি হচ্ছে…` : "ZIP তৈরি হচ্ছে…"; }, unpaid ? { tag: "Unpaid", all: "Unpaid All Batches Print" } : {});
+        const r = await pack.salaryCardsZip(cards, (done, all, name) => { text.textContent = done < all ? `${bn(done + 1)}/${bn(all)} · ${name} তৈরি হচ্ছে…` : "ZIP তৈরি হচ্ছে…"; }, unpaid ? { tag: "Unpaid", all: "Unpaid All Batches Print" } : {});
         const a = document.createElement("a"); a.href = URL.createObjectURL(r.blob); a.download = `${unpaid ? "Unpaid-" : ""}Salary-Cards-${mo}.zip`;
         document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
         toast(unpaid ? `বকেয়া আছে এমন ${bn(cards.reduce((t, b) => t + b.count, 0))} জনের কার্ড, ${bn(r.files)}টি PDF এক ZIP-এ নামানো হয়েছে` : `${bn(cards.length)}টি ব্যাচের ${bn(r.files)}টি PDF এক ZIP-এ নামানো হয়েছে`);
       } catch (err) { console.error(err); toast("ZIP তৈরি করা যায়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন", true); }
-      finally { both.forEach((x) => { x.disabled = false; }); btn.textContent = label; }
+      finally { both.forEach((x) => { x.disabled = false; }); text.textContent = label; }
     };
-    $("#bpZip").onclick = (e) => salaryZip(e.currentTarget, false);
-    $("#bpZipDue").onclick = (e) => salaryZip(e.currentTarget, true);
     // বকেয়ার তাগাদা: যাদের বকেয়া আছে — বার্তা ঠিক করে একজন একজন করে WhatsApp, অথবা Bulk SMS-এর Excel
+    batchPay.zip = salaryZip; // ফি-র মূল মেনুর ZIP বোতাম (salaryZipForm) এটাই ডাকে
     $("#bpRemind").onclick = () => {
       const org = DB.settings.nameBn || "শাহিন'স আইসিটি কেয়ার"; // রসিদের মতো বাংলা নাম
       const bName = bpSess + " · " + (bpBatch === "*" ? "সব ব্যাচ" : batchName(bpBatch));
@@ -3298,6 +3311,8 @@ ${list.map(receiptHtml).join("")}
           <button class="btn gold" id="newPay">+ একজনের পেমেন্ট</button>
           <a class="btn ${tab === "batch" ? "" : "gold"}" href="#fees/batch">+ ব্যাচ ভিত্তিক পেমেন্ট</a>
           <button type="button" class="btn gold" id="newPreviousDue">＋ পূর্বের বকেয়া যোগ করুন</button>
+          <button type="button" class="btn line fee-zip" id="bpZip" title="সব ব্যাচের রঙিন ও প্রিন্টের বেতন কার্ড — প্রতি ব্যাচের আলাদা PDF, এক ZIP-এ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14"/></svg><span>সব ব্যাচের বেতন কার্ড (ZIP)</span></button>
+          <button type="button" class="btn line fee-zip" id="bpZipDue" title="শুধু যাদের বকেয়া আছে — রঙিন, প্রিন্টের, আর সব ব্যাচের প্রিন্ট এক PDF-এ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14"/></svg><span>আনপেইড বেতন কার্ড (ZIP)</span></button>
         </div>
         <div class="toolbar fee-top fee-views">
           <a class="btn ${!tab ? "" : "line"}" href="#fees">পেমেন্টের তালিকা</a>
@@ -3310,6 +3325,8 @@ ${list.map(receiptHtml).join("")}
       </div>`;
     $("#newPay").onclick = () => paymentForm();
     $("#newPreviousDue").onclick = () => previousDueForm();
+    $("#bpZip").onclick = (e) => salaryZipForm(e.currentTarget, false);
+    $("#bpZipDue").onclick = (e) => salaryZipForm(e.currentTarget, true);
     const body = $("#feeBody");
     let financeSession = "";
     const financeSessionOf = id => DB.students.find(s => s.id === id)?.session || "সেশন নেই";

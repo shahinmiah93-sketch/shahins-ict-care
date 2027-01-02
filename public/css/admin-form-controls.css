@@ -416,9 +416,6 @@ dialog:has(.pd-batch-form) #modalFoot .btn{min-height:44px;border-radius:9px;pad
 }
 
 /* সব ব্যাচের বেতন কার্ড (ZIP): পুরো সারি জুড়ে আলাদা রঙের বোতাম */
-#content .bp-actions .bp-zip{grid-column:1/-1;border:1px solid #0f5c4f;background:#0f5c4f;color:#fff;font-weight:700}
-#content .bp-actions .bp-zip:hover{background:#0b4a40}#content .bp-actions .bp-zip:disabled{opacity:.85;cursor:progress}
-#content .bp-actions .bp-zip-due{border-color:#9b2c3f;background:#9b2c3f}#content .bp-actions .bp-zip-due:hover{background:#7f2132}
 @media(max-width:900px){#content .bp-actions #bpRemind{grid-column:1/-1}}
 
 /* সেটিংস: ভেতরের চওড়া টেবিল যেন পুরো পাতাকে পর্দার বাইরে ঠেলে না দেয় — টেবিল নিজের ঘরের ভেতরেই পাশে সরবে */

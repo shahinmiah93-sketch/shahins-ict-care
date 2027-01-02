@@ -114,7 +114,8 @@
 
 /* ফি ও পেমেন্ট: ওপরের বোতামগুলো সমান ঘরে; "বকেয়া কল তালিকা" আলাদা রঙে */
 .toolbar.fee-add,.toolbar.fee-views{display:grid;gap:10px;margin:0 0 12px;align-items:stretch}
-.toolbar.fee-add{grid-template-columns:repeat(3,minmax(0,1fr))}
+.toolbar.fee-add{grid-template-columns:repeat(5,minmax(0,1fr))}
+.toolbar.fee-add>.fee-zip svg{flex:none;width:18px;height:18px;fill:none;stroke:#0f766e;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.toolbar.fee-add>#bpZipDue svg{stroke:#b3213a}.toolbar.fee-add>.fee-zip:disabled{opacity:.8;cursor:progress}
 .toolbar.fee-views{grid-template-columns:repeat(5,minmax(0,1fr))}
 .toolbar.fee-add>.btn,.toolbar.fee-views>.btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-width:0;min-height:48px;margin:0;padding:8px 10px;border-radius:12px;text-align:center;line-height:1.35;white-space:normal;transition:transform .1s,box-shadow .15s}
 .toolbar.fee-add>.btn:active,.toolbar.fee-views>.btn:active{transform:scale(.97)}
