@@ -19,7 +19,11 @@ window.SICSmsCost = function (X) {
   const pad = (n) => String(n).padStart(2, "0"), ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const parse = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
   const reportingStart = () => '2026-01-01';
+  // চলতি মাস / বছরের শেষ তারিখ আজ পর্যন্ত
+  const upToToday = d => d > U.today() ? U.today() : d;
   const monthRange = month => {const d=parse(month+'-01');return [month+'-01',ymd(new Date(d.getFullYear(),d.getMonth()+1,0))];};
+  const monthSoFar = month => {const [from,to]=monthRange(month);return [from,upToToday(to)];};
+  const yearRange = year => [year+'-01-01',upToToday(year+'-12-31')];
   const availableMonths = () => {const first=reportingStart().slice(0,7),last=U.today().slice(0,7),list=[];let [year,month]=first.split('-').map(Number);for(let i=0;i<1200;i++){const key=year+'-'+pad(month);if(key>last)break;list.push(key);if(++month>12){month=1;year++;}}return list.reverse();};
   const PRESETS = [
     ["today", "আজ", (t) => [t, t]],
@@ -74,12 +78,22 @@ window.SICSmsCost = function (X) {
     $$all(".sc-pre", box).forEach((b) => { const p = PRESETS.find(([k]) => k === b.dataset.pre), [f, t] = p[2](U.today()); b.classList.toggle("on", f === S.from && t === S.to); });
     $$all(".sc-view", box).forEach((b) => b.classList.toggle("on", b.dataset.view === S.view));
     $("#scFrom", box).value = S.from; $("#scTo", box).value = S.to;
-    const selectedMonth=availableMonths().find(month=>{const [from,to]=monthRange(month);return from===S.from&&to===S.to;});$("#scMonth",box).value=selectedMonth||"";
+    drawPeriod();
     const recharges=[...(DB().smsRecharges||[])].sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.createdAt).localeCompare(String(a.createdAt)));
     const selected=recharges.filter(r=>(!S.from||r.date>=S.from)&&(!S.to||r.date<=S.to));
     $("#scRechargeSummary",box).innerHTML=`<div><small>সব সময়ের মোট রিচার্জ</small><b>${taka(recharges.reduce((n,r)=>n+Number(r.amount),0))}</b><span>${num(recharges.length)} বার রিচার্জ</span></div><div><small>বাছাই করা সময়ের রিচার্জ</small><b>${taka(selected.reduce((n,r)=>n+Number(r.amount),0))}</b><span>${num(selected.length)} বার রিচার্জ</span></div>`;
     $("#scRechargeTable",box).innerHTML=selected.length?`<div class="tbl-wrap"><table class="sc-recharge-table"><thead><tr><th>তারিখ</th><th>রিচার্জ</th><th>মাধ্যম</th><th>নোট</th><th></th></tr></thead><tbody>${selected.map(r=>`<tr><td>${esc(U.date(r.date))}</td><td><b>${taka(r.amount)}</b></td><td>${esc(r.method||'—')}</td><td>${esc(r.note||'—')}</td><td><button type="button" class="btn line" data-sc-recharge-edit="${esc(r.id)}">সম্পাদনা</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">এই সময়ের রিচার্জের তথ্য এখনো যোগ করা হয়নি।</p>';
 
+  }
+  // বছর → মাস: দুই তারিখ একই বছরে / মাসে পড়লে সেটাই বাছাই দেখায়
+  const pickedYear = () => S.from && S.to && S.from.slice(0, 4) === S.to.slice(0, 4) ? S.from.slice(0, 4) : "";
+  const pickedMonth = () => S.from && S.to && S.from.slice(0, 7) === S.to.slice(0, 7) ? S.from.slice(5, 7) : "";
+  function drawPeriod() {
+    const months = availableMonths(), year = pickedYear(), month = $("#scMonth", box), opt = (v, t) => `<option value="${v}">${esc(t)}</option>`;
+    $("#scYear", box).innerHTML = opt("", "সব বছর") + [...new Set(months.map((m) => m.slice(0, 4)))].map((y) => opt(y, bn(y))).join("");
+    month.innerHTML = opt("", "সব মাস") + months.filter((m) => m.startsWith(year + "-")).reverse().map((m) => opt(m.slice(5), parse(m + "-01").toLocaleDateString("bn-BD", { month: "long" }))).join("");
+    $("#scYear", box).value = year; month.value = pickedMonth(); month.disabled = !year;
+    if ($("#scYear", box).selectedIndex < 0) $("#scYear", box).value = ""; if (month.selectedIndex < 0) month.value = "";
   }
   const $$all = (s, r) => [...r.querySelectorAll(s)];
 
@@ -93,7 +107,7 @@ window.SICSmsCost = function (X) {
     box.innerHTML = `<div class="card-head"><h2>SMS খরচের হিসাব</h2></div>
       <p style="margin:0 0 12px;color:var(--muted)">কোন সময়ে কয়টা SMS গেল আর কত টাকা খরচ হলো — দিন, মাস বা ধরন (বকেয়া, অনুপস্থিতি, জন্মদিন …) অনুযায়ী। শুধু সফলভাবে যাওয়া SMS-এর খরচ ধরা হয়।</p>
       <div class="sc-pres">${PRESETS.map(([k, l]) => `<button type="button" class="sc-pre" data-pre="${k}">${l}</button>`).join("")}</div>
-      <div class="sc-range"><label>মাস বেছে নিন<select id="scMonth"><option value="">সব সময় / নিজের তারিখ</option>${availableMonths().map(month=>`<option value="${month}">${esc(monthName(month))}</option>`).join("")}</select></label><label>থেকে<input type="date" id="scFrom"></label><label>পর্যন্ত<input type="date" id="scTo"></label>
+      <div class="sc-range"><label>বছর<select id="scYear"></select></label><label>মাস<select id="scMonth"></select></label><label>শুরুর তারিখ<input type="date" id="scFrom"></label><label>শেষ তারিখ<input type="date" id="scTo"></label>
         <label>প্রতি SMS-এর দাম (৳)<span class="sc-rate"><input type="number" id="scRate" min="0" step="0.01" inputmode="decimal" placeholder="যেমন: 0.35"><button type="button" class="btn sm gold" id="scRateSave">সেভ</button></span></label></div>
       <div class="sc-tiles" id="scTiles"></div><p class="sc-note" id="scNote"></p>
       <div class="sc-views">${[["day", "দিন অনুযায়ী"], ["month", "মাস অনুযায়ী"], ["type", "ধরন অনুযায়ী"]].map(([k, l]) => `<button type="button" class="sc-view" data-view="${k}">${l}</button>`).join("")}</div>
@@ -110,7 +124,11 @@ window.SICSmsCost = function (X) {
     };
     box.onchange = (e) => {
       if(e.target.matches('[data-sc-retry-all]'))box.querySelectorAll('[data-sc-retry-id]:not(:disabled)').forEach(el=>el.checked=e.target.checked);
-      if (e.target.id === "scMonth") { [S.from,S.to]=e.target.value?monthRange(e.target.value):[reportingStart(),U.today()];draw(); }
+      if (e.target.id === "scYear") { // বছর বদলালে আগের মাসটা ঐ বছরে থাকলে সেটাই রাখে
+        const y = e.target.value, m = $("#scMonth", box).value, key = y + "-" + m;
+        [S.from, S.to] = !y ? [reportingStart(), U.today()] : m && availableMonths().includes(key) ? monthSoFar(key) : yearRange(y); draw();
+      }
+      if (e.target.id === "scMonth") { const y = $("#scYear", box).value; [S.from, S.to] = e.target.value ? monthSoFar(y + "-" + e.target.value) : yearRange(y); draw(); }
       if (e.target.id === "scFrom") { S.from = e.target.value; if (S.to && S.from > S.to) S.to = S.from; draw(); }
       if (e.target.id === "scTo") { S.to = e.target.value; if (S.from && S.to < S.from) S.from = S.to; draw(); }
     };
