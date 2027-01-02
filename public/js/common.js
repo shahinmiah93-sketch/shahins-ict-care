@@ -954,10 +954,31 @@ U.adminVerify = function(initial) {
  return new Promise((resolve,reject)=>{
   let state=initial, finished=false;
   const dlg=document.createElement('dialog');
-  dlg.style.cssText='width:min(440px,92vw);border:1px solid #c7ded8;border-radius:20px;padding:24px;color:#123e40;background:white;box-shadow:0 20px 70px #0003';
-  dlg.innerHTML='<form><h2 style="margin:0 0 12px">নিরাপত্তা যাচাই</h2><p data-hint></p><label>৬ সংখ্যার কোড<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required style="display:block;width:100%;padding:14px;margin:10px 0;border:1px solid #91bab2;border-radius:10px;font-size:24px;letter-spacing:6px"></label><p data-error role="alert" style="color:#af1837"></p><div style="display:flex;justify-content:flex-end;gap:10px"><button type="button" data-cancel class="btn line">বাতিল</button><button class="btn" type="submit">কোড যাচাই করুন</button></div></form>';
+  dlg.className='av-dlg';
+  dlg.innerHTML=`<style>
+.av-dlg{box-sizing:border-box;width:min(400px,calc(100vw - 32px));max-height:calc(100dvh - 24px);margin:auto;padding:0;overflow:auto;border:0;border-top:5px solid #f3c55d;border-radius:24px;background:#fff;color:#14285c;box-shadow:0 24px 70px rgba(0,0,0,.45)}
+.av-dlg::backdrop{background:rgba(6,16,44,.72)}
+.av-dlg form{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin:0;padding:24px 22px 22px;text-align:center;font-family:'Hind Siliguri','Nirmala UI',sans-serif}
+.av-dlg .av-ic{display:grid;place-items:center;width:60px;height:60px;margin:0 auto;border-radius:50%;background:#eef2fb;color:#173a8a}
+.av-dlg .av-ic svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.av-dlg h2{margin:-4px 0 0;color:#14285c;font:700 23px/1.4 'Hind Siliguri','Nirmala UI',sans-serif;text-align:center}
+.av-dlg ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.av-dlg li{display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;margin:0;padding:5px 8px;border:1px solid #c3cfea;border-radius:12px;background:#f6f8fd;color:#5a6472;font-size:14px;font-weight:600;line-height:1.4}
+.av-dlg li i{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:#d5ddee;color:#14285c;font-size:13px;font-style:normal;font-weight:700;line-height:1}
+.av-dlg li.on{border-color:#f3c55d;background:#fff8e6;color:#14285c}.av-dlg li.on i{background:#f3c55d;color:#231700}.av-dlg li.done i{background:#22a77a;color:#fff}
+.av-dlg [data-hint]{margin:0;color:#4b5670;font-size:15.5px;line-height:1.6;text-align:center}.av-dlg [data-hint] b{display:block;color:#14285c;font-size:17px;overflow-wrap:anywhere}
+.av-dlg input{box-sizing:border-box;display:block;width:100%;min-height:60px;margin:0;padding:8px 10px;border:1.5px solid #c3cfea;border-radius:14px;background:#eef2fb;color:#14285c;font:700 27px/1.3 'Hind Siliguri','Nirmala UI',sans-serif;letter-spacing:.35em;text-indent:.35em;text-align:center}
+.av-dlg input::placeholder{color:#a9b4cc;opacity:1}.av-dlg input:focus{outline:0;border-color:#f3c55d;background:#fff;box-shadow:0 0 0 3px rgba(243,197,93,.28)}
+.av-dlg [data-error]{margin:0;padding:10px 12px;border-radius:12px;background:#fdecef;color:#b3213a;font-size:14.5px;font-weight:600;line-height:1.6;text-align:center}.av-dlg [data-error]:empty{display:none}
+.av-dlg .av-acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:10px}
+.av-dlg .av-acts .btn{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;min-height:52px;margin:0;padding:8px 10px;border-radius:14px;font:700 16px/1.4 'Hind Siliguri','Nirmala UI',sans-serif;text-align:center;box-shadow:none}
+.av-dlg .av-acts [data-cancel]{border:1.5px solid #c3cfea;background:#fff;color:#14285c}.av-dlg .av-acts [type=submit]{border:0;background:linear-gradient(180deg,#ffe09a,#eeb63f);color:#2b1c00;box-shadow:0 8px 18px rgba(0,0,0,.14)}.av-dlg .av-acts [type=submit]:disabled{opacity:.7}
+</style><form><span class="av-ic" aria-hidden="true"></span><h2>নিরাপত্তা যাচাই</h2><ol><li><i>১</i>ইমেইল</li><li><i>২</i>মোবাইল</li></ol><p data-hint></p><input name="code" aria-label="৬ সংখ্যার কোড" placeholder="••••••" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required><p data-error role="alert"></p><div class="av-acts"><button type="button" data-cancel class="btn">বাতিল</button><button class="btn" type="submit">কোড যাচাই করুন</button></div></form>`;
   const form=dlg.querySelector('form'),hint=dlg.querySelector('[data-hint]'),error=dlg.querySelector('[data-error]'),button=form.querySelector('[type=submit]');
-  function draw(){hint.textContent=state.stage==='email'?'ধাপ ১/২ — '+state.destination+' ইমেইলে পাঠানো কোড দিন।':'ধাপ ২/২ — '+state.destination+' নম্বরে পাঠানো SMS OTP দিন।';form.code.value='';form.code.focus();}
+  function draw(){const mail=state.stage==='email',to=document.createElement('b');to.textContent=state.destination;
+   dlg.querySelector('.av-ic').innerHTML=mail?'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7.5 8 6 8-6"/></svg>':'<svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>';
+   dlg.querySelectorAll('li').forEach((li,n)=>{li.className=(n===0)===mail?'on':n===0?'done':'';if(li.className==='done')li.firstChild.textContent='✓';});
+   hint.replaceChildren(to,mail?'ইমেইলে পাঠানো ৬ সংখ্যার কোডটি লিখুন':'নম্বরে SMS-এ পাঠানো ৬ সংখ্যার কোডটি লিখুন');form.code.value='';form.code.focus();}
   dlg.querySelector('[data-cancel]').onclick=()=>dlg.close();
   dlg.addEventListener('close',()=>{dlg.remove();if(!finished)reject(new Error('যাচাই বাতিল হয়েছে'));});
   form.onsubmit=async e=>{e.preventDefault();if(button.disabled)return;button.disabled=true;error.textContent='';try{
