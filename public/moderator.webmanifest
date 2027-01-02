@@ -1,0 +1,51 @@
+{
+  "name": "শাহিন’স আইসিটি কেয়ার — মডারেটর",
+  "short_name": "ICT Moderator",
+  "description": "মডারেটর প্যানেল — বকেয়া কল, অনুপস্থিতি কল ও বই বিক্রি।",
+  "lang": "bn",
+  "dir": "ltr",
+  "id": "/moderator",
+  "start_url": "/moderator?source=app",
+  "scope": "/moderator",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0c2d72",
+  "theme_color": "#062d29",
+  "categories": [
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "/pwa-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "বকেয়া কল",
+      "url": "/moderator#dues"
+    },
+    {
+      "name": "অনুপস্থিতি কল",
+      "url": "/moderator#absence"
+    },
+    {
+      "name": "বই বিক্রি",
+      "url": "/moderator#books"
+    }
+  ]
+}

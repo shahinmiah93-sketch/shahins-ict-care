@@ -6,12 +6,13 @@
 (function () {
   "use strict";
   const admin = document.currentScript?.dataset.adminApp === "true";
-  const installLabel = admin ? "অ্যাডমিন অ্যাপ ইনস্টল করুন" : "অ্যাপ ইনস্টল করুন";
+  const mod = document.currentScript?.dataset.moderatorApp === "true";
+  const installLabel = mod ? "মডারেটর অ্যাপ ইনস্টল করুন" : admin ? "অ্যাডমিন অ্যাপ ইনস্টল করুন" : "অ্যাপ ইনস্টল করুন";
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
     addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
   }
   const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-  const KEY = admin ? "sic-admin-install-hide-visit" : "sic-install-hide-visit"; // আগের ৭ দিনের লুকানো ("sic-install-hide") আর ধরা হয় না
+  const KEY = mod ? "sic-mod-install-hide-visit" : admin ? "sic-admin-install-hide-visit" : "sic-install-hide-visit"; // আগের ৭ দিনের লুকানো ("sic-install-hide") আর ধরা হয় না
   const hidden = () => { try { return sessionStorage.getItem(KEY) === "1"; } catch { return false; } };
   const hide = () => { try { sessionStorage.setItem(KEY, "1"); } catch {} };
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !/crios|fxios|edgios/i.test(navigator.userAgent); // iOS-এ শুধু Safari থেকে যোগ করা যায়

@@ -98,3 +98,8 @@ test('the page is routed on both servers and kept out of search', () => {
   assert.match(fs.readFileSync(path.join(ROOT, 'cloudflare/wrangler.jsonc'), 'utf8'), /"\/moderator"/);
   assert.match(fs.readFileSync(path.join(ROOT, 'public/moderator.html'), 'utf8'), /noindex/);
 });
+test('the moderator page installs as its own app, separate from the admin app', () => {
+  const read = (f) => fs.readFileSync(path.join(ROOT, 'public', f), 'utf8'), a = JSON.parse(read('admin.webmanifest')), m = JSON.parse(read('moderator.webmanifest'));
+  assert.deepEqual([m.id, m.scope, m.start_url], ['/moderator', '/moderator', '/moderator?source=app']);
+  assert.notEqual(m.id, a.id); assert.match(read('moderator.html'), /rel="manifest" href="\/moderator\.webmanifest"/); assert.match(read('moderator.html'), /data-moderator-app="true"/);
+});
