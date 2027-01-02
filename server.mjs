@@ -1135,7 +1135,26 @@ const autoSmsAllowed = (key,student) => {const rule=autoSmsRule(key);return auto
 const autoSmsConfig = () => ({enabled:smsCfg.automation?.enabled !== false,...Object.fromEntries(AUTO_SMS_KEYS.map(key=>[key,smsCfg.automation?.[key] !== false])),absenceScope:smsCfg.automation?.absenceScope || {sessions:{},batches:{}},rules:Object.fromEntries(AUTO_SMS_KEYS.map(key=>[key,autoSmsRule(key)]))});
 const autoAbsenceAllowed = student => autoSmsAllowed("absence",student);
 const autoSmsWindow = (key,hour) => {const r=autoSmsRule(key);return hour >= r.from && hour < r.until;};
-const autoSmsText = (key,student,extra={}) => {const vars={"প্রতিষ্ঠান":smsBrand(),"নাম":student?.name || "","আইডি":student?.id || "","মোবাইল":student?.phone || "","PIN":student?.pin || "",...extra};return autoSmsRule(key).template.replace(/\{([^{}]+)\}/g,(tag,k)=>Object.hasOwn(vars,k)?String(vars[k]):tag);};
+// মাসের অগ্রগতির SMS: পড়া বা বাড়ির কাজ ০ হলে বাক্যের ঐ অংশটুকু বাদ (কমা / "এবং" ঠিক রেখে)।
+// যে অংশে নাম বা ক্লাসের হিসাবও আছে সেটা রাখা হয়, নইলে দরকারি তথ্য হারাত
+const dropZeroParts = (template, vars) => {
+  const key = (t) => t.normalize("NFC"), zero = (t) => /^[0০]$/.test(String(Object.entries(vars).find(([k]) => key(k) === key(t))?.[1] ?? ""));
+  const gone = new Set([["মোটপড়া", "পেরেছে"], ["মোটকাজ", "কাজকরেছে"]].filter(([total]) => zero(total)).flat().map(key));
+  if (!gone.size) return template;
+  const tags = (t) => [...t.matchAll(/\{([^{}]+)\}/g)].map((m) => key(m[1]));
+  const drop = (t) => { const l = tags(t); return l.length > 0 && l.every((x) => gone.has(x)); };
+  return template.split(/(?<=[।\n])/).map((sentence) => {
+    const [, body, end] = /^([\s\S]*?)([।\n]?)$/.exec(sentence), bits = body.split(/(\s*[,;]\s*|\s+(?:এবং|আর)\s+)/);
+    const parts = bits.filter((_, i) => i % 2 === 0).map((text, i) => ({ text, sep: i ? bits[i * 2 - 1] : "" })), keep = parts.filter((p) => !drop(p.text));
+    if (keep.length === parts.length) return sentence;
+    if (!keep.some((p) => p.text.trim())) return "";
+    keep[0] = { ...keep[0], sep: "" };
+    const last = keep.length - 1;
+    if (last > 0 && parts.at(-1) !== keep[last] && /এবং|আর/.test(parts.at(-1).sep) && tags(keep[last - 1].text).length) keep[last] = { ...keep[last], sep: parts.at(-1).sep };
+    return keep.map((p) => p.sep + p.text).join("") + end;
+  }).join("").trim();
+};
+const autoSmsText = (key,student,extra={}) => {const vars={"প্রতিষ্ঠান":smsBrand(),"নাম":student?.name || "","আইডি":student?.id || "","মোবাইল":student?.phone || "","PIN":student?.pin || "",...extra};const template=autoSmsRule(key).template;return (key==="progress"?dropZeroParts(template,vars):template).replace(/\{([^{}]+)\}/g,(tag,k)=>Object.hasOwn(vars,k)?String(vars[k]):tag);};
 const autoSmsPhones = (key,student,original=[]) => {const to=autoSmsRule(key).to, guardian=[student?.guardianPhone,student?.fatherPhone,student?.motherPhone].map(phoneOf).find(n=>/^01\d{9}$/.test(n));const phones=[...new Set((to === "original" ? original : to === "student" ? [student?.phone] : to === "guardian" ? [guardian] : [student?.phone,student?.guardianPhone]).map(phoneOf).filter(n=>/^01\d{9}$/.test(n)))];return to === "original" ? phones.slice(0,1) : phones;};
 const SMS_BASE = process.env.SMS_BASE || "https://bulksmsbd.net/api"; // পরীক্ষার সময় নকল সার্ভারে পাঠাতে
 const SMS_CODES = { 1001: "নম্বর ঠিক নেই", 1002: "Sender ID ঠিক নেই বা চালু হয়নি", 1003: "সব তথ্য দেওয়া হয়নি", 1005: "BulkSMSBD-এর ভেতরের সমস্যা", 1006: "ব্যালেন্সের মেয়াদ শেষ", 1007: "ব্যালেন্স নেই — রিচার্জ করুন", 1011: "API key ঠিক নেই", 1031: "অ্যাকাউন্ট এখনো যাচাই হয়নি", 1032: "এই কম্পিউটারের IP BulkSMSBD-তে whitelist করা নেই" };
