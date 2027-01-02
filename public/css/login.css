@@ -1,0 +1,39 @@
+/* অ্যাডমিন, শিক্ষার্থী ও মডারেটর: তিনটা লগইন পাতার একই গঠন, আলাদা রং। রং শুধু নিচের তিন লাইনে */
+.login-screen.lg-admin{--l1:#0a1a44;--l2:#173a8a;--glow:rgba(243,197,93,.28);--top:#f3c55d;--btn1:#ffe09a;--btn2:#eeb63f;--btnT:#2b1c00;--ink:#14285c;--soft:#eef2fb;--line:#c3cfea}
+.login-screen.lg-student{--l1:#04382f;--l2:#0f7a63;--glow:rgba(125,240,200,.26);--top:#2fbf8f;--btn1:#17a37c;--btn2:#0b6b52;--btnT:#fff;--ink:#0b4a3b;--soft:#edf8f4;--line:#b9dccf}
+.login-screen.lg-mod{--l1:#2c0f45;--l2:#7a2a78;--glow:rgba(255,168,200,.28);--top:#d6488a;--btn1:#c43d86;--btn2:#8a2a78;--btnT:#fff;--ink:#4f1c5c;--soft:#fbf0f7;--line:#e5c3da}
+
+.login-screen[class*=lg-]:not([hidden]){box-sizing:border-box;width:100%;min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,420px);justify-content:center;align-content:center;padding:28px 18px 92px;background:radial-gradient(520px 420px at 50% 12%,var(--glow),transparent 70%),linear-gradient(165deg,var(--l1),var(--l2))}
+/* পেছনে সাদা যেন কোথাও না দেখা যায় */
+body:has(>.login-screen.lg-admin:not([hidden])){background:#173a8a}body:has(>.login-screen.lg-student:not([hidden])){background:#0f7a63}body:has(>.login-screen.lg-mod:not([hidden])){background:#7a2a78}
+body:has(>.login-screen:not([hidden])){position:relative;margin:0;overflow-x:hidden}
+
+.login-screen[class*=lg-] .login-box{box-sizing:border-box;width:100%;min-width:0;padding:0 0 24px;overflow:hidden;border:0;border-top:5px solid var(--top);border-radius:24px;background:#fff;color:var(--ink);text-align:center;backdrop-filter:none;box-shadow:0 24px 60px rgba(0,0,0,.38)}
+.login-screen[class*=lg-] .login-box>*{box-sizing:border-box;margin-inline:24px}
+.login-screen[class*=lg-] .lg-head{margin:0 0 20px;padding:24px 24px 20px;background:linear-gradient(165deg,var(--l1),var(--l2));color:#fff}
+.login-screen[class*=lg-] .lg-head img{display:block;width:132px;height:auto;margin:0 auto 12px}
+.login-screen[class*=lg-] .lg-head h1{margin:0;color:#fff;font:700 24px/1.4 'Hind Siliguri','Nirmala UI',sans-serif;text-align:center}
+.login-screen[class*=lg-] .login-box>p{margin-block:0 18px;color:#5a6472;font-size:15px;line-height:1.6;text-align:center}
+
+.login-screen[class*=lg-] .login-box form{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;text-align:center}
+.login-screen[class*=lg-] .login-box label:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:6px;color:var(--ink);font-size:15px;font-weight:600;text-align:center}
+.login-screen[class*=lg-] .login-box input{box-sizing:border-box;width:100%;min-width:0;min-height:52px;padding:10px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--soft);color:var(--ink);font-size:17px;text-align:center}
+.login-screen[class*=lg-] .login-box input::placeholder{color:#8b94a3;opacity:1}
+.login-screen[class*=lg-] .login-box input:focus{border-color:var(--top);background:#fff;box-shadow:0 0 0 3px var(--glow)}
+.login-screen[class*=lg-] .login-box input[name=pin],.login-screen[class*=lg-] .login-box .pin-in{letter-spacing:.35em;text-indent:.35em;font-weight:700}
+.login-screen[class*=lg-] .login-box .err{min-height:0;margin:0;color:#b3213a;font-size:14.5px;font-weight:600}
+.login-screen[class*=lg-] .login-box .err:not(:empty){padding:10px 12px;border-radius:10px;background:#fdecef}
+.login-screen[class*=lg-] .login-box .btn{width:100%;min-height:52px;justify-content:center;border:0;border-radius:14px;background:linear-gradient(180deg,var(--btn1),var(--btn2));color:var(--btnT);font-size:17px;font-weight:700;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.login-screen[class*=lg-] .login-box .btn:is(:hover,:focus-visible,:active){background:linear-gradient(180deg,var(--btn1),var(--btn2));color:var(--btnT);filter:brightness(1.06)}
+.login-screen[class*=lg-] .login-box .btn:disabled{opacity:.7}
+.login-screen[class*=lg-] .login-box .login-alt{color:var(--ink)}
+.login-screen[class*=lg-] .login-box a.back{display:block;width:fit-content;max-width:calc(100% - 48px);margin:14px auto 0!important;color:var(--ink);opacity:1!important;font-size:14.5px;font-weight:600;text-align:center;text-decoration:none;border-bottom:1px solid var(--line)}
+.login-screen[class*=lg-] .login-steps{margin-bottom:16px}
+.login-screen[class*=lg-] .login-steps li{min-width:0;justify-content:center;border-color:var(--line);background:var(--soft);color:#5a6472;text-align:center;line-height:1.35}
+.login-screen[class*=lg-] .login-steps li::before{background:#d5ddee;color:var(--ink)}
+.login-screen[class*=lg-] .login-steps li.on{border-color:var(--top);background:#fff8e6;color:var(--ink)}.login-screen[class*=lg-] .login-steps li.on::before{background:var(--top);color:#231700}.login-screen[class*=lg-] .login-steps li.done::before{background:#22a77a;color:#fff}
+
+/* ইনস্টলের বোতাম কার্ডের নিচে মাঝখানে; কোণের "Back" লাগে না, কার্ডেই লিংক আছে */
+body:has(>.login-screen:not([hidden])) .pwa-pill{position:absolute;left:50%;right:auto;bottom:18px;transform:translateX(-50%);max-width:calc(100% - 28px);width:max-content}
+body:has(>.login-screen:not([hidden])) .sic-back{display:none!important}
+@media(max-height:640px){.login-screen[class*=lg-] .lg-head{padding-block:16px 14px}.login-screen[class*=lg-] .lg-head img{width:104px;margin-bottom:8px}}
