@@ -35,6 +35,7 @@ window.SICTalent = function (X) {
     return rows;
   }
   const site = () => DB().settings || {};
+  const delBtn = (h) => `<button type="button" class="btn sm th-del" data-del-hunt="${h.id}" aria-label="${esc(h.title)} মুছুন"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>মুছুন</button>`;
   const admitRegs = (rows,h) => rows.map(r=>{const student=DB().students.find(s=>s.id===r.studentId),batch=DB().batches.find(b=>b.id===student?.batchId);return {...r,examTime:h.timeMode==='batch'?(batch?.time||'সময়ের জন্য অফিসে যোগাযোগ করুন'):h.examTime};});
   const info = (h) => ({ ...h, full: full(h) });
   const filteredRegs = (h) => { const q = S.q.trim().toLowerCase(); return regs(h.id).filter((r) => !q || window.SICStudentSearch.match(r, q, [r.college, r.klass])); };
@@ -47,7 +48,7 @@ window.SICTalent = function (X) {
         <div class="ln-nums"><span><b>${bn(L.length)}</b>মোট</span><span><b>${bn(L.filter((h) => h.live).length)}</b>রেজিস্ট্রেশন চালু</span><span><b>${bn(L.filter((h) => h.resultPublished).length)}</b>ফলাফল প্রকাশিত</span></div></div>
         <button type="button" class="btn gold" data-new>＋ নতুন ট্যালেন্ট হান্ট</button></section>
       ${L.length ? `<div class="qz-list th-list">${L.map((h) => { const R = regs(h.id); return `<div class="qz-card">
-        <div class="qz-top"><span class="chip ${h.live ? "ok" : ""}">${h.live ? "রেজিস্ট্রেশন চালু" : "❚❚ রেজিস্ট্রেশন বন্ধ"}</span>${h.resultPublished ? '<span class="chip ok">ফলাফল প্রকাশিত</span>' : ""}</div>
+        <div class="qz-top"><span class="chip ${h.live ? "ok" : ""}">${h.live ? "রেজিস্ট্রেশন চালু" : "❚❚ রেজিস্ট্রেশন বন্ধ"}</span>${h.resultPublished ? '<span class="chip ok">ফলাফল প্রকাশিত</span>' : ""}${delBtn(h)}</div>
         <b>${esc(h.title)}</b><small>কোড ${esc(h.code)} · ${h.examDate ? U.date(h.examDate) : "তারিখ ঠিক হয়নি"}${h.venue ? " · " + esc(h.venue) : ""}</small>
         <div class="qz-nums"><span><b>${bn(R.length)}</b>রেজিস্ট্রেশন</span><span><b>${bn(R.filter((r) => r.source === "batch").length)}</b>ব্যাচের</span><span><b>${bn(R.filter(hasMarks).length)}</b>নম্বর দেওয়া</span><span><b>${bn(full(h))}</b>পূর্ণমান</span></div>
         <div class="qz-acts"><button type="button" class="btn gold sm" data-open="${h.id}">খুলুন</button><button type="button" class="btn line sm" data-live="${h.id}">${h.live ? "❚❚ রেজিস্ট্রেশন বন্ধ" : "► রেজিস্ট্রেশন চালু"}</button><button type="button" class="btn gold sm" data-enroll-all-of="${h.id}">আমাদের সব শিক্ষার্থীর রেজিস্ট্রেশন</button></div></div>`; }).join("")}</div>`
@@ -59,9 +60,9 @@ window.SICTalent = function (X) {
     const h = hunt(); if (!h) { S.id = ""; return listView(); }
     const R = regs(h.id);
     const tabs = [["regs", "রেজিস্ট্রেশন", R.length], ["marks", "নম্বর", R.filter(hasMarks).length], ["result", "ফলাফল"], ["setup", "সেটিংস"]];
-    return `<div class="ln-bar"><button type="button" class="btn line" data-back>‹ সব ট্যালেন্ট হান্ট</button><span><a class="btn line sm" href="/talent-hunt" target="_blank">→ ওয়েবসাইটে দেখুন</a></span></div>
+    return `<div class="ln-bar"><button type="button" class="btn line" data-back>‹ সব ট্যালেন্ট হান্ট</button><span><a class="btn line sm" href="/talent-hunt" target="_blank">→ ওয়েবসাইটে দেখুন</a>${delBtn(h)}</span></div>
       <section class="ln-banner"><div><span class="eyebrow">কোড ${esc(h.code)} · রোল ${esc(h.code)}-0001…</span><h2>${esc(h.title)}</h2>
-        <p>${[h.examDate && "" + U.date(h.examDate), h.examTime && "" + esc(h.examTime), h.venue && "" + esc(h.venue), (h.subjects || []).map(subText).join(" · ")].filter(Boolean).join(" &nbsp; ")}</p>
+        <dl class="th-facts">${[["তারিখ", h.examDate ? U.date(h.examDate) : "ঠিক হয়নি"], ["সময়", h.timeMode === "batch" ? "নিজ নিজ ব্যাচের সময়" : esc(h.examTime || "—")], ["প্রশ্ন", (h.subjects || []).map(subText).join(" · ") || "—"], ["কেন্দ্র", esc(h.venue || "—")]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
         <div class="ln-nums"><span><b>${bn(R.length)}</b>মোট রেজিস্ট্রেশন</span><span><b>${bn(R.filter((r) => r.source === "online").length)}</b>অনলাইনে</span><span><b>${bn(R.filter((r) => r.source === "batch").length)}</b>ব্যাচের</span><span><b>${bn(R.filter(hasMarks).length)}</b>নম্বর দেওয়া</span></div></div>
         <div class="th-switches"><button type="button" class="btn ${h.live ? "gold" : "line"}" data-live="${h.id}">${h.live ? "রেজিস্ট্রেশন চালু আছে" : "❚❚ রেজিস্ট্রেশন বন্ধ"}</button><button type="button" class="btn ${h.resultPublished ? "gold" : "line"}" data-pub="${h.id}">${h.resultPublished ? "ফলাফল প্রকাশিত" : "ফলাফল প্রকাশ করুন"}</button></div></section>
       <div class="ln-tabs">${tabs.map(([k, t, n]) => `<button type="button" data-tab="${k}" class="${S.tab === k ? "on" : ""}">${t}${n !== undefined ? ` <i>${bn(n)}</i>` : ""}</button>`).join("")}</div>
@@ -203,6 +204,17 @@ window.SICTalent = function (X) {
     if (key === "resultPublished" && !h.resultPublished && !confirm("ফলাফল ওয়েবসাইটে প্রকাশ করবেন? সবাই মেধাতালিকা আর নিজের নম্বর দেখতে পাবে।")) return;
     try { await X.save("talentHunts", { ...h, [key]: !h[key] }, h.id); await X.load(); render(); toast(label(!h[key])); } catch (e) { toast(e.message, true); }
   }
+  // মোছা: রেজিস্ট্রেশন থাকলে ভুলে মুছে যাওয়া ঠেকাতে কোড লিখে নিশ্চিত করতে হয়
+  function removeHunt(h) {
+    const R = regs(h.id), marked = R.filter(hasMarks).length, done = () => { S.id = ""; S.form = null; S.marks = {}; S.dirty = false; };
+    if (!R.length) return X.remove("talentHunts", h.id, `"${h.title}"`).then((ok) => { if (ok) { done(); render(); } });
+    X.openForm({ title: "ট্যালেন্ট হান্ট মুছুন", saveText: "হ্যাঁ, মুছে ফেলুন",
+      fields: [{ type: "html", html: `<div class="wide th-del-warn"><b>${esc(h.title)}</b><p>এর সাথে ${bn(R.length)}টি রেজিস্ট্রেশন${marked ? ` আর ${bn(marked)} জনের নম্বর` : ""} মুছে যাবে। আর ফেরানো যাবে না।</p></div>` }, { name: "code", label: `নিশ্চিত করতে কোডটি লিখুন: ${h.code}`, required: true, wide: true }],
+      onSave: async (d) => {
+        if (String(d.code).replace(/[০-৯]/g, (x) => "০১২৩৪৫৬৭৮৯".indexOf(x)).trim().toUpperCase() !== String(h.code).toUpperCase()) throw new Error("কোড মেলেনি, তাই কিছু মোছা হয়নি");
+        await api(`/api/admin/c/talentHunts/${h.id}`, { method: "DELETE" }); done(); await X.load(); render(); toast("ট্যালেন্ট হান্ট মুছে ফেলা হয়েছে");
+      } });
+  }
   function onClick(e) {
     const t = (s) => e.target.closest(s); let el;
     if (t("[data-new]")) { S.id = "new"; S.form = null; return render(); }
@@ -214,7 +226,7 @@ window.SICTalent = function (X) {
     if (t("[data-sadd]")) { readSetup(); S.form.subjects.push({ name: "", cq: "", mcq: "" }); return render(); }
     if ((el = t("[data-srm]"))) { readSetup(); S.form.subjects.splice(Number(el.dataset.srm), 1); return render(); }
     if (t("[data-save-hunt]")) return saveHunt();
-    if ((el = t("[data-del-hunt]"))) { const h = hunt(); X.remove("talentHunts", el.dataset.delHunt, `"${h.title}" আর এর ${bn(regs(h.id).length)}টি রেজিস্ট্রেশন ও নম্বর`).then((ok) => { if (ok) { S.id = ""; S.form = null; render(); } }); return; }
+    if ((el = t("[data-del-hunt]"))) return removeHunt(DB().talentHunts.find((x) => x.id === el.dataset.delHunt));
     if (t("[data-all-batches]")) { $$('input[name="thb"]:not(:disabled)', C).forEach((i) => (i.checked = true)); return; }
     if (t("[data-enroll]")) {
       const ids = $$('input[name="thb"]:checked', C).map((i) => i.value);
