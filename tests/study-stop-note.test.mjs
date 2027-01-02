@@ -40,8 +40,8 @@ test('A not-yet-started stop adds nothing to a month with attendance', () => {
 });
 test('Every screen that lists months shows the note', () => {
   assert.match(read('public/js/admin-student-view.js'), /a\.stopNote/);
-  assert.match(read('public/js/student.js'), /esc\(a\.stopNote\) \}? ?— ফি নেই|esc\(a\.stopNote\)\} — ফি নেই/);
-  assert.match(read('public/js/student.js'), /filter\(\(a\) => a\.stopNote\)/);
+  assert.match(read('public/js/student.js'), /return \[a\.stopNote \|\| "", a\.stopNote && \(a\.paused \|\| \(a\.closedAll && !a\.fee\)\) \? "ফি নেই" : base\]/);
+  assert.equal(read('public/js/student.js').match(/\[stop, base\] = monthFeeNote\(/g).length, 2); // ফি-র কার্ড ও প্রিন্টের রিপোর্ট
   assert.match(read('public/js/admin.js'), /row\.stopNote \? `<br>\$\{esc\(row\.stopNote\)\}`/);
 });
 
