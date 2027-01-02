@@ -9,10 +9,20 @@ window.SICSmsCost = function (X) {
   // পুরোনো লেখায় অংশ জমা নেই — ধরন দেখে আনুমানিক (বাংলা ছোট বার্তা ≈২)
   const EST = { Fee: 2, DueManual: 2, CallDue: 2, Absent: 2, CallAbsent: 2, Monthly: 3, Birthday: 2, Panel: 2, Result: 2 };
   const parts = (t) => { const n = [...String(t || "")].length, uni = /[^\x00-\x7f]/.test(t || ""); return !n ? 1 : uni ? (n <= 70 ? 1 : Math.ceil(n / 67)) : n <= 160 ? 1 : Math.ceil(n / 153); };
-  const S = { from: "", to: "", view: "day", rate: null };
-  let box = null, retryRows=[], retryOpen=false, retrySending=false;
-  async function loadRetries(){try{retryRows=(await api('/api/admin/sms/retry')).rows||[];drawRetries();}catch(e){toast(e.message,true);}}
-  function drawRetries(){const el=box?.querySelector('#scRetry');if(!el)return;const rows=retryRows.filter(r=>(!S.from||r.date>=S.from)&&(!S.to||r.date<=S.to));el.innerHTML=`<div class="sc-recharge-head"><div><h3>ব্যর্থ SMS</h3><p>নিশ্চিতভাবে প্রত্যাখ্যাত বার্তা বেছে আবার পাঠান। অনিশ্চিত ফল ও OTP এখানে নেই।</p></div><button type="button" class="btn gold" data-sc-retry-open>ব্যর্থ SMS দেখুন (${num(rows.length)})</button></div>${retryOpen?`<div class="sc-retry-actions"><label><input type="checkbox" data-sc-retry-all> পাঠানো যায় এমন সব বাছুন</label><button type="button" class="btn gold" data-sc-retry-send ${retrySending?'disabled':''}>বাছাই করা SMS আবার পাঠান</button><span id="scRetryStatus" role="status"></span></div><div class="tbl-wrap"><table class="sc-retry-table"><thead><tr><th>বাছাই</th><th>তারিখ / নম্বর</th><th>বার্তা ও কারণ</th></tr></thead><tbody>${rows.map(r=>`<tr><td><input type="checkbox" data-sc-retry-id="${esc(r.id)}" ${r.available?'':'disabled'}></td><td>${esc(U.date(r.date))}<br>${esc(r.phone)}<br>${esc(KINDS[r.kind]||r.kind)}</td><td><b>${esc(r.reason)}</b><p>${esc(r.message||r.text)}</p><small>${r.rebuilt?'পুরোনো রেকর্ড: সংশ্লিষ্ট সময়ের হিসাব ও বর্তমান ফরম্যাট দিয়ে তৈরি। পাঠানোর আগে পড়ে নিন।':r.available?'সংরক্ষিত মূল বার্তা':'মূল বার্তা সংরক্ষিত নেই; এই তালিকা থেকে পাঠানো যাবে না।'}</small></td></tr>`).join('')||'<tr><td colspan="3">এই সময়ে আবার পাঠানোর মতো ব্যর্থ SMS নেই।</td></tr>'}</tbody></table></div>`:''}`;}
+  // তিনটা মেনু, প্রতিটার নিজের আলাদা সময়; পাতা আবার আঁকা হলেও বাছাই থাকে
+  const TABS = { cost: ["SMS খরচ", "কোন সময়ে কয়টা গেল, কত টাকা"], retry: ["ব্যর্থ SMS", "যেগুলো যায়নি, আবার পাঠান"], recharge: ["রিচার্জের খাতা", "কবে কত টাকা রিচার্জ"] };
+  const S = window.SICSmsCost.state || (window.SICSmsCost.state = { tab: "cost", view: "day", rate: null, span: {} });
+  const within = (key, date) => { const { from, to } = S.span[key]; return (!from || date >= from) && (!to || date <= to); };
+  let box = null, retryRows=null, retrySending=false;
+  const pane = (key) => box.querySelector(`[data-sc-pane="${key}"]`);
+  async function loadRetries(){try{retryRows=(await api('/api/admin/sms/retry')).rows||[];}catch(e){retryRows=retryRows||[];toast(e.message,true);}drawRetries();}
+  function drawRetries(){
+    const el=box?.querySelector('#scRetry');if(!el)return;
+    const all=retryRows||[],rows=all.filter(r=>within('retry',r.date)).sort((x,y)=>String(y.date).localeCompare(String(x.date))),can=rows.filter(r=>r.available).length,badge=box.querySelector('[data-sc-badge]');
+    badge.textContent=num(all.length);badge.hidden=!all.length;
+    if(!retryRows){el.innerHTML='<p class="empty">ব্যর্থ SMS আনা হচ্ছে…</p>';return;}
+    el.innerHTML=`<div class="sc-recharge-summary"><div><small>এই সময়ে ব্যর্থ</small><b>${num(rows.length)}</b><span>টি SMS</span></div><div><small>আবার পাঠানো যায়</small><b>${num(can)}</b><span>${rows.length>can?num(rows.length-can)+'টির মূল বার্তা সংরক্ষিত নেই':'টি SMS'}</span></div></div>${rows.length?`<div class="sc-retry-actions"><label><input type="checkbox" data-sc-retry-all ${can?'':'disabled'}> পাঠানো যায় এমন সব বাছুন</label><span id="scRetryStatus" role="status"></span><button type="button" class="btn gold" data-sc-retry-send ${retrySending||!can?'disabled':''}>বাছাই করা SMS আবার পাঠান</button></div><div class="tbl-wrap"><table class="sc-retry-table"><thead><tr><th>বাছাই</th><th>তারিখ / নম্বর</th><th>বার্তা ও কারণ</th></tr></thead><tbody>${rows.map(r=>`<tr><td><input type="checkbox" aria-label="এই SMS বাছুন" data-sc-retry-id="${esc(r.id)}" ${r.available?'':'disabled'}></td><td>${esc(U.date(r.date))}<br>${esc(r.phone)}<br>${esc(KINDS[r.kind]||r.kind)}</td><td><b>${esc(r.reason)}</b><p>${esc(r.message||r.text)}</p><small>${r.rebuilt?'পুরোনো রেকর্ড: সংশ্লিষ্ট সময়ের হিসাব ও বর্তমান ফরম্যাট দিয়ে তৈরি। পাঠানোর আগে পড়ে নিন।':r.available?'সংরক্ষিত মূল বার্তা':'মূল বার্তা সংরক্ষিত নেই; এই তালিকা থেকে পাঠানো যাবে না।'}</small></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">এই সময়ে আবার পাঠানোর মতো ব্যর্থ SMS নেই।</p>'}`;
+  }
   async function retrySelected(){if(retrySending)return;const ids=[...box.querySelectorAll('[data-sc-retry-id]:checked')].map(el=>el.dataset.scRetryId);if(!ids.length)return toast('আগে SMS বাছুন',true);if(!confirm(num(ids.length)+'টি SMS আবার পাঠাবেন? SMS চার্জ প্রযোজ্য হবে।'))return;retrySending=true;box.querySelector('[data-sc-retry-send]').disabled=true;let sent=0,failed=0;try{for(const id of ids){const status=box.querySelector('#scRetryStatus');if(status)status.textContent=num(sent+failed+1)+' / '+num(ids.length)+' পাঠানো হচ্ছে…';try{const result=await api('/api/admin/sms/retry',{body:{id}});if(result.ok)sent++;else {failed++;toast(result.error,true);break;}}catch(e){failed++;toast(e.message,true);break;}}await X.load();toast(num(sent)+'টি গেটওয়ে গ্রহণ করেছে'+(failed?' · '+num(failed)+'টি যায়নি':''));}finally{retrySending=false;await loadRetries();draw();}}
 
 
@@ -47,7 +57,7 @@ window.SICSmsCost = function (X) {
     });
   }
   function compute() {
-    const rows = entries().filter((e) => (!S.from || e.date >= S.from) && (!S.to || e.date <= S.to));
+    const rows = entries().filter((e) => within("cost", e.date));
     const sum = { msgs: 0, seg: 0, bad: 0, unk: 0, est: 0 };
     const group = new Map();
     const key = (e) => S.view === "month" ? e.date.slice(0, 7) : S.view === "type" ? e.kind : e.date;
@@ -63,7 +73,8 @@ window.SICSmsCost = function (X) {
 
   function draw() {
     if (!box) return;
-    drawRetries();
+    Object.keys(TABS).forEach(drawPeriod);
+    drawRetries(); drawRecharges();
     const { sum, list } = compute(), rate = Number(S.rate) || 0, cost = sum.seg * rate, max = Math.max(1, ...list.map((g) => g.seg));
     const label = (g) => S.view === "month" ? monthName(g.k) : S.view === "type" ? KINDS[g.k] || g.k : U.date(g.k);
     $("#scTiles", box).innerHTML = `<div class="sc-t gold"><small>মোট খরচ</small><b>${rate ? taka(cost) : "—"}</b><span>${rate ? `${num(sum.seg)} অংশ × ${taka(rate)}` : "নিচে প্রতি SMS-এর দাম বসান"}</span></div>
@@ -75,62 +86,73 @@ window.SICSmsCost = function (X) {
     $("#scTable", box).innerHTML = list.length ? `<div class="tbl-wrap"><table class="sc-tbl"><thead><tr><th>${S.view === "month" ? "মাস" : S.view === "type" ? "ধরন" : "তারিখ"}</th><th class="num">SMS</th><th class="num">অংশ</th><th class="num">যায়নি</th><th class="num">খরচ</th><th></th></tr></thead><tbody>
       ${list.map((g) => `<tr><td>${esc(label(g))}</td><td class="num">${num(g.msgs)}</td><td class="num">${num(g.seg)}</td><td class="num">${g.bad ? `<span class="chip bad">${num(g.bad)}</span>` : "—"}</td><td class="num"><b>${rate ? taka(g.seg * rate) : "—"}</b></td><td class="sc-barc"><i style="width:${Math.max(2, Math.round((g.seg / max) * 100))}%"></i></td></tr>`).join("")}</tbody>
       <tfoot><tr><td>মোট</td><td class="num">${num(sum.msgs)}</td><td class="num">${num(sum.seg)}</td><td class="num">${num(sum.bad)}</td><td class="num"><b>${rate ? taka(cost) : "—"}</b></td><td></td></tr></tfoot></table></div>` : '<p class="empty">এই সময়ে কোনো SMS যায়নি।</p>';
-    $$all(".sc-pre", box).forEach((b) => { const p = PRESETS.find(([k]) => k === b.dataset.pre), [f, t] = p[2](U.today()); b.classList.toggle("on", f === S.from && t === S.to); });
     $$all(".sc-view", box).forEach((b) => b.classList.toggle("on", b.dataset.view === S.view));
-    $("#scFrom", box).value = S.from; $("#scTo", box).value = S.to;
-    drawPeriod();
+  }
+  function drawRecharges() {
     const recharges=[...(DB().smsRecharges||[])].sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.createdAt).localeCompare(String(a.createdAt)));
-    const selected=recharges.filter(r=>(!S.from||r.date>=S.from)&&(!S.to||r.date<=S.to));
+    const selected=recharges.filter(r=>within('recharge',r.date));
     $("#scRechargeSummary",box).innerHTML=`<div><small>সব সময়ের মোট রিচার্জ</small><b>${taka(recharges.reduce((n,r)=>n+Number(r.amount),0))}</b><span>${num(recharges.length)} বার রিচার্জ</span></div><div><small>বাছাই করা সময়ের রিচার্জ</small><b>${taka(selected.reduce((n,r)=>n+Number(r.amount),0))}</b><span>${num(selected.length)} বার রিচার্জ</span></div>`;
     $("#scRechargeTable",box).innerHTML=selected.length?`<div class="tbl-wrap"><table class="sc-recharge-table"><thead><tr><th>তারিখ</th><th>রিচার্জ</th><th>মাধ্যম</th><th>নোট</th><th></th></tr></thead><tbody>${selected.map(r=>`<tr><td>${esc(U.date(r.date))}</td><td><b>${taka(r.amount)}</b></td><td>${esc(r.method||'—')}</td><td>${esc(r.note||'—')}</td><td><button type="button" class="btn line" data-sc-recharge-edit="${esc(r.id)}">সম্পাদনা</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">এই সময়ের রিচার্জের তথ্য এখনো যোগ করা হয়নি।</p>';
 
   }
   // বছর → মাস: দুই তারিখ একই বছরে / মাসে পড়লে সেটাই বাছাই দেখায়
-  const pickedYear = () => S.from && S.to && S.from.slice(0, 4) === S.to.slice(0, 4) ? S.from.slice(0, 4) : "";
-  const pickedMonth = () => S.from && S.to && S.from.slice(0, 7) === S.to.slice(0, 7) ? S.from.slice(5, 7) : "";
-  function drawPeriod() {
-    const months = availableMonths(), year = pickedYear(), month = $("#scMonth", box), opt = (v, t) => `<option value="${v}">${esc(t)}</option>`;
-    $("#scYear", box).innerHTML = opt("", "সব বছর") + [...new Set(months.map((m) => m.slice(0, 4)))].map((y) => opt(y, bn(y))).join("");
-    month.innerHTML = opt("", "সব মাস") + months.filter((m) => m.startsWith(year + "-")).reverse().map((m) => opt(m.slice(5), parse(m + "-01").toLocaleDateString("bn-BD", { month: "long" }))).join("");
-    $("#scYear", box).value = year; month.value = pickedMonth(); month.disabled = !year;
-    if ($("#scYear", box).selectedIndex < 0) $("#scYear", box).value = ""; if (month.selectedIndex < 0) month.value = "";
+  const same = ({ from, to }, n) => from && to && from.slice(0, n) === to.slice(0, n) ? from.slice(0, n) : "";
+  function drawPeriod(key) {
+    const el = pane(key), span = S.span[key], t = U.today(), year = same(span, 4), months = availableMonths(), opt = (v, l) => `<option value="${v}">${esc(l)}</option>`;
+    const ys = el.querySelector("[data-sc-year]"), ms = el.querySelector("[data-sc-month]");
+    ys.innerHTML = opt("", "সব বছর") + [...new Set(months.map((m) => m.slice(0, 4)))].map((y) => opt(y, bn(y))).join("");
+    ms.innerHTML = opt("", "সব মাস") + months.filter((m) => m.startsWith(year + "-")).reverse().map((m) => opt(m.slice(5), parse(m + "-01").toLocaleDateString("bn-BD", { month: "long" }))).join("");
+    ys.value = year; ms.value = same(span, 7).slice(5); ms.disabled = !year;
+    if (ys.selectedIndex < 0) ys.value = ""; if (ms.selectedIndex < 0) ms.value = "";
+    el.querySelector("[data-sc-from]").value = span.from; el.querySelector("[data-sc-to]").value = span.to;
+    $$all(".sc-pre", el).forEach((b) => { const [f, to] = PRESETS.find(([k]) => k === b.dataset.pre)[2](t); b.classList.toggle("on", f === span.from && to === span.to); });
+  }
+  const timeline = (extra = "") => `<div class="sc-pres">${PRESETS.map(([k, l]) => `<button type="button" class="sc-pre" data-pre="${k}">${l}</button>`).join("")}</div>
+      <div class="sc-range${extra ? " has-rate" : ""}"><label>বছর<select data-sc-year></select></label><label>মাস<select data-sc-month></select></label><label>শুরুর তারিখ<input type="date" data-sc-from></label><label>শেষ তারিখ<input type="date" data-sc-to></label>${extra}</div>`;
+  function showTab(key) {
+    S.tab = key;
+    $$all("[data-sc-tab]", box).forEach((b) => { const on = b.dataset.scTab === key; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+    $$all("[data-sc-pane]", box).forEach((p) => { p.hidden = p.dataset.scPane !== key; });
   }
   const $$all = (s, r) => [...r.querySelectorAll(s)];
 
   function rechargeForm(item){
-    X.openForm({title:item?'রিচার্জের তথ্য বদলান':'SMS রিচার্জ যোগ করুন',fields:[{name:'date',label:'রিচার্জের তারিখ',type:'date',required:true,wide:true,value:U.today()},{name:'amount',label:'রিচার্জের টাকা (৳)',type:'number',required:true,min:0.01,step:0.01},{name:'method',label:'মাধ্যম',type:'select',options:[['','বেছে নিন'],['বিকাশ','বিকাশ'],['নগদ','নগদ'],['রকেট','রকেট'],['উপায়','উপায়'],['ব্যাংক','ব্যাংক'],['অন্যান্য','অন্যান্য']]},{name:'note',label:'নোট / লেনদেন নম্বর (ঐচ্ছিক)',wide:true}],values:item||{date:U.today()},saveText:'সংরক্ষণ করুন',onSave:async data=>{await api('/api/admin/c/smsRecharges'+(item?'/'+encodeURIComponent(item.id):''),{body:data});await X.load();draw();toast('রিচার্জের হিসাব সংরক্ষণ হয়েছে');}});
+    X.openForm({title:item?'রিচার্জের তথ্য বদলান':'SMS রিচার্জ যোগ করুন',fields:[{name:'date',label:'রিচার্জের তারিখ',type:'date',required:true,wide:true,value:U.today()},{name:'amount',label:'রিচার্জের টাকা (৳)',type:'number',required:true,min:0.01,step:0.01},{name:'method',label:'মাধ্যম',type:'select',options:[['','বেছে নিন'],['বিকাশ','বিকাশ'],['নগদ','নগদ'],['রকেট','রকেট'],['উপায়','উপায়'],['ব্যাংক','ব্যাংক'],['অন্যান্য','অন্যান্য']]},{name:'note',label:'নোট / লেনদেন নম্বর (ঐচ্ছিক)',wide:true}],values:item||{date:U.today()},saveText:'সংরক্ষণ করুন',onSave:async data=>{await api('/api/admin/c/smsRecharges'+(item?'/'+encodeURIComponent(item.id):''),{body:data});await X.load();if(!within('recharge',data.date))S.span.recharge={from:reportingStart(),to:U.today()};draw();toast('রিচার্জের হিসাব সংরক্ষণ হয়েছে');}});
   }
   async function mount(el) {
     box = el;
-    if (!S.from && !S.to && !box.dataset.init) { [S.from, S.to] = [reportingStart(), U.today()]; } // শুরুতে জানুয়ারি ২০২৬ থেকে সম্পূর্ণ হিসাব
-    box.dataset.init = "1";
-    box.innerHTML = `<div class="card-head"><h2>SMS খরচের হিসাব</h2></div>
-      <p style="margin:0 0 12px;color:var(--muted)">কোন সময়ে কয়টা SMS গেল আর কত টাকা খরচ হলো — দিন, মাস বা ধরন (বকেয়া, অনুপস্থিতি, জন্মদিন …) অনুযায়ী। শুধু সফলভাবে যাওয়া SMS-এর খরচ ধরা হয়।</p>
-      <div class="sc-pres">${PRESETS.map(([k, l]) => `<button type="button" class="sc-pre" data-pre="${k}">${l}</button>`).join("")}</div>
-      <div class="sc-range"><label>বছর<select id="scYear"></select></label><label>মাস<select id="scMonth"></select></label><label>শুরুর তারিখ<input type="date" id="scFrom"></label><label>শেষ তারিখ<input type="date" id="scTo"></label>
-        <label>প্রতি SMS-এর দাম (৳)<span class="sc-rate"><input type="number" id="scRate" min="0" step="0.01" inputmode="decimal" placeholder="যেমন: 0.35"><button type="button" class="btn sm gold" id="scRateSave">সেভ</button></span></label></div>
-      <div class="sc-tiles" id="scTiles"></div><p class="sc-note" id="scNote"></p>
-      <div class="sc-views">${[["day", "দিন অনুযায়ী"], ["month", "মাস অনুযায়ী"], ["type", "ধরন অনুযায়ী"]].map(([k, l]) => `<button type="button" class="sc-view" data-view="${k}">${l}</button>`).join("")}</div>
-      <section id="scRetry" class="sc-recharge"></section><div id="scTable"></div><section class="sc-recharge"><div class="sc-recharge-head"><div><h3>SMS রিচার্জের খাতা</h3><p>রিচার্জ করার পর এখানে লিখে রাখুন। এটি আপনার সংরক্ষিত হিসাব; গেটওয়ের ব্যালেন্স নয়।</p></div><button type="button" class="btn gold" data-sc-recharge-add>＋ রিচার্জ যোগ করুন</button></div><div id="scRechargeSummary" class="sc-recharge-summary"></div><div id="scRechargeTable"></div></section>`;
+    for (const key of Object.keys(TABS)) S.span[key] ||= { from: reportingStart(), to: U.today() }; // শুরুতে জানুয়ারি ২০২৬ থেকে সম্পূর্ণ হিসাব
+    box.innerHTML = `<div class="card-head"><h2>SMS খরচ ও হিসাব</h2></div>
+      <div class="sc-menu" role="tablist">${Object.entries(TABS).map(([k, [t, d]]) => `<button type="button" role="tab" data-sc-tab="${k}"><b>${t}${k === "retry" ? ' <i data-sc-badge hidden></i>' : ""}</b><small>${d}</small></button>`).join("")}</div>
+      <section data-sc-pane="cost" role="tabpanel">${timeline(`<label>প্রতি SMS-এর দাম (৳)<span class="sc-rate"><input type="number" id="scRate" min="0" step="0.01" inputmode="decimal" placeholder="যেমন: 0.35"><button type="button" class="btn sm gold" id="scRateSave">সেভ</button></span></label>`)}
+        <div class="sc-tiles" id="scTiles"></div><p class="sc-note" id="scNote"></p>
+        <div class="sc-views">${[["day", "দিন অনুযায়ী"], ["month", "মাস অনুযায়ী"], ["type", "ধরন অনুযায়ী"]].map(([k, l]) => `<button type="button" class="sc-view" data-view="${k}">${l}</button>`).join("")}</div>
+        <div id="scTable"></div></section>
+      <section data-sc-pane="retry" role="tabpanel"><p class="sc-hint">নিশ্চিতভাবে প্রত্যাখ্যাত বার্তা বেছে আবার পাঠান। অনিশ্চিত ফল ও OTP এখানে নেই।</p>${timeline()}<div id="scRetry"></div></section>
+      <section data-sc-pane="recharge" role="tabpanel"><div class="sc-recharge-head"><p>রিচার্জ করার পর এখানে লিখে রাখুন। এটি আপনার সংরক্ষিত হিসাব; গেটওয়ের ব্যালেন্স নয়।</p><button type="button" class="btn gold" data-sc-recharge-add>＋ রিচার্জ যোগ করুন</button></div>${timeline()}<div id="scRechargeSummary" class="sc-recharge-summary"></div><div id="scRechargeTable"></div></section>`;
+    if (S.rate) box.querySelector("#scRate").value = S.rate;
+    showTab(S.tab);
+    const spanOf = (el) => el.closest("[data-sc-pane]")?.dataset.scPane;
+    const setSpan = (key, [from, to]) => { S.span[key] = { from, to }; draw(); };
     box.onclick = (e) => {
-      if(e.target.closest('[data-sc-retry-open]')){retryOpen=!retryOpen;drawRetries();return;}
+      const tab = e.target.closest("[data-sc-tab]"); if (tab) return showTab(tab.dataset.scTab);
       if(e.target.closest('[data-sc-retry-send]')){retrySelected();return;}
       if(e.target.closest('[data-sc-recharge-add]'))return rechargeForm();
       const edit=e.target.closest('[data-sc-recharge-edit]');if(edit)return rechargeForm((DB().smsRecharges||[]).find(r=>r.id===edit.dataset.scRechargeEdit));
       const p = e.target.closest(".sc-pre"), v = e.target.closest(".sc-view");
-      if (p) { [S.from, S.to] = PRESETS.find(([k]) => k === p.dataset.pre)[2](U.today()); draw(); }
+      if (p) setSpan(spanOf(p), PRESETS.find(([k]) => k === p.dataset.pre)[2](U.today()));
       else if (v) { S.view = v.dataset.view; draw(); }
       else if (e.target.closest("#scRateSave")) saveRate();
     };
     box.onchange = (e) => {
-      if(e.target.matches('[data-sc-retry-all]'))box.querySelectorAll('[data-sc-retry-id]:not(:disabled)').forEach(el=>el.checked=e.target.checked);
-      if (e.target.id === "scYear") { // বছর বদলালে আগের মাসটা ঐ বছরে থাকলে সেটাই রাখে
-        const y = e.target.value, m = $("#scMonth", box).value, key = y + "-" + m;
-        [S.from, S.to] = !y ? [reportingStart(), U.today()] : m && availableMonths().includes(key) ? monthSoFar(key) : yearRange(y); draw();
-      }
-      if (e.target.id === "scMonth") { const y = $("#scYear", box).value; [S.from, S.to] = e.target.value ? monthSoFar(y + "-" + e.target.value) : yearRange(y); draw(); }
-      if (e.target.id === "scFrom") { S.from = e.target.value; if (S.to && S.from > S.to) S.to = S.from; draw(); }
-      if (e.target.id === "scTo") { S.to = e.target.value; if (S.from && S.to < S.from) S.from = S.to; draw(); }
+      const el = e.target, key = spanOf(el); if (!key) return;
+      if(el.matches('[data-sc-retry-all]'))box.querySelectorAll('[data-sc-retry-id]:not(:disabled)').forEach(c=>c.checked=el.checked);
+      const year = pane(key).querySelector("[data-sc-year]").value, month = pane(key).querySelector("[data-sc-month]").value, { from, to } = S.span[key], v = el.value;
+      // বছর বদলালে আগের মাসটা ঐ বছরে থাকলে সেটাই রাখে
+      if (el.matches("[data-sc-year]")) setSpan(key, !year ? [reportingStart(), U.today()] : month && availableMonths().includes(year + "-" + month) ? monthSoFar(year + "-" + month) : yearRange(year));
+      else if (el.matches("[data-sc-month]")) setSpan(key, month ? monthSoFar(year + "-" + month) : yearRange(year));
+      else if (el.matches("[data-sc-from]")) setSpan(key, [v, to && v > to ? v : to]);
+      else if (el.matches("[data-sc-to]")) setSpan(key, [v && from && v < from ? v : from, v]);
     };
     box.querySelector("#scRate").oninput = (e) => { S.rate = e.target.value; draw(); };
     draw();

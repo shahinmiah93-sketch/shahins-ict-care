@@ -175,7 +175,6 @@ body.dash-dark #content .sec-tabs:has(a[href="#settings"]) .sec-b.on{background:
 #smsCost .sc-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
 #smsCost .sc-t{padding:16px;border-radius:12px;min-width:0}#smsCost .sc-t b{font-size:26px;line-height:1.5}
 #smsCost .sc-views{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 12px}
-.sc-recharge{margin-top:26px;padding-top:22px;border-top:1px solid #dbe6e0}
 .sc-recharge-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}.sc-recharge-head h3{font-size:20px;margin:0 0 6px;color:#234d42}.sc-recharge-head p{font-size:13px;line-height:1.7;color:#647c70;margin:0}
 .sc-recharge-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}.sc-recharge-summary>div{display:grid;gap:5px;padding:16px;border:1px solid #cfe5d8;border-radius:12px;background:#f0faf4;color:#255d45}.sc-recharge-summary b{font-size:26px;line-height:1.5}.sc-recharge-summary span{font-size:12px}
 .sc-recharge-table{width:100%}.sc-recharge-table td{vertical-align:middle}.sc-recharge-table td:nth-child(2){white-space:nowrap}.sc-recharge-table td:nth-child(4){overflow-wrap:anywhere;max-width:280px}
@@ -230,7 +229,7 @@ body.dash-dark #content .sec-tabs:has(a[href="#settings"]) .sec-b.on{background:
 @media(max-width:700px){#modal .fgrid:has(input[name="senderId"])>label:has(input[name="enabled"]){height:auto;min-height:46px}}
 #smsCost .sc-views{margin-left:auto;margin-right:auto}
 #smsCost .sc-range{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(240px,1.2fr)}
-#smsCost :is(#scYear,#scMonth){width:100%;min-width:0;height:46px;padding:10px 12px;border:1px solid #ccdadf;border-radius:10px;background:#fff;color:#244c43;box-sizing:border-box;font:400 14px/1.5 var(--sans)}
+#smsCost .sc-range select{width:100%;min-width:0;height:46px;padding:10px 12px;border:1px solid #ccdadf;border-radius:10px;background:#fff;color:#244c43;box-sizing:border-box;font:400 14px/1.5 var(--sans)}
 @media(max-width:1100px){#smsCost .sc-range{grid-template-columns:repeat(2,minmax(0,1fr))}#smsCost .sc-range>label:last-child{grid-column:auto}}
 @media(max-width:650px){#smsCost .sc-range{grid-template-columns:1fr}}
 .exam-builder-dialog .exam-multiple-times{max-width:100%;width:min(900px,100%);margin:18px auto;padding:18px;border:1px solid #d5e4dd;border-radius:14px;background:#f3f9f6;box-sizing:border-box;text-align:center}
@@ -587,8 +586,20 @@ body.dash-dark #content .setup-settings-heading p{color:#c9d8ee}
 .sms-bal .sms-bal-foot{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;margin:0;padding:10px 18px;border-top:1px solid var(--b);color:#5d746c;font-size:13px;line-height:1.6}.sms-bal-foot b{color:var(--c)}
 @media(max-width:600px){.sms-bal{grid-template-columns:minmax(0,1fr)}.sms-bal-side{border-left:0;border-top:1px solid var(--b)}.sms-bal>div{align-items:center;text-align:center}.sms-bal .sms-bal-foot{justify-content:center;text-align:center}}
 /* SMS খরচ: বছর, মাস, শুরু, শেষ ও দাম এক লাইনে */
-#smsCost .sc-range{grid-template-columns:minmax(92px,.55fr) minmax(112px,.7fr) minmax(0,1.3fr) minmax(0,1.3fr) minmax(160px,.9fr);gap:12px}
+#smsCost .sc-range{grid-template-columns:minmax(92px,.55fr) minmax(112px,.7fr) minmax(0,1.3fr) minmax(0,1.3fr);gap:12px}#smsCost .sc-range.has-rate{grid-template-columns:minmax(92px,.55fr) minmax(112px,.7fr) minmax(0,1.3fr) minmax(0,1.3fr) minmax(160px,.9fr)}
 #smsCost .sc-range>label:last-child{grid-column:auto}
 #smsCost .sc-range select{font-weight:600}#smsCost .sc-range select:disabled{opacity:.6;cursor:not-allowed}
-@media(max-width:1180px){#smsCost .sc-range{grid-template-columns:repeat(6,minmax(0,1fr))}#smsCost .sc-range>label{grid-column:span 2}#smsCost .sc-range>label:nth-child(-n+2){grid-column:span 3}#smsCost .sc-range>label:last-child{grid-column:span 2}}
-@media(max-width:800px){#smsCost .sc-range>label:nth-child(n){grid-column:span 3}#smsCost .sc-range>label:nth-child(n+3){grid-column:1/-1}}
+@media(max-width:1180px){#smsCost .sc-range.has-rate{grid-template-columns:repeat(6,minmax(0,1fr))}#smsCost .has-rate>label{grid-column:span 2}#smsCost .has-rate>label:nth-child(-n+2){grid-column:span 3}#smsCost .has-rate>label:last-child{grid-column:span 2}}
+@media(max-width:800px){#smsCost .sc-range:nth-child(n){grid-template-columns:repeat(2,minmax(0,1fr))}#smsCost .sc-range>label:nth-child(n){grid-column:auto}#smsCost .sc-range>label:nth-child(n+3){grid-column:1/-1}}
+/* SMS খরচ / ব্যর্থ SMS / রিচার্জ: তিনটা আলাদা মেনু */
+#smsCost [data-sc-pane][hidden]{display:none}
+#smsCost .sc-menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:4px 0 20px}
+#smsCost .sc-menu button{display:grid;align-content:center;gap:3px;min-width:0;min-height:76px;margin:0;padding:12px 16px;border:1.5px solid #d2dfe7;border-radius:14px;background:#f7fafc;color:#28455f;font-family:var(--sans);text-align:left;cursor:pointer}
+#smsCost .sc-menu b{font-size:17px;line-height:1.5}#smsCost .sc-menu small{color:#647a8c;font-size:13px;line-height:1.5}
+#smsCost .sc-menu button:hover{border-color:#224e7a}#smsCost .sc-menu button:focus-visible{outline:3px solid #efc35a;outline-offset:2px}
+#smsCost .sc-menu .on{background:#224e7a;border-color:#224e7a;color:#fff}#smsCost .sc-menu .on small{color:#d5e3f0}
+#smsCost .sc-menu i{display:inline-block;min-width:22px;padding:0 7px;border-radius:999px;background:#b3213a;color:#fff;font:600 12.5px/22px var(--sans);text-align:center;vertical-align:2px}#smsCost .sc-menu i[hidden]{display:none}
+#smsCost .sc-hint{margin:0;color:#647c70;font-size:14px;line-height:1.7}#smsCost .sc-recharge-head{margin:0}#smsCost .sc-recharge-head p{flex:1 1 280px;font-size:14px}
+@media(max-width:650px){#smsCost .sc-menu{gap:7px}#smsCost .sc-menu button{min-height:58px;padding:8px 5px;text-align:center}#smsCost .sc-menu b{font-size:13.5px}#smsCost .sc-menu small{display:none}#smsCost .sc-recharge-head>.btn{flex:1 1 100%}
+#smsCost .sc-retry-table,#smsCost .sc-retry-table tbody{display:block;min-width:0}#smsCost .sc-retry-table thead{display:none}#smsCost .tbl-wrap:has(>.sc-retry-table){border:0;background:transparent;overflow:visible}
+#smsCost .sc-retry-table tr{display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px 8px;padding:12px;margin-bottom:10px;border:1px solid #d5e3dc;border-radius:12px;background:#fff}#smsCost .sc-retry-table td{display:block;padding:0;border:0;min-width:0;overflow-wrap:anywhere}#smsCost .sc-retry-table td:last-child{grid-column:1/-1;padding-top:8px;border-top:1px solid #e2e9e5}}
