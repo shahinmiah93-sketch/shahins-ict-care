@@ -118,7 +118,7 @@
   #content #bbRows td:nth-child(-n+3){padding-left:0;padding-right:0}
   #content :is(.setup-teachers,.daily-admin) tbody td{padding-left:2px;padding-right:2px}
   #content :is(.setup-teachers,.daily-admin) tbody td:is(:last-child,:nth-last-child(2)):not([colspan]){border-bottom:0!important}
-  #content .setup-teachers td:nth-child(3){text-align:left!important}
+  #content .setup-teachers td:nth-child(3):not([colspan]),#content .setup-teachers td:nth-child(3):not([colspan])>*{text-align:justify!important;text-align-last:left!important;hyphens:none}
   #content .rs-batch-list>:last-child:nth-child(odd){grid-column:1/-1}
   #content .ds-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#content .ds-actions>button{width:100%;min-width:0;margin:0;justify-content:center}
   #content .qz-list{grid-template-columns:minmax(0,1fr)}
