@@ -789,6 +789,15 @@ function activeMonthFee(monthlyRate, presentDates, cutoff) {
   return { fee, got, total, monthlyRate, attendanceRule, shut: 0, late: false, paused: false, reasons: ["উপস্থিতি অনুযায়ী ফি"] };
 }
 const ADMISSION_ATTENDANCE_FROM = "2026-12"; // এই মাস থেকে ভর্তির মাসেও উপস্থিতি অনুযায়ী ফি
+// এই মাস থেকে "টাকা কমবে" এমন ব্যাচ বন্ধে খোলা ক্লাসের ফি-ই সর্বোচ্চ — চলতি মাসেও, মাস শেষের হিসাবেও (আগের মাসের হিসাব বদলায় না)
+const CLOSURE_CAP_FROM = "2027-01";
+// বন্ধের দিনেও উপস্থিতি থাকলে সেদিন ক্লাস হয়েছে ধরা হয়। বন্ধে কোনো ক্লাস বাদ না গেলে null
+function closureCap(rate, wd, month, closed, presentDates) {
+  if (month < CLOSURE_CAP_FROM || !wd.length || !closed.size) return null;
+  const shutDates = new Set([...closed].filter((d) => !presentDates.includes(d)));
+  const [y, m] = month.split("-").map(Number), r = monthFee(rate, wd, y, m - 1, 1, shutDates);
+  return r.shut && r.fee < rate ? { fee: r.fee, openClasses: r.got, classTotal: r.total, shutClasses: r.shut } : null;
+}
 function enrollmentDue(e, context = {}) {
   const c = context.course || db.courses.find((x) => x.id === e.courseId) || {};
   const net = Math.max(0, num(e.fee) - num(e.discount));
@@ -817,6 +826,8 @@ function enrollmentDue(e, context = {}) {
       const monthlyRate = monthlyFeeFor(c, e, month);
       const total = wd.length ? monthFee(monthlyRate, wd, Y, M, 1, new Set()).total : STD_CLASSES;
       const row = { month, ...stoppedMonthFee(monthlyRate, presentDates, pause, total) };
+      const cap = closureCap(monthlyRate, wd, month, fc.dates, presentDates);
+      if (cap && cap.fee < row.fee) Object.assign(row, cap, { pauseRule: "closure" });
       due += row.fee; breakdown.push(row); adjust.push(row);
       if (i === 0) { firstNet = row.fee; firstClasses = row.got; firstTotal = row.total; }
       continue;
@@ -827,10 +838,13 @@ function enrollmentDue(e, context = {}) {
       const dates = Object.entries(db.attendance || {}).filter(([key, marks]) => key.slice(0, 7) === month && key.slice(0, 10) >= e.startDate && key.slice(0, 10) <= cutoff && marks[s.id] === "P").map(([key]) => key.slice(0, 10));
       const monthlyRate = monthlyFeeFor(c, e, month);
       const settled = activeMonthFee(monthlyRate, dates, monthEnd);
+      const cap = closureCap(monthlyRate, wd, month, fc.dates, dates);
+      const capped = cap && { ...cap, attendanceRule: cap.fee ? "closure" : "free" };
+      if (cap && cap.fee < settled.fee) Object.assign(settled, capped);
       const currentMonth = month === today().slice(0, 7);
       // পুরো মাস ব্যাচ বন্ধ ("টাকা কমবে") আর একদিনও উপস্থিতি নেই → চলতি মাসেই ফি নেই (মাস শেষ হওয়ার অপেক্ষা নয়)
       const shutAll = !dates.length && Array.from({ length: Number(monthEnd.slice(8)) }, (_, k) => `${month}-${pad2(k + 1)}`).every((d) => fc.dates.has(d));
-      const row = { month, ...settled, ...(currentMonth ? { ...(shutAll ? {} : { fee: monthlyRate, attendanceRule: "full" }), currentMonth: true, settlementFee: settled.fee, settlementRule: settled.attendanceRule } : {}) };
+      const row = { month, ...settled, ...(currentMonth ? { ...(shutAll ? {} : capped || { fee: monthlyRate, attendanceRule: "full" }), currentMonth: true, settlementFee: settled.fee, settlementRule: settled.attendanceRule } : {}) };
       due += row.fee; breakdown.push(row); adjust.push(row);
       if (i === 0) { firstNet = row.fee; firstClasses = row.got; firstTotal = row.total; }
       continue;
@@ -879,10 +893,10 @@ function enrollmentDue(e, context = {}) {
     const shut = ((b && db.closures) || []).filter((c) => (c.batchIds || []).includes(b.id) && c.from && c.to && c.from <= last && c.to >= first).sort((x, z) => x.from.localeCompare(z.from));
     if (shut.some((c) => c.from <= first && c.to >= last)) row.closedAll = true;
     const batchNotes = shut.map((c) => {
-      const why = c.reason ? ` (${c.reason})` : "";
-      if (c.from <= first && c.to >= last) return `পুরো মাস পড়া বন্ধ ছিল${why}`;
+      const why = c.reason ? ` (${c.reason})` : ""; // শেষ দিন পার হলে তবেই "ছিল"
+      if (c.from <= first && c.to >= last) return `পুরো মাস পড়া বন্ধ ${last < today() ? "ছিল" : "থাকবে"}${why}`;
       const from = c.from > first ? c.from : first, to = c.to < last ? c.to : last;
-      return `${from === to ? dayBn(from) : `${dayBn(from)} – ${dayBn(to)}`} পড়া বন্ধ ছিল${why}`;
+      return `${from === to ? dayBn(from) : `${dayBn(from)} – ${dayBn(to)}`} পড়া বন্ধ ${to < today() ? "ছিল" : "থাকবে"}${why}`;
     });
     // শিক্ষার্থীর নিজের পড়া বন্ধ
     const own = ((s && s.pauses) || []).filter((p) => p.from && !p.startPending && p.from <= last && (!p.to || p.endPending || p.to > first)).sort((x, z) => x.from.localeCompare(z.from)).map((p) => {

@@ -71,7 +71,7 @@
 
   // কোন মাসে কেন ফি কম ধরা হয়েছে (দেরিতে ভর্তি / ব্যাচ বন্ধ)
   const monthName = (mk) => new Date(mk + "-01T00:00:00").toLocaleDateString("bn-BD", { month: "long", year: "numeric" });
-  const feeAdjustHtml = (it) => (it.adjust || []).map((a) => a.currentMonth ? `<small>${monthName(a.month)}: চলতি মাস — পুরো মাসের ফি → ${money(a.fee)}</small>` : a.attendanceRule ? `<small>${monthName(a.month)}: উপস্থিত ${bn(a.got)} দিন · ${a.attendanceRule === "free" ? "ফি নেই" : a.attendanceRule === "classes" ? "ক্লাস অনুযায়ী ফি" : a.attendanceRule === "half" ? "অর্ধেক মাসের ফি" : "পুরো মাসের ফি"} → ${money(a.fee)}</small>` : a.pauseRule ? `<small>${monthName(a.month)}: পড়া বন্ধ · ${a.pauseRule === "free" ? "৩ দিন বা কম উপস্থিত — ফি নেই" : a.pauseRule === "half" ? "২০ তারিখ বা পরে বন্ধ, ১৩ তারিখ বা পরে উপস্থিত — অর্ধেক ফি" : a.pauseRule === "full" ? "২৫ তারিখের পরে বন্ধ, ২২ তারিখের পরে উপস্থিত — পুরো ফি" : `${bn(a.got)}/${bn(a.total)} ক্লাসে উপস্থিতির অনুপাতে`} → ${money(a.fee)}</small>` : a.paused ? `<small>${monthName(a.month)}: ❚❚ পড়া বন্ধ → ${money(0)}</small>` : `<small>${monthName(a.month)}: ${bn(a.got)}/${bn(a.total)} ক্লাস${a.shut ? ` · ${bn(a.shut)}টি বন্ধ${a.reasons.length ? ` (${esc(a.reasons.join(", "))})` : ""}` : ""}${a.scheduled ? ` · মাসভিত্তিক ফি ${money(a.monthlyRate)}` : ""}${a.late ? " · দেরিতে ভর্তি" : ""} → ${money(a.fee)}</small>`).join("");
+  const feeAdjustHtml = (it) => (it.adjust || []).map((a) => (a.attendanceRule || a.pauseRule) === "closure" ? `<small>${monthName(a.month)}: ${a.currentMonth ? "চলতি মাস — " : ""}${U.closureFeeNote(a)} → ${money(a.fee)}</small>` : a.currentMonth ? `<small>${monthName(a.month)}: চলতি মাস — ${a.attendanceRule === "free" ? "ফি নেই" : "পুরো মাসের ফি"} → ${money(a.fee)}</small>` : a.attendanceRule ? `<small>${monthName(a.month)}: উপস্থিত ${bn(a.got)} দিন · ${a.attendanceRule === "free" ? "ফি নেই" : a.attendanceRule === "classes" ? "ক্লাস অনুযায়ী ফি" : a.attendanceRule === "half" ? "অর্ধেক মাসের ফি" : "পুরো মাসের ফি"} → ${money(a.fee)}</small>` : a.pauseRule ? `<small>${monthName(a.month)}: পড়া বন্ধ · ${a.pauseRule === "free" ? "৩ দিন বা কম উপস্থিত — ফি নেই" : a.pauseRule === "half" ? "২০ তারিখ বা পরে বন্ধ, ১৩ তারিখ বা পরে উপস্থিত — অর্ধেক ফি" : a.pauseRule === "full" ? "২৫ তারিখের পরে বন্ধ, ২২ তারিখের পরে উপস্থিত — পুরো ফি" : `${bn(a.got)}/${bn(a.total)} ক্লাসে উপস্থিতির অনুপাতে`} → ${money(a.fee)}</small>` : a.paused ? `<small>${monthName(a.month)}: ❚❚ পড়া বন্ধ → ${money(0)}</small>` : `<small>${monthName(a.month)}: ${bn(a.got)}/${bn(a.total)} ক্লাস${a.shut ? ` · ${bn(a.shut)}টি বন্ধ${a.reasons.length ? ` (${esc(a.reasons.join(", "))})` : ""}` : ""}${a.scheduled ? ` · মাসভিত্তিক ফি ${money(a.monthlyRate)}` : ""}${a.late ? " · দেরিতে ভর্তি" : ""} → ${money(a.fee)}</small>`).join("");
   // মাসিক কোর্সে ভর্তির মাসের ফি (সার্ভারের হিসাবের মতোই: ১–৬ তারিখে পুরো মাস, পরে হলে শুরুর দিন থেকে, "টাকা কমবে" এমন বন্ধ বাদ)
   function firstMonthDue(enr, net) {
     const s = studentById(enr.studentId), b = s && batchById(s.batchId);
@@ -2578,6 +2578,7 @@ ${list.map(receiptHtml).join("")}
   function paymentMonthStudent(s, month) {
     if (!s || !/^\d{4}-\d{2}$/.test(month || "") || month <= thisMonth()) return s;
     let extra = 0;
+    const batch = (DB.batches || []).find(b => b.id === s.batchId);
     const items = s.fees.items.map(it => {
       if (!it.monthly) return it;
       const enr = DB.enrollments.find(e => e.id === it.enrollmentId) || it;
@@ -2593,7 +2594,7 @@ ${list.map(receiptHtml).join("")}
         const paused = (s.pauses || []).some(p => p.from && p.from.slice(0,7) <= mk && (!p.to || p.to.slice(0,7) > mk));
         const ended = it.status === "ended" && (!enr.endDate || enr.endDate.slice(0,7) < mk);
         const rate = U.monthlyFeeFor(courseById(it.courseId) || {}, enr, mk);
-        const fee = paused || ended || s.status === "inactive" ? 0 : rate;
+        const fee = paused || ended || s.status === "inactive" ? 0 : batch ? U.monthFee(rate, batch.days, y, m - 1, 1, U.feeClosedDates(DB.closures, batch.id)).fee : rate; // সামনের মাসেও "টাকা কমবে" বন্ধ ধরা হয়
         const row = {month:mk,fee,monthlyRate:rate,projected:true,paused,got:0,total:12,shut:0,reasons:[]};
         rows.push(row);breakdown.push(row);added += fee;
       }

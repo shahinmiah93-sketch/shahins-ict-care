@@ -167,6 +167,8 @@ window.U = {
     }
     return set;
   },
+  // ব্যাচ বন্ধের জন্য কমানো মাসের ফি-র বিবরণ (সার্ভারের closureCap-এর ঘর)
+  closureFeeNote: (a) => `${U.bn(a.classTotal)}টি ক্লাসের মধ্যে ${U.bn(a.openClasses)}টির ফি`,
   // পরীক্ষার নাম তালিকায়: "Model Test-01 (২০ অক্টোবর, ২০২৬)"
   examLabel: (e) => (e ? `${e.title}${e.date ? ` (${U.date(e.date)})` : ""}` : ""),
   // ব্যাচের নাম তালিকায়: "27-A — শনি, সোম, বুধ (সকাল ৭:০০)"

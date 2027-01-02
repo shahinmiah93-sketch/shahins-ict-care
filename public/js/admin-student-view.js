@@ -12,11 +12,12 @@
   // মাসভিত্তিক হিসাব কলামে: মাস · উপস্থিতি/ক্লাস · মাসিক হার · বিবরণ · ধার্য ফি। rows = সার্ভারের it.adjust
   const PAUSE = { free: "৩ দিন বা কম উপস্থিত — ফি নেই", half: "২০ তারিখ বা পরে বন্ধ, ১৩ তারিখ বা পরে উপস্থিত — অর্ধেক ফি", full: "২৫ তারিখের পরে বন্ধ, ২২ তারিখের পরে উপস্থিত — পুরো ফি" };
   const ATTEND = { free: "ফি নেই", classes: "ক্লাস অনুযায়ী ফি", half: "অর্ধেক মাসের ফি" };
+  const CLOSED = (a, bn) => `${bn(a.classTotal)}টি ক্লাসের মধ্যে ${bn(a.openClasses)}টির ফি`; // ব্যাচ বন্ধের জন্য কম
   SICStudentView.historyRow = (a, { bn }) => {
     let classes = "—", notes = [];
-    if (a.currentMonth) notes.push(a.attendanceRule === "free" ? "চলতি মাস — ফি নেই" : "চলতি মাস — পুরো মাসের ফি");
-    else if (a.attendanceRule) { classes = `${bn(a.got)} দিন উপস্থিত`; notes.push(ATTEND[a.attendanceRule] || "পুরো মাসের ফি"); }
-    else if (a.pauseRule) { classes = a.total ? `${bn(a.got)}/${bn(a.total)}` : "—"; notes.push("পড়া বন্ধ", PAUSE[a.pauseRule] || "ক্লাসে উপস্থিতির অনুপাতে"); }
+    if (a.currentMonth) notes.push(a.attendanceRule === "free" ? "চলতি মাস — ফি নেই" : a.attendanceRule === "closure" ? `চলতি মাস — ${CLOSED(a, bn)}` : "চলতি মাস — পুরো মাসের ফি");
+    else if (a.attendanceRule) { classes = `${bn(a.got)} দিন উপস্থিত`; notes.push(a.attendanceRule === "closure" ? CLOSED(a, bn) : ATTEND[a.attendanceRule] || "পুরো মাসের ফি"); }
+    else if (a.pauseRule) { classes = a.total ? `${bn(a.got)}/${bn(a.total)}` : "—"; notes.push("পড়া বন্ধ", a.pauseRule === "closure" ? CLOSED(a, bn) : PAUSE[a.pauseRule] || "ক্লাসে উপস্থিতির অনুপাতে"); }
     else if (a.paused) notes.push("পড়া বন্ধ");
     else {
       if (a.total != null) classes = `${bn(a.got)}/${bn(a.total)}`;
