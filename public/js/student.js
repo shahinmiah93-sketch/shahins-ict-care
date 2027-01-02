@@ -212,17 +212,18 @@ ${pays.map((p, k) => `<tr><td class="c">${bn(k + 1)}</td><td>#${bn(p.receiptNo)}
   // রিপোর্ট কার্ডের A4 কাঠামো (সব রিপোর্টে একই): মাথার নকশা, শিক্ষার্থীর তথ্য, মাঝের অংশ, মন্তব্য, একদম নিচে স্বাক্ষর
   function openCard(h1, inner, fb) {
     const s = D.profile, site = D.site || {}, O = location.origin, now = new Date(), p2 = (x) => String(x).padStart(2, "0");
-    const html = `<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>${esc(s.name)} - ${esc(s.id)} - ${h1}</title>${U.DOC_FONTS || ""}
+    const html = `<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=790"><title>${esc(s.name)} - ${esc(s.id)} - ${h1}</title>${U.DOC_FONTS || ""}
 <style>${U.DOC_CSS || ""}*{box-sizing:border-box}@page{size:A4;margin:8mm}body{margin:0;background:#e9eef0;font-family:'BnNum','Hind Siliguri','Nirmala UI',sans-serif;color:#1d2b28}
 .pb{position:sticky;top:0;z-index:5;background:#0b3b36;padding:10px;text-align:center}.pb button{font:700 14px 'Hind Siliguri',sans-serif;background:#f3c55d;border:0;border-radius:999px;padding:8px 22px;cursor:pointer;margin:0 4px}
+@media(pointer:coarse){.pb button{font-size:22px;padding:12px 30px}}
 .a4{width:194mm;min-height:280mm;margin:14px auto;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.12);overflow:hidden;padding-bottom:6mm;display:flex;flex-direction:column}
-.hd{position:relative;height:46mm}.sw{position:absolute;inset:0;width:100%;height:100%}
-.lc{position:absolute;left:8mm;top:5mm;width:36mm;height:36mm;border-radius:50%;background:#fff;border:1.5mm solid #1f7a62;box-shadow:0 6px 18px rgba(0,0,0,.18);display:grid;place-items:center}.lc img{width:27mm}
-.tt{position:absolute;left:51mm;top:8mm;right:8mm}.tt h1{margin:0;font:700 27px 'Hind Siliguri','Nirmala UI',sans-serif;color:#fff}.tt p{margin:1mm 0 0;color:#f3c55d;font-weight:600;font-size:13px}
-.inf{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:1.5mm 5mm;margin:1mm 8mm 4mm;font-size:12.5px}.inf span{border-bottom:1px dotted #9aa8a3;padding:.8mm 0}.inf b{color:#0b3b36}
-table{border-collapse:collapse;width:calc(100% - 16mm);margin:0 8mm;font-size:11.5px}th{background:#2f3e46;color:#fff;text-align:left;padding:1.8mm 2mm;font-weight:600}td{border:1px solid #c9d3cf;padding:1.5mm 2mm}
+.hd{position:relative;height:44mm}.sw{position:absolute;inset:0;width:100%;height:100%}
+.lc{position:absolute;left:9mm;top:4.5mm;width:36mm;height:36mm;border-radius:50%;background:#fff;border:.7mm solid #e2b65a;box-shadow:0 0 0 1.5mm #fff,0 1.5mm 5mm 1mm rgba(6,38,34,.35);display:grid;place-items:center}.lc{overflow:hidden}.lc img{width:35.3mm;max-width:none;height:auto;display:block}
+.tt{position:absolute;left:54mm;top:5.5mm;right:9mm;color:#fff}.tt .og{margin:0;color:#f3cf7a;font-weight:600;font-size:15px;line-height:1.35}.tt h1{margin:.4mm 0 0;font:700 29px/1.35 'Hind Siliguri','Nirmala UI',sans-serif;color:#fff}.tt .ad{display:flex;flex-wrap:wrap;gap:0 4mm;margin:2mm 0 0;padding-top:1.6mm;border-top:1px solid rgba(243,207,122,.45);width:fit-content;max-width:100%;color:#d9e8e2;font-size:11.5px}
+.inf{display:grid;grid-template-columns:1.5fr 1fr 1fr;margin:1mm 8mm 1.5mm;border:1px solid #d5e0db;border-radius:2mm;overflow:hidden;background:#f7faf8}.inf+table{margin-top:3mm}.inf span{padding:1mm 3mm;font-size:10px;line-height:1.35;color:#6c7a75;border-left:1px solid #e1e9e5}.inf span:nth-child(3n+1){border-left:0}.inf span:nth-child(n+4){border-top:1px solid #e1e9e5}.inf b{display:block;color:#0b3b36;font-size:12.5px}
+table{border-collapse:collapse;width:calc(100% - 16mm);margin:0 8mm;font-size:11.5px}th{background:#12463f;color:#fff;text-align:left;padding:1.8mm 2mm;font-weight:600}td{border:1px solid #c9d3cf;padding:1.5mm 2mm}
 .n{text-align:right}.c{text-align:center;width:7mm}td small.ty{display:block;color:#6c7a75;font-size:10px}td.sy{font-size:10.5px;color:#33433f;max-width:42mm}td.st{color:#6c7a75;font-size:10.5px}td.fl b{color:#b42318}td.fl small{color:#b42318;font-size:9.5px}tr:nth-child(even) td{background:#f6f9f8}tr.ov td{background:#e3efe9!important;font-weight:700}
-.sh{margin:4mm 8mm 1.5mm;font-size:12.5px;color:#0b3b36}.bx{margin:4mm 8mm 0;border:1px solid #c9d3cf}.bx h3{margin:0;background:#2f3e46;color:#fff;font-size:12.5px;padding:1.6mm 2mm;font-weight:600}
+.sh{margin:4mm 8mm 1.5mm;font-size:12.5px;color:#0b3b36}.bx{margin:4mm 8mm 0;border:1px solid #c9d3cf}.bx h3{margin:0;background:#12463f;color:#fff;font-size:12.5px;padding:1.6mm 2mm;font-weight:600}
 .g{display:grid;grid-template-columns:1fr 1fr}.g div{display:flex;justify-content:space-between;padding:1.6mm 2mm;border-top:1px solid #c9d3cf;font-size:11.5px}.g div:nth-child(odd){border-right:1px solid #c9d3cf}
 .tail{flex:1;display:flex;flex-direction:column;break-inside:avoid;page-break-inside:avoid}.fb{flex:1;display:flex;flex-direction:column;margin:4mm 8mm 0;font-size:12px}.fb b{color:#0b3b36}.fb p{margin:1mm 0 0}.fb .lines{flex:1;min-height:14mm}
 .sg{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm;margin:12mm 8mm 0;text-align:center;font-weight:600;font-size:12px}.sg span{border-top:1.2px solid #1d2b28;padding-top:1.4mm}
@@ -232,14 +233,16 @@ thead{display:table-header-group}tr,.bx,.sh{break-inside:avoid;page-break-inside
 @page{@bottom-right{content:"পৃষ্ঠা " counter(page) " / " counter(pages);font:9px sans-serif;color:#6c7a75}}
 @media print{body{background:#fff}.pb{display:none}.a4{margin:0;box-shadow:none;width:auto;min-height:280mm;overflow:visible}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body>
 <div class="pb"><button onclick="print()">🖨 প্রিন্ট / PDF</button><button onclick="window.close()" style="background:rgba(255,255,255,.18);color:#fff">✕ বন্ধ করুন</button></div>
-<main class="a4"><div class="hd"><svg class="sw" viewBox="0 0 794 190" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H794V112C620 96 430 132 260 150C160 160 70 156 0 146Z" fill="#0b3b36"/><path d="M0 146C70 156 160 160 260 150C430 132 620 96 794 112V126C620 112 430 148 262 166C160 176 70 172 0 162Z" fill="#d9a441"/></svg>
-  <div class="lc"><img src="${O}/images/logo-receipt.png" alt=""></div><div class="tt"><h1>${h1}</h1><p>শাহিন'স আইসিটি কেয়ার · ${esc(site.address || "মাস্টার কলোনি, মাদারীপুর")}</p></div></div>
-<div class="inf"><span>নাম: <b>${esc(s.name)}</b></span><span>আইডি: <b>${esc(s.id)}</b></span><span>তারিখ: <b>${bn(p2(now.getDate()))}-${bn(p2(now.getMonth() + 1))}-${bn(now.getFullYear())}</b></span>
-  <span>মডিউল: <b>${esc((D.courses || []).join(", ") || "—")}</b></span><span>সেশন: <b>${esc(s.session || "—")}</b></span><span>ব্যাচ: <b>${esc((D.batch || {}).name || "—")}</b></span></div>
+<main class="a4"><div class="hd"><svg class="sw" viewBox="0 0 794 192" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="hdG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a332f"/><stop offset=".55" stop-color="#0e4a42"/><stop offset="1" stop-color="#17695a"/></linearGradient><linearGradient id="hdA"><stop offset="0" stop-color="#c98f2c"/><stop offset=".5" stop-color="#f0cc79"/><stop offset="1" stop-color="#c98f2c"/></linearGradient><clipPath id="hdC"><path d="M0 0H794V134C640 112 470 128 300 150C180 165 80 164 0 152Z"/></clipPath></defs>
+    <path d="M0 152C80 164 180 165 300 150C470 128 640 112 794 134V143C640 120 470 138 300 161C180 177 80 176 0 162Z" fill="url(#hdA)"/><path d="M0 0H794V134C640 112 470 128 300 150C180 165 80 164 0 152Z" fill="url(#hdG)"/>
+    <g clip-path="url(#hdC)" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="1.5"><circle cx="774" cy="6" r="46"/><circle cx="774" cy="6" r="78"/><circle cx="774" cy="6" r="110"/><circle cx="774" cy="6" r="142"/><circle cx="774" cy="6" r="174"/></g></svg>
+  <div class="lc"><img src="${O}/images/logo-print-hq.png" alt=""></div><div class="tt"><p class="og">শাহিন'স আইসিটি কেয়ার</p><h1>${h1}</h1><p class="ad"><span>${esc(site.address || "মাস্টার কলোনি, মাদারীপুর")}</span>${site.phone ? `<span>মোবাইল: ${esc(bn(site.phone))}</span>` : ""}</p></div></div>
+<div class="inf"><span>নাম <b>${esc(s.name)}</b></span><span>আইডি <b>${esc(s.id)}</b></span><span>তারিখ <b>${bn(p2(now.getDate()))}-${bn(p2(now.getMonth() + 1))}-${bn(now.getFullYear())}</b></span>
+  <span>মডিউল <b>${esc((D.courses || []).join(", ") || "—")}</b></span><span>সেশন <b>${esc(s.session || "—")}</b></span><span>ব্যাচ <b>${esc((D.batch || {}).name || "—")}</b></span></div>
 ${inner}
 <div class="tail">${fb === null ? "" : `<div class="fb"><b>শিক্ষকের মন্তব্য:</b><p>${esc(fb)}</p><div class="lines"></div></div>
 <div class="sg"><span>শিক্ষকের স্বাক্ষর</span>${U.sig("কর্তৃপক্ষের স্বাক্ষর")}<span>অভিভাবকের স্বাক্ষর</span></div>`}
-<div class="ft"><span>শাহিন'স আইসিটি কেয়ার · ${esc(site.address || "")}</span><span>${esc(site.phone || "")}</span></div></div></main></body></html>`;
+<div class="ft"><span>শাহিন'স আইসিটি কেয়ার · ${esc(site.address || "")}</span><span>${esc(bn(site.phone || ""))}</span></div></div></main></body></html>`;
     const w = window.open("", "_blank"); if (!w) return alert("পপ-আপ বন্ধ আছে — ব্রাউজারে পপ-আপের অনুমতি দিন");
     w.document.write(html); w.document.close();
   }
