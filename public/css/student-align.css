@@ -13,3 +13,20 @@
 }
 /* মডারেটরের প্যানেলের ভেতরে: নাম ও আইডি উপরেই আছে, তাই লোগোর সারি (আর ফি / হাজিরা খুললে পুরো মাথা) লাগে না */
 html.mod-view .stu-top .bar,html.mod-tab .stu-top{display:none!important}html.mod-tab .stu-body{margin-top:0!important;padding-top:14px!important}html.mod-tab #tabs{margin-top:0!important}
+/* উপরের পরিচয়: তিন ঘর সমান মাপে পুরো জায়গা জুড়ে, লেখা এক লাইনে মেলানো */
+#panel #sMeta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%;margin:0}
+#panel #sMeta .student-info-item{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-content:center;align-items:center;column-gap:13px;row-gap:1px;min-width:0;min-height:78px;padding:11px 16px;box-sizing:border-box;border-radius:14px}
+#panel #sMeta .student-info-item>i{grid-row:1/3;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#ffffff17;color:#ead49a}
+#panel #sMeta .student-info-item>i svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#panel #sMeta .student-roll>i{background:#1b40581a;color:#1b4058}
+#panel #sMeta .student-info-item>small{grid-column:2;grid-row:1;font-size:12.5px;line-height:1.5}
+#panel #sMeta .student-info-item>strong{grid-column:2;grid-row:2;font-size:21px;line-height:1.4;letter-spacing:0;overflow-wrap:anywhere}
+#panel #sMeta .student-roll>strong{font-size:24px;line-height:1.225;letter-spacing:.5px}
+#panel .stu-hero .student-welcome{margin-bottom:14px}
+@media(min-width:1101px){#panel .stu-hero:not(:has(.student-profile-prompt:not([hidden])))>div:last-child{padding-right:0}#panel .stu-hero:has(.student-profile-prompt:not([hidden])) #sMeta .student-info-item{padding:11px 13px;column-gap:0}#panel .stu-hero:has(.student-profile-prompt:not([hidden])) #sMeta .student-info-item>i{display:none}}
+@media(max-width:900px){#panel #sMeta{gap:8px}#panel #sMeta .student-info-item{padding:10px 12px;column-gap:10px}#panel #sMeta .student-info-item>i{width:36px;height:36px}}
+@media(max-width:760px){#panel #sMeta{grid-template-columns:repeat(2,minmax(0,1fr))}#panel #sMeta .student-schedule{grid-column:1/-1}#panel #sMeta .student-info-item{min-height:66px}#panel #sMeta .student-info-item>strong{font-size:18px}#panel #sMeta .student-roll>strong{font-size:21px}}
+@media(max-width:650px){#panel .stu-hero .student-welcome{margin-bottom:0}#panel .stu-hero{margin-bottom:12px}}
+@media(max-width:360px){#panel #sMeta .student-info-item{padding:9px;column-gap:8px}#panel #sMeta .student-info-item>i{width:30px;height:30px;border-radius:9px}#panel #sMeta .student-info-item>i svg{width:18px;height:18px}}
+#panel .student-profile-prompt .spp-eyebrow{color:#7a4a0c!important;-webkit-text-fill-color:currentColor;text-shadow:none!important;font-size:13px}#panel .student-profile-prompt p{color:#4d5d66!important;font-size:12.5px!important}
+@media(min-width:651px) and (max-width:1100px){#panel .student-profile-prompt{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;max-width:none;margin-top:12px;padding:10px 14px}#panel .student-profile-prompt[hidden]{display:none}#panel .student-profile-prompt p{margin:0!important}#panel .student-profile-prompt button{margin:0 0 0 auto!important}}
