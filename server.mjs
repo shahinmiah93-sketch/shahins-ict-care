@@ -651,10 +651,12 @@ const monthsBetween = (from, to) => {
 // ব্যাচের দিন ("শনি, সোম, বুধ") → সপ্তাহের দিন নম্বর (রবি=0 … শনি=6)
 const WEEKDAYS = [[0, /রবি|sun/i], [1, /সোম|mon/i], [2, /মঙ্গল|tue/i], [3, /বুধ|wed/i], [4, /বৃহস্পতি|thu/i], [5, /শুক্র|fri/i], [6, /শনি|sat/i]];
 const classWeekdays = (days) => WEEKDAYS.filter(([, re]) => re.test(String(days || ""))).map(([d]) => d);
+// বন্ধের নোটিশ শিক্ষার্থী এখন দেখবে কি না: তারিখ এলে, আর সময় দেওয়া থাকলে সেই সময় হলে
+const closureNoticeLive = (c) => !c.noticeFrom || c.noticeFrom < today() || (c.noticeFrom === today() && (!c.noticeTime || c.noticeTime <= nowLocal().slice(11)));
 function studentBatchClosures(student){
   const batch=db.batches.find(b=>b.id===student.batchId),weekdays=classWeekdays(batch?.days);
   if(!weekdays.length)return [];
-  return db.closures.filter(c=>(c.batchIds||[]).includes(student.batchId)&&(!c.noticeFrom||c.noticeFrom<=today())).flatMap(c=>{
+  return db.closures.filter(c=>(c.batchIds||[]).includes(student.batchId)&&closureNoticeLive(c)).flatMap(c=>{
     const dates=[];const end=new Date(c.to+"T12:00:00"),day=new Date(c.from+"T12:00:00");
     if(!Number.isFinite(+end)||!Number.isFinite(+day))return [];
     for(;day<=end;day.setDate(day.getDate()+1))if(weekdays.includes(day.getDay()))dates.push(day.toLocaleDateString("en-CA"));
@@ -2007,7 +2009,7 @@ const CLEAN = {
   // ব্যাচ বন্ধ / ছুটি: কোন ব্যাচ, কবে থেকে কবে, কারণ; reduceFee = বন্ধের ক্লাসের টাকা কমবে কি না (ঈদের ছুটিতে সাধারণত না)
   closures: (b) => ({
     batchIds: (Array.isArray(b.batchIds) ? b.batchIds : []).map((x) => str(x, 60)).filter((x) => db.batches.some((bt) => bt.id === x)),
-    from: str(b.from, 10), to: str(b.to, 10), noticeFrom: str(b.noticeFrom, 40), reason: str(b.reason, 120), reduceFee: !!b.reduceFee,
+    from: str(b.from, 10), to: str(b.to, 10), noticeFrom: str(b.noticeFrom, 40), noticeTime: str(b.noticeTime, 10), reason: str(b.reason, 120), reduceFee: !!b.reduceFee,
   }),
 };
 const SETTINGS_KEYS = ["name", "shortName", "tagline", "taglineAccent", "intro", "location", "phone", "phone2", "whatsapp", "email", "address", "facebook", "mapUrl", "hours", "motto", "bannerSeconds", "achieverSeconds", "aplus", "experience", "studentsTotal", "mentorName", "mentorRole", "payBkash", "payNagad", "payRocket", "payUpay", "payBank", "payNote", "cardNote"];
@@ -4780,6 +4782,8 @@ async function apiCore(req, res, url) {
         if (!clean.batchIds.length) return send(res, 400, { error: "অন্তত একটি ব্যাচ বেছে নিন" });
         if (!/^\d{4}-\d{2}-\d{2}$/.test(clean.from) || !/^\d{4}-\d{2}-\d{2}$/.test(clean.to)) return send(res, 400, { error: "কবে থেকে আর কবে পর্যন্ত — দুটো তারিখই দিন" });
         if (clean.to < clean.from) return send(res, 400, { error: "শেষ তারিখ শুরুর তারিখের আগে হতে পারে না" });
+        if (clean.noticeTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(clean.noticeTime)) return send(res, 400, { error: "নোটিশ দেখানোর জন্য সঠিক সময় দিন" });
+        if (clean.noticeTime && !clean.noticeFrom) return send(res, 400, { error: "নোটিশ দেখানোর সময় দিলে তারিখও দিন" });
         if (clean.noticeFrom) {
           const date = new Date(clean.noticeFrom + "T00:00:00Z");
           if (!/^\d{4}-\d{2}-\d{2}$/.test(clean.noticeFrom) || Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== clean.noticeFrom) return send(res, 400, { error: "নোটিশ দেখানোর জন্য সঠিক তারিখ দিন" });

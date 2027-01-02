@@ -3801,6 +3801,12 @@ ${list.map(receiptHtml).join("")}
   const pastMonthTouched = (cl) => cl && cl.from && cl.from.slice(0, 7) < U.today().slice(0, 7);
   const closureFeeText = (cl) => !cl.reduceFee ? "ফি পুরো থাকবে"
     : U.closureCutsFee(cl) ? "বন্ধের ক্লাসের টাকা কমবে" : `টাকা কমবে না (${bn(U.MIN_CLOSURE_DAYS)} দিনের কম বন্ধ)`;
+  // "20:30" → "রাত ৮:৩০"
+  const clockText = (v) => {
+    const m = /^(\d{2}):(\d{2})$/.exec(v || ""); if (!m) return "";
+    const h = +m[1], part = h < 4 ? "রাত" : h < 6 ? "ভোর" : h < 12 ? "সকাল" : h < 15 ? "দুপুর" : h < 18 ? "বিকাল" : h < 20 ? "সন্ধ্যা" : "রাত";
+    return `${part} ${bn(h % 12 || 12)}:${bn(m[2])}`;
+  };
   function closureForm(cl) {
     const sel = new Set(cl ? cl.batchIds : []);
     const groups = DB.sessions.map((se) => {
@@ -3819,7 +3825,10 @@ ${list.map(receiptHtml).join("")}
           ${groups || '<p class="empty">কোনো ব্যাচ নেই</p>'}</div>
         <label>কবে থেকে *<input type="date" name="from" value="${esc(cl ? cl.from : U.today())}" required></label>
         <label>কবে পর্যন্ত *<input type="date" name="to" value="${esc(cl ? cl.to : "")}" required></label>
-        <label class="wide">নোটিশ দেখানো শুরু হবে<input type="date" name="noticeFrom" value="${esc(cl?.noticeFrom || "")}"><small>খালি রাখলে সেভ করার পরই স্টুডেন্ট প্যানেলে দেখাবে।</small></label>
+        <div class="wide cl-notice"><b>নোটিশ দেখানো শুরু হবে</b>
+          <label>তারিখ<input type="date" name="noticeFrom" value="${esc(cl?.noticeFrom || "")}"></label>
+          <label>সময়<span class="cl-time"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span data-notice-time></span><input type="time" name="noticeTime" value="${esc(cl?.noticeTime || "")}" aria-label="নোটিশ দেখানোর সময়"></span></label>
+          <small data-notice-hint aria-live="polite"></small></div>
         <label class="wide">কারণ<input name="reason" value="${esc(cl ? cl.reason : "")}" placeholder="যেমন: ঈদের ছুটি" data-combo="CLOSE_REASONS"></label>
         <div class="wide cl-fees"><b class="cl-title">এই বন্ধে মাসের ফি?</b>
           <label class="cl-fee"><input type="radio" name="reduceFee" value="0"${!cl || !cl.reduceFee ? " checked" : ""}><span><b>ফি পুরো থাকবে</b><small>যেমন ঈদের ছুটি — বন্ধ থাকলেও মাসের পুরো ফি</small></span></label>
@@ -3831,13 +3840,14 @@ ${list.map(receiptHtml).join("")}
         const body = {
           batchIds: $$('#modalBody [name="clb"]:checked').map((x) => x.value),
           from: $('#modalBody [name="from"]').value, to: $('#modalBody [name="to"]').value,
-          noticeFrom: $('#modalBody [name="noticeFrom"]').value,
+          noticeFrom: $('#modalBody [name="noticeFrom"]').value, noticeTime: $('#modalBody [name="noticeTime"]').value,
           reason: $('#modalBody [name="reason"]').value.trim(),
           reduceFee: $('#modalBody [name="reduceFee"]:checked').value === "1",
         };
         if (!body.batchIds.length) throw new Error("অন্তত একটি ব্যাচ বেছে নিন");
         if (!body.from || !body.to) throw new Error("কবে থেকে আর কবে পর্যন্ত — দুটো তারিখই দিন");
         if (body.to < body.from) throw new Error("শেষ তারিখ শুরুর তারিখের আগে হতে পারে না");
+        if (body.noticeTime && !body.noticeFrom) throw new Error("নোটিশ দেখানোর সময় দিলে তারিখও দিন");
         if (body.noticeFrom && body.noticeFrom > body.to) throw new Error("নোটিশ দেখানোর তারিখ বন্ধের শেষ দিনের পরে হতে পারে না");
         // আগের মাসের বকেয়া বদলাবে — জানিয়ে নেওয়া
         const feeChanges = cl ? (cl.reduceFee !== body.reduceFee || cl.from !== body.from || cl.to !== body.to || String(cl.batchIds) !== String(body.batchIds)) && (cl.reduceFee || body.reduceFee) : body.reduceFee;
@@ -3852,6 +3862,15 @@ ${list.map(receiptHtml).join("")}
       $("#clDays").textContent = f && t && t >= f ? `মোট ${bn(U.closureDays({ from: f, to: t }))} দিন বন্ধ${U.closureDays({ from: f, to: t }) < U.MIN_CLOSURE_DAYS ? ` — ${bn(U.MIN_CLOSURE_DAYS)} দিনের কম, তাই ফি কমবে না` : ""}` : "";
     };
     box.addEventListener("input", showDays); showDays();
+    const noticeDate = $('[name="noticeFrom"]', box), noticeTime = $('[name="noticeTime"]', box);
+    const showNotice = () => {
+      const text = clockText(noticeTime.value), face = $("[data-notice-time]", box);
+      face.textContent = text || "সময় বেছে নিন"; face.classList.toggle("no-time", !text);
+      $("[data-notice-hint]", box).textContent = !noticeDate.value ? (text ? "সময়ের সাথে তারিখও বেছে নিন।" : "খালি রাখলে সেভ করার পরই স্টুডেন্ট প্যানেলে দেখাবে।")
+        : `${U.date(noticeDate.value)}, ${text || "রাত ১২:০০"} থেকে স্টুডেন্ট প্যানেলে দেখাবে।`;
+    };
+    noticeTime.onclick = () => { try { noticeTime.showPicker(); } catch { /* পুরোনো ব্রাউজারে ঘরেই লেখা যায় */ } };
+    noticeTime.addEventListener("input", showNotice); noticeDate.addEventListener("input", showNotice); noticeDate.addEventListener("change", showNotice); showNotice();
     const sessionFilter = $('[name="closureSession"]', box);
     const batchInputs = $$('[name="clb"]', box);
     const visibleBatches = () => batchInputs.filter((input) => !input.closest('[data-closure-session]').hidden);
@@ -3892,7 +3911,7 @@ ${list.map(receiptHtml).join("")}
     const now=list.filter(cl=>closureStatus(cl)!=="শেষ").length;
     return `<div class="card cm-panel t-close"><div class="card-head">${panelHead("❚❚","অফলাইন ব্যাচ বন্ধ / ছুটি",`কোন ব্যাচ কবে বন্ধ, ফি কমবে কিনা · ${now?bn(now)+"টি চলছে / সামনে":"এখন কোনো বন্ধ নেই"}`)}<button type="button" class="btn gold" id="addCl">＋ নতুন বন্ধ / ছুটি</button></div><div class="closure-list">${list.map(cl=>{
       const status=closureStatus(cl),ids=cl.batchIds||[],tag=id=>{const batch=batchById(id),days=batch?.days||"";return `<span class="closure-batch${/শনি/.test(days)?" cb-sat":/রবি/.test(days)?" cb-sun":""}" title="${esc(batchName(id))}">${esc(batch?.name||id)}</span>`;},groups=[...new Set(ids.map(id=>batchById(id)?.session||""))].map(se=>[se,ids.filter(id=>(batchById(id)?.session||"")===se).sort((x,y)=>String(batchById(x)?.name||x).localeCompare(String(batchById(y)?.name||y)))]);
-      return `<article class="closure-item"><header><div class="closure-date"><small>বন্ধের সময়</small><b>${U.date(cl.from)}${cl.from===cl.to?"":" — "+U.date(cl.to)}</b></div><div class="closure-status"><span>${bn(U.closureDays(cl))} দিন</span><span class="closure-state ${status==="চলছে"?"current":status==="সামনে"?"upcoming":"ended"}">${status}</span></div></header><div class="closure-body"><section><small>ব্যাচ · ${bn(ids.length)}টি</small>${groups.map(([se,list])=>`<div class="closure-group">${se?`<em>${esc(se)} <i>${bn(list.length)}টি</i></em>`:""}<div class="closure-batches">${list.map(tag).join("")}</div></div>`).join("")}</section><section class="closure-reason"><small>কারণ</small><p>${esc(cl.reason||"কারণ দেওয়া হয়নি")}</p></section><section class="closure-fee"><small>ফি-এর নিয়ম</small><span class="${U.closureCutsFee(cl)?"reduced":"unchanged"}">${esc(closureFeeText(cl))}</span></section></div><footer><button type="button" class="icon-btn" data-ecl="${cl.id}">✎ সম্পাদনা</button><button type="button" class="icon-btn closure-delete" data-dcl="${cl.id}">× মুছুন</button></footer></article>`;
+      return `<article class="closure-item"><header><div class="closure-date"><small>বন্ধের সময়</small><b>${U.date(cl.from)}${cl.from===cl.to?"":" — "+U.date(cl.to)}</b></div><div class="closure-status"><span>${bn(U.closureDays(cl))} দিন</span><span class="closure-state ${status==="চলছে"?"current":status==="সামনে"?"upcoming":"ended"}">${status}</span></div></header><div class="closure-body"><section><small>ব্যাচ · ${bn(ids.length)}টি</small>${groups.map(([se,list])=>`<div class="closure-group">${se?`<em>${esc(se)} <i>${bn(list.length)}টি</i></em>`:""}<div class="closure-batches">${list.map(tag).join("")}</div></div>`).join("")}</section><section class="closure-reason"><small>কারণ</small><p>${esc(cl.reason||"কারণ দেওয়া হয়নি")}</p></section><section class="closure-fee"><small>ফি-এর নিয়ম</small><span class="${U.closureCutsFee(cl)?"reduced":"unchanged"}">${esc(closureFeeText(cl))}</span></section>${cl.noticeFrom?`<section class="closure-reason"><small>নোটিশ শুরু</small><p>${U.date(cl.noticeFrom)}${cl.noticeTime?", "+clockText(cl.noticeTime):""}</p></section>`:""}</div><footer><button type="button" class="icon-btn" data-ecl="${cl.id}">✎ সম্পাদনা</button><button type="button" class="icon-btn closure-delete" data-dcl="${cl.id}">× মুছুন</button></footer></article>`;
     }).join("")||'<p class="empty">কোনো বন্ধ নেই। নতুন বন্ধ / ছুটি যোগ করুন।</p>'}</div></div>`;
   }
   function courses(c) {

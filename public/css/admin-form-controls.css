@@ -565,3 +565,17 @@ body.dash-dark #content .setup-settings-heading p{color:#c9d8ee}
   #content .courses-page .closure-item>footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px 13px}
   #content .courses-page .closure-item>footer .icon-btn{width:100%;min-height:40px;margin:0}
 }
+
+/* ব্যাচ বন্ধ: নোটিশ শুরুর তারিখ ও সময় — একই মাপের দুই ঘর */
+#modal .cl-form>.cl-notice{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px 10px;min-width:0}
+#modal .cl-form .cl-notice>:is(b,small){grid-column:1/-1;font-size:14px;line-height:1.5}
+#modal .cl-form .cl-notice>small{font-size:13px;color:#4d6660}
+#modal .cl-form .cl-notice>label{display:grid;gap:6px;min-width:0;margin:0;font-size:13px;line-height:1.5}
+#modal .cl-form .cl-notice .sdp-field{min-width:0}
+#modal .cl-form .cl-notice :is(.sdp-trigger,.cl-time){box-sizing:border-box;width:100%;height:46px;min-height:46px;margin:0}
+#modal .cl-time{position:relative;display:flex;align-items:center;gap:10px;padding:8px 14px;border:1px solid #d6dae1;border-radius:12px;background:#fff;color:#1d2b28;font:600 14.5px var(--sans)}
+#modal .cl-time:hover,#modal .cl-time:focus-within{border-color:#0f766e;box-shadow:0 0 0 3px rgba(15,118,110,.12)}
+#modal .cl-time svg{flex:none;width:18px;height:18px;fill:none;stroke:#0f766e;stroke-width:2;stroke-linecap:round}
+#modal .cl-time>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#modal .cl-time>.no-time{color:#6a7a76;font-weight:500}
+#modal .cl-time>input[type=time]{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
+@media(max-width:520px){#modal .cl-form>.cl-notice{grid-template-columns:minmax(0,1fr)}}
