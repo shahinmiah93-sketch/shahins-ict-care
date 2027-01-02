@@ -680,3 +680,6 @@ body.dash-dark #content .sec-tabs a[href="#smsFailed"].on .sec-n{color:#1b2c4d}
 @media(min-width:701px) and (max-width:1250px){#content .bk-ledger th,#content .bk-ledger td{padding-left:7px;padding-right:7px}#content .bk-ledger .bk-what,#content .bk-ledger .bk-what-list{min-width:0}#content .bk-ledger .bk-buyer-credit{flex-direction:column;gap:2px;padding:5px 6px;min-width:0;white-space:normal;text-align:center}#content .bk-ledger .bk-paid-cell{min-width:0}}
 /* শিক্ষকের তালিকা: কলামের মাঝে হালকা দাগ, সব ঘর মাঝ বরাবর */
 @media(min-width:701px){#content .setup-teachers th+th,#content .setup-teachers td+td{border-left:1px solid #e3eae6}#content .setup-teachers th,#content .setup-teachers td{padding-left:14px;padding-right:14px}#content .setup-teachers td{vertical-align:middle}}
+/* ড্যাশবোর্ডের ছয় কার্ড: এক সারিতে তিনটা (খুব বড় পর্দায় ছয়টাই), কোনো ঘর ফাঁকা থাকে না */
+@media(min-width:561px){#content .tiles.kpi{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1700px){#content .tiles.kpi{grid-template-columns:repeat(6,minmax(0,1fr))}}
