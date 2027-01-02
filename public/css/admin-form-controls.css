@@ -593,13 +593,14 @@ body.dash-dark #content .setup-settings-heading p{color:#c9d8ee}
 @media(max-width:800px){#smsCost .sc-range:nth-child(n){grid-template-columns:repeat(2,minmax(0,1fr))}#smsCost .sc-range>label:nth-child(n){grid-column:auto}#smsCost .sc-range>label:nth-child(n+3){grid-column:1/-1}}
 /* SMS খরচ / ব্যর্থ SMS / রিচার্জ: তিনটা আলাদা মেনু */
 #smsCost [data-sc-pane][hidden]{display:none}
-#smsCost .sc-menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:4px 0 20px}
-#smsCost .sc-menu button{display:grid;align-content:center;gap:3px;min-width:0;min-height:76px;margin:0;padding:12px 16px;border:1.5px solid #d2dfe7;border-radius:14px;background:#f7fafc;color:#28455f;font-family:var(--sans);text-align:left;cursor:pointer}
-#smsCost .sc-menu b{font-size:17px;line-height:1.5}#smsCost .sc-menu small{color:#647a8c;font-size:13px;line-height:1.5}
-#smsCost .sc-menu button:hover{border-color:#224e7a}#smsCost .sc-menu button:focus-visible{outline:3px solid #efc35a;outline-offset:2px}
-#smsCost .sc-menu .on{background:#224e7a;border-color:#224e7a;color:#fff}#smsCost .sc-menu .on small{color:#d5e3f0}
-#smsCost .sc-menu i{display:inline-block;min-width:22px;padding:0 7px;border-radius:999px;background:#b3213a;color:#fff;font:600 12.5px/22px var(--sans);text-align:center;vertical-align:2px}#smsCost .sc-menu i[hidden]{display:none}
+#smsCost .sc-menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 22px;padding:8px;border:1px solid #dbe5ec;border-radius:18px;background:#eef3f7}
+#smsCost .sc-menu button{display:flex;align-items:center;justify-content:flex-start;gap:14px;min-width:0;min-height:72px;margin:0;padding:12px 16px;border:0;border-radius:12px;background:transparent;color:#28455f;font-family:var(--sans);text-align:left;cursor:pointer;transition:background .15s}
+#smsCost .sc-menu svg{flex:none;width:44px;height:44px;padding:10px;box-sizing:border-box;border-radius:12px;background:#fff;fill:none;stroke:#224e7a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#smsCost .sc-menu span{display:grid;gap:1px;min-width:0}#smsCost .sc-menu b{font-size:17px;line-height:1.5}#smsCost .sc-menu small{color:#5b7285;font-size:13.5px;line-height:1.5}
+#smsCost .sc-menu .has-bad small{color:#b3213a;font-weight:600}#smsCost .sc-menu .has-bad svg{stroke:#b3213a}
+#smsCost .sc-menu button:not(.on):hover{background:#dfe8ef}#smsCost .sc-menu button:focus-visible{outline:3px solid #efc35a;outline-offset:2px}
+#smsCost .sc-menu .on{background:#224e7a;color:#fff;box-shadow:0 4px 12px rgba(20,50,85,.25)}#smsCost .sc-menu .on small{color:#ffe09a}#smsCost .sc-menu .on svg{background:#f2c45a;stroke:#1b3d62}
 #smsCost .sc-hint{margin:0;color:#647c70;font-size:14px;line-height:1.7}#smsCost .sc-recharge-head{margin:0}#smsCost .sc-recharge-head p{flex:1 1 280px;font-size:14px}
-@media(max-width:650px){#smsCost .sc-menu{gap:7px}#smsCost .sc-menu button{min-height:58px;padding:8px 5px;text-align:center}#smsCost .sc-menu b{font-size:13.5px}#smsCost .sc-menu small{display:none}#smsCost .sc-recharge-head>.btn{flex:1 1 100%}
+@media(max-width:650px){#smsCost .sc-menu{gap:4px;padding:5px;border-radius:15px}#smsCost .sc-menu button{flex-direction:column;justify-content:center;gap:6px;padding:10px 3px;text-align:center}#smsCost .sc-menu svg{width:36px;height:36px;padding:8px;border-radius:10px}#smsCost .sc-menu b{font-size:14px}#smsCost .sc-menu small{font-size:12px}#smsCost .sc-recharge-head>.btn{flex:1 1 100%}
 #smsCost .sc-retry-table,#smsCost .sc-retry-table tbody{display:block;min-width:0}#smsCost .sc-retry-table thead{display:none}#smsCost .tbl-wrap:has(>.sc-retry-table){border:0;background:transparent;overflow:visible}
 #smsCost .sc-retry-table tr{display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px 8px;padding:12px;margin-bottom:10px;border:1px solid #d5e3dc;border-radius:12px;background:#fff}#smsCost .sc-retry-table td{display:block;padding:0;border:0;min-width:0;overflow-wrap:anywhere}#smsCost .sc-retry-table td:last-child{grid-column:1/-1;padding-top:8px;border-top:1px solid #e2e9e5}}
