@@ -1,0 +1,13 @@
+/* মডারেটর প্যানেল (/moderator) ও অ্যাডমিনের "মডারেটর" সেটিংস */
+.md-app.app{display:block;min-height:100vh}.md-app[hidden]{display:none}.md-app .main{width:100%;min-width:0;min-height:100vh}.md-app .md-tabs,.md-app .content{width:100%;max-width:1180px;margin-inline:auto;box-sizing:border-box}
+.md-top{display:flex!important;align-items:center;gap:10px}.md-top h1{flex:1;min-width:0;margin:0}.md-who{color:#cfe0dc;font-size:14px;white-space:nowrap}.md-who b{color:#f3c55d}
+.md-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px 16px 0}
+.md-tabs a{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:8px 10px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-weight:700;text-decoration:none;text-align:center;line-height:1.35}
+.md-tabs a.on{background:#f3c55d;border-color:#f3c55d;color:#1d2b28}.md-tabs b{min-width:24px;padding:2px 8px;border-radius:999px;background:#d9363e;color:#fff;font-size:13px}.md-tabs b[hidden]{display:none}
+.md-top>button:not(#logoutBtn){display:none!important}
+.md-page .bk-page{background:none;padding:0;border:0;box-shadow:none}.md-page .bk-page .bk-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}.md-page .bk-page .bk-tabs button[data-tab]{grid-area:auto;width:100%}
+.md-page .ab-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+#abNote .ab-warn{padding:12px 14px;border:1px solid #f0b8bd;border-radius:12px;background:#fff3f4}
+.md-page input[readonly]{background:#f1f5f3;color:#4b5b56}
+.md-rules{margin:10px 0 16px;padding-left:20px;line-height:1.7}.md-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:14px 0;border-top:1px solid #dfe8e4}.md-row small{display:block;color:var(--muted)}.md-row.off b{color:var(--muted)}.md-acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:600px){.md-who{display:none}.md-tabs{gap:8px;padding:12px 12px 0}.md-tabs a{flex-direction:column;gap:2px;min-height:72px;font-size:14px;padding:8px 4px}.md-tabs b{position:absolute;top:5px;right:5px;font-size:12px;padding:1px 7px}.md-acts .btn{flex:1 1 auto}}

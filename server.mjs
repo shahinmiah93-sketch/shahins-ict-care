@@ -2758,6 +2758,127 @@ async function api(req,res,url){
 }
 // ---------- End admin monitoring ----------
 
+// ---------- মডারেটর: আলাদা লগইন, শুধু বকেয়া কল, অনুপস্থিতি কল, বই বিক্রি ও বুকিংয়ের বই দেওয়া ----------
+// নিরাপত্তা: মডারেটরের কাজ শুধু নিচের modApi-তে; /api/admin/-এর কোনো কিছু এই লগইনে খোলে না। PIN শুধু হ্যাশ, আলাদা ফাইলে (ব্যাকআপে বা /db-তে যায় না)
+const MOD_FILE = path.join(DATA, "moderators.json");
+let moderators = readJson(MOD_FILE, []); // [{ id, name, phone, salt, hash, active, createdAt, lastLogin }]
+const saveModerators = () => writeJsonAtomic(MOD_FILE, moderators);
+const modView = (x) => ({ id: x.id, name: x.name, phone: x.phone, active: x.active !== false, createdAt: x.createdAt, lastLogin: x.lastLogin || "" });
+const modOf = (req, res) => { const s = getLogin(req, "mod", res); return (s && moderators.find((x) => x.id === s.sid && x.active !== false)) || null; };
+const dropModLogins = (id) => { for (const [k, v] of logins) if (v.role === "mod" && v.sid === id) logins.delete(k); saveLogins(); };
+const weakPin = (p) => /^(\d)\1+$/.test(p) || "01234567890".includes(p) || "09876543210".includes(p);
+// অ্যাডমিন: মডারেটর যোগ, বদল, বন্ধ / চালু, মোছা। বন্ধ, মোছা বা PIN বদলালে তখনই তার সব লগইন বাতিল
+async function moderatorsAdmin(req, res, id) {
+  const m = req.method, x = id && moderators.find((v) => v.id === id);
+  if (id && !x) return send(res, 404, { error: "মডারেটর পাওয়া যায়নি" });
+  if (m === "GET" && !id) return send(res, 200, { list: moderators.map(modView) });
+  if (m === "DELETE" && x) { moderators = moderators.filter((v) => v !== x); saveModerators(); dropModLogins(x.id); return send(res, 200, { ok: true }); }
+  if (m !== "POST") return send(res, 405, { error: "এই কাজটি করা যাবে না" });
+  const b = await readBody(req, 5000), name = str(b.name ?? x?.name, 60), phone = phoneOf(b.phone ?? x?.phone), pin = enDigits(str(b.pin, 10));
+  if (!name) return send(res, 400, { error: "মডারেটরের নাম দিন" });
+  if (!/^01\d{9}$/.test(phone)) return send(res, 400, { error: "সঠিক মোবাইল নম্বর দিন" });
+  if (moderators.some((v) => v !== x && v.phone === phone)) return send(res, 400, { error: "এই মোবাইলে আগেই একজন মডারেটর আছে" });
+  if ((!x || pin) && !validPin(pin)) return send(res, 400, { error: "PIN ঠিক ৬ সংখ্যার হতে হবে" });
+  if (pin && weakPin(pin)) return send(res, 400, { error: "এই PIN সহজে আন্দাজ করা যায় — অন্য PIN দিন" });
+  const item = x || { id: uid("mod"), createdAt: new Date().toISOString(), active: true };
+  const relogin = x && (pin || phone !== x.phone || b.active === false);
+  Object.assign(item, { name, phone });
+  if (typeof b.active === "boolean") item.active = b.active;
+  if (pin) { item.salt = crypto.randomBytes(16).toString("hex"); item.hash = hashPassword(pin, item.salt); }
+  if (!x) moderators.push(item);
+  saveModerators();
+  if (relogin) dropModLogins(item.id);
+  return send(res, 200, { ok: true, item: modView(item) });
+}
+// মডারেটর যতটুকু তথ্য পায়: PIN, আদায়ের হিসাব, পেমেন্টের তালিকা, বিক্রির খাতা, পরীক্ষা, সেটিংসের গোপন কিছু নেই
+function modDb() {
+  const from = new Date(Date.now() - 125 * 864e5).toISOString().slice(0, 10), pick = (o, keys) => Object.fromEntries(keys.filter((k) => o[k] !== undefined).map((k) => [k, o[k]]));
+  const list = db.students.filter((s) => s.status !== "inactive").map((s) => {
+    const f = feeSummary(s), due = f.balance > 0;
+    return { ...pick(s, ["id", "name", "nameEn", "phone", "guardianName", "guardianRelation", "guardianPhone", "fatherName", "fatherPhone", "motherName", "motherPhone", "session", "batchId", "status"]),
+      pauses: (s.pauses || []).map((p) => pick(p, ["from", "to", "startPending"])), fees: due ? pick(f, ["totalDue", "paid", "discounts", "balance"]) : { totalDue: 0, paid: 0, discounts: 0, balance: 0 } };
+  });
+  const due = new Set(list.filter((s) => s.fees.balance > 0).map((s) => s.id)), last = new Map();
+  for (const p of db.payments) { const o = due.has(p.studentId) && last.get(p.studentId); if (due.has(p.studentId) && (!o || String(p.date) >= String(o.date))) last.set(p.studentId, pick(p, ["studentId", "date", "amount", "receiptNo"])); }
+  const t = today(), sms = ["CallDue", "CallAbsent", "Absent"];
+  return {
+    settings: pick(db.settings, ["name", "shortName", "nameBn", "phone", "address", "email"]), sessions: db.sessions.map((s) => pick(s, ["id", "name", "active"])),
+    batches: [...db.batches].sort(compareBatchSchedule).map((b) => pick(b, ["id", "name", "session", "days", "time", "active"])), students: list, payments: [...last.values()],
+    attendance: Object.fromEntries(Object.entries(db.attendance || {}).filter(([k]) => k.slice(0, 10) >= from)), closures: db.closures.map((c) => pick(c, ["id", "batchIds", "from", "to", "reason"])),
+    dueCalls: db.dueCalls, absenceCalls: db.absenceCalls, smsLog: (db.smsLog || []).filter((l) => l.date === t && l.ok && sms.includes(l.filter)).map((l) => pick(l, ["filter", "ok", "date", "text"])),
+    books: db.books.filter((b) => b.active !== false).map((b) => pick(b, ["id", "title", "titleEn", "kind", "author", "price", "preorderPrice", "orderStage", "stock", "order", "active"])),
+    bookBookings: db.bookBookings.filter((b) => !["delivered", "cancelled"].includes(b.status)).map((b) => pick(b, ["id", "bookingNo", "buyerType", "studentId", "name", "phone", "date", "status", "lines", "total", "advance", "method", "note"])),
+    bookSales: [], bookOrders: [], bookMoves: [], bookMeta: { methods: BOOK_METHODS.filter((x) => x !== "ক্যাশ অন ডেলিভারি") },
+  };
+}
+async function modApi(req, res, p, m, ip) {
+  if (p === "/api/mod/login" && m === "POST") {
+    const b = await readBody(req, 2000), phone = phoneOf(b.phone), pin = enDigits(str(b.pin, 10)), lock = "mod:" + phone;
+    if (tooManyFails(ip) || tooManyFails(lock)) return send(res, 429, { error: "অনেকবার ভুল হয়েছে। ৫ মিনিট পরে আবার চেষ্টা করুন।" });
+    const x = moderators.find((v) => v.phone === phone), ok = sameHash(hashPassword(pin, x?.salt || "none"), x?.hash || "00");
+    if (!x || !ok || x.active === false) { noteFail(ip); if (x) noteFail(lock); return send(res, 401, { error: "মোবাইল নম্বর বা PIN মেলেনি" }); }
+    loginFails.delete(lock);
+    x.lastLogin = new Date().toISOString(); saveModerators();
+    newLogin(res, "mod", x.id);
+    return send(res, 200, { ok: true, name: x.name });
+  }
+  if (p === "/api/mod/logout" && m === "POST") { clearLogin(req, res, "mod"); return send(res, 200, { ok: true }); }
+  const me = modOf(req, res);
+  if (p === "/api/mod/status" && m === "GET") return send(res, 200, me ? { loggedIn: true, name: me.name } : { loggedIn: false });
+  if (!me) return send(res, 401, { error: "লগইন করুন" });
+  if (p === "/api/mod/db" && m === "GET") return send(res, 200, modDb());
+  if (m !== "POST") return send(res, 403, { error: "মডারেটর এই কাজ করতে পারবেন না" });
+  const day = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v || "") ? v : ""), at = new Date().toISOString(), by = { by: me.name, byId: me.id };
+  // কলের হিসাব: পড়া বন্ধ / চালু করার সুবিধা এখানে নেই; অন্যের লেখা হিসাব মোছা যায় না
+  if (p === "/api/mod/due-call") {
+    const b = await readBody(req, 5000), sid = str(b.studentId, 40), status = str(b.status, 12), prev = db.dueCalls[sid];
+    if (!db.students.some((s) => s.id === sid)) return send(res, 400, { error: "শিক্ষার্থী দিন" });
+    if (!["talked", "nocall", "noanswer", "later", "promised"].includes(status)) {
+      if (prev && prev.byId !== me.id) return send(res, 403, { error: "অন্যের সেভ করা কলের হিসাব মোছা যাবে না" });
+      delete db.dueCalls[sid]; saveDb(); return send(res, 200, { ok: true, removed: true });
+    }
+    const note = str(b.note, 300);
+    const item = { status, reason: str(b.reason, 60), note, followUp: status === "later" ? day(b.followUp) : "", promiseDate: status === "promised" ? day(b.promiseDate) : "", at, ...by,
+      log: (!prev || prev.status !== status ? [...((prev && prev.log) || []), { at, status, note, by: me.name }] : (prev.log || [])).slice(-20) };
+    db.dueCalls[sid] = item; saveDb();
+    return send(res, 200, { ok: true, item });
+  }
+  if (p === "/api/mod/absence-call") {
+    const b = await readBody(req, 5000), date = str(b.date, 10), sid = str(b.studentId, 40), status = str(b.status, 12), key = `${date}|${sid}`, prev = db.absenceCalls[key];
+    if (!day(date) || !db.students.some((s) => s.id === sid)) return send(res, 400, { error: "তারিখ ও শিক্ষার্থী দিন" });
+    if (!["talked", "nocall", "noanswer", "later"].includes(status)) {
+      if (prev && prev.byId !== me.id) return send(res, 403, { error: "অন্যের সেভ করা কলের হিসাব মোছা যাবে না" });
+      delete db.absenceCalls[key]; saveDb(); return send(res, 200, { ok: true, removed: true });
+    }
+    const item = { status, reason: str(b.reason, 60), note: str(b.note, 300), followUp: status === "later" ? day(b.followUp) : "", at, ...by };
+    db.absenceCalls[key] = item; saveDb();
+    return send(res, 200, { ok: true, item });
+  }
+  // বই বিক্রি: দাম বইয়ের তালিকার, তারিখ আজ; ছাড়, ফ্রি, দাম বা তারিখ বদল নেই
+  if (p === "/api/mod/books/sale") {
+    const b = await readBody(req, 20000), items = (Array.isArray(b.items) ? b.items : []).map((i) => ({ bookId: str(i?.bookId, 60), qty: i?.qty }));
+    if (items.some((i) => bookById(i.bookId)?.active === false)) return send(res, 400, { error: "এই বই এখন বিক্রি বন্ধ" });
+    const r = makeSale({ buyerType: b.buyerType, studentId: b.studentId, name: b.name, phone: b.phone, items, paid: b.paid, method: b.method, note: b.note, date: today() }, { listPrice: true, fields: { soldBy: me.name, soldById: me.id } });
+    if (r.error) return send(res, 400, { error: r.error });
+    delete r.sale.changeHeld; delete r.sale.changeReturns; // বাড়তি টাকা তখনই হাতে ফেরত
+    saveDb();
+    return send(res, 200, { ok: true, item: r.sale });
+  }
+  const bk = p.match(/^\/api\/mod\/books\/bookings\/([\w-]+)$/);
+  if (bk) { // বুকিংয়ের বই দেওয়া; সম্পাদনা, বাতিল, ফেরত, নতুন বুকিং নেই
+    const b = await readBody(req, 5000), item = db.bookBookings.find((x) => x.id === bk[1]);
+    if (!item) return send(res, 404, { error: "বুকিং পাওয়া যায়নি" });
+    if (b.action !== "deliver") return send(res, 403, { error: "মডারেটর এই কাজ করতে পারবেন না" });
+    const r = updateBookBooking(item, { action: "deliver", amount: b.amount, method: b.method });
+    if (r.error) return send(res, 400, { error: r.error });
+    Object.assign(r.sale, { soldBy: me.name, soldById: me.id }); item.deliveredBy = me.name;
+    saveDb();
+    await smsBookBooking(item, "bookDelivery", r.sale);
+    return send(res, 200, { ok: true, item, sale: r.sale });
+  }
+  return send(res, 403, { error: "মডারেটর এই কাজ করতে পারবেন না" });
+}
+
 async function apiCore(req, res, url) {
   const p = url.pathname;
   const m = req.method;
@@ -3594,6 +3715,7 @@ async function apiCore(req, res, url) {
     });
   }
 
+  if (p.startsWith("/api/mod/")) return modApi(req, res, p, m, ip);
   // ---- এখান থেকে নিচে শুধু অ্যাডমিন ----
   if (!p.startsWith("/api/admin/")) return send(res, 404, { error: "পাওয়া যায়নি" });
   if (ADMIN_LOCK && !getLogin(req, "admin", res)) return send(res, 401, { error: "লগইন করুন" });
@@ -3703,6 +3825,8 @@ async function apiCore(req, res, url) {
     return send(res, 200, { ...db, batches: [...db.batches].sort(compareBatchSchedule), students, bookMeta: { geo: BD_GEO, ship: bookShip(), methods: BOOK_METHODS, status: BOOK_STATUS } });
   }
   // সেটআপ পাতা থেকে PIN / ইমেইল / পাসওয়ার্ড বদলানো — বর্তমান পাসওয়ার্ড লাগবে; ফাঁকা ঘর আগের মতো থাকে
+  const modm = p.match(/^\/api\/admin\/moderators(?:\/([\w-]+))?$/);
+  if (modm) return moderatorsAdmin(req, res, modm[1]);
   if (p === "/api/admin/creds" && m === "GET") return send(res, 200, { email: auth ? auth.email || "" : "" });
   if (p === "/api/admin/password" && m === "POST") {
     const b = await readBody(req);
@@ -5030,7 +5154,7 @@ const TYPES = {
   ".json": "application/json; charset=utf-8", ".webmanifest": "application/manifest+json; charset=utf-8", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
   ".webp": "image/webp", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".woff2": "font/woff2", ".ttf": "font/ttf", ".wasm": "application/wasm", ".mp4": "video/mp4", ".webm": "video/webm",
 };
-const ROUTES = { "/": "/index.html", "/admin": "/admin.html", "/student": "/student.html", "/login": "/student.html", "/apply": "/apply.html", "/quiz": "/quiz.html", "/talent-hunt": "/talent.html", "/courses": "/learn.html", "/course": "/learn.html", "/free-classes": "/learn.html", "/module": "/module.html", "/online-apply": "/online-apply.html", "/admission": "/admission.html", "/daily": "/daily.html", "/books": "/books.html" };
+const ROUTES = { "/": "/index.html", "/admin": "/admin.html", "/moderator": "/moderator.html", "/student": "/student.html", "/login": "/student.html", "/apply": "/apply.html", "/quiz": "/quiz.html", "/talent-hunt": "/talent.html", "/courses": "/learn.html", "/course": "/learn.html", "/free-classes": "/learn.html", "/module": "/module.html", "/online-apply": "/online-apply.html", "/admission": "/admission.html", "/daily": "/daily.html", "/books": "/books.html" };
 
 function serveStatic(req, res, url) {
   if (url.pathname === "/learn" || url.pathname === "/learn/") { res.writeHead(302, { Location: "/free-classes" + url.search }); return res.end(); }

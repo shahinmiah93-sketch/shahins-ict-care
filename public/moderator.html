@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#062d29">
+<title>মডারেটর প্যানেল — Shahin's ICT Care</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261104original">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=20261104original">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261104original">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css?v=student-result-buttons-v41">
+<link rel="stylesheet" href="/css/admin-student-view.css?v=bc75b396">
+<link rel="stylesheet" href="/css/batch-sheet.css?v=batch-line-v235">
+<link rel="stylesheet" href="/css/admin-attendance.css?v=sms-table-align-v121">
+<link rel="stylesheet" href="/css/exams.css?v=single-mode-align-v161">
+<link rel="stylesheet" href="/css/admin-theme.css?v=website-grid-align-v98">
+<link rel="stylesheet" href="/css/admin-books.css?v=pickers-v227">
+<link rel="stylesheet" href="/css/datepick.css?v=c7275248">
+<link rel="stylesheet" href="/css/admin-academic.css?v=academic-mobile4-20261211">
+<link rel="stylesheet" href="/css/admin-mobile-panels.css?v=mobile-panels3-20261211">
+<link rel="stylesheet" href="/css/admin-setup-mobile.css?v=setup-blood2-20261211">
+<link rel="stylesheet" href="/css/admin-homework-mobile.css?v=homework-actions-v41">
+<link rel="stylesheet" href="/css/admin-exam-controls-mobile.css?v=correction-panel-v8">
+<link rel="stylesheet" href="/css/admin-admission-mobile.css?v=guardian-equal-20261213">
+<link rel="stylesheet" href="/css/admin-mobile-audit.css?v=call-totals-20261212">
+<link rel="stylesheet" href="/css/admin-form-controls.css?v=moderator-v241">
+<link rel="stylesheet" href="/css/admin-monitor.css?v=notification-label-v187">
+<link rel="stylesheet" href="/css/mobile-align.css?v=batch-line-v235">
+<link rel="stylesheet" href="/css/moderator.css?v=moderator-v241">
+</head>
+<body class="md-body dash-dark">
+
+<div class="login-screen" id="loginScreen" hidden>
+  <div class="login-box">
+    <img src="/images/logo-nav.png" alt="শাহিন'স আইসিটি কেয়ার">
+    <h1>মডারেটর প্যানেল</h1>
+    <p>মোবাইল নম্বর ও PIN দিন</p>
+    <form id="loginForm" novalidate>
+      <label>মোবাইল নম্বর<input type="tel" name="phone" inputmode="numeric" autocomplete="username" placeholder="01XXXXXXXXX"></label>
+      <label>PIN (৬ সংখ্যা)<input class="pin-in" type="password" name="pin" inputmode="numeric" maxlength="6" autocomplete="current-password"></label>
+      <p class="err" id="loginErr" role="alert"></p>
+      <button class="btn gold" type="submit" id="loginBtn">ঢুকুন →</button>
+    </form>
+    <a class="back" href="/">← ওয়েবসাইটে ফিরে যান</a>
+  </div>
+</div>
+
+<div class="app md-app" id="app" hidden>
+  <div class="main">
+    <header class="topbar md-top"><h1 id="pageTitle">মডারেটর</h1><span class="md-who">মডারেটর · <b id="modName"></b></span><button type="button" class="btn sm line" id="logoutBtn">লগআউট</button></header>
+    <nav class="md-tabs" aria-label="মডারেটরের কাজ">
+      <a href="#dues"><span>📞</span>বকেয়া কল<b id="md-n-dues" hidden></b></a>
+      <a href="#absence"><span>🙋</span>অনুপস্থিতি কল<b id="md-n-absence" hidden></b></a>
+      <a href="#books"><span>📘</span>বই বিক্রি<b id="md-n-books" hidden></b></a>
+    </nav>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<dialog class="modal" id="modal">
+  <form method="dialog" id="modalForm">
+    <div class="modal-head"><h2 id="modalTitle"></h2><button type="button" id="modalX" aria-label="বন্ধ করুন">×</button></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot"><p class="err" id="modalErr"></p><button type="button" class="btn line" id="modalCancel">বাতিল</button><button type="submit" class="btn gold" id="modalSave">সেভ করুন</button></div>
+  </form>
+</dialog>
+
+<script>window.SICModerator = true;</script>
+<script src="/js/student-search.js?v=pickers-v227"></script>
+<script src="/js/common.js?v=closure-fee-v236"></script>
+<script src="/js/admin-contacts.js?v=moderator-v241"></script>
+<script src="/js/admin-absence.js?v=moderator-v241"></script>
+<script src="/js/admin-dues.js?v=moderator-v241"></script>
+<script src="/js/admin-books.js?v=moderator-v241"></script>
+<script src="/js/moderator.js?v=moderator-v241"></script>
+<script src="/js/batch-sheet.js?v=align-v230"></script>
+<script src="/js/mobile-align.js?v=align-v230"></script>
+<script src="/js/datepick.js?v=089a613d"></script>
+</body>
+</html>

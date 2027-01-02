@@ -152,7 +152,7 @@ body.dash-dark #content .sec-tabs:has(a[href="#settings"]) .sec-b.on{background:
 #content:has(#sForm) .toolbar{display:flex;align-items:stretch;flex-wrap:wrap;gap:10px}
 #content:has(#sForm) .card>p{line-height:1.8;font-size:14px}
 @media(max-width:650px){#content:has(#sForm) .card{padding:16px}#content :is(#sForm,#pForm){grid-template-columns:minmax(0,1fr);gap:15px}#content:has(#sForm) .card-head>.btn{width:100%}#content:has(#sForm) .toolbar>.btn{flex:1;min-width:130px}body.dash-dark #content .sec-tabs:has(a[href="#settings"]) .sec-b{font-size:13px;padding:9px 7px}}
-.setup-settings-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;padding:10px;background:#eef4f8;border:1px solid #d8e3eb;border-radius:14px;margin-bottom:20px}
+.setup-settings-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;padding:10px;background:#eef4f8;border:1px solid #d8e3eb;border-radius:14px;margin-bottom:20px}
 .setup-settings-nav [role=tab]{display:flex;align-items:center;justify-content:center;min-height:48px;min-width:0;padding:11px 10px;border:1px solid #cad9e4;border-radius:10px;background:#fff;color:#35556c;font:600 14px/1.5 var(--sans);text-align:center;cursor:pointer;transition:background .15s,border-color .15s}
 .setup-settings-nav [role=tab]:hover{background:#e5eef6;border-color:#92b1c9}
 .setup-settings-nav [role=tab][aria-selected=true]{background:#214b79;border-color:#214b79;color:#fff;box-shadow:0 3px 9px #214b7925}
@@ -160,7 +160,7 @@ body.dash-dark #content .sec-tabs:has(a[href="#settings"]) .sec-b.on{background:
 .setup-settings-pane[hidden]{display:none!important}
 .setup-settings-heading{padding:0 4px 16px}.setup-settings-heading h2{font-size:22px;line-height:1.5;margin:0 0 5px;color:#203c53}.setup-settings-heading p{margin:0;color:#637b8b;font-size:14px;line-height:1.7}
 @media(max-width:900px){.setup-settings-nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:650px){.setup-settings-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px}.setup-settings-nav [role=tab]{font-size:13px;min-height:46px}.setup-settings-nav [role=tab]:last-child{grid-column:1/-1}.setup-settings-heading h2{font-size:20px}}
+@media(max-width:650px){.setup-settings-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px}.setup-settings-nav [role=tab]{font-size:13px;min-height:46px}.setup-settings-heading h2{font-size:20px}}
 /* Teacher biographies retain justified paragraphs across zoom and narrow screens. */
 #content .setup-teachers td:nth-child(3){text-align:justify;text-align-last:start;text-justify:inter-word;white-space:pre-line;overflow-wrap:break-word;word-break:normal;line-height:1.9}
 #content .setup-teachers td:last-child .icon-btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;margin:4px;padding:9px 12px;border:1px solid #d5e0da;border-radius:9px;background:#f6f9f7;white-space:nowrap;box-sizing:border-box;font-size:14px}

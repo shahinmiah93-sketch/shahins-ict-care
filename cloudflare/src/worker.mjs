@@ -5,7 +5,7 @@ import { SQLiteFS, MAX_UPLOAD, MAX_EBOOK_UPLOAD } from "./sqlite-fs.mjs";
 import { createApplication } from "./application.mjs";
 import { nodeRequest, nodeResponse } from "./node-bridge.mjs";
 
-const ROUTES = { "/": "/index.html", "/admin": "/admin.html", "/student": "/student.html", "/login": "/student.html", "/apply": "/apply.html", "/quiz": "/quiz.html", "/talent-hunt": "/talent.html", "/courses": "/learn.html", "/course": "/learn.html", "/free-classes": "/learn.html", "/module": "/module.html", "/online-apply": "/online-apply.html", "/admission": "/admission.html", "/daily": "/daily.html", "/books": "/books.html" };
+const ROUTES = { "/": "/index.html", "/admin": "/admin.html", "/moderator": "/moderator.html", "/student": "/student.html", "/login": "/student.html", "/apply": "/apply.html", "/quiz": "/quiz.html", "/talent-hunt": "/talent.html", "/courses": "/learn.html", "/course": "/learn.html", "/free-classes": "/learn.html", "/module": "/module.html", "/online-apply": "/online-apply.html", "/admission": "/admission.html", "/daily": "/daily.html", "/books": "/books.html" };
 const json = (data, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
 function secure(response) {
   const r = new Response(response.body, response);

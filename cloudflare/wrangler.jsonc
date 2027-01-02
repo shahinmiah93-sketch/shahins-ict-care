@@ -29,6 +29,7 @@
       "/__migration/*",
       "/",
       "/admin",
+      "/moderator",
       "/student",
       "/login",
       "/apply",

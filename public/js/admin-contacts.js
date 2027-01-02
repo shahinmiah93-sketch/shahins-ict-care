@@ -48,7 +48,7 @@ window.SICContacts = (function () {
       <div class="ab-actions">
         <a class="ab-btn call" href="tel:${now.p}">📞 কল</a>
         <a class="ab-btn wa" target="_blank" rel="noopener" href="https://wa.me/88${now.p}?text=${encodeURIComponent(msg)}">🟢 WhatsApp</a>
-        <button type="button" class="ab-btn" data-sms data-phone="${now.p}" title="${esc(now.label)}-এর মোবাইলে সরাসরি SMS পাঠান">✉ SMS পাঠান</button>
+        ${window.SICModerator ? "" : `<button type="button" class="ab-btn" data-sms data-phone="${now.p}" title="${esc(now.label)}-এর মোবাইলে সরাসরি SMS পাঠান">✉ SMS পাঠান</button>`}
         ${extra}
       </div>
       <div class="ab-ident"><i class="ab-av">${icon}</i><div><small>${esc(now.label)}${now.name ? ` · ${esc(now.name)}` : ""}</small><a class="ab-num" href="tel:${now.p}">${bn(now.p)}</a></div></div>

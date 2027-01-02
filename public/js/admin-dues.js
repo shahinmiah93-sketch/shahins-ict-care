@@ -64,11 +64,11 @@ window.SICDues = function (X) {
 
   const rowHtml = (s) => {
     const c = calls()[s.id] || {}, f = s.fees, pr = priority(s.id), t = today();
-    const lp = lastPay(s.id), contact = SICContacts.html(s, s.id, msgFor(s), `<button type="button" class="ab-btn pay" data-dpay>💵 পেমেন্ট নিন</button>${absenceDates(s).length ? '<button type="button" class="ab-btn ab-cross-update" data-dc-absence>অনুপস্থিতির আপডেট</button>' : ""}`);
+    const lp = lastPay(s.id), contact = SICContacts.html(s, s.id, msgFor(s), `${X.paymentForm ? '<button type="button" class="ab-btn pay" data-dpay>💵 পেমেন্ট নিন</button>' : ""}${absenceDates(s).length ? '<button type="button" class="ab-btn ab-cross-update" data-dc-absence>অনুপস্থিতির আপডেট</button>' : ""}`);
     const reasons = [...REASONS]; if (c.reason && !reasons.includes(c.reason)) reasons.push(c.reason);
     const promise = c.status === "promised" && c.promiseDate ? (c.promiseDate < t ? `<span class="chip bad">⚠ ${esc(U.date(c.promiseDate))}-এর মধ্যে দেওয়ার কথা ছিল, পেরিয়ে গেছে</span>` : `<span class="chip ok">💰 ${esc(U.date(c.promiseDate))}-এর মধ্যে দেবেন</span>`) : "";
     const follow = c.status === "later" && c.followUp ? (c.followUp <= t ? `<span class="chip warn">📌 আজ আবার ফোন করার কথা</span>` : `<span class="chip">🔁 ${esc(U.date(c.followUp))} আবার ফোন</span>`) : "";
-    const last = c.at ? `<span class="chip" title="${esc(c.note || "")}">${c.status === "nocall" ? "নিষ্পত্তি" : "শেষ কল"} ${esc(U.date(c.at.slice(0, 10)))} — ${esc(ST_TX[c.status] || "")}</span>` : "";
+    const last = c.at ? `<span class="chip" title="${esc(c.note || "")}">${c.status === "nocall" ? "নিষ্পত্তি" : "শেষ কল"} ${esc(U.date(c.at.slice(0, 10)))} — ${esc(ST_TX[c.status] || "")}${c.by ? ` · ${esc(c.by)}` : ""}</span>` : "";
     // কলের অবস্থার বাটন — নাম ও চিহ্নের ঠিক নিচে (ডানের যোগাযোগ কার্ডের পাশের ফাঁকা জায়গায়)
     const stBtns = `<div class="ab-call-controls"><span class="ab-group-label">কলের অবস্থা</span><div class="ab-st ab-status-grid">${STATUS.map(([v, tx, cls]) => `<button type="button" class="${cls}${c.status === v ? " on" : ""}" data-dst="${v}">${tx}</button>`).join("")}</div></div>`;
     // কয়েকদিন ${stk.n > 1 ? "টানা " : ""}অনুপস্থিত থাকলে বকেয়ার পাশেই চিহ্ন (শেষ ১৪ দিনের হাজিরা ধরে) — কলের সময় অভিভাবককে এটাও বলা যায়
@@ -88,7 +88,7 @@ window.SICDues = function (X) {
         <label class="ab-fu-wrap ab-pd-wrap"${c.status === "promised" ? "" : " hidden"}><small>কোন তারিখের মধ্যে দেবেন</small><input type="date" class="ab-pd" min="${t}" value="${esc(c.promiseDate || addDays(t, 3))}"></label>
         <div class="ab-save"><small class="ab-save-status" aria-live="polite"></small><button type="button" class="btn gold sm" data-call-save>সেভ করুন</button></div>
       </div>
-      ${log.length > 1 ? `<details class="ab-hist"><summary>কলের ইতিহাস (${bn(log.length)}টি)</summary><ul>${log.slice(0, 8).map((l) => `<li>${esc(U.date(String(l.at).slice(0, 10)))} — ${esc(ST_TX[l.status] || "")}${l.note ? ` · ${esc(l.note)}` : ""}</li>`).join("")}</ul></details>` : ""}
+      ${log.length > 1 ? `<details class="ab-hist"><summary>কলের ইতিহাস (${bn(log.length)}টি)</summary><ul>${log.slice(0, 8).map((l) => `<li>${esc(U.date(String(l.at).slice(0, 10)))} — ${esc(ST_TX[l.status] || "")}${l.note ? ` · ${esc(l.note)}` : ""}${l.by ? ` · <b>${esc(l.by)}</b>` : ""}</li>`).join("")}</ul></details>` : ""}
     </div>`;
   };
 

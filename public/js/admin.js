@@ -4485,7 +4485,7 @@ ${list.map(receiptHtml).join("")}
         </div></div>`;
     c.innerHTML = `<div class="setup-settings">${c.innerHTML}</div>`;
     const settingsRoot = $(".setup-settings", c);
-    const settingsGroups = [["general","প্রতিষ্ঠান ও ওয়েবসাইট","প্রতিষ্ঠানের পরিচিতি, যোগাযোগ ও মেন্টরের ছবি"],["payment","পেমেন্ট","পেমেন্ট মাধ্যম ও অনলাইন পেমেন্ট সেটিংস"],["sms","SMS সেটিংস","SMS সংযোগ, ব্যালেন্স, পরীক্ষামূলক SMS ও খরচ"],["security","লগইন ও নিরাপত্তা","অ্যাডমিন লগইন ও তথ্য ব্যবস্থাপনা"],["backup","ব্যাকআপ","তথ্য ও ছবির ব্যাকআপ ডাউনলোড ও পুনরুদ্ধার"]];
+    const settingsGroups = [["general","প্রতিষ্ঠান ও ওয়েবসাইট","প্রতিষ্ঠানের পরিচিতি, যোগাযোগ ও মেন্টরের ছবি"],["payment","পেমেন্ট","পেমেন্ট মাধ্যম ও অনলাইন পেমেন্ট সেটিংস"],["sms","SMS সেটিংস","SMS সংযোগ, ব্যালেন্স, পরীক্ষামূলক SMS ও খরচ"],["moderator","মডারেটর","যারা শুধু বকেয়া কল, অনুপস্থিতি কল আর বই বিক্রি করবে"],["security","লগইন ও নিরাপত্তা","অ্যাডমিন লগইন ও তথ্য ব্যবস্থাপনা"],["backup","ব্যাকআপ","তথ্য ও ছবির ব্যাকআপ ডাউনলোড ও পুনরুদ্ধার"]];
     const settingsNav = document.createElement("div");
     settingsNav.className="setup-settings-nav";settingsNav.setAttribute("role","tablist");settingsNav.setAttribute("aria-label","সেটিংসের বিভাগ");
     settingsNav.innerHTML=settingsGroups.map(([key,label])=>`<button type="button" role="tab" id="setup-tab-${key}" aria-controls="setup-pane-${key}" data-setup-tab="${key}">${label}</button>`).join("");
@@ -4498,6 +4498,7 @@ ${list.map(receiptHtml).join("")}
     moveSettingsCard("#smsSet","sms");moveSettingsCard("#smsCost","sms");
     const loginCard=$(".grid2>.card",settingsRoot);if(loginCard)settingsPanels.get("security").append(loginCard);
     moveSettingsCard("#clearSample","security");moveSettingsCard("#photoBackup","backup");
+    window.SICModeratorAdmin({ openForm }).mount(settingsPanels.get("moderator"));
     $$(".grid2",settingsRoot).forEach(grid=>{if(!grid.children.length)grid.remove();});
     const showSettingsTab=key=>{if(!settingsPanels.has(key))key="general";setupSettingsTab=key;settingsPanels.forEach((panel,id)=>panel.hidden=id!==key);$$("[data-setup-tab]",settingsNav).forEach(button=>{const selected=button.dataset.setupTab===key;button.setAttribute("aria-selected",String(selected));button.tabIndex=selected?0:-1;});};
     settingsNav.onclick=event=>{const button=event.target.closest("[data-setup-tab]");if(button)showSettingsTab(button.dataset.setupTab);};

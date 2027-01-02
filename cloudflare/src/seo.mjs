@@ -22,7 +22,7 @@ export function publicRedirect(input){
 }
 export async function seoResponse(request,env,assets){
  const u=new URL(request.url),p=u.pathname;
- const privatePage=/^\/(admin|student|login|offline)(\.html)?\/?$/.test(p);
+ const privatePage=/^\/(admin|moderator|student|login|offline)(\.html)?\/?$/.test(p);
  if(privatePage){const r=new Response(assets.body,assets);r.headers.set('X-Robots-Tag','noindex, nofollow');return r;}
  if(!assets.ok || !assets.headers.get('content-type')?.includes('text/html'))return assets;
  const path=new URL(canonical(u)).pathname;
