@@ -579,3 +579,7 @@ body.dash-dark #content .setup-settings-heading p{color:#c9d8ee}
 #modal .cl-time>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#modal .cl-time>.no-time{color:#6a7a76;font-weight:500}
 #modal .cl-time>input[type=time]{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
 @media(max-width:520px){#modal .cl-form>.cl-notice{grid-template-columns:minmax(0,1fr)}}
+
+/* ভর্তি ফর্মের সংযুক্তি: লেখা দুই পাশে সমান, উপরের বাটন থেকে ফাঁক */
+.adm-files-note{text-align:justify!important;text-align-last:left!important;hyphens:none}
+#modalBody>.admission-files{margin-top:14px}
